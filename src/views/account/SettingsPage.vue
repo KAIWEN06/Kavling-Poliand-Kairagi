@@ -1,8 +1,9 @@
 <template>
-  <ion-page class="settings-page">
+  <ion-page class="pl-admin pl-sheet settings-page">
     <AppHeader variant="admin" />
 
     <ion-content :fullscreen="true">
+      <div class="st-wrap">
       <main class="st-shell">
         <PageHeader title="Pengaturan" subtitle="Keamanan akun dan informasi aplikasi." show-back />
 
@@ -39,6 +40,8 @@
           <span>Keluar</span>
         </AppButton>
       </main>
+      <PageFooterScene />
+      </div>
     </ion-content>
   </ion-page>
 </template>
@@ -51,6 +54,7 @@ import { chevronForwardOutline, logOutOutline } from 'ionicons/icons'
 
 import AppHeader from '@/components/common/AppHeader.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import PageFooterScene from '@/components/ui/PageFooterScene.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 import { useToast } from '@/composables/useToast'
@@ -96,30 +100,39 @@ async function confirmLogout() {
 </script>
 
 <style scoped>
+.st-wrap { display: flex; min-height: 100%; flex-direction: column; }
+.settings-page ion-content { --padding-bottom: 0px; }
+
 .st-shell {
+  flex: 1 0 auto;
+  width: 100%;
   display: grid;
-  gap: 16px;
+  align-content: start;
+  gap: 24px;
   max-width: 640px;
   margin: 0 auto;
-  padding: 16px 16px calc(32px + var(--safe-bottom));
 }
 
-.st-card {
-  display: grid;
-  overflow: hidden;
-  border: 1px solid var(--border-default, #eae7e0);
-  border-radius: 18px;
-  background: var(--surface-primary, #fff);
-}
+/* Satu lembar: tanpa bingkai kartu, section dipisah ruang kosong dan judul. */
+.st-card { display: grid; }
 
 .st-card h2 {
-  margin: 0;
-  padding: 14px 18px 6px;
-  color: var(--text-secondary, #717178);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  margin: 0 0 8px;
+  color: var(--text-primary, #252525);
+  font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+.st-card h2::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--poliland-gold, #cba044);
 }
 
 .st-row {
@@ -128,15 +141,19 @@ async function confirmLogout() {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 18px;
+  padding: 10px 0;
   border: 0;
-  border-top: 1px solid var(--border-default, #eae7e0);
+  border-bottom: 1px solid var(--border-default, #eae7e0);
   color: var(--text-primary, #252525);
   background: transparent;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
+
+.st-row:last-child { border-bottom: 0; }
+button.st-row:active:not(:disabled) { background: var(--green-50, #eef3ea); }
+button.st-row:focus-visible { outline: 3px solid var(--poliland-green, #355a2c); outline-offset: -3px; }
 
 .st-row:disabled {
   opacity: 0.5;

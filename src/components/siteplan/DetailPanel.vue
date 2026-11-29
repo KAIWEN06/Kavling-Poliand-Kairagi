@@ -373,9 +373,6 @@ import {
 
 import { chevronBackOutline, compassOutline, mapOutline } from 'ionicons/icons'
 
-import missingPanoramaMascot from '@/assets/mascot/Confused_Mascot_and_Missing Panorama.webp'
-import verifiedMascot from '@/assets/mascot/Verified_Mascot.webp'
-import soldMascot from '@/assets/mascot/Sold_Lot_Mascot.webp'
 import FavoriteButton from '@/components/client/FavoriteButton.vue'
 import LotShareActions from '@/components/siteplan/LotShareActions.vue'
 import { lotShareContent } from '@/utils/shareLot'
@@ -394,6 +391,11 @@ import {
   getStatusLabel,
   normalizeLotStatus,
 } from '../../utils/siteplan'
+import { MASCOT_ART } from '@/components/ui/state/stateRegistry'
+
+const missingPanoramaMascot = MASCOT_ART.mediaUnavailable
+const verifiedMascot = MASCOT_ART.success
+const soldMascot = MASCOT_ART.lotSold
 
 /* ===================================================== */
 /* DEFAULT THUMBNAIL */

@@ -24,7 +24,7 @@
 
         <StatusIllustration
           v-else-if="!item"
-          variant="not-found-404"
+          variant="no-result"
           title="Kabar tidak ditemukan"
           description="Kabar ini mungkin sudah dihapus atau tidak lagi ditampilkan."
           fill

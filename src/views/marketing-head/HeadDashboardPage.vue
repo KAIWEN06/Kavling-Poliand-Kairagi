@@ -1,6 +1,14 @@
 <template>
   <!-- Nama pengguna sudah ada di header aplikasi, jadi tidak diulang di judul. -->
-  <MarketingPageLayout title="Ringkasan tim" tab-variant="head" @refresh="refresh">
+  <MarketingPageLayout title="Ringkasan tim" tab-variant="head" bare @refresh="refresh">
+    <section class="hd-banner" aria-labelledby="hd-title">
+      <p class="hd-banner__date">{{ today }}</p>
+      <h1 id="hd-title">Ringkasan tim</h1>
+      <button type="button" class="hd-banner__cta" @click="go('/kepala-marketing/siteplan')">Lihat denah</button>
+    </section>
+
+    <HomeMenu class="hd-menu" :play="menuPlay" :items="MENU" label="Menu Kepala Marketing" @select="openMenu" />
+
     <Reveal :order="1">
       <PeriodFilter :members="members" @change="onRange" />
     </Reveal>
@@ -13,25 +21,22 @@
 
     <template v-else-if="report">
       <Reveal :order="2">
-        <section class="hd-hero" aria-label="Penjualan pada periode">
-          <SceneBackdrop :sun="false" :lines="false" height="34%" />
-          <div class="hd-hero__body">
-            <button type="button" class="hd-hero__cash" @click="go('/kepala-marketing/pembayaran')">
-              <span>Kas masuk</span>
-              <strong><CountUp :value="formatRupiahShort(s.cash_in)" :duration="900" /></strong>
-              <small>Dikonfirmasi Admin, {{ formatDate(report.period.from) }} sampai {{ formatDate(report.period.to) }}</small>
+        <section class="hd-bar" aria-label="Penjualan pada periode">
+          <button type="button" class="hd-bar__cash" @click="go('/kepala-marketing/pembayaran')">
+            <strong><CountUp :value="formatRupiahShort(s.cash_in)" :duration="900" /></strong>
+            <span>Kas masuk</span>
+            <small>Dikonfirmasi Admin, {{ formatDate(report.period.from) }} sampai {{ formatDate(report.period.to) }}</small>
+          </button>
+          <div class="hd-bar__split">
+            <button type="button" @click="go('/kepala-marketing/spk')">
+              <strong>{{ s.spk_approved }}</strong><span>SPK terkonfirmasi</span>
             </button>
-            <div class="hd-hero__stats">
-              <button type="button" @click="go('/kepala-marketing/spk')">
-                <strong>{{ s.spk_approved }}</strong><span>SPK terkonfirmasi</span>
-              </button>
-              <button type="button" @click="go('/kepala-marketing/laporan')">
-                <strong>{{ s.units_sold }}</strong><span>Kaveling terjual</span>
-              </button>
-              <button type="button" @click="go('/kepala-marketing/komisi')">
-                <strong>{{ formatRupiahShort(s.commission_total) }}</strong><span>Komisi tim</span>
-              </button>
-            </div>
+            <button type="button" @click="go('/kepala-marketing/laporan')">
+              <strong>{{ s.units_sold }}</strong><span>Kaveling terjual</span>
+            </button>
+            <button type="button" @click="go('/kepala-marketing/komisi')">
+              <strong>{{ formatRupiahShort(s.commission_total) }}</strong><span>Komisi tim</span>
+            </button>
           </div>
         </section>
       </Reveal>
@@ -106,7 +111,8 @@ import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayo
 import PeriodFilter from '@/components/marketing/shared/PeriodFilter.vue'
 import Reveal from '@/components/ui/Reveal.vue'
 import ScrollReveal from '@/components/ui/ScrollReveal.vue'
-import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
+import HomeMenu from '@/components/home/HomeMenu.vue'
+import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 import CountUp from '@/components/ui/CountUp.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
@@ -150,6 +156,34 @@ const stages = computed(() => [
 ])
 const largestStage = computed(() => Math.max(1, ...stages.value.map((stage) => stage.count)))
 
+const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+
+const MENU: Array<{ id: MenuIllustrationName; label: string; gold?: boolean }> = [
+  { id: 'denah', label: 'Denah' },
+  { id: 'tim', label: 'Klien', gold: true },
+  { id: 'ulasan', label: 'Progres' },
+  { id: 'spk', label: 'SPK', gold: true },
+  { id: 'pembayaran', label: 'Pembayaran', gold: true },
+  { id: 'komisi', label: 'Komisi' },
+  { id: 'minat', label: 'Laporan', gold: true },
+  { id: 'lokasi', label: 'Wilayah' },
+]
+const MENU_ROUTES: Partial<Record<MenuIllustrationName, string>> = {
+  denah: '/kepala-marketing/siteplan',
+  tim: '/kepala-marketing/clients',
+  ulasan: '/kepala-marketing/perkembangan',
+  spk: '/kepala-marketing/spk',
+  pembayaran: '/kepala-marketing/pembayaran',
+  komisi: '/kepala-marketing/komisi',
+  minat: '/kepala-marketing/laporan',
+  lokasi: '/kepala-marketing/laporan?tab=regions',
+}
+const menuPlay = ref(false)
+function openMenu(id: MenuIllustrationName) {
+  const path = MENU_ROUTES[id]
+  if (path) go(path)
+}
+
 function go(path: string, query?: Record<string, string>) {
   const qs = query ? `?${new URLSearchParams(query).toString()}` : ''
   router.push(`${path}${qs}`)
@@ -180,6 +214,8 @@ function refresh() {
 }
 
 onMounted(async () => {
+  // Dua frame agar menu punya keadaan awal untuk dianimasikan.
+  requestAnimationFrame(() => requestAnimationFrame(() => { menuPlay.value = true }))
   try {
     members.value = (await getTeamMembers()).filter((m) => m.role === 'marketing')
   } catch { /* filter pemasar opsional */ }
@@ -197,28 +233,28 @@ button:active { transform: scale(0.97); }
 button:focus-visible { outline: 3px solid var(--poliland-gold); outline-offset: 2px; }
 .mk-link { flex: none; min-height: 44px; white-space: nowrap; }
 
-/* Panel hijau: teks hanya putih, --on-forest, atau emas lembut. */
-.hd-hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(203, 160, 68, 0.28) 0%, rgba(203, 160, 68, 0) 62%),
-    var(--surface-forest);
-  color: var(--on-forest);
-  box-shadow: var(--shadow-md);
-}
-.hd-hero__body { position: relative; z-index: 1; display: grid; gap: var(--space-4); padding: var(--space-6) var(--space-4) var(--space-4); }
-.hd-hero button { border: 0; background: none; color: inherit; text-align: left; }
-.hd-hero__cash { display: grid; gap: 4px; min-width: 0; padding: 0; }
-.hd-hero__cash > span { font-size: var(--text-sm); font-weight: 700; }
-.hd-hero__cash strong { color: var(--gold-100); font-family: var(--font-display); font-size: clamp(2.25rem, 11vw, 3.25rem); font-weight: 650; line-height: 1.05; overflow-wrap: anywhere; }
-.hd-hero__cash small { font-size: var(--text-xs); line-height: 1.4; }
-.hd-hero__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid rgba(244, 241, 232, 0.2); }
-.hd-hero__stats button { display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 64px; padding: var(--space-3) var(--space-2) 0 0; }
-.hd-hero__stats strong { color: #fff; font-size: 1.25rem; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
-.hd-hero__stats span { font-size: var(--text-xs); line-height: 1.3; }
+/* ---------- banner (sama dengan Beranda Admin) ---------- */
+.hd-banner { display: flex; flex-direction: column; align-items: flex-start; margin: -4px -4px 0; padding: 16px 20px 20px; border-radius: var(--radius-card); background: radial-gradient(120% 90% at 100% 0%, rgba(203, 160, 68, 0.3), rgba(203, 160, 68, 0) 62%), var(--surface-forest); color: var(--on-forest); }
+.hd-banner p { margin: 0; color: var(--poliland-gold-soft); font-size: var(--text-sm); }
+.hd-banner h1 { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(27px, 7.6vw, 38px); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; }
+.hd-banner__cta { min-height: 44px; margin-top: 16px; padding: 0 20px; border: 0; border-radius: var(--radius-control); background: var(--poliland-gold); color: var(--ink); font-weight: 700; font-size: 14px; }
+.hd-banner .hd-banner__cta:focus-visible { outline-color: var(--poliland-gold-soft); }
+.hd-menu { margin: -12px -12px -8px; }
+
+/* ---------- bar angka: nilai di atas label ---------- */
+.hd-bar { overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-primary); box-shadow: var(--shadow-sm); }
+.hd-bar button { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--text-secondary); text-align: center; }
+.hd-bar button:active { background: var(--green-50); }
+.hd-bar button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
+.hd-bar strong { color: var(--poliland-green); font-family: var(--font-display); font-weight: 650; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+.hd-bar span { font-size: var(--text-xs); line-height: 1.3; }
+.hd-bar small { font-size: var(--text-2xs); line-height: 1.4; }
+.hd-bar__cash { width: 100%; padding: 12px 8px; }
+.hd-bar__cash strong { font-size: 28px; line-height: 1.15; }
+.hd-bar__split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border-default); }
+.hd-bar__split button { min-height: 64px; padding: 10px 4px; }
+.hd-bar__split button + button { border-left: 1px solid var(--border-default); }
+.hd-bar__split strong { font-size: 18px; }
 
 .hd-calm { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--text-sm); }
 .hd-calm ion-icon { flex: none; color: var(--poliland-green); font-size: 24px; }

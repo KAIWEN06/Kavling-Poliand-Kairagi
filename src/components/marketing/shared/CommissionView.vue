@@ -33,7 +33,7 @@
 
       <h2 v-if="isHead" class="mk-subhead">Riwayat</h2>
       <SectionHeader v-else title="Riwayat" />
-      <StatusIllustration v-if="!rows.length" variant="empty-data" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui: Rp500.000, separuh tanda jadi." />
+      <StatusIllustration v-if="!rows.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui: Rp500.000, separuh tanda jadi." />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack">
           <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th class="num">Dasar hitung</th><th class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Tanggal cair</th></tr></thead>

@@ -71,13 +71,14 @@
     </Transition>
 
     <div v-if="hasError" class="viewer-error" role="alert">
-      <span class="viewer-error-icon" aria-hidden="true">!</span>
+      <img class="viewer-error-art" :src="MASCOT_ART.mediaUnavailable" alt="" width="150" height="100" />
       <span>Gagal memuat panorama</span>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { MASCOT_ART } from '@/components/ui/state/stateRegistry'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { Viewer } from '@photo-sphere-viewer/core'
 import { GyroscopePlugin } from '@photo-sphere-viewer/gyroscope-plugin'
@@ -454,15 +455,9 @@ onBeforeUnmount(() => {
   color: var(--on-forest, #F4F1E8);
   font-size: 15px;
 }
-.viewer-error-icon {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(244, 241, 232, 0.12);
-  font-weight: 800;
-  font-size: 20px;
+.viewer-error-art {
+  width: 150px;
+  height: auto;
 }
 
 /* Layar sempit: dua tombol berbagi lebar. */

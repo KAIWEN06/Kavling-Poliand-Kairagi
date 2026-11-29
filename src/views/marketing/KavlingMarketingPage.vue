@@ -271,7 +271,7 @@
 
           <StatusIllustration
             v-if="filtered.length === 0"
-            :variant="lots.length ? 'no-result' : 'empty-data'"
+            :variant="lots.length ? 'no-result' : 'empty-lot'"
             :title="lots.length ? 'Kaveling tidak ditemukan' : 'Belum ada data kaveling'"
             :description="lots.length ? 'Ubah pencarian atau filter status.' : 'Data kaveling akan muncul di sini.'"
             :on-action="lots.length ? resetFilters : undefined"

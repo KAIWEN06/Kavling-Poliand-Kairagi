@@ -531,7 +531,7 @@ useRealtimeRefresh(
 
                 <EmptyState
                   v-else-if="!buyerDataError && !spkError"
-                  kind="transactions"
+                  kind="generic"
                   compact
                   title="Tidak ada tugas saat ini"
                   description="Tugas baru muncul ketika ada pembayaran atau pengajuan SPK yang menunggu."

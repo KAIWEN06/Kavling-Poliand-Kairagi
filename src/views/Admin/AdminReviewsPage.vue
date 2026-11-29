@@ -29,7 +29,13 @@
           {{ loadError }} <button type="button" class="link" @click="load()">Coba lagi</button>
         </AppNotice>
         <SkeletonCardList v-else-if="loading && !items.length" :count="4" :lines="3" label="Memuat ulasan" />
-        <p v-else-if="!items.length" class="state">Tidak ada ulasan pada tab ini.</p>
+        <StatusIllustration
+          v-else-if="!items.length"
+          variant="empty-review"
+          size="md"
+          title="Tidak ada ulasan pada tab ini"
+          description="Ulasan akan tampil di sini sesuai statusnya."
+        />
 
         <ul v-else class="list">
           <li v-for="r in items" :key="r.id" class="card" :class="{ 'card--flag': r.needs_attention }">
@@ -193,6 +199,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'

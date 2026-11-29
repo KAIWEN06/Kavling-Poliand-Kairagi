@@ -30,6 +30,8 @@
 
     <CmsPanelModal v-model="editOpen" title="Ubah lokasi" panel="location" @saved="load" />
   </div>
+  <!-- Dipakai bila titik peta belum diatur dan pengunjung bukan Admin. -->
+  <slot v-else name="empty" />
 </template>
 
 <script setup lang="ts">
@@ -46,6 +48,8 @@ import AdminEditButton from '@/components/Admin/AdminEditButton.vue'
 import CmsPanelModal from '@/components/Admin/CmsPanelModal.vue'
 
 /** Koordinat peta dan daftar tempat terdekat dikelola Admin (tab Lokasi). Kosong sampai Admin mengisinya. */
+/** `mapsHref`: tautan Maps yang diisi Admin di halaman Kontak; bila kosong, dibuat dari koordinat. */
+const props = defineProps<{ mapsHref?: string }>()
 const settings = ref<LocationSettings | null>(null)
 const editOpen = ref(false)
 const { isAdmin } = useCmsAdmin()
@@ -54,7 +58,7 @@ const satellite = ref(true)
 let map: L.Map | null = null
 let marker: L.Marker | null = null
 let layers: L.TileLayer[] = []
-const openUrl = computed(() => (settings.value ? mapOpenUrl(settings.value) : '#'))
+const openUrl = computed(() => props.mapsHref || (settings.value ? mapOpenUrl(settings.value) : '#'))
 const nearbyPlaces = computed(() => (settings.value?.places ?? []).map((place) => ({ ...place, icon: resolvePlaceIcon(place.icon) })))
 
 async function load() {

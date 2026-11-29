@@ -37,10 +37,15 @@
         </Reveal>
 
         <SkeletonCardList v-if="loading" :count="3" :lines="3" label="Memuat pengajuan SPK" />
-        <div v-else-if="errorMessage" class="spk-state spk-error" role="alert">
-          <ion-icon :icon="alertCircleOutline" /><strong>Data SPK gagal dimuat</strong><p>{{ errorMessage }}</p>
-          <AppButton size="small" @click="loadRequests()">Coba lagi</AppButton>
-        </div>
+        <StatusIllustration
+          v-else-if="errorMessage"
+          :variant="resolveErrorVariant(errorMessage)"
+          size="md"
+          title="Data SPK gagal dimuat"
+          :description="errorMessage"
+          action-label="Coba lagi"
+          :on-action="() => loadRequests()"
+        />
 
         <template v-else>
           <div id="spk-list-top" class="spk-list-head"><h2>Daftar Pengajuan</h2><span>{{ filteredRequests.length }} pengajuan</span></div>
@@ -458,6 +463,7 @@
 </template>
 
 <script setup lang="ts">
+import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'

@@ -6,7 +6,7 @@
   -->
   <MarketingPageLayout class="mk-client-detail" title="Detail klien" footer show-back :refreshable="false" :back-route="backRoute" @refresh="detail?.reload()">
     <ClientDetailView v-if="customerId" ref="detail" :customer-id="customerId" role="marketing" :viewer-name="profileName" />
-    <StatusIllustration v-else variant="not-found-404" size="sm" title="Klien tidak ditemukan" description="Pilih ulang klien dari daftar." />
+    <StatusIllustration v-else variant="no-result" size="sm" title="Klien tidak ditemukan" description="Pilih ulang klien dari daftar." />
   </MarketingPageLayout>
 </template>
 

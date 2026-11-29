@@ -451,7 +451,7 @@ import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { useToast } from '@/composables/useToast'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
-import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import SkeletonDetailHeader from '@/components/ui/skeletons/SkeletonDetailHeader.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useBackToClose } from '@/composables/useBackStack'
@@ -478,13 +478,14 @@ import RecommendedLots from '@/components/client/RecommendedLots.vue'
 import { recordLotView } from '@/services/recommendationService'
 import { askNotificationPermission } from '@/composables/useNotificationPrompt'
 import PaymentSimulation from '@/components/payment/PaymentSimulation.vue'
-import missingPanoramaMascot from '@/assets/mascot/Confused_Mascot_and_Missing Panorama.webp'
-import soldMascot from '@/assets/mascot/Sold_Lot_Mascot.webp'
-import worriedChoosingDayMascot from '@/assets/mascot/Worried Mascot Choosing a Day.webp'
 import { lotService, type LotRecord } from '@/services/lotService'
 import { getLotsHeldBySpkSafe, lotHoldNote, type HeldLots } from '@/services/lotHoldService'
 import { contactsService, type OperatingHoursConfig, type DayKey } from '@/services/contactService'
 import { surveyService, isSurveySlotConflict, type ClientSurveyRequest } from '@/services/surveyService'
+
+const missingPanoramaMascot = MASCOT_ART.mediaUnavailable
+const soldMascot = MASCOT_ART.lotSold
+const worriedChoosingDayMascot = MASCOT_ART.scheduleUnavailable
 
 type TabKey = 'info' | 'panorama'
 const route = useRoute()

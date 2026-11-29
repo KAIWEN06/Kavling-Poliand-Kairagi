@@ -37,11 +37,14 @@
         </button>
       </div>
 
-      <div v-else-if="!url" class="doc-viewer__state">
-        <ion-icon :icon="documentOutline" aria-hidden="true" />
-        <strong>Belum ada berkas</strong>
-        <span>Dokumen ini belum diunggah.</span>
-      </div>
+      <StatusIllustration
+        v-else-if="!url"
+        variant="empty-document"
+        size="sm"
+        title="Belum ada berkas"
+        description="Dokumen ini belum diunggah."
+        framed
+      />
 
       <div v-else-if="mode === 'pdf'" class="doc-viewer__state">
         <ion-icon :icon="documentTextOutline" aria-hidden="true" />
@@ -99,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { IonIcon, IonSpinner } from '@ionic/vue'
 import {

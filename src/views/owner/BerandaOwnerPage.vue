@@ -1,77 +1,91 @@
 <template>
-  <MarketingPageLayout :title="`Halo, ${ownerName}`" tab-variant="owner" @refresh="refresh">
-    <div v-if="loading && !loaded" class="mk-section" role="status" aria-label="Memuat ringkasan">
-      <Skeleton height="240px" border-radius="24px" />
-      <div class="mk-grid">
-        <Skeleton v-for="n in 2" :key="n" height="104px" border-radius="14px" />
-      </div>
-    </div>
-    <StatusIllustration v-else-if="error && !loaded" :variant="resolveErrorVariant(error)" title="Ringkasan belum dapat dimuat" :on-action="() => load()" />
+  <ion-page class="pl-marketing">
+    <AppHeader variant="marketing" title="PoliLand Kairagi" :show-back="false" />
+    <AppPullRefresh scoped :refresh-handler="refresh" />
 
-    <template v-else>
-      <Reveal :order="1">
-        <section class="ow-hero" aria-labelledby="ow-hero-title">
-          <SceneBackdrop :sun="false" :sway="false" height="42%" />
-          <div class="ow-hero__body">
-            <h2 id="ow-hero-title">Kaveling terjual</h2>
-            <p v-if="!inventory.total" class="ow-hero__share">Belum ada data kaveling.</p>
-            <template v-else>
-              <p class="ow-hero__figure">
-                <strong><CountUp :value="String(inventory.sold)" :duration="900" /></strong>
-                <span>dari {{ inventory.total }} unit</span>
-              </p>
-              <p class="ow-hero__share">{{ share(inventory.sold) }} dari seluruh kaveling</p>
+    <ion-content :fullscreen="false" class="ow-content">
+      <main class="ow-dash">
+        <!-- 1. Banner -->
+        <section class="banner" aria-labelledby="banner-title">
+          <p class="banner__date">{{ today }}</p>
+          <h1 id="banner-title" class="banner__title">Halo, {{ ownerName }}</h1>
+          <button type="button" class="banner__cta" @click="go('/owner/siteplan')">Lihat denah</button>
+        </section>
 
-              <div class="ow-hero__bar" aria-hidden="true">
-                <span v-for="part in parts" v-show="part.count" :key="part.status" :class="`is-${part.status}`" :style="{ flexGrow: part.count }" />
+        <!-- 2. Bar status kaveling -->
+        <div v-if="loading && !loaded" class="ow-pad" role="status" aria-label="Memuat ringkasan">
+          <Skeleton height="98px" border-radius="12px" />
+        </div>
+        <div v-else-if="error && !loaded" class="ow-pad">
+          <StatusIllustration :variant="resolveErrorVariant(error)" title="Ringkasan belum dapat dimuat" :on-action="() => load()" />
+        </div>
+        <p v-else-if="!inventory.total" class="ow-pad mk-muted">Belum ada data kaveling.</p>
+        <section v-else class="bar" aria-label="Status kaveling">
+          <ul class="bar__cols">
+            <li v-for="part in parts" :key="part.status">
+              <button type="button" :aria-label="`${part.label}: ${part.count} unit, ${share(part.count)}. Lihat daftarnya`" @click="go('/owner/kavling', { status: part.status })">
+                <strong><CountUp :value="String(part.count)" :duration="900" /></strong>
+                <span><i :style="{ background: part.color }" aria-hidden="true" />{{ part.label }}</span>
+                <small>{{ share(part.count) }}</small>
+              </button>
+            </li>
+          </ul>
+          <div class="bar__meter" aria-hidden="true">
+            <span v-for="part in parts" v-show="part.count" :key="part.status" :style="{ flexGrow: part.count, background: part.color }" />
+          </div>
+        </section>
+
+        <!-- 3. Menu -->
+        <HomeMenu :play="menuPlay" :items="MENU" label="Menu Pemilik" @select="openMenu" />
+
+        <template v-if="loaded">
+          <Reveal :order="1">
+            <section class="ow-block" aria-label="Keuangan">
+              <SectionHeader :title="`Keuangan ${year}`" />
+              <div class="mk-grid">
+                <StatCard label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'di buku kas'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
+                <StatCard label="Nilai kontrak" :value="formatRupiahShort(yearSummary.contractValue)" hint="belum tentu dibayar" clickable @open="go('/owner/penjualan')" />
+                <StatCard label="Sisa tagihan" :value="formatRupiahShort(outstanding)" hint="semua tahun" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
               </div>
+            </section>
+          </Reveal>
 
-              <ul class="ow-hero__legend">
-                <li v-for="part in parts" :key="part.status">
-                  <button type="button" :aria-label="`${part.label}: ${part.count} unit. Lihat daftarnya`" @click="go('/owner/kavling', { status: part.status })">
-                    <span class="ow-hero__dot" :class="`is-${part.status}`" aria-hidden="true" />
-                    <span>{{ part.label }}</span>
-                    <strong>{{ part.count }}</strong>
-                  </button>
-                </li>
-              </ul>
-            </template>
-          </div>
-        </section>
-      </Reveal>
+          <Reveal :order="2">
+            <div class="ow-block">
+              <BarChart title="Penjualan per bulan" :subtitle="`${yearSummary.units} transaksi di ${year}`" orientation="vertical" :items="monthlySales" label-header="Bulan" value-header="Transaksi" show-values />
+            </div>
+          </Reveal>
 
-      <Reveal :order="2">
-        <section class="mk-section" aria-label="Keuangan">
-          <div class="mk-section-head"><div><h2>Keuangan {{ year }}</h2></div></div>
-          <div class="mk-grid">
-            <StatCard class="mk-wide" label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'tercatat di buku kas'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
-            <StatCard label="Nilai kontrak" :value="formatRupiahShort(yearSummary.contractValue)" hint="belum tentu sudah dibayar" clickable @open="go('/owner/penjualan')" />
-            <StatCard label="Sisa tagihan" :value="formatRupiahShort(outstanding)" hint="dari semua tahun" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
-          </div>
-        </section>
-      </Reveal>
+          <Reveal :order="3">
+            <section class="ow-block" aria-label="Penjualan terbaru">
+              <SectionHeader title="Penjualan terbaru">
+                <button type="button" class="mk-link" @click="go('/owner/penjualan')">Lihat semua</button>
+              </SectionHeader>
+              <OwnerSalesTable :rows="latestSales" empty-text="Belum ada penjualan. Transaksi baru akan muncul di sini." />
+            </section>
+          </Reveal>
+        </template>
+      </main>
 
-      <Reveal :order="3">
-        <BarChart title="Penjualan per bulan" :subtitle="`${yearSummary.units} transaksi di ${year}`" orientation="vertical" :items="monthlySales" label-header="Bulan" value-header="Transaksi" show-values />
-      </Reveal>
+      <!-- Penutup: bukit dan matahari seperti beranda -->
+      <div class="ow-footer" aria-hidden="true">
+        <SceneBackdrop class="ow-footer__scene" height="100%" :sway="false" />
+      </div>
+    </ion-content>
 
-      <Reveal :order="4">
-        <section class="mk-section" aria-label="Penjualan terbaru">
-          <div class="mk-section-head">
-            <div><h2>Penjualan terbaru</h2></div>
-            <button type="button" class="mk-link" @click="go('/owner/penjualan')">Lihat semua</button>
-          </div>
-          <OwnerSalesTable :rows="latestSales" empty-text="Belum ada penjualan. Transaksi baru akan muncul di sini." />
-        </section>
-      </Reveal>
-    </template>
-  </MarketingPageLayout>
+    <MobileTabBar variant="owner" />
+  </ion-page>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useIonRouter } from '@ionic/vue'
-import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
+import { IonContent, IonPage, useIonRouter } from '@ionic/vue'
+import AppHeader from '@/components/common/AppHeader.vue'
+import AppPullRefresh from '@/components/common/AppPullRefresh.vue'
+import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import HomeMenu from '@/components/home/HomeMenu.vue'
+import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
+import SectionHeader from '@/components/ui/SectionHeader.vue'
 import BarChart from '@/components/marketing/shared/BarChart.vue'
 import OwnerSalesTable from '@/components/owner/OwnerSalesTable.vue'
 import CountUp from '@/components/ui/CountUp.vue'
@@ -85,6 +99,7 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 import { useOwnerData } from '@/composables/useOwnerData'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import { financialLedgerService } from '@/services/Finance/financialLedgerService'
+import { getLotStatusColor } from '@/utils/siteplan'
 import { currentMakassarDay, summarizeCashflow } from '@/utils/financialCashflow'
 import { formatRupiahShort } from '@/utils/marketingStatus'
 import { inRange, monthlySeries, periodOfYear, summarizeSales } from '@/utils/ownerReport'
@@ -102,10 +117,38 @@ const outstanding = computed(() => summarizeSales(sales.value).remaining)
 const latestSales = computed(() => sales.value.slice(0, 5))
 
 const parts = computed(() => [
-  { status: 'sold', label: 'Terjual', count: inventory.value.sold },
-  { status: 'booking', label: 'Dipesan', count: inventory.value.booking },
-  { status: 'available', label: 'Tersedia', count: inventory.value.available },
+  { status: 'available', label: 'Tersedia', count: inventory.value.available, color: getLotStatusColor({ status: 'available' }) },
+  { status: 'booking', label: 'Dipesan', count: inventory.value.booking, color: getLotStatusColor({ status: 'booking' }) },
+  { status: 'sold', label: 'Terjual', count: inventory.value.sold, color: getLotStatusColor({ status: 'sold' }) },
 ])
+
+const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+
+const MENU: Array<{ id: MenuIllustrationName; label: string; gold?: boolean }> = [
+  { id: 'denah', label: 'Denah' },
+  { id: 'lokasi', label: 'Kaveling', gold: true },
+  { id: 'minat', label: 'Penjualan' },
+  { id: 'pembayaran', label: 'Pembayaran', gold: true },
+  { id: 'pembeli', label: 'Pembeli', gold: true },
+  { id: 'tim', label: 'Tim' },
+  { id: 'akun', label: 'Profil', gold: true },
+  { id: 'pengaturan', label: 'Pengaturan' },
+]
+const MENU_ROUTES: Partial<Record<MenuIllustrationName, string>> = {
+  denah: '/owner/siteplan',
+  lokasi: '/owner/kavling',
+  minat: '/owner/penjualan',
+  pembayaran: '/owner/penjualan?tab=payments',
+  pembeli: '/owner/data/pembeli',
+  tim: '/admin/akses-tim',
+  akun: '/akun',
+  pengaturan: '/pengaturan',
+}
+const menuPlay = ref(false)
+function openMenu(id: MenuIllustrationName) {
+  const path = MENU_ROUTES[id]
+  if (path) go(path)
+}
 
 function share(count: number) {
   const percent = (count / inventory.value.total) * 100
@@ -134,85 +177,55 @@ function refresh() {
   void loadCash()
 }
 
-onMounted(loadCash)
+onMounted(() => {
+  // Dua frame agar menu punya keadaan awal untuk dianimasikan.
+  requestAnimationFrame(() => requestAnimationFrame(() => { menuPlay.value = true }))
+  void loadCash()
+})
 useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 </script>
 
 <style scoped>
-.ow-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 24px;
-  padding: var(--space-5);
-  background:
-    radial-gradient(circle at 100% 0%, rgba(244, 214, 154, 0.22), transparent 55%),
-    linear-gradient(160deg, var(--green-800), var(--green-900));
-  color: var(--on-forest);
-  box-shadow: var(--shadow-md);
-}
-.ow-hero__body { position: relative; }
-.ow-hero h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600; }
-.ow-hero__figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); margin: var(--space-2) 0 0; }
-.ow-hero__figure strong {
-  font-family: var(--font-display);
-  font-size: clamp(3.25rem, 2rem + 7vw, 5rem);
-  font-weight: 600;
-  line-height: 1;
-  color: var(--poliland-gold-soft);
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.ow-hero__figure > span { font-size: var(--text-lg); font-weight: 600; }
-.ow-hero__share { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
+.ow-content { --background: var(--surface-primary); --padding-bottom: 0px; }
+.ow-dash { width: min(100%, 720px); margin-inline: auto; color: var(--text-primary); font-family: var(--font-ui); }
+.ow-pad { margin: 0; padding: 10px 12px 0; }
+.ow-block { padding: 24px 20px 0; }
 
-.ow-hero__bar {
+/* ---------- banner (sama dengan Beranda Admin) ---------- */
+.banner {
   display: flex;
-  gap: 2px;
-  height: 16px;
-  margin-top: var(--space-5);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  transform-origin: left;
-  animation: ow-bar-in 900ms var(--ease-out) 200ms both;
-}
-.ow-hero__bar span { flex-basis: 0; min-width: 4px; }
-.ow-hero .is-sold { background: #E8837C; }
-.ow-hero .is-booking { background: var(--poliland-gold-soft); }
-.ow-hero .is-available { background: #8FAF82; }
-
-.ow-hero__legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-.ow-hero__legend button {
-  width: 100%;
-  min-height: 64px;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: 2px 6px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(244, 241, 232, 0.28);
-  border-radius: var(--radius-control);
-  background: rgba(31, 53, 25, 0.78);
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 12px 12px 0;
+  padding: 16px 20px 20px;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(203, 160, 68, 0.3), rgba(203, 160, 68, 0) 62%),
+    var(--surface-forest);
   color: var(--on-forest);
-  font: inherit;
-  font-size: var(--text-xs);
-  text-align: left;
-  cursor: pointer;
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-base) var(--ease-spring), border-color var(--dur-fast) var(--ease-out);
 }
-.ow-hero__legend button strong { grid-column: 1 / -1; font-size: var(--text-xl); line-height: 1.2; font-variant-numeric: lining-nums tabular-nums; }
-.ow-hero__legend button:active { transform: scale(0.97); transition-duration: var(--dur-fast); transition-timing-function: var(--ease-out); }
-.ow-hero__legend button:focus-visible { outline: 3px solid var(--poliland-gold-soft); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .ow-hero__legend button:hover { border-color: var(--poliland-gold-soft); }
-}
-.ow-hero__dot { width: 10px; height: 10px; border-radius: 50%; }
+.banner__date { margin: 0; color: var(--poliland-gold-soft); font-size: var(--text-sm); }
+.banner__title { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(27px, 7.6vw, 38px); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.banner__cta { min-height: 44px; margin-top: 16px; padding: 0 20px; border: 0; border-radius: var(--radius-control); background: var(--poliland-gold); color: var(--ink); font: 700 14px/1 var(--font-ui); cursor: pointer; }
 
-@keyframes ow-bar-in { from { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) {
-  .ow-hero__bar { animation: none; }
-}
+/* ---------- bar status: nilai di atas label ---------- */
+.bar { margin: 10px 12px 0; padding-bottom: 12px; border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-sm); }
+.bar__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.bar__cols li + li { border-left: 1px solid var(--border-default); }
+.bar__cols button { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 3px; padding: 12px 4px 10px; border: 0; border-radius: 11px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.bar__cols button:active { background: var(--green-50); }
+.bar__cols strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 22px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bar__cols span { font-size: var(--text-xs); }
+.bar__cols i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 3px; }
+.bar__cols small { font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+.bar__meter { display: flex; gap: 2px; height: 6px; margin: 0 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
+.bar__meter span { flex-basis: 0; min-width: 4px; }
+
+.ow-dash button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.ow-dash button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
+.ow-dash .banner__cta:focus-visible { outline: 3px solid var(--poliland-gold-soft); outline-offset: 2px; }
+
+/* ---------- footer ---------- */
+.ow-footer { position: relative; height: calc(200px + var(--safe-bottom)); margin-top: 24px; overflow: hidden; background: linear-gradient(180deg, var(--surface-primary) 0%, var(--pl-paper) 55%); }
+.ow-footer__scene :deep(.sun) { top: 0; right: -90px; width: 260px; height: 200px; background: radial-gradient(closest-side, rgba(244, 214, 154, 0.7), rgba(244, 214, 154, 0)); }
 </style>

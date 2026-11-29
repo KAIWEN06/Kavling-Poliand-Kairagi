@@ -1,0 +1,8 @@
+Saya punya aset maskot/gambar terlampir dan ingin mengubahnya menjadi karakter maskot bergaya **Corporate Memphis** (seperti gaya ilustrasi di Storyset: proporsi tubuh sedikit dilebih-lebihkan, anggota gerak luwes dan memanjang, wajah minimalis bersih, flat vector dengan shading minimal), **tetapi dengan ciri khas yang kuat** agar tidak terlihat seperti aset generik.
+
+Tolong bantu saya dengan langkah berikut:
+1. **Analisis & Identitas Ciri Khas (Hook):** Identifikasi elemen unik dari aset saya yang harus dipertahankan dan diperkuat (misalnya siluet, rambut, aksesori, pakaian, atau atribut khas) agar maskot ini langsung dikenali sebagai milik saya.
+2. **Aturan Gaya Visual (Style Guide Mini):** Definisikan proporsi tubuh, gaya wajah, jenis outline/shading (misalnya flat tanpa outline atau outline tipis/minimal shadow), serta palet warna utama (maksimal 3–4 warna terkunci) yang cocok dengan aset saya.
+3. **Rencana Pose & Struktur Layer:** Berikan daftar pose dasar/ekspresi yang paling berguna (misalnya menyapa, berpikir, sukses, atau empty state) serta struktur layer/bagian tubuh yang rapi jika ingin dikembangkan atau dianimasikan.
+4. **Eksekusi Aset:** [Pilih salah satu sesuai kebutuhan Anda:
+   - *Opsi A (Jika ingin SVG/Kode):* Buatlah versi ilustrasi SVG vektor yang bersih, terstruktur rapi per layer/group (`<g>`), dan mudah diedit/dianimasikan.

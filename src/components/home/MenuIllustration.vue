@@ -147,6 +147,34 @@
       <path d="M10 36 H18 M15 33 L18 36 L15 39" fill="none" stroke="#FFF7E4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
     </template>
 
+    <!-- Pembeli: orang di depan rumah -->
+    <template v-else-if="name === 'pembeli'">
+      <path d="M18 21 L31 9 L44 21 V42 H18 Z" fill="#E3EEDB" />
+      <path d="M15 22 L31 7.5 L46 22" fill="none" stroke="#CBA044" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M33 30 H39 V42 H33 Z" fill="#F4D69A" />
+      <circle cx="15" cy="23" r="7.5" fill="#7FA06C" />
+      <path d="M3 43 C3 35.5 8 31.5 15 31.5 C22 31.5 27 35.5 27 43 Z" fill="#355A2C" />
+    </template>
+
+    <!-- Pengaturan: tiga penggeser -->
+    <template v-else-if="name === 'pengaturan'">
+      <rect x="5" y="6" width="38" height="36" rx="7" fill="#E3EEDB" />
+      <path d="M12 15 H36 M12 24 H36 M12 33 H36" stroke="#5C8D4E" stroke-width="3" stroke-linecap="round" />
+      <circle cx="30" cy="15" r="4.5" fill="#355A2C" />
+      <circle cx="18" cy="24" r="4.5" fill="#CBA044" />
+      <circle cx="27" cy="33" r="4.5" fill="#355A2C" />
+    </template>
+
+    <!-- Komisi: tumpukan koin -->
+    <template v-else-if="name === 'komisi'">
+      <path d="M5 31 V39 C5 41.8 10.4 44 17 44 C23.6 44 29 41.8 29 39 V31 Z" fill="#355A2C" />
+      <ellipse cx="17" cy="31" rx="12" ry="4.5" fill="#7FA06C" />
+      <path d="M21 14 V29 C21 31.8 26 34 32 34 C38 34 43 31.8 43 29 V14 Z" fill="#B0872F" />
+      <path d="M21 21 C21 23.8 26 26 32 26 C38 26 43 23.8 43 21" fill="none" stroke="#F4D69A" stroke-width="2.4" />
+      <ellipse cx="32" cy="14" rx="11" ry="5" fill="#CBA044" />
+      <ellipse cx="32" cy="14" rx="5" ry="2" fill="#F4D69A" />
+    </template>
+
     <!-- WhatsApp: balon obrolan dengan tiga titik -->
     <template v-else>
       <path d="M24 5 C13 5 4.5 13 4.5 23 C4.5 26.6 5.6 29.9 7.6 32.7 L5 43 L16 40.2 C18.5 41.2 21.2 41.8 24 41.8 C35 41.8 43.5 33.4 43.5 23.4 C43.5 13.4 35 5 24 5 Z" fill="#1F7A46" />
@@ -160,7 +188,7 @@
 <script setup lang="ts">
 export type MenuIllustrationName =
   | 'denah' | 'lokasi' | 'progres' | 'galeri' | 'ulasan' | 'tentang' | 'kontak' | 'whatsapp'
-  | 'klien' | 'pembayaran' | 'spk' | 'survei' | 'konten' | 'tim' | 'minat' | 'gabung' | 'favorit' | 'akun'
+  | 'klien' | 'pembayaran' | 'spk' | 'survei' | 'konten' | 'tim' | 'minat' | 'gabung' | 'favorit' | 'akun' | 'pembeli' | 'pengaturan' | 'komisi'
 
 defineProps<{ name: MenuIllustrationName }>()
 </script>

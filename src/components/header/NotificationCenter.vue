@@ -27,7 +27,7 @@
 
         <StatusIllustration
           v-else-if="!items.length"
-          variant="empty-data"
+          variant="empty-notification"
           size="sm"
           title="Belum ada notifikasi"
           description="Kabar terbaru tentang aktivitas Anda di PoliLand Kairagi akan muncul di sini."

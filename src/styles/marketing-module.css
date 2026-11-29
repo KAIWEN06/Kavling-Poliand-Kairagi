@@ -354,19 +354,22 @@ textarea.mk-input { min-height: 96px; resize: vertical; }
    Peran Marketing saja (perintah.txt). Kepala Marketing tidak terkena.
    ===================================================================== */
 
-/* Ringkasan angka: satu bar berpembatas 1px, bisa digeser. */
+/* Ringkasan angka: satu bar berpembatas 1px. Dua per baris di ponsel agar nilai ratusan juta
+   tetap utuh; angka yang sendirian di barisnya melebar penuh. Celah 1px menjadi garis pembatas. */
 .pl-marketing .mk-grid:has(> .ui-stat) {
   display: flex;
-  gap: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  gap: 1px;
+  overflow: hidden;
+  background: var(--border-default);
   border: 1px solid var(--border-default);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
 }
 .pl-marketing .mk-grid > .ui-stat.ui-stat {
   display: flex;
-  flex: 1 0 96px;
+  flex: 1 1 40%;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
@@ -381,10 +384,13 @@ textarea.mk-input { min-height: 96px; resize: vertical; }
   transform: none;
   box-shadow: none;
 }
-.pl-marketing .mk-grid > .ui-stat.ui-stat + .ui-stat { box-shadow: -1px 0 0 var(--border-default); }
+.pl-marketing .mk-grid > .ui-stat.ui-stat.mk-wide { flex-basis: 100%; }
+@media (min-width: 720px) {
+  .pl-marketing .mk-grid > .ui-stat.ui-stat:not(.mk-wide) { flex-basis: 20%; }
+}
 .pl-marketing .mk-grid > .ui-stat.ui-stat:active { background: var(--green-50); }
 .pl-marketing .mk-grid > .ui-stat.ui-stat:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
-.pl-marketing .mk-grid > .ui-stat .ui-stat__value.ui-stat__value { order: 1; color: var(--poliland-green); font-size: 18px; }
+.pl-marketing .mk-grid > .ui-stat .ui-stat__value.ui-stat__value { order: 1; color: var(--poliland-green); font-size: 18px; font-variant-numeric: lining-nums tabular-nums; }
 .pl-marketing .mk-grid > .ui-stat .ui-stat__label.ui-stat__label { order: 2; color: var(--text-secondary); font-size: 12px; }
 .pl-marketing .mk-grid > .ui-stat .ui-stat__hint.ui-stat__hint { order: 3; color: var(--text-secondary); font-size: 11px; }
 

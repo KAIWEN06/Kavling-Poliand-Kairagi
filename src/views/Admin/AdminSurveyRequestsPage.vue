@@ -18,11 +18,15 @@
         </div>
         <section id="survey-list-top" class="survey-list-wrap" aria-label="Daftar permintaan survei">
           <SkeletonRowList v-if="surveysLoading" :rows="3" :fields="2" :badges="[]" label="Memuat permintaan survei" />
-          <div v-else-if="surveysError" class="survey-empty survey-error" role="alert">
-            <strong>Permintaan survei gagal dimuat</strong>
-            <p>{{ surveysError }}</p>
-            <button class="secondary" type="button" @click="loadSurveyRequests()">Coba lagi</button>
-          </div>
+          <StatusIllustration
+            v-else-if="surveysError"
+            :variant="resolveErrorVariant(surveysError)"
+            size="sm"
+            title="Permintaan survei gagal dimuat"
+            :description="surveysError"
+            action-label="Coba lagi"
+            :on-action="() => loadSurveyRequests()"
+          />
           <div v-else-if="surveyPager.items.length" class="survey-request-list">
             <article v-for="request in surveyPager.items" :id="`survey-row-${request.id}`" :key="request.id" class="survey-request-row" :class="[request.status, { 'is-target': request.id === targetSurveyId }]">
               <div class="survey-request-top">
@@ -63,18 +67,13 @@
               </div>
             </article>
           </div>
-          <div v-else class="survey-empty">
-            <img
-              class="survey-empty-mascot"
-              :src="noSurveyRequestsMascot"
-              alt=""
-              width="180"
-              height="180"
-              style="width: min(180px, 70%); height: auto"
-            />
-            <strong>{{ surveyRequests.length ? 'Tidak ada hasil' : 'Belum ada permintaan survei' }}</strong>
-            <p v-if="surveyRequests.length">Ubah kata kunci atau pilih status lain.</p>
-          </div>
+          <StatusIllustration
+            v-else
+            :variant="surveyRequests.length ? 'no-result' : 'empty-schedule'"
+            size="md"
+            :title="surveyRequests.length ? 'Tidak ada hasil' : 'Belum ada permintaan survei'"
+            :description="surveyRequests.length ? 'Ubah kata kunci atau pilih status lain.' : 'Permintaan baru akan tampil di sini.'"
+          />
           <AppPagination v-if="!surveysLoading && !surveysError" v-model:page="surveyPager.page" :total-pages="surveyPager.totalPages" :total="surveyPager.total" :page-size="surveyPager.pageSize" scroll-to="#survey-list-top" label="Halaman permintaan survei" />
         </section>
       </main>
@@ -101,7 +100,8 @@
 </template>
 
 <script setup lang="ts">
-import noSurveyRequestsMascot from '@/assets/mascot/No Survey Requests Mascot Sticker.png'
+import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { useToast } from '@/composables/useToast'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'

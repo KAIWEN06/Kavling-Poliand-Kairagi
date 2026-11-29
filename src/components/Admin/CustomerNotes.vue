@@ -233,21 +233,23 @@
           <p>Memuat riwayat...</p>
         </div>
 
-        <div v-else-if="historyError" class="history-state" role="alert">
-          <strong>Riwayat gagal dimuat</strong>
-          <p>{{ historyError }}</p>
-          <button type="button" class="state-action" @click="retryHistory">
-            Coba lagi
-          </button>
-        </div>
+        <StatusIllustration
+          v-else-if="historyError"
+          :variant="resolveErrorVariant(historyError)"
+          size="sm"
+          title="Riwayat gagal dimuat"
+          :description="historyError"
+          action-label="Coba lagi"
+          :on-action="() => retryHistory()"
+        />
 
-        <div v-else-if="!historyRows.length" class="history-state">
-          <div class="empty-state-icon">
-            <ion-icon :icon="timeOutline" aria-hidden="true" />
-          </div>
-          <strong>Belum ada riwayat</strong>
-          <p>Aktivitas setelah fitur riwayat diaktifkan akan tercatat di sini.</p>
-        </div>
+        <StatusIllustration
+          v-else-if="!historyRows.length"
+          variant="empty-history"
+          size="sm"
+          title="Belum ada riwayat"
+          description="Aktivitas setelah fitur riwayat diaktifkan akan tercatat di sini."
+        />
 
         <ol v-else class="history-timeline">
           <li v-for="row in historyRows" :key="row.id" class="history-item">

@@ -90,7 +90,7 @@
             </button>
           </div>
           <AddInterestForm v-if="!isHead && interestOpen" :customer-id="Number(customerId)" :excluded-lot-ids="interestLotIds" @saved="onInterestSaved" @cancel="interestOpen = false" />
-          <StatusIllustration v-if="!detail.interests.length" variant="empty-data" size="sm" title="Belum ada minat kaveling" :description="isHead ? 'Minat yang dicatat pemasar muncul di sini.' : 'Ketuk Tambah untuk memilih kaveling.'" />
+          <StatusIllustration v-if="!detail.interests.length" variant="empty-interest" size="sm" title="Belum ada minat kaveling" :description="isHead ? 'Minat yang dicatat pemasar muncul di sini.' : 'Ketuk Tambah untuk memilih kaveling.'" />
           <div v-else class="cd-stack">
             <article v-for="interest in detail.interests" :key="interest.id" class="cd-lot">
               <div class="cd-lot-head">
@@ -117,7 +117,7 @@
 
         <section class="cd-card" aria-labelledby="cd-tx-title">
           <div class="cd-card-head"><h3 id="cd-tx-title">Transaksi dan pembayaran</h3></div>
-          <StatusIllustration v-if="!detail.transactions.length" variant="empty-data" size="sm" title="Belum ada transaksi" description="Muncul setelah Admin mengonfirmasi SPK klien." />
+          <StatusIllustration v-if="!detail.transactions.length" variant="empty-transaction" size="sm" title="Belum ada transaksi" description="Muncul setelah Admin mengonfirmasi SPK klien." />
           <div v-else class="cd-stack">
             <article v-for="tx in detail.transactions" :key="tx.id" class="cd-lot">
               <div class="cd-lot-head cd-lot-head--line">
@@ -213,7 +213,7 @@
             <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
           </button>
         </section>
-        <StatusIllustration v-else-if="!detail.spks.length" variant="empty-data" size="sm" title="Belum ada SPK" description="Pengajuan klien muncul di sini." />
+        <StatusIllustration v-else-if="!detail.spks.length" variant="empty-document" size="sm" title="Belum ada SPK" description="Pengajuan klien muncul di sini." />
         <article v-for="spk in detail.spks" :key="spk.id" class="cd-card">
           <div class="cd-lot-head cd-lot-head--line">
             <div class="cd-tx-title">
@@ -271,7 +271,7 @@
               <ion-icon :icon="addOutline" aria-hidden="true" /> {{ role === 'head' ? 'Arahan' : 'Tambah' }}
             </button>
           </div>
-          <StatusIllustration v-if="!detail.notes.length" variant="empty-data" size="sm" title="Belum ada catatan" :description="!isHead ? 'Tambahkan catatan pertama.' : c.marketing_id ? 'Arahan untuk pemasar akan tampil di sini.' : 'Klien ini belum punya pemasar untuk diberi arahan.'" />
+          <StatusIllustration v-if="!detail.notes.length" variant="empty-history" size="sm" title="Belum ada catatan" :description="!isHead ? 'Tambahkan catatan pertama.' : c.marketing_id ? 'Arahan untuk pemasar akan tampil di sini.' : 'Klien ini belum punya pemasar untuk diberi arahan.'" />
           <div v-else class="cd-stack">
             <article v-for="note in detail.notes" :key="note.id" :class="['cd-lot', 'cd-note-card', { 'is-head': actorRole(note.created_by) === 'marketing_head' }]">
               <div class="cd-lot-head">
@@ -298,7 +298,7 @@
 
       <!-- Komisi -->
       <template v-else-if="activeTab === 'commission'">
-        <StatusIllustration v-if="!detail.commissions.length" variant="empty-data" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui Admin." />
+        <StatusIllustration v-if="!detail.commissions.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui Admin." />
         <article v-for="cm in detail.commissions" :key="cm.id" class="cd-card">
           <div class="cd-lot-head cd-lot-head--line">
             <div class="cd-tx-title">

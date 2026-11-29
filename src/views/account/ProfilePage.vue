@@ -1,8 +1,9 @@
 <template>
-  <ion-page :class="['profile-page', { 'pl-marketing': isMarketing }]">
+  <ion-page :class="['profile-page', { 'pl-marketing': isSheet }]">
     <AppHeader variant="admin" />
 
     <ion-content class="account-content" :fullscreen="true">
+      <div :class="{ 'account-wrap': hasFooterScene }">
       <main class="account-page">
         <section v-if="loading && !profile" class="account-card" aria-label="Memuat profil akun">
           <div class="skeleton-profile">
@@ -164,6 +165,8 @@
           </section>
         </template>
       </main>
+      <PageFooterScene v-if="hasFooterScene" />
+      </div>
     </ion-content>
 
     <MobileTabBar v-if="profile" :variant="tabVariant" />
@@ -171,6 +174,7 @@
 </template>
 
 <script setup lang="ts">
+import PageFooterScene from '@/components/ui/PageFooterScene.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import {
@@ -224,6 +228,10 @@ const tabVariant = computed(() => {
 })
 
 const isMarketing = computed(() => profile.value?.role === 'marketing')
+/* Pemilik dan Kepala Marketing: profil ditutup adegan bukit. */
+const hasFooterScene = computed(() => ['owner', 'marketing_head'].includes(profile.value?.role ?? ''))
+/* Satu lembar untuk Marketing, Kepala Marketing, dan Pemilik. */
+const isSheet = computed(() => isMarketing.value || hasFooterScene.value)
 
 const showLogoutConfirm = ref(false)
 
@@ -789,7 +797,7 @@ async function saveAvatar(file: File) {
   opacity: 0.8;
 }
 
-/* Marketing: satu lembar putih (perintah.txt). Role lain tidak terkena. */
+/* Satu lembar putih (perintah.txt) untuk role yang memakai class ini. */
 .pl-marketing .account-content { --padding-bottom: 0px; }
 .pl-marketing .account-page { gap: 24px; padding: 16px 20px calc(120px + var(--safe-bottom)); font-family: var(--font-ui); }
 .pl-marketing .account-card { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
@@ -803,4 +811,6 @@ async function saveAvatar(file: File) {
 .pl-marketing .input-item ion-input { font-size: 16px; }
 .pl-marketing .save-button { --box-shadow: none; }
 .pl-marketing .logout-button { min-height: 48px; }
+.account-wrap { display: flex; min-height: 100%; flex-direction: column; }
+.pl-marketing .account-wrap .account-page { flex: 1 0 auto; padding-bottom: 24px; }
 </style>

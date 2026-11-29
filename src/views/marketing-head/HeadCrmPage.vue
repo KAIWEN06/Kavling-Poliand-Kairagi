@@ -46,7 +46,7 @@
             {{ crmStatusLabel(st) }} ({{ scoped.filter((c) => c.crm_status === st).length }})
           </button>
         </div>
-        <StatusIllustration v-if="!byStatus.length" variant="empty-data" size="sm" title="Belum ada klien" description="Tidak ada klien pada status ini." />
+        <StatusIllustration v-if="!byStatus.length" variant="empty-people" size="sm" title="Belum ada klien" description="Tidak ada klien pada status ini." />
         <div v-else class="mk-table-wrap">
           <table class="mk-table mk-table--stack">
             <thead><tr><th>Klien</th><th>Pemasar</th><th>Status</th><th>Terakhir dihubungi</th><th>SPK</th></tr></thead>

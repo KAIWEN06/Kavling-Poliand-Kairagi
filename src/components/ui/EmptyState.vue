@@ -1,7 +1,7 @@
 <template>
   <!-- Pembungkus kompatibilitas: tampilan kini dikelola StatusIllustration. -->
   <StatusIllustration
-    variant="empty-data"
+    :variant="KIND_VARIANT[kind]"
     :title="title"
     :description="description || undefined"
     :size="compact ? 'sm' : 'md'"
@@ -12,6 +12,7 @@
 
 <script setup lang="ts">
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
+import type { StatusVariant } from '@/components/ui/state/stateRegistry'
 
 export type EmptyKind =
   | 'clients'
@@ -23,7 +24,18 @@ export type EmptyKind =
   | 'notifications'
   | 'generic'
 
-/** @deprecated `kind` tidak lagi memengaruhi tampilan. Pakai <StatusIllustration> untuk kode baru. */
+const KIND_VARIANT: Record<EmptyKind, StatusVariant> = {
+  clients: 'empty-people',
+  transactions: 'empty-transaction',
+  payments: 'empty-transaction',
+  spk: 'empty-document',
+  lots: 'empty-lot',
+  documents: 'empty-document',
+  notifications: 'empty-notification',
+  generic: 'empty-data',
+}
+
+/** `kind` memilih ilustrasi. Untuk kode baru, pakai <StatusIllustration>. */
 withDefaults(
   defineProps<{
     kind?: EmptyKind

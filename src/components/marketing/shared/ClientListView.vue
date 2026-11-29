@@ -94,21 +94,19 @@
     />
     <StatusIllustration
       v-else-if="!rows.length"
-      variant="empty-data"
+      variant="empty-people"
       title="Belum ada klien"
       :description="isHead ? 'Klien muncul setelah dicatat pemasar atau Admin, atau mendaftar sendiri.' : 'Tekan tombol + untuk mulai.'"
     />
-    <section
+    <StatusIllustration
       v-else-if="!filtered.length"
-      class="cl-no-result"
-      role="status"
-      aria-label="Klien tidak ditemukan"
-    >
-      <ion-icon class="cl-no-result__mascot" :icon="searchOutline" aria-hidden="true" />
-      <h2>Klien tidak ditemukan</h2>
-      <p>Ubah kata kunci atau filter.</p>
-      <button type="button" class="cl-no-result__action" @click="resetFilters">Hapus filter</button>
-    </section>
+      variant="no-result"
+      size="md"
+      title="Klien tidak ditemukan"
+      description="Ubah kata kunci atau filter."
+      action-label="Hapus filter"
+      :on-action="() => resetFilters()"
+    />
 
     <template v-else>
       <div class="cl-list-head">

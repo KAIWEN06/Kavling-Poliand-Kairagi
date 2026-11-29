@@ -1357,7 +1357,7 @@ useRealtimeRefresh(
 
               <StatusIllustration
                 v-if="filteredTransactions.length === 0"
-                :variant="scopedPayments.length === 0 ? 'empty-data' : 'no-result'"
+                :variant="scopedPayments.length === 0 ? 'empty-history' : 'no-result'"
                 size="sm"
                 :title="scopedPayments.length === 0 ? 'Belum ada riwayat pembayaran' : 'Transaksi tidak ditemukan'"
                 :description="scopedPayments.length === 0 ? 'Riwayat akan muncul setelah bukti pembayaran dikirim.' : 'Coba ubah kata pencarian atau filter status.'"
@@ -1444,7 +1444,7 @@ useRealtimeRefresh(
 
         <StatusIllustration
           v-else
-          variant="empty-data"
+          variant="empty-transaction"
           title="Belum ada transaksi aktif"
           description="Informasi pembayaran akan muncul setelah transaksi kaveling dibuat untuk akun Anda."
           fill

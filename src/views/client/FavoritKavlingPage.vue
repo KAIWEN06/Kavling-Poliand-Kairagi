@@ -166,7 +166,7 @@ function openLot(id: number) {
 
         <StatusIllustration
           v-else-if="status === 'unavailable'"
-          variant="empty-data"
+          variant="empty-interest"
           title="Favorit belum aktif"
           description="Fitur ini sedang disiapkan. Silakan coba lagi nanti."
         />
@@ -182,7 +182,7 @@ function openLot(id: number) {
 
         <StatusIllustration
           v-else-if="!ids.length"
-          variant="empty-data"
+          variant="empty-interest"
           title="Belum ada kaveling tersimpan"
           description="Tekan Simpan di halaman kaveling yang Anda suka."
           action-label="Lihat kaveling"

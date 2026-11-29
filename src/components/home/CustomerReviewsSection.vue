@@ -40,16 +40,15 @@
           <button type="button" class="link" @click="loadReviews()">Coba lagi</button>
         </AppNotice>
 
-        <div v-else-if="!reviews.length" class="state">
-          <template v-if="ratingFilter !== null">
-            Belum ada ulasan dengan {{ ratingFilter }} bintang.
-          </template>
-          <template v-else>
-            <strong>Belum ada ulasan yang dipublikasikan.</strong>
-            Ulasan Anda bisa menjadi yang pertama.
-            <button type="button" class="link" @click="openForm()">Tulis ulasan</button>
-          </template>
-        </div>
+        <StatusIllustration
+          v-else-if="!reviews.length"
+          variant="empty-review"
+          size="sm"
+          :title="ratingFilter !== null ? `Belum ada ulasan ${ratingFilter} bintang` : 'Belum ada ulasan yang dipublikasikan'"
+          :description="ratingFilter !== null ? 'Pilih jumlah bintang lain.' : 'Ulasan Anda bisa menjadi yang pertama.'"
+          :action-label="'Tulis ulasan'"
+          :on-action="ratingFilter === null ? () => openForm() : undefined"
+        />
 
         <ReviewCard
           v-for="review in reviews"
@@ -143,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'

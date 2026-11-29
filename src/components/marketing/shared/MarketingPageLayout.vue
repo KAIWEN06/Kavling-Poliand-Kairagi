@@ -1,15 +1,15 @@
 <template>
-  <ion-page :class="['mk-page', { 'pl-marketing': tabVariant === 'marketing' }]">
+  <ion-page class="mk-page pl-marketing">
     <AppHeader variant="marketing" />
     <AppPullRefresh v-if="refreshable" scoped :refresh-handler="onRefresh" />
     <ion-content class="mk-content" :fullscreen="false">
-      <div :class="{ 'mk-wrap': footer }">
+      <div :class="{ 'mk-wrap': hasFooter }">
         <main class="mk-shell">
-          <PageHeader :title="title" :subtitle="subtitle" :show-back="showBack" :back-fallback="backRoute" />
+          <PageHeader v-if="!bare" :title="title" :subtitle="subtitle" :show-back="showBack" :back-fallback="backRoute" />
           <slot />
         </main>
         <!-- Penutup bukit dan matahari, sama seperti halaman Admin. -->
-        <div v-if="footer" class="mk-footer" aria-hidden="true">
+        <div v-if="hasFooter" class="mk-footer" aria-hidden="true">
           <SceneBackdrop class="mk-footer__scene" height="100%" :sway="false" />
         </div>
       </div>
@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { IonContent, IonPage } from '@ionic/vue'
 import AppPullRefresh from '@/components/common/AppPullRefresh.vue'
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -29,17 +30,17 @@ import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 
 const props = withDefaults(
-  defineProps<{ title: string; subtitle?: string; showBack?: boolean; backRoute?: string; tabVariant?: 'marketing' | 'head' | 'owner'; refreshable?: boolean; footer?: boolean }>(),
-  { subtitle: undefined, showBack: false, backRoute: undefined, tabVariant: 'marketing', refreshable: true, footer: false },
+  defineProps<{ title: string; subtitle?: string; showBack?: boolean; backRoute?: string; tabVariant?: 'marketing' | 'head' | 'owner'; refreshable?: boolean; footer?: boolean; bare?: boolean }>(),
+  { subtitle: undefined, showBack: false, backRoute: undefined, tabVariant: 'marketing', refreshable: true, footer: false, bare: false },
 )
+/* Halaman Pemilik dan Kepala Marketing selalu ditutup adegan bukit. */
+const hasFooter = computed(() => props.footer || props.tabVariant !== 'marketing')
 const emit = defineEmits<{ refresh: [] }>()
 
 function onRefresh() {
   // Halaman memuat ulang datanya sendiri; loader tetap tampil minimal MIN_REFRESH_MS.
   emit('refresh')
 }
-
-void props
 </script>
 
 <style scoped>

@@ -92,7 +92,7 @@ async function openProof(item: PurchaseRefundRow) {
       <AppNotice tone="error" :message="loadError" />
       <button type="button" class="pc-btn" @click="load">Coba lagi</button>
     </template>
-    <StatusIllustration v-else-if="!refunds.length" variant="empty-data" size="sm" title="Belum ada pengembalian dana" />
+    <StatusIllustration v-else-if="!refunds.length" variant="empty-transaction" size="sm" title="Belum ada pengembalian dana" />
 
     <ul v-else class="pc-list">
       <li v-for="item in refunds" :key="item.id" class="pc-card">

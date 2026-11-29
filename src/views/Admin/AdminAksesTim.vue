@@ -87,7 +87,7 @@
           <section class="section-block">
             <div class="section-heading"><div><h2>Klien yang ditangani</h2></div><span class="count-pill">{{ marketingDetail?.clients.length || 0 }} klien</span></div>
             <SkeletonCardList v-if="detailLoading" :count="3" :lines="3" label="Memuat daftar klien" />
-            <StatusIllustration v-else-if="!marketingDetail?.clients.length" variant="empty-data" size="sm" title="Belum ada klien" description="Belum ada klien yang terhubung dengan pemasar ini." />
+            <StatusIllustration v-else-if="!marketingDetail?.clients.length" variant="empty-people" size="sm" title="Belum ada klien" description="Belum ada klien yang terhubung dengan pemasar ini." />
             <div v-else class="client-list">
               <article v-for="client in marketingDetail.clients" :key="client.id" class="client-card">
                 <div class="client-card__top">
@@ -107,7 +107,7 @@
 
           <section class="section-block">
             <div class="section-heading"><div><h2>Daftar komisi</h2></div></div>
-            <StatusIllustration v-if="!marketingDetail?.commissions.length" variant="empty-data" size="sm" title="Belum ada komisi" description="Catatan komisi akan tampil di sini setelah dicatat Admin." />
+            <StatusIllustration v-if="!marketingDetail?.commissions.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Catatan komisi akan tampil di sini setelah dicatat Admin." />
             <div v-else class="commission-list">
               <article v-for="commission in marketingDetail.commissions" :key="commission.id" class="commission-row">
                 <div><strong>{{ commission.commission_type === 'Sales' ? 'Komisi Penjualan' : 'Komisi tanda jadi' }}</strong><small>{{ commission.customer_name || 'Klien tidak tersedia' }} · {{ commission.lot_number || 'Kavling tidak tersedia' }}</small><small>{{ formatDate(commission.created_at) }}</small></div>
@@ -152,7 +152,7 @@
           <StatusIllustration v-else-if="pageError" :variant="resolveErrorVariant(pageError)" title="Data tim gagal dimuat" fill :on-action="() => load()" />
           <template v-else>
             <section v-if="activeTab === 'owner'" class="member-section">
-              <div class="section-heading"><div><p class="eyebrow">Akses tingkat tertinggi</p><h2>Daftar pemilik</h2></div></div>
+              <div class="section-heading"><div><h2>Daftar pemilik</h2></div></div>
               <StatusIllustration v-if="visibleOwners.length === 0" variant="no-result" size="sm" title="Pemilik tidak ditemukan" description="Belum ada akun pemilik yang sesuai dengan filter." />
               <div v-else class="member-list">
                 <article v-for="member in visibleOwners" :key="member.id" class="member-card">
@@ -163,7 +163,7 @@
               </div>
 
               <template v-if="currentRole === 'owner'">
-                <div class="section-heading admin-subheading"><div><p class="eyebrow">Akun operasional</p><h2>Daftar Admin</h2></div><span class="count-pill">{{ adminMembers.length }}</span></div>
+                <div class="section-heading admin-subheading"><div><h2>Daftar Admin</h2></div><span class="count-pill">{{ adminMembers.length }}</span></div>
                 <StatusIllustration v-if="visibleAdmins.length === 0" variant="no-result" size="sm" title="Admin tidak ditemukan" description="Belum ada akun Admin yang sesuai dengan filter." />
                 <div v-else class="member-list">
                   <article v-for="member in visibleAdmins" :key="member.id" class="member-card">
@@ -666,7 +666,8 @@ useRealtimeRefresh(
 .marketing-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
 .marketing-metrics > div { min-width: 0; padding: 9px; border-radius: 11px; background: var(--surface-muted); }
 .marketing-metrics strong, .marketing-metrics span { display: block; }
-.marketing-metrics strong { overflow: hidden; color: var(--text-primary); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+/* Angka uang tidak boleh dipotong; bila sempit, turun baris di spasi. */
+.marketing-metrics strong { overflow-wrap: anywhere; color: var(--text-primary); font-size: 14px; font-variant-numeric: tabular-nums; }
 .marketing-metrics span { margin-top: 3px; color: var(--text-secondary); font-size:11px; }
 .marketing-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-secondary); font-size:11px; }
 .marketing-card__actions { display: flex; align-items: center; gap: 8px; }

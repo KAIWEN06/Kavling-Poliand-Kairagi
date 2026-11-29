@@ -6,12 +6,15 @@
       <main class="buyer-detail-content">
         <PageBackButton fallback="/admin/pembeli" label="Daftar klien" />
         <SkeletonDetailHeader v-if="loading" :sections="3" :rows="4" label="Memuat detail pembeli" />
-        <div v-else-if="errorMessage" class="buyer-detail-state buyer-detail-error" role="alert">
-          <img src="/src/assets/mascot/WorriedMascotwithFailedDetails.webp" alt="Mascot PoliLand khawatir detail gagal dimuat" class="buyer-detail-error-mascot" />
-          <strong>Detail gagal dimuat</strong>
-          <p>{{ errorMessage }}</p>
-          <AppButton size="small" @click="loadCustomer()">Coba lagi</AppButton>
-        </div>
+        <StatusIllustration
+          v-else-if="errorMessage"
+          :variant="resolveErrorVariant(errorMessage)"
+          size="md"
+          title="Detail gagal dimuat"
+          :description="errorMessage"
+          action-label="Coba lagi"
+          :on-action="() => loadCustomer()"
+        />
         <template v-else-if="customer">
           <section class="detail-hero">
             <div :class="['detail-avatar', customer.tone]">{{ initials(customer.full_name) }}</div>
@@ -60,14 +63,13 @@
                 </AppButton>
               </div>
 
-              <div v-if="!customer.interests.length" class="empty-box">
-                <img
-                  src="/src/assets/mascot/Worried_BeeHouseMascotwithClipboard-Map.webp"
-                  alt="Mascot PoliLand sedang memeriksa peta kaveling"
-                  class="empty-mascot"
-                />
-                <p class="muted">Belum ada kaveling yang diminati. Admin dapat menambahkannya.</p>
-              </div>
+              <StatusIllustration
+                v-if="!customer.interests.length"
+                variant="empty-interest"
+                size="sm"
+                title="Belum ada kaveling diminati"
+                description="Admin dapat menambahkannya."
+              />
 
               <div v-else class="lot-cards-list">
                 <article v-for="interest in customer.interests" :key="interest.id" class="lot-card-item">
@@ -151,21 +153,31 @@
                   <span>Memuat kaveling tersedia...</span>
                 </div>
 
-                <div v-else-if="interestLotsError" class="lot-picker-state lot-picker-error" role="alert">
-                  <strong>Kaveling tersedia gagal dimuat</strong>
-                  <span>{{ interestLotsError }}</span>
-                  <button type="button" @click="openInterestForm">Coba lagi</button>
-                </div>
+                <StatusIllustration
+                  v-else-if="interestLotsError"
+                  :variant="resolveErrorVariant(interestLotsError)"
+                  size="sm"
+                  title="Kaveling tersedia gagal dimuat"
+                  :description="interestLotsError"
+                  action-label="Coba lagi"
+                  :on-action="() => openInterestForm()"
+                />
 
-                <div v-else-if="!availableLots.length" class="lot-picker-state">
-                  <strong>Belum ada kaveling tersedia</strong>
-                  <span>Semua kaveling sedang dipesan atau sudah terjual.</span>
-                </div>
+                <StatusIllustration
+                  v-else-if="!availableLots.length"
+                  variant="empty-lot"
+                  size="sm"
+                  title="Belum ada kaveling tersedia"
+                  description="Semua kaveling sedang dipesan atau sudah terjual."
+                />
 
-                <div v-else-if="!filteredAvailableLots.length" class="lot-picker-state">
-                  <strong>Kaveling tidak ditemukan</strong>
-                  <span>Coba kata kunci nomor kaveling atau blok lain.</span>
-                </div>
+                <StatusIllustration
+                  v-else-if="!filteredAvailableLots.length"
+                  variant="no-result"
+                  size="sm"
+                  title="Kaveling tidak ditemukan"
+                  description="Coba kata kunci nomor kaveling atau blok lain."
+                />
 
                 <fieldset v-else class="lot-picker-list">
                   <legend>Pilih satu atau beberapa kaveling ({{ interestForm.lot_ids.length }} dipilih)</legend>
@@ -217,14 +229,13 @@
                 </div>
               </div>
 
-              <div v-if="!customer.transactions.length" class="empty-box">
-                <img
-                  src="/src/assets/mascot/SadBeeHouseMascotwithShoppingReceipt.webp"
-                  alt="Mascot PoliLand sedih belum ada transaksi"
-                  class="empty-mascot"
-                />
-                <p class="muted">Belum ada transaksi kaveling tercatat.</p>
-              </div>
+              <StatusIllustration
+                v-if="!customer.transactions.length"
+                variant="empty-transaction"
+                size="sm"
+                title="Belum ada transaksi kaveling"
+                description="Transaksi akan tampil di sini setelah tercatat."
+              />
 
               <div v-else class="payment-list">
                 <article v-for="transaction in customer.transactions" :key="transaction.id" class="tx-card">
@@ -305,7 +316,13 @@
           </template>
           <CustomerNotes v-else :customer-id="customer.id" />
         </template>
-        <div v-else class="buyer-detail-state"><ion-icon :icon="peopleOutline" /><strong>Pembeli tidak ditemukan</strong><p>Data pembeli mungkin sudah dihapus atau tidak dapat diakses.</p></div>
+        <StatusIllustration
+          v-else
+          variant="empty-people"
+          size="md"
+          title="Pembeli tidak ditemukan"
+          description="Data pembeli mungkin sudah dihapus atau tidak dapat diakses."
+        />
         <AppModal
           guard-unsaved
           v-model="editing"
@@ -383,6 +400,8 @@
 </template>
 
 <script setup lang="ts">
+import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useConfirm } from '@/composables/useConfirm'
@@ -404,8 +423,9 @@ import CustomerNotes from '@/components/Admin/CustomerNotes.vue'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import { customerService } from '@/services/marketing/customerService'
 import { formatProgressLine, formatRupiah, summarizeInstallmentProgress } from '@/utils/installmentFormat'
-import worriedMascot from '@/assets/mascot/Worried Mascot and Locked Property Link.webp'
-import panickedMascot from '@/assets/mascot/Panicked Mascot and Trash Can Mishap.webp'
+
+const worriedMascot = MASCOT_ART.actionBlocked
+const panickedMascot = MASCOT_ART.confirmDelete
 
 const { confirm } = useConfirm()
 

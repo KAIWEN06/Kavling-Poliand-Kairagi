@@ -127,7 +127,7 @@ function openDefault(item: ArrearsItem) {
       <AppNotice tone="error" :message="loadError" />
       <button type="button" class="pc-btn" @click="load">Coba lagi</button>
     </template>
-    <StatusIllustration v-else-if="!items.length" variant="empty-data" size="sm" title="Tidak ada cicilan yang menunggak" />
+    <StatusIllustration v-else-if="!items.length" variant="success" size="sm" title="Tidak ada cicilan yang menunggak" />
 
     <ul v-else class="pc-list">
       <li v-for="item in items" :key="item.transaction_id" class="pc-card">

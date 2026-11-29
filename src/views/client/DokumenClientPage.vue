@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SpkOrderTerms from '@/components/spk/SpkOrderTerms.vue'
@@ -831,12 +832,15 @@ useRealtimeRefresh(
         </Reveal>
 
         <SkeletonCardList v-if="loading" :count="3" :lines="3" label="Memuat pengajuan SPK" />
-        <div v-else-if="storageError" class="spk-state spk-error" role="alert">
-          <ion-icon :icon="alertCircleOutline" />
-          <strong>Data SPK gagal dimuat</strong>
-          <p>{{ storageError }}</p>
-          <button type="button" class="spk-retry-btn" @click="loadSpkRecords()">Coba lagi</button>
-        </div>
+        <StatusIllustration
+          v-else-if="storageError"
+          :variant="resolveErrorVariant(storageError)"
+          size="md"
+          title="Data SPK gagal dimuat"
+          :description="storageError"
+          action-label="Coba lagi"
+          :on-action="() => loadSpkRecords()"
+        />
         <template v-else>
           <div id="client-spk-list-top" class="spk-list-head">
             <h2>Daftar pengajuan</h2>
@@ -929,7 +933,7 @@ useRealtimeRefresh(
 
           <StatusIllustration
             v-if="!filteredRecords.length"
-            :variant="spkRecords.length ? 'no-result' : 'empty-data'"
+            :variant="spkRecords.length ? 'no-result' : 'empty-document'"
             :title="spkRecords.length ? 'Pengajuan SPK tidak ditemukan' : 'Belum ada pengajuan SPK'"
             :description="spkRecords.length ? 'Tidak ada data yang sesuai dengan pencarian atau filter.' : 'Pilih kavling yang tersedia untuk mulai membuat pengajuan SPK.'"
           />

@@ -30,12 +30,15 @@
 
         <SkeletonCardList v-if="loading || refreshing" :count="5" :lines="3" label="Memuat klien" />
 
-        <div v-else-if="errorMessage" class="buyers-state" role="alert">
-          <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
-          <strong>Data klien gagal dimuat</strong>
-          <p>{{ errorMessage }}</p>
-          <AppButton size="small" @click="loadCustomers()">Coba lagi</AppButton>
-        </div>
+        <StatusIllustration
+          v-else-if="errorMessage"
+          :variant="resolveErrorVariant(errorMessage)"
+          size="md"
+          title="Data klien gagal dimuat"
+          :description="errorMessage"
+          action-label="Coba lagi"
+          :on-action="() => loadCustomers()"
+        />
 
         <template v-else>
           <SectionHeader title="Daftar klien">
@@ -59,11 +62,13 @@
             </article>
           </section>
 
-          <div v-else-if="!filteredCustomers.length" class="buyers-state">
-            <img class="buyers-empty-mascot" :src="noResultsMascot" alt="Maskot pencarian tanpa hasil" />
-            <strong>Klien tidak ditemukan</strong>
-            <p>Coba ubah kata kunci atau filter yang dipilih.</p>
-          </div>
+          <StatusIllustration
+            v-else-if="!filteredCustomers.length"
+            :variant="customers.length ? 'no-result' : 'empty-people'"
+            size="md"
+            :title="customers.length ? 'Klien tidak ditemukan' : 'Belum ada klien'"
+            :description="customers.length ? 'Coba ubah kata kunci atau filter yang dipilih.' : 'Klien akan tampil di sini setelah terdaftar.'"
+          />
 
           <AppPagination v-model:page="pager.page" :total-pages="pager.totalPages" :total="pager.total" :page-size="pager.pageSize" scroll-to="#buyers-list-top" label="Halaman daftar klien" />
 
@@ -164,6 +169,8 @@
 </template>
 
 <script setup lang="ts">
+import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'
@@ -199,9 +206,9 @@ import {
   validateClientDraft,
   type ClientDraftRules,
 } from '@/utils/clientDraft'
-import worriedMascot from '@/assets/mascot/Worried Mascot and Locked Property Link.webp'
-import panickedMascot from '@/assets/mascot/Panicked Mascot and Trash Can Mishap.webp'
-import noResultsMascot from '@/assets/mascot/3D Mascot Search_ No Results.png'
+
+const worriedMascot = MASCOT_ART.actionBlocked
+const panickedMascot = MASCOT_ART.confirmDelete
 
 type FilterValue = 'all' | 'prospect' | 'follow-up' | 'reviewed' | 'buyer'
 type Customer = {

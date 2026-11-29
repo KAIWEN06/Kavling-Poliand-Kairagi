@@ -23,7 +23,7 @@
           @click="goTo(tab.path)"
         >
           <span class="icon-wrap">
-            <ion-icon :icon="tab.icon" />
+            <ion-icon :icon="isActive(tab.path) ? tab.activeIcon : tab.icon" aria-hidden="true" />
           </span>
           <span class="nav-label">{{ tab.label }}</span>
         </button>
@@ -141,7 +141,7 @@
           :aria-current="isActive(item.path) ? 'page' : undefined"
           @click="goTo(item.path)"
         >
-          <span class="icon-wrap"><ion-icon :icon="item.icon" aria-hidden="true" /></span>
+          <span class="icon-wrap"><ion-icon :icon="isActive(item.path) ? item.activeIcon : item.icon" aria-hidden="true" /></span>
           <span class="nav-label">{{ item.label }}</span>
         </button>
       </template>
@@ -306,21 +306,23 @@ import {
   person,
   pulseOutline,
   barChartOutline,
+  barChart,
+  pulse,
 } from 'ionicons/icons'
 
 const headTabs = [
-  { path: '/beranda-kepala-marketing', label: 'Beranda', icon: homeOutline },
-  { path: '/kepala-marketing/clients', label: 'Klien', icon: peopleOutline },
-  { path: '/kepala-marketing/perkembangan', label: 'Progres', icon: pulseOutline },
-  { path: '/kepala-marketing/laporan', label: 'Laporan', icon: barChartOutline },
-  { path: '/kepala-marketing/lainnya', label: 'Lainnya', icon: menuOutline },
+  { path: '/beranda-kepala-marketing', label: 'Beranda', icon: homeOutline, activeIcon: home },
+  { path: '/kepala-marketing/clients', label: 'Klien', icon: peopleOutline, activeIcon: people },
+  { path: '/kepala-marketing/perkembangan', label: 'Progres', icon: pulseOutline, activeIcon: pulse },
+  { path: '/kepala-marketing/laporan', label: 'Laporan', icon: barChartOutline, activeIcon: barChart },
+  { path: '/kepala-marketing/lainnya', label: 'Lainnya', icon: menuOutline, activeIcon: menu },
 ]
 
 const ownerTabs = [
-  { path: '/beranda-owner', label: 'Beranda', icon: homeOutline },
-  { path: '/owner/kavling', label: 'Kaveling', icon: gridOutline },
-  { path: '/owner/penjualan', label: 'Penjualan', icon: barChartOutline },
-  { path: '/owner/lainnya', label: 'Lainnya', icon: menuOutline },
+  { path: '/beranda-owner', label: 'Beranda', icon: homeOutline, activeIcon: home },
+  { path: '/owner/kavling', label: 'Kaveling', icon: gridOutline, activeIcon: grid },
+  { path: '/owner/penjualan', label: 'Penjualan', icon: barChartOutline, activeIcon: barChart },
+  { path: '/owner/lainnya', label: 'Lainnya', icon: menuOutline, activeIcon: menu },
 ]
 
 const marketingTabs = [
@@ -379,13 +381,14 @@ const isOwner = computed(() =>
   (props.variant === 'admin' && Boolean(route.path) && readIdentity()?.role === 'owner'),
 )
 
-/** Tab bar menempel rata untuk situs publik, Admin, Client, dan Marketing. Peran lain tetap melayang. */
+/** Tab bar menempel rata untuk situs publik, Admin, Client, Marketing, Kepala Marketing, dan Pemilik. */
 const isDocked = computed(() =>
-  !isOwner.value && (
+  isOwner.value || (
     props.variant === 'public' ||
     props.variant === 'admin' ||
     props.variant === 'client' ||
     props.variant === 'marketing' ||
+    props.variant === 'head' ||
     route.path.startsWith('/admin/') ||
     route.path.startsWith('/client/')
   ),

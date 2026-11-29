@@ -18,11 +18,13 @@
         </AppNotice>
         <SkeletonCardList v-else-if="loading" :count="4" :lines="3" label="Memuat data ganda" />
 
-        <section v-else-if="!candidates.length" class="empty" aria-label="Tidak ada data ganda">
-          <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
-          <strong>Tidak ada data ganda</strong>
-          <p>Daftar ini terisi saat nomor, email, atau nama dua klien bertepatan.</p>
-        </section>
+        <StatusIllustration
+          v-else-if="!candidates.length"
+          variant="success"
+          size="md"
+          title="Tidak ada data ganda"
+          description="Daftar ini terisi saat nomor, email, atau nama dua klien bertepatan."
+        />
 
         <template v-else>
           <p class="count" role="status">{{ candidates.length }} pasangan</p>
@@ -130,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onMounted, ref } from 'vue'

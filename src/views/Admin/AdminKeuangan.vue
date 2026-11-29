@@ -193,7 +193,7 @@
         <template v-else-if="paymentPage === 'add'">
           <section class="payment-flow-page payment-create-page">
             <button type="button" class="report-back-link" @click="closePaymentPage"><ion-icon :icon="chevronBackOutline" /> Kembali</button>
-            <StatusIllustration v-if="!selectedReportLot" variant="not-found-404" size="sm" title="Transaksi tidak ditemukan" description="Kembali ke laporan dan pilih transaksi yang benar." />
+            <StatusIllustration v-if="!selectedReportLot" variant="no-result" size="sm" title="Transaksi tidak ditemukan" description="Kembali ke laporan dan pilih transaksi yang benar." />
             <template v-else>
               <section class="payment-step-card">
                 <header><span>1</span><div><strong>Identitas Klien & Kaveling</strong></div></header>
@@ -325,7 +325,7 @@
 
               <StatusIllustration
                 v-else
-                variant="empty-data"
+                variant="empty-transaction"
                 size="sm"
                 title="Belum ada rekening bank"
                 description="Tambahkan rekening resmi PoliLand Kairagi agar pembeli dapat memilih tujuan transfer."
@@ -511,7 +511,7 @@
                 <div><strong>{{ scheduleDate(schedule) }}</strong><small>Ke-{{ schedule.installment_number }} dari {{ installmentSchedules.length }}</small></div>
                 <div class="installment-detail-amount"><strong>{{ formatCurrency(schedule.amount) }}</strong><span :class="`installment-status installment-status--${schedule.status.toLowerCase()}`">{{ schedule.status === 'Paid' ? 'Lunas' : schedule.pending_payment ? 'Menunggu Verifikasi' : isPastDue(schedule) ? 'Jatuh Tempo' : 'Mendatang' }}</span></div>
               </article>
-              <StatusIllustration v-if="!schedulesLoading && !schedulesError && !installmentSchedules.length" variant="empty-data" size="sm" title="Jadwal cicilan belum tersedia" description="Jadwal akan dibuat setelah transaksi cicilan terkonfirmasi." />
+              <StatusIllustration v-if="!schedulesLoading && !schedulesError && !installmentSchedules.length" variant="empty-schedule" size="sm" title="Jadwal cicilan belum tersedia" description="Jadwal akan dibuat setelah transaksi cicilan terkonfirmasi." />
             </section>
 
             <section class="report-detail-history">
@@ -536,7 +536,7 @@
                 <button type="button" class="report-proof-link" @click="openPaymentProof(Number(payment.id))"><ion-icon :icon="imageOutline" /> {{ payment.refundStatus === 'Refunded' ? 'Bukti pengembalian' : 'Bukti bayar' }}</button>
               </article>
               <AppPagination v-model:page="lotPaymentsPager.page" :total-pages="lotPaymentsPager.totalPages" :total="lotPaymentsPager.total" :page-size="lotPaymentsPager.pageSize" label="Halaman riwayat transaksi" />
-              <StatusIllustration v-if="!selectedReportLot.payments.length" variant="empty-data" size="sm" title="Belum ada riwayat pembayaran" description="Pembayaran untuk kaveling ini akan tercatat di sini." />
+              <StatusIllustration v-if="!selectedReportLot.payments.length" variant="empty-history" size="sm" title="Belum ada riwayat pembayaran" description="Pembayaran untuk kaveling ini akan tercatat di sini." />
             </section>
             <button v-if="availableToPay > 0" type="button" class="report-add-payment-button" @click="openAddPayment">
               <ion-icon :icon="addCircleOutline" aria-hidden="true" /> Catat Pembayaran
@@ -597,7 +597,7 @@
                 <button type="button" class="report-proof-link" @click="openPaymentProof(Number(payment.id))"><ion-icon :icon="imageOutline" aria-hidden="true" /> Bukti pembayaran</button>
               </article>
               <AppPagination v-model:page="buyerPaymentsPager.page" :total-pages="buyerPaymentsPager.totalPages" :total="buyerPaymentsPager.total" :page-size="buyerPaymentsPager.pageSize" label="Halaman riwayat pembayaran" />
-              <StatusIllustration v-if="!buyerPayments.length" variant="empty-data" size="sm" title="Belum ada pembayaran" description="Pembayaran pembeli ini akan tercatat di sini." />
+              <StatusIllustration v-if="!buyerPayments.length" variant="empty-transaction" size="sm" title="Belum ada pembayaran" description="Pembayaran pembeli ini akan tercatat di sini." />
             </section>
           </template>
 
@@ -720,7 +720,7 @@
                     </div>
                   </article>
                   <AppPagination v-model:page="recentPager.page" :total-pages="recentPager.totalPages" :total="recentPager.total" :page-size="recentPager.pageSize" label="Halaman transaksi kas" />
-                  <StatusIllustration v-if="!recentReportPayments.length" variant="empty-data" size="sm" title="Belum ada transaksi" description="Belum ada transaksi pada periode ini." />
+                  <StatusIllustration v-if="!recentReportPayments.length" variant="empty-transaction" size="sm" title="Belum ada transaksi" description="Belum ada transaksi pada periode ini." />
                 </section>
               </template>
 
@@ -752,7 +752,7 @@
                   </article>
                   <AppPagination v-model:page="lotsPager.page" :total-pages="lotsPager.totalPages" :total="lotsPager.total" :page-size="lotsPager.pageSize" label="Halaman daftar kaveling" />
                 </div>
-                <StatusIllustration v-else :variant="reportQuery ? 'no-result' : 'empty-data'" size="sm" :title="reportQuery ? 'Kavling tidak ditemukan' : 'Belum ada transaksi kavling'" :description="reportQuery ? 'Tidak ada kavling yang cocok dengan pencarian.' : 'Data akan tampil setelah ada transaksi.'" />
+                <StatusIllustration v-else :variant="reportQuery ? 'no-result' : 'empty-transaction'" size="sm" :title="reportQuery ? 'Kavling tidak ditemukan' : 'Belum ada transaksi kavling'" :description="reportQuery ? 'Tidak ada kavling yang cocok dengan pencarian.' : 'Data akan tampil setelah ada transaksi.'" />
               </template>
 
               <template v-else>
@@ -785,7 +785,7 @@
                   </article>
                   <AppPagination v-model:page="buyersPager.page" :total-pages="buyersPager.totalPages" :total="buyersPager.total" :page-size="buyersPager.pageSize" label="Halaman daftar pembeli" />
                 </div>
-                <StatusIllustration v-else :variant="reportQuery ? 'no-result' : 'empty-data'" size="sm" :title="reportQuery ? 'Pembeli tidak ditemukan' : 'Belum ada data pembeli'" :description="reportQuery ? 'Tidak ada pembeli yang cocok dengan pencarian.' : 'Data pembeli akan tampil setelah ada transaksi.'" />
+                <StatusIllustration v-else :variant="reportQuery ? 'no-result' : 'empty-people'" size="sm" :title="reportQuery ? 'Pembeli tidak ditemukan' : 'Belum ada data pembeli'" :description="reportQuery ? 'Tidak ada pembeli yang cocok dengan pencarian.' : 'Data pembeli akan tampil setelah ada transaksi.'" />
               </template>
             </template>
           </template>
@@ -871,7 +871,7 @@
                 </li>
               </ul>
               <AppPagination v-model:page="ledgerPager.page" :total-pages="ledgerPager.totalPages" :total="ledgerPager.total" :page-size="ledgerPager.pageSize" label="Halaman buku kas" />
-              <StatusIllustration v-if="!ledgerEntries.length" variant="empty-data" size="sm" title="Belum ada pembukuan" description="Pembayaran baru akan muncul setelah Admin mengonfirmasinya." />
+              <StatusIllustration v-if="!ledgerEntries.length" variant="empty-transaction" size="sm" title="Belum ada pembukuan" description="Pembayaran baru akan muncul setelah Admin mengonfirmasinya." />
             </template>
           </section>
         </template>
@@ -926,7 +926,7 @@
 
               <StatusIllustration
                 v-else
-                variant="empty-data"
+                variant="empty-transaction"
                 size="sm"
                 title="Belum ada skema cicilan"
                 description="Tambahkan skema tenor dan margin agar tersedia saat Admin membuat transaksi cicilan."
@@ -994,7 +994,7 @@
             <AppPagination v-model:page="transactionPager.page" :total-pages="transactionPager.totalPages" :total="transactionPager.total" :page-size="transactionPager.pageSize" scroll-to=".transaction-list" label="Halaman transaksi pembayaran" />
             <StatusIllustration
               v-if="!filteredTransactions.length"
-              :variant="query ? 'no-result' : 'empty-data'"
+              :variant="query ? 'no-result' : 'empty-transaction'"
               :title="query ? 'Transaksi tidak ditemukan' : 'Tidak ada transaksi'"
               :description="query ? 'Coba ubah kata kunci pencarian.' : 'Belum ada transaksi pada kategori ini.'"
             />

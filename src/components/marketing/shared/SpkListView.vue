@@ -25,7 +25,7 @@
     />
     <StatusIllustration
       v-else-if="!filtered.length"
-      variant="empty-data"
+      :variant="rows.length ? 'no-result' : 'empty-document'"
       :title="rows.length ? 'Tidak ada yang cocok' : 'Belum ada pengajuan'"
       :description="rows.length ? 'Ubah pencarian atau filter status.' : isHead ? 'Pengajuan SPK klien muncul di sini.' : 'Mulai dari kaveling yang tersedia untuk klien Anda.'"
     />

@@ -98,29 +98,22 @@
           </ul>
         </section>
 
-        <!-- LOKASI: panel hijau seperti CTA di Tentang -->
-        <ScrollReveal variant="scale">
-          <section class="location">
-            <SceneBackdrop class="location-scene" height="58%" />
-            <div class="location-body">
-              <span class="location-pin"><ion-icon :icon="locationOutline" aria-hidden="true" /></span>
-              <h2>PoliLand Kairagi</h2>
-              <p>{{ locationAddress || 'Alamat lokasi belum tersedia.' }}</p>
-              <a
-                v-if="locationHref"
-                class="location-btn"
-                :href="locationHref"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+        <!-- LOKASI: peta yang sama dengan Beranda. Tanpa ScrollReveal agar ukuran peta tidak bergeser. -->
+        <section class="location" aria-label="Lokasi">
+          <SectionHeader title="Lokasi" />
+          <p v-if="locationAddress" class="location-address">{{ locationAddress }}</p>
+          <LocationSection :maps-href="validHttpUrl(locationMap)">
+            <template #empty>
+              <a v-if="locationHref" class="location-btn" :href="locationHref" target="_blank" rel="noopener noreferrer">
                 Buka peta
                 <ion-icon :icon="arrowForwardOutline" aria-hidden="true" />
               </a>
-            </div>
-          </section>
-        </ScrollReveal>
+              <p v-else-if="!locationAddress" class="location-address">Alamat lokasi belum tersedia.</p>
+            </template>
+          </LocationSection>
+        </section>
 
-        <div class="page-bottom-space" aria-hidden="true"></div>
+        <PageFooterScene class="contact-footer" />
       </div>
       <CmsPanelModal v-model="editOpen" title="Ubah kontak" panel="contact" @saved="loadContacts(true)" />
       <CmsBackBar />
@@ -139,6 +132,8 @@ import {
 import { motion } from 'motion-v'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import ScrollReveal from '@/components/ui/ScrollReveal.vue'
+import LocationSection from '@/components/home/LocationSection.vue'
+import PageFooterScene from '@/components/ui/PageFooterScene.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { useReducedMotion } from '@/composables/useReducedMotion'
@@ -324,7 +319,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
 
 <style scoped>
 .contact-content { --background: var(--pl-paper, #f9f5ec); }
-.contact-page { padding-bottom: calc(110px + var(--safe-bottom)); }
+.contact-page { padding-bottom: 0; }
 
 /* ---------- Hero ---------- */
 .contact-hero {
@@ -510,68 +505,28 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
 .social-card:active .social-arrow { transform: translateX(3px); }
 
 /* ---------- Lokasi ---------- */
-.location {
-  position: relative;
-  margin: 32px 16px 0;
-  overflow: hidden;
-  border-radius: 24px;
-  background:
-    radial-gradient(90% 80% at 100% 0%, rgba(244, 214, 154, 0.26) 0%, rgba(244, 214, 154, 0) 60%),
-    linear-gradient(155deg, var(--green-700, #355a2c) 0%, var(--green-900, #1f3519) 100%);
-  box-shadow: var(--shadow-md);
-  color: #fff;
-}
-.location-scene { z-index: 0; }
-.location-body { position: relative; z-index: 2; padding: 28px 24px 96px; }
-.location-pin {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
-  border-radius: 15px;
-  background: rgba(244, 214, 154, 0.18);
-  color: var(--poliland-gold-soft, #f4d69a);
-  font-size: 25px;
-}
-.location h2 {
-  margin: 0;
-  color: #fff;
-  font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: clamp(28px, 7.6vw, 34px);
-  line-height: 1.1;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.location p {
-  max-width: 34ch;
-  margin: 12px 0 22px;
-  color: rgba(244, 241, 232, 0.92);
-  font-size: 15px;
-  line-height: 1.6;
-}
+.location { margin-top: 32px; padding: 0 16px; }
+.location-address { margin: 0 0 14px; color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.55; }
 .location-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 0 24px;
-  border-radius: 14px;
-  background: var(--poliland-gold, #cba044);
-  color: var(--ink, #1b1f1a);
-  font: 800 15px/1 var(--font-ui, 'Plus Jakarta Sans', sans-serif);
+  min-height: 48px;
+  border-radius: 12px;
+  background: var(--poliland-green, #355a2c);
+  color: #fff;
+  font: 700 14px/1 var(--font-ui, 'Plus Jakarta Sans', sans-serif);
   text-decoration: none;
-  box-shadow: 0 12px 26px -10px rgba(203, 160, 68, 0.85);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.location-btn ion-icon { font-size: 20px; }
 .location-btn:active { transform: scale(0.97); }
-.location-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.location-btn:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 3px; }
 
-.page-bottom-space { height: 20px; }
+/* Halaman Kontak berlatar krem, jadi footer menyatu tanpa pita putih. */
+.contact-page .contact-footer { background: transparent; }
 
 @keyframes card-in { from { opacity: 0; translate: 0 22px; scale: 0.97; } }
 

@@ -20,12 +20,15 @@
           <strong>Memuat detail kavling...</strong>
         </div>
 
-        <div v-else-if="loadError" class="state-card" role="alert">
-          <ion-icon :icon="alertCircleOutline" />
-          <strong>Detail kavling gagal dimuat</strong>
-          <p>{{ errorMessage }}</p>
-          <AppButton variant="primary" @click="loadDetail()">Coba Lagi</AppButton>
-        </div>
+        <StatusIllustration
+          v-else-if="loadError"
+          :variant="resolveErrorVariant(errorMessage)"
+          size="md"
+          title="Detail kavling gagal dimuat"
+          :description="errorMessage"
+          action-label="Coba Lagi"
+          :on-action="() => loadDetail()"
+        />
 
         <template v-else-if="lot">
           <section class="hero-card">
@@ -191,11 +194,13 @@
                 </AppButton>
               </div>
 
-              <div v-else-if="!activityLogs.length" class="empty-inline history-empty">
-                <img :src="emptyReceiptMascot" alt="Belum ada catatan perubahan" />
-                <strong>Belum ada riwayat perubahan</strong>
-                <span>Perubahan informasi kavling akan tercatat di sini secara otomatis.</span>
-              </div>
+              <StatusIllustration
+                v-else-if="!activityLogs.length"
+                variant="empty-history"
+                size="sm"
+                title="Belum ada riwayat perubahan"
+                description="Perubahan informasi kavling akan tercatat di sini secara otomatis."
+              />
 
               <div v-else class="timeline audit-timeline">
                 <div
@@ -364,6 +369,8 @@
 </template>
 
 <script setup lang="ts">
+import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
@@ -380,9 +387,6 @@ import {
 } from 'ionicons/icons'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
-import loadingMascot from '@/assets/mascot/Mascot Examining Transaction History.webp'
-import missingPanoramaMascot from '@/assets/mascot/Confused_Mascot_and_Missing Panorama.webp'
-import emptyReceiptMascot from '@/assets/mascot/MascotwithEmptyReceiptandCoins.webp'
 import AppButton from '@/components/ui/AppButton.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import LotShareActions from '@/components/siteplan/LotShareActions.vue'
@@ -392,6 +396,9 @@ import LotFacilities from '@/components/Admin/LotFacilities.vue'
 import { supabase } from '@/services/config/supabase'
 import { lotService, BOOKING_FEE_FIXED, type LotRecord } from '@/services/lotService'
 import { formatPaymentPlanName } from '@/utils/paymentPlan'
+
+const loadingMascot = MASCOT_ART.history
+const missingPanoramaMascot = MASCOT_ART.mediaUnavailable
 
 const { confirm } = useConfirm()
 
