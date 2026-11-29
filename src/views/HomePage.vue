@@ -39,7 +39,6 @@
         <!-- Penutup: bukit dan matahari yang sama dengan layar Welcome -->
         <footer class="home-footer">
           <SceneBackdrop class="home-footer__scene" height="100%" :sway="false" />
-          <p class="home-footer__line">PoliLand Kairagi</p>
         </footer>
       </ion-content>
 

@@ -38,7 +38,7 @@ import {
 import { authService } from '@/services/auth/authService'
 import { AUTH_MESSAGES, authErrorMessage, emailInputError } from '@/services/auth/authErrorMessage'
 import { clearPostLoginRedirect, consumePostLoginRedirect, peekPostLoginRedirect } from '@/services/auth/postLoginRedirect'
-import { supabase } from '@/services/config/supabase'
+import { getRememberedEmail, getRememberMe, setRememberMe, supabase } from '@/services/config/supabase'
 import { useGoogleAuthSpinner } from '@/composables/useGoogleAuthSpinner'
 
 import AppInput from '@/components/ui/AppInput.vue'
@@ -71,7 +71,8 @@ const route = useRoute()
 
 const router = useRouter()
 
-const email = ref('')
+const email = ref(getRememberedEmail())
+const rememberMe = ref(getRememberMe())
 
 const password = ref('')
 
@@ -229,6 +230,7 @@ async function submitLogin() {
 
     try {
 
+      setRememberMe(rememberMe.value, email.value.trim())
       result = await authService.login(email.value.trim(), password.value)
 
     } catch (error) {
@@ -334,6 +336,7 @@ async function loginWithGoogle() {
 
   errorMessage.value = ''
 
+  setRememberMe(rememberMe.value)
   googleLoading.value = true
 
 
@@ -434,7 +437,12 @@ async function loginWithGoogle() {
                   @blur="mascotRef?.setPasswordFocus(false, showPassword)"
                   @visibility-change="togglePasswordVisibility"
                 />
-              <div class="password-tools password-tools--right reveal reveal--fade" style="--i: 6">
+              <div class="password-tools reveal reveal--fade" style="--i: 6">
+                <label class="remember-me">
+                  <input v-model="rememberMe" type="checkbox" />
+                  <span class="remember-me__box" aria-hidden="true" />
+                  Ingat saya
+                </label>
                 <RouterLink to="/forgot-password">Lupa kata sandi?</RouterLink>
               </div>
               
@@ -834,9 +842,77 @@ ion-card-content {
 
 .password-tools {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin: -6px 0 -2px;
+}
+
+.remember-me {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-right: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.remember-me input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.remember-me__box {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #8a6a24;
+  border-radius: 6px;
+  background: #ffffff;
+  transition: background-color var(--dur-fast, 150ms) var(--ease-out, ease-out), transform var(--dur-fast, 150ms) var(--ease-out, ease-out);
+}
+
+.remember-me__box::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  margin-top: -2px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.remember-me input:checked + .remember-me__box {
+  background: #8a6a24;
+}
+
+.remember-me input:checked + .remember-me__box::after {
+  opacity: 1;
+}
+
+.remember-me:active .remember-me__box {
+  transform: scale(0.93);
+}
+
+.remember-me input:focus-visible + .remember-me__box {
+  outline: 2px solid #b18e45;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remember-me__box { transition: none; }
 }
 
 .password-tools a {

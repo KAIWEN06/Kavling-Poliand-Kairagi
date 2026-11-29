@@ -13,6 +13,54 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const isNative = Capacitor.isNativePlatform()
 
+const REMEMBER_KEY = 'pl-remember-me'
+const REMEMBER_EMAIL_KEY = 'pl-remember-email'
+
+function safe<T>(fn: () => T, fallback: T): T {
+  try {
+    return fn()
+  } catch {
+    return fallback
+  }
+}
+
+/** "Ingat saya": aktif secara bawaan agar perilaku lama tetap sama. */
+export function getRememberMe(): boolean {
+  return safe(() => localStorage.getItem(REMEMBER_KEY) !== '0', true)
+}
+
+export function getRememberedEmail(): string {
+  return safe(() => localStorage.getItem(REMEMBER_EMAIL_KEY) ?? '', '')
+}
+
+/** Simpan pilihan sebelum login; email hanya disimpan bila dicentang. */
+export function setRememberMe(remember: boolean, email = '') {
+  safe(() => {
+    localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0')
+    if (remember && email) localStorage.setItem(REMEMBER_EMAIL_KEY, email)
+    else if (!remember) localStorage.removeItem(REMEMBER_EMAIL_KEY)
+  }, undefined)
+}
+
+// Sesi masuk ke localStorage (tetap ada) atau sessionStorage (hilang saat ditutup).
+const authStorage = {
+  getItem: (key: string) =>
+    safe(() => localStorage.getItem(key) ?? sessionStorage.getItem(key), null),
+  setItem: (key: string, value: string) =>
+    safe(() => {
+      const [keep, drop] = getRememberMe()
+        ? [localStorage, sessionStorage]
+        : [sessionStorage, localStorage]
+      keep.setItem(key, value)
+      drop.removeItem(key)
+    }, undefined),
+  removeItem: (key: string) =>
+    safe(() => {
+      localStorage.removeItem(key)
+      sessionStorage.removeItem(key)
+    }, undefined),
+}
+
 export const supabase = createClient(
   supabaseUrl,
   supabaseAnonKey,
@@ -20,6 +68,7 @@ export const supabase = createClient(
     auth: {
       // Simpan session agar pengguna tidak perlu login setiap membuka aplikasi.
       persistSession: true,
+      storage: authStorage,
 
       // Perbarui access token secara otomatis.
       autoRefreshToken: true,

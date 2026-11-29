@@ -6,17 +6,6 @@
         <h2>{{ ctaTitle || 'Judul ajakan belum diisi' }}</h2>
         <p v-if="ctaText">{{ ctaText }}</p>
 
-        <button
-          v-if="hasWhatsapp || isAdmin"
-          class="cta-btn"
-          type="button"
-          :disabled="!hasWhatsapp"
-          @click="handleWhatsapp"
-        >
-          <ion-icon :icon="logoWhatsapp" aria-hidden="true" />
-          Hubungi via WhatsApp
-        </button>
-
         <div v-if="isAdmin" class="cta-admin">
           <AdminEditButton label="Ubah ajakan" @click="editOpen = true" />
         </div>

@@ -3557,7 +3557,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 }
 
 /* Detail transaksi, review bukti, dan input pembayaran. */
-.payment-flow-page { display: grid; gap: 14px; padding: 8px 0 28px; }
+/* Footer disembunyikan di halaman alur, jadi sisakan ruang untuk tab bar (74px) + safe area. */
+.payment-flow-page { display: grid; gap: 14px; padding: 8px 0 calc(28px + 74px + var(--safe-bottom, 0px)); }
 .report-back-link { display: inline-flex; width: fit-content; min-height: 40px; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 12px; cursor: pointer; }
 .report-back-link ion-icon { font-size: 17px; }
 .proof-status-banner { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 12px; border-radius: var(--radius-card); background: var(--status-success-bg); color: var(--poliland-green); }
