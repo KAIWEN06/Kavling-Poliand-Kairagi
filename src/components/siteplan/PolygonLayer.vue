@@ -198,7 +198,7 @@ function applyFocus() {
       polygon.setAttribute('role', 'button')
       polygon.setAttribute(
         'aria-label',
-        `Kavling ${lot.lot_number || id}, ${getStatusLabel(lot.status)}`
+        `Kaveling ${lot.lot_number || id}, ${getStatusLabel(lot.status)}`
       )
     } else {
       /* Fokus tidak lepas sendiri saat tabindex dibuang; garis fokusnya tertinggal. */

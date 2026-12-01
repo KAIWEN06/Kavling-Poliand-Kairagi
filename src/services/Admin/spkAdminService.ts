@@ -379,7 +379,7 @@ export async function getCustomersForAdminSPK(source: CustomerSource): Promise<A
       const block = relationOne(lot?.blocks)
       return {
         lot_id: Number(interest.lot_id),
-        lot_number: lot?.lot_number || `Kavling #${interest.lot_id}`,
+        lot_number: lot?.lot_number || `Kaveling #${interest.lot_id}`,
         block_name: block?.name || block?.code || null,
       }
     }),

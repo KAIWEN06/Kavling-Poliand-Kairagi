@@ -388,7 +388,7 @@ async function loginWithGoogle() {
 
           <ion-card-content>
             <AppNotice v-if="surveyPending && !queryError && !errorMessage" tone="info">
-              Survei lokasi perlu akun. Setelah masuk, Anda kembali ke kavling tadi.
+              Survei lokasi perlu akun. Setelah masuk, Anda kembali ke kaveling tadi.
             </AppNotice>
             <AppNotice v-if="queryError" tone="error">
               {{ queryError }}

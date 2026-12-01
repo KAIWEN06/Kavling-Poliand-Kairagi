@@ -52,7 +52,7 @@ const estimate = computed(() => {
 })
 
 const costRows = computed(() => {
-  const rows = [{ label: 'Harga kavling', value: props.price }]
+  const rows = [{ label: 'Harga kaveling', value: props.price }]
   if (scheme.value === 'installment') {
     if (!estimate.value || !selectedPlan.value) return []
     rows.push({
@@ -91,7 +91,7 @@ function quickValue(percent: number) {
 
     <div :key="scheme" class="sim__body">
       <div v-if="scheme === 'cash'" class="sim__result">
-        <span>Pelunasan setelah pesanan kavling disetujui</span>
+        <span>Pelunasan setelah pesanan kaveling disetujui</span>
         <strong>{{ formatCurrency(price) }}</strong>
       </div>
 
@@ -149,7 +149,7 @@ function quickValue(percent: number) {
         </div>
 
         <p v-if="downPaymentTooHigh" class="sim__error" role="alert">
-          Uang muka harus lebih kecil dari harga kavling.
+          Uang muka harus lebih kecil dari harga kaveling.
         </p>
         <div v-else-if="estimate && selectedPlan" class="sim__result" aria-live="polite">
           <span>Per bulan, selama {{ selectedPlan.months }} bulan</span>

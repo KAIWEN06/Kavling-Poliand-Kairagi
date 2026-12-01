@@ -43,7 +43,7 @@ export function toWaNumber(value: string | null | undefined): string {
 }
 
 /** Pesan awal untuk tombol WhatsApp umum. Pengunjung tetap bisa mengubahnya sebelum mengirim. */
-export const WA_GENERAL_MESSAGE = 'Halo, saya ingin bertanya tentang kavling di PoliLand Kairagi.'
+export const WA_GENERAL_MESSAGE = 'Halo, saya ingin bertanya tentang kaveling di PoliLand Kairagi.'
 
 /** Tautan wa.me dengan pesan siap kirim. Kosong bila nomornya tidak ada. */
 export function waLink(value: string | null | undefined, message: string = WA_GENERAL_MESSAGE): string {

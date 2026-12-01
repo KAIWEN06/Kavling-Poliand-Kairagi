@@ -64,7 +64,7 @@ const SPK_STEP_INFO: Record<SpkStepKey, SpkStepInfo> = {
   ajb: {
     title: 'Tanda tangan AJB di notaris',
     summary: 'Akta jual beli ditandatangani di notaris.',
-    requirement: 'Harga kavling harus sudah lunas sebelum atau saat tanda tangan.',
+    requirement: 'Harga kaveling harus sudah lunas sebelum atau saat tanda tangan.',
   },
   shm: {
     title: 'Penerbitan sertifikat (SHM)',
@@ -73,7 +73,7 @@ const SPK_STEP_INFO: Record<SpkStepKey, SpkStepInfo> = {
   },
   serah_terima: {
     title: 'Serah terima sertifikat',
-    summary: 'Sertifikat diserahkan dan Anda menerima bukti tanda terima. Setelah itu kavling resmi terjual.',
+    summary: 'Sertifikat diserahkan dan Anda menerima bukti tanda terima. Setelah itu kaveling resmi terjual.',
     requirement: null,
   },
 }

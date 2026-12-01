@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
+import FileInput from '@/components/ui/FileInput.vue'
 import { computed, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import CancellationBreakdown from './CancellationBreakdown.vue'
 import RecipientFields from './RecipientFields.vue'
-import { useToast } from '@/composables/useToast'
 import { currentMakassarDay } from '@/utils/financialCashflow'
 import {
   purchaseCancellationService,
@@ -12,7 +13,10 @@ import {
   type CancellationQuote,
   type RefundRecipient,
 } from '@/services/Finance/purchaseCancellationService'
+import { useCelebration } from '@/composables/useCelebration'
 import './cancellation.css'
+
+const { celebrate } = useCelebration()
 
 const props = defineProps<{
   modelValue: boolean
@@ -23,7 +27,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; done: [] }>()
 
-const toast = useToast()
 const emptyRecipient = (): RefundRecipient => ({ bank: '', accountNumber: '', accountName: '' })
 const CHANNELS = ['Datang langsung', 'WhatsApp', 'Telepon', 'Surat']
 
@@ -110,13 +113,12 @@ async function submit() {
       expectedRefund: quote.value.refund_amount,
     })
     emit('update:modelValue', false)
-    toast.success('Kavling kembali tersedia. Catat transfernya di tab Pengembalian.', {
-      title: 'Pembelian dibatalkan',
-    })
+    celebrate({ title: 'Pembelian dibatalkan', message: 'Kaveling kembali tersedia. Catat transfernya di tab Pengembalian.' })
     emit('done')
   } catch (cause: any) {
     if (uploaded) await purchaseCancellationService.removeUpload(uploaded)
     error.value = cause?.message || 'Pembelian belum dibatalkan.'
+    celebrate({ tone: 'failed', title: 'Pembatalan gagal', message: error.value })
     await loadQuote()
   } finally {
     saving.value = false
@@ -139,11 +141,11 @@ async function submit() {
     @confirm="submit"
   >
     <div class="pc-stack">
-      <p>Pembatalan langsung berlaku dan tidak bisa diurungkan. Kavling dilepas dan SPK ditutup.</p>
+      <p>Pembatalan langsung berlaku dan tidak bisa diurungkan. Kaveling dilepas dan SPK ditutup.</p>
 
-      <p v-if="preset"><strong>{{ preset.customer_name }}</strong>, kavling {{ preset.lot_number }}</p>
+      <p v-if="preset"><strong>{{ preset.customer_name }}</strong>, kaveling {{ preset.lot_number }}</p>
       <label v-else class="pc-field">
-        Pembeli dan kavling
+        Pembeli dan kaveling
         <select v-model="transactionId" :disabled="saving" @change="selectTransaction">
           <option :value="null" disabled>Pilih transaksi</option>
           <option v-for="item in transactions" :key="item.id" :value="item.id">
@@ -164,7 +166,7 @@ async function submit() {
         </label>
         <label class="pc-field">
           Tanggal disampaikan
-          <input v-model="requestDate" type="date" :max="currentMakassarDay()" />
+          <DateField v-model="requestDate" :max="currentMakassarDay()" />
         </label>
       </template>
 
@@ -176,13 +178,12 @@ async function submit() {
 
       <label class="pc-field">
         {{ source === 'Admin' ? 'Surat pernyataan bertanda tangan' : 'Berkas pendukung (opsional)' }}
-        <input
-          type="file"
+        <FileInput :selected="!!evidence"
           accept="image/jpeg,image/png,image/webp,application/pdf"
           :disabled="saving"
           @change="evidence = ($event.target as HTMLInputElement).files?.[0] ?? null"
         />
-        <small>JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.</small>
+        <small>{{ evidence?.name || 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.' }}</small>
       </label>
 
       <RecipientFields v-if="needsRecipient" v-model="recipient" />

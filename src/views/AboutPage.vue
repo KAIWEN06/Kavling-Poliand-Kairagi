@@ -20,7 +20,7 @@
           </motion.button>
 
           <div class="hero-copy">
-            <h1 aria-label="Membangun masa depan, satu kavling demi kavling.">
+            <h1 aria-label="Membangun masa depan, satu kaveling demi kaveling.">
               <span v-for="(line, i) in heroLines" :key="line" class="hero-line" aria-hidden="true">
                 <motion.span
                   class="hero-line-inner"
@@ -149,7 +149,7 @@ import { MOTION_EASE_OUT } from '@/utils/motionTokens'
 
 const { isAdmin } = useCmsAdmin()
 const reduced = useReducedMotion()
-const heroLines = ['Membangun masa depan,', 'satu kavling demi kavling.']
+const heroLines = ['Membangun masa depan,', 'satu kaveling demi kaveling.']
 
 /** Seluruh isi halaman berasal dari database dan diatur Admin. Tidak ada teks, angka, video, atau nomor contoh di kode. */
 const loading = ref(true)

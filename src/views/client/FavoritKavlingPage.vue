@@ -40,7 +40,7 @@ async function loadLots() {
     lotsFailed.value = false
     lotsLoaded.value = true
   } catch (error) {
-    console.error('[Favorit] Gagal memuat data kavling:', error)
+    console.error('[Favorit] Gagal memuat data kaveling:', error)
     if (version === requestVersion) lotsFailed.value = true
   }
 }
@@ -65,7 +65,7 @@ async function toggleAlerts(event: Event) {
     await favoriteService.setAlertsEnabled(next)
     alertsEnabled.value = next
     if (next) {
-      void askNotificationPermission('Supaya kabar kavling favorit sampai ke HP Anda.', { requested: true })
+      void askNotificationPermission('Supaya kabar kaveling favorit sampai ke HP Anda.', { requested: true })
     }
   } catch (error) {
     console.error('[Favorit] Gagal menyimpan pengaturan notifikasi:', error)

@@ -581,7 +581,7 @@ function historyDetails(row: CustomerNoteHistory): string[] {
   if (row.action === 'CREATE') {
     return [
       `Judul: ${String(newData.title ?? 'Tanpa judul')}`,
-      `Kategori: ${String(newData.category ?? 'Lainnya')}`,
+      `Kategori: ${followupLabel(String(newData.category ?? 'Lainnya'))}`,
       'Catatan baru ditambahkan.',
     ]
   }
@@ -589,7 +589,7 @@ function historyDetails(row: CustomerNoteHistory): string[] {
   if (row.action === 'DELETE') {
     return [
       `Judul: ${String(oldData.title ?? 'Tanpa judul')}`,
-      `Kategori: ${String(oldData.category ?? 'Lainnya')}`,
+      `Kategori: ${followupLabel(String(oldData.category ?? 'Lainnya'))}`,
       'Catatan dihapus.',
     ]
   }

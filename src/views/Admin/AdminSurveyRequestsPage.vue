@@ -11,7 +11,7 @@
         </div>
         <div v-if="!surveysError" class="survey-search">
           <ion-icon :icon="searchOutline" aria-hidden="true" />
-          <input v-model="query" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="Cari pembeli atau kavling" placeholder="Cari nama pembeli atau kavling..." />
+          <input v-model="query" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="Cari pembeli atau kaveling" placeholder="Cari nama pembeli atau kaveling..." />
           <button v-if="query" type="button" aria-label="Hapus pencarian" @click="query = ''">
             <ion-icon :icon="closeOutline" aria-hidden="true" />
           </button>
@@ -137,7 +137,7 @@ const rejectionReason = ref('')
 function requestLotNumber(request: AdminSurveyRequest) {
   const raw = request.lots
   const lot = Array.isArray(raw) ? raw[0] : raw
-  return lot?.lot_number || `Kavling #${request.lot_id}`
+  return lot?.lot_number || `Kaveling #${request.lot_id}`
 }
 function requesterName(request: AdminSurveyRequest) {
   return request.requester?.name || 'Pembeli belum terdata'

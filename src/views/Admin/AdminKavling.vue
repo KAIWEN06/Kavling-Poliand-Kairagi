@@ -273,8 +273,8 @@
           <StatusIllustration
             v-if="filtered.length === 0"
             :variant="lots.length ? 'no-result' : 'empty-lot'"
-            :title="lots.length ? 'Kavling tidak ditemukan' : 'Belum ada data kavling'"
-            :description="lots.length ? 'Coba ubah kata kunci, jenis pencarian, atau filter status.' : 'Data kavling akan tampil di sini setelah tersedia.'"
+            :title="lots.length ? 'Kaveling tidak ditemukan' : 'Belum ada data kaveling'"
+            :description="lots.length ? 'Coba ubah kata kunci, jenis pencarian, atau filter status.' : 'Data kaveling akan tampil di sini setelah tersedia.'"
             :on-action="lots.length ? resetFilters : undefined"
           />
         </template>
@@ -623,7 +623,7 @@ const typeHelp = computed(() => {
     case 'area':
       return 'Hasil diurutkan dari luas yang paling mendekati.'
     default:
-      return 'Ketik nomor kavling, blok, atau nama pemesan/pembeli.'
+      return 'Ketik nomor kaveling, blok, atau nama pemesan/pembeli.'
   }
 })
 
@@ -761,7 +761,7 @@ const matched = computed(() => {
     const q = query.value
       .trim()
       .toLowerCase()
-      .replace(/^(lot|kavling)[\s_-]*/, '')
+      .replace(/^(lot|kaveling|kavling)[\s_-]*/, '')
 
     if (q) {
       result = result.filter(

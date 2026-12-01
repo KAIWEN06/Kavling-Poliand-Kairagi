@@ -23,7 +23,7 @@
       </header>
 
       <p class="spt-lot-state">
-        Status kavling:
+        Status kaveling:
         <strong>{{ allDone ? 'Terjual' : 'Dipesan' }}</strong>
         <template v-if="!allDone"> · berubah menjadi Terjual setelah sertifikat diserahkan.</template>
       </p>
@@ -117,46 +117,12 @@
     >
       <p class="spt-modal-intro">{{ modalIntro }}</p>
       <div v-if="action === 'schedule'" class="spt-field">
-        <span id="spt-date-label">Tanggal perkiraan</span>
-        <div class="spt-date-row">
-          <strong class="spt-date-value" :class="{ 'spt-date-value--empty': !dateValue }" aria-labelledby="spt-date-label">
-            {{ dateValue ? formatDay(dateValue) : 'Belum dipilih' }}
-          </strong>
-          <button type="button" class="spt-btn spt-date-toggle" :aria-expanded="calendarOpen" @click="calendarOpen = !calendarOpen">
-            {{ calendarOpen ? 'Tutup kalender' : 'Pilih tanggal' }}
-          </button>
-        </div>
-        <div v-if="calendarOpen" class="spt-calendar">
-          <div class="spt-cal-head">
-            <button type="button" class="spt-cal-nav" aria-label="Bulan sebelumnya" :disabled="!canGoPrev" @click="shiftMonth(-1)">
-              <ion-icon :icon="chevronBack" />
-            </button>
-            <span class="spt-cal-month">{{ monthLabel }}</span>
-            <button type="button" class="spt-cal-nav" aria-label="Bulan berikutnya" @click="shiftMonth(1)">
-              <ion-icon :icon="chevronForward" />
-            </button>
-          </div>
-          <div class="spt-cal-grid spt-cal-weekdays" aria-hidden="true">
-            <span v-for="d in weekDays" :key="d">{{ d }}</span>
-          </div>
-          <div class="spt-cal-grid">
-            <span v-for="b in monthOffset" :key="`b${b}`" />
-            <button
-              v-for="day in monthDays"
-              :key="day"
-              type="button"
-              class="spt-cal-day"
-              :class="{ 'is-selected': isoOf(day) === dateValue, 'is-today': isoOf(day) === today }"
-              :disabled="isoOf(day) < today"
-              :aria-pressed="isoOf(day) === dateValue"
-              data-discard-change @click="pickDay(day)"
-            >{{ day }}</button>
-          </div>
-        </div>
+        <span>Tanggal perkiraan</span>
+        <DateField v-model="dateValue" :min="today" aria-label="Tanggal perkiraan" @change="actionError = ''" />
       </div>
       <label v-if="needsProof" class="spt-field spt-upload">
         <span>Bukti serah terima{{ target?.proofPath ? ' (boleh diganti)' : '' }}</span>
-        <input type="file" :accept="PROOF_ACCEPT" :disabled="saving" @change="onProofSelected" />
+        <FileInput :selected="!!proofFile" :accept="PROOF_ACCEPT" :disabled="saving" @change="onProofSelected" />
         <small>{{ proofFile?.name || (target?.proofName ? `Tersimpan: ${target.proofName}` : 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.') }}</small>
       </label>
       <label class="spt-field">
@@ -178,11 +144,13 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
+import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { checkmark, chevronBack, chevronForward } from 'ionicons/icons'
+import { checkmark } from 'ionicons/icons'
 import AppModal from '@/components/ui/AppModal.vue'
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import { useCelebration } from '@/composables/useCelebration'
@@ -320,40 +288,10 @@ const modalIntro = computed(() => {
   return `${title} benar-benar sudah dilakukan? Langkah berikutnya akan menjadi giliran berikutnya.`
 })
 
-// ---- Kalender tanggal perkiraan ----
-const weekDays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
-const monthFmt = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const calendarOpen = ref(false)
-const viewYear = ref(Number(today.slice(0, 4)))
-const viewMonth = ref(Number(today.slice(5, 7)) - 1)
-
-const monthLabel = computed(() => monthFmt.format(new Date(Date.UTC(viewYear.value, viewMonth.value, 1))))
-const monthDays = computed(() => new Date(Date.UTC(viewYear.value, viewMonth.value + 1, 0)).getUTCDate())
-const monthOffset = computed(() => new Date(Date.UTC(viewYear.value, viewMonth.value, 1)).getUTCDay())
-const canGoPrev = computed(() => viewYear.value * 12 + viewMonth.value > Number(today.slice(0, 4)) * 12 + Number(today.slice(5, 7)) - 1)
-
-function isoOf(day: number) {
-  return `${viewYear.value}-${String(viewMonth.value + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-}
-function shiftMonth(delta: number) {
-  const d = new Date(Date.UTC(viewYear.value, viewMonth.value + delta, 1))
-  viewYear.value = d.getUTCFullYear()
-  viewMonth.value = d.getUTCMonth()
-}
-function pickDay(day: number) {
-  dateValue.value = isoOf(day)
-  calendarOpen.value = false
-  actionError.value = ''
-}
-
 function open(a: Action, step: SpkProcessStep) {
   action.value = a
   target.value = step
   dateValue.value = step.estimatedDate?.slice(0, 10) || ''
-  const base = dateValue.value || today
-  viewYear.value = Number(base.slice(0, 4))
-  viewMonth.value = Number(base.slice(5, 7)) - 1
-  calendarOpen.value = a === 'schedule'
   noteValue.value = a === 'schedule' ? step.estimateNote || '' : ''
   proofFile.value = null
   actionError.value = ''
@@ -368,6 +306,7 @@ async function submit() {
   }
   saving.value = true
   actionError.value = ''
+  let committed = false
   try {
     if (action.value === 'schedule') await adminSetStepSchedule(target.value.id, dateValue.value, noteValue.value)
     else if (action.value === 'ready') await adminMarkStepReady(target.value.id, noteValue.value)
@@ -377,6 +316,7 @@ async function submit() {
         if (proofFile.value) await adminUploadHandoverProof(target.value, proofFile.value)
       }
       await adminCompleteStep(target.value.id, noteValue.value)
+      committed = true
     }
     const finished = action.value === 'complete' ? target.value : null
     modalOpen.value = false
@@ -384,11 +324,13 @@ async function submit() {
     emit('changed')
     if (finished) {
       celebrate(allDone.value
-        ? { title: 'Proses selesai', message: 'Sertifikat sudah diserahkan dan kavling resmi terjual.' }
+        ? { title: 'Proses selesai', message: 'Sertifikat sudah diserahkan dan kaveling resmi terjual.' }
         : { title: 'Langkah selesai', message: info(finished.key).title })
     }
   } catch (e) {
     actionError.value = e instanceof Error ? e.message : 'Perubahan gagal disimpan.'
+    if (committed) celebrate({ title: 'Langkah selesai', message: 'Muat ulang halaman untuk melihat status terbaru.' })
+    else if (action.value === 'complete') celebrate({ tone: 'failed', title: 'Langkah belum selesai', message: actionError.value })
   } finally {
     saving.value = false
   }
@@ -448,33 +390,13 @@ useRealtimeRefresh(['spk_process_steps', 'spk_requests'], () => load({ silent: t
 .spt-modal-intro { margin: 0 0 14px; font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
 .spt-field { display: grid; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
 .spt-field input, .spt-field textarea { width: 100%; min-height: 44px; padding: 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 16px; font-weight: 400; }
-.spt-date-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 6px 6px 6px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
-.spt-date-value { min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--text-primary); }
-.spt-date-value--empty { font-weight: 400; color: var(--text-secondary); }
-.spt-date-toggle { flex: none; }
-.spt-calendar { padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); animation: spt-in var(--dur-base, 240ms) var(--ease-out, ease-out) both; }
-.spt-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.spt-cal-month { font-size: 15px; font-weight: 700; text-transform: capitalize; color: var(--text-primary); }
-.spt-cal-nav { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--poliland-green); font-size: 18px; touch-action: manipulation; transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out); }
-.spt-cal-nav:active:not(:disabled) { transform: scale(.94); }
-.spt-cal-nav:disabled { opacity: .4; }
-.spt-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
-.spt-cal-weekdays { margin-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--text-secondary); }
-.spt-cal-day { display: grid; place-items: center; aspect-ratio: 1; min-height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; touch-action: manipulation; transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out); }
-.spt-cal-day:active:not(:disabled) { transform: scale(.92); }
-.spt-cal-day:disabled { color: var(--text-secondary); opacity: .4; }
-.spt-cal-day.is-today { box-shadow: inset 0 0 0 2px var(--poliland-gold); }
-.spt-cal-day.is-selected { background: var(--poliland-green); color: #fff; font-weight: 700; box-shadow: none; }
-.spt-cal-day:focus-visible, .spt-cal-nav:focus-visible { outline: 3px solid color-mix(in srgb, var(--poliland-green) 45%, transparent); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .spt-cal-day:hover:not(:disabled):not(.is-selected) { background: var(--surface-muted); } }
 .spt-proof { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-muted); }
 .spt-proof-info { display: grid; gap: 2px; min-width: 0; font-size: 13px; }
 .spt-proof-info span { overflow-wrap: anywhere; font-size: 12px; color: var(--text-secondary); }
 .spt-btn:disabled { opacity: .55; }
 .spt-upload { padding: 10px 12px; border: 1px dashed var(--border-default); border-radius: var(--radius-control); }
-.spt-upload input { padding: 0; min-height: 44px; border: 0; font-size: 12px; }
 .spt-upload small { font-weight: 400; color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
 
 @keyframes spt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .spt-step { animation: none; } .spt-btn, .spt-cal-nav, .spt-cal-day { transition: none; } .spt-calendar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spt-step { animation: none; } .spt-btn { transition: none; } }
 </style>

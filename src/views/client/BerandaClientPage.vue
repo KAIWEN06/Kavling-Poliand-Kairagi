@@ -312,7 +312,7 @@ useRealtimeRefresh(
         <AppNotice
           v-if="!initialLoading && lateElsewhere.length"
           tone="warning"
-          title="Cicilan terlambat di kavling lain"
+          title="Cicilan terlambat di kaveling lain"
           class="dash__block"
         >
           <template #actions>

@@ -811,7 +811,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
               <div v-if="paymentScheme === 'Cash'" class="spk-payment-lot-card">
                 <div class="spk-payment-lot-title">
                   <strong>{{ lot?.lot_number }} · {{ formatCurrency(lotPrice) }}</strong>
-                  <span>Pelunasan setelah pesanan kavling disetujui</span>
+                  <span>Pelunasan setelah pesanan kaveling disetujui</span>
                 </div>
                 <div class="spk-payment-summary-line">
                   <span>Total harga kaveling</span>
@@ -1097,7 +1097,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
             v-if="lot && lotAvailable && !lotLoading && !lotError && !submissionComplete"
             class="spk-notary-note"
           >
-            Biaya notaris {{ formatCurrency(NOTARY_FEE) }} ditanggung pembeli, di luar harga kavling dan tanda jadi.
+            Biaya notaris {{ formatCurrency(NOTARY_FEE) }} ditanggung pembeli, di luar harga kaveling dan tanda jadi.
           </p>
 
           <SpkOrderTerms

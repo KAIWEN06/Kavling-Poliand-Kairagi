@@ -65,7 +65,7 @@
           <div v-if="showLoading" class="siteplan-loading" role="status" aria-live="polite">
             <SceneBackdrop height="44%" />
             <div class="loading-copy">
-              <h1 class="loading-title" aria-label="Denah Kavling">
+              <h1 class="loading-title" aria-label="Denah Kaveling">
                 <span v-for="(word, i) in loadingWords" :key="word" class="loading-word" aria-hidden="true">
                   <motion.span
                     class="loading-word-inner"
@@ -80,7 +80,7 @@
                 :initial="reduced ? false : { opacity: 0, y: 8 }"
                 :animate="{ opacity: 1, y: 0 }"
                 :transition="{ duration: 0.6, delay: 0.5, ease: MOTION_EASE_OUT }"
-              >Menyiapkan denah dan status kavling…</motion.p>
+              >Menyiapkan denah dan status kaveling…</motion.p>
               <div
                 class="loading-bar"
                 role="progressbar"
@@ -173,7 +173,7 @@ import backgroundImage
 import svgRaw
   from '../assets/siteplan/LOTS_WITH_ID.svg?raw'
 const reduced = useReducedMotion()
-const loadingWords = ['Denah', 'Kavling']
+const loadingWords = ['Denah', 'Kaveling']
 const props = defineProps<{ variant?: 'public' | 'admin' }>()
 const route = useRoute()
 const variant = props.variant

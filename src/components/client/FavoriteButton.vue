@@ -27,7 +27,7 @@ function onClick() {
     class="fav"
     :class="{ 'is-saved': saved, 'is-popping': justSaved && saved, 'fav--compact': compact }"
     :aria-pressed="saved"
-    :aria-label="lotLabel ? `Favorit kavling ${lotLabel}` : 'Favorit'"
+    :aria-label="lotLabel ? `Favorit kaveling ${lotLabel}` : 'Favorit'"
     @click="onClick"
   >
     <ion-icon :icon="saved ? heart : heartOutline" aria-hidden="true" />

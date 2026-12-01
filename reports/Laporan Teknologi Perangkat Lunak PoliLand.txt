@@ -1,0 +1,206 @@
+================================================================
+LAPORAN TEKNOLOGI PERANGKAT LUNAK
+APLIKASI POLILAND (KAVLING POLILAND KAIRAGI)
+================================================================
+
+1. GAMBARAN UMUM
+----------------------------------------------------------------
+PoliLand adalah aplikasi kavling yang dibangun dengan teknologi
+web, lalu dikemas menjadi aplikasi mobile (hybrid). Satu basis
+kode Vue dipakai untuk web, Android, dan iOS. Proyek Android dan
+iOS dibuat dengan Capacitor. Layanan backend memakai Supabase.
+
+ID aplikasi : com.poliland.kairagi
+Nama        : PoliLand
+
+
+2. BAHASA PEMROGRAMAN
+----------------------------------------------------------------
+a. TypeScript
+   Bahasa utama untuk logika aplikasi, layanan data, pengujian,
+   dan Edge Functions di server.
+
+b. JavaScript
+   Bahasa hasil kompilasi TypeScript yang dijalankan di browser
+   dan WebView. Juga dipakai pada file konfigurasi ESLint.
+
+c. SQL / PL/pgSQL (PostgreSQL)
+   Struktur database, fungsi database, aturan keamanan data
+   (Row Level Security), dan file migrasi.
+
+d. Kotlin
+   Fitur khusus Android: notifikasi, layanan pesan Firebase,
+   dan penyimpanan file.
+
+e. Java
+   Activity utama aplikasi Android (MainActivity).
+
+f. Swift
+   Kode dasar aplikasi iOS.
+
+g. Python
+   Satu skrip bantu untuk membuat suara notifikasi. Python tidak
+   menjadi bagian dari aplikasi yang berjalan.
+
+Bahasa markup, gaya, dan konfigurasi:
+- HTML          : struktur halaman (termasuk template Vue)
+- CSS           : tampilan antarmuka
+- XML           : konfigurasi dan resource Android
+- Groovy        : skrip build Gradle
+- JSON          : konfigurasi proyek
+- Vue SFC (.vue): format komponen yang menggabungkan template,
+                  TypeScript, dan CSS dalam satu file
+
+
+3. FRAMEWORK
+----------------------------------------------------------------
+Nomor versi diambil dari package.json (versi minimum yang
+ditetapkan proyek).
+
+a. Vue.js 3.5
+   Framework utama untuk membangun antarmuka pengguna.
+
+b. Ionic Framework 9 (@ionic/vue)
+   Komponen antarmuka bergaya aplikasi mobile.
+
+c. Capacitor 8
+   Mengemas aplikasi web menjadi aplikasi Android dan iOS serta
+   memberi akses ke fitur perangkat.
+
+d. Tailwind CSS 4
+   Framework CSS berbasis utility class.
+
+e. Vue Router 5 dan Ionic Vue Router 9
+   Pengaturan navigasi antarhalaman.
+
+
+4. BACKEND DAN DATABASE
+----------------------------------------------------------------
+Supabase (Backend as a Service), terdiri dari:
+- PostgreSQL        : database relasional
+- Supabase Auth     : autentikasi pengguna, termasuk masuk
+                      dengan akun Google
+- Row Level Security: pembatasan akses data per pengguna
+- Database Function : fungsi di database yang dipanggil aplikasi
+                      lewat RPC
+- Supabase Storage  : penyimpanan file yang diunggah
+- Supabase Realtime : pembaruan data notifikasi secara langsung
+- Edge Functions    : fungsi server berbasis TypeScript pada
+                      runtime Deno, yaitu:
+    1) manage-team-user : pengelolaan akun tim
+    2) send-phone-otp   : pengiriman kode OTP verifikasi
+    3) send-push        : pengiriman notifikasi push
+
+Library penghubung: @supabase/supabase-js 2
+
+
+5. LAYANAN PIHAK KETIGA
+----------------------------------------------------------------
+- Google OAuth                  : masuk dengan akun Google
+- Firebase Cloud Messaging      : notifikasi push Android
+- Fonnte                        : pengiriman OTP lewat WhatsApp
+- OpenStreetMap                 : peta jalan
+- ArcGIS World Imagery (Esri)   : peta citra satelit
+
+Layanan yang butuh token atau kredensial (misalnya Fonnte dan
+Firebase) hanya berfungsi bila sudah dikonfigurasi di server
+atau di proyek aplikasi.
+
+
+6. LIBRARY PENDUKUNG
+----------------------------------------------------------------
+Peta dan visual
+- Leaflet 1.9                   : peta interaktif
+- Photo Sphere Viewer 5         : tampilan panorama 360 derajat,
+                                  dengan plugin giroskop dan
+                                  penanda (marker)
+
+Dokumen
+- jsPDF 4 dan jsPDF-AutoTable 5 : pembuatan file PDF dan tabel
+
+Antarmuka
+- Motion for Vue (motion-v) 2   : animasi
+- Ionicons 8                    : ikon
+- Plus Jakarta Sans dan Fraunces: font (paket Fontsource)
+
+Plugin Capacitor
+- App            : peristiwa aplikasi, misalnya tombol kembali
+                   dan tautan yang membuka aplikasi
+- Browser        : membuka halaman web dari aplikasi
+- Filesystem     : akses file di perangkat
+- Share          : fitur bagikan
+- Keyboard       : pengaturan keyboard perangkat
+- Splash Screen  : layar pembuka
+
+
+7. TOOLS PENGEMBANGAN
+----------------------------------------------------------------
+Editor dan manajemen kode
+- Visual Studio Code  : editor kode
+- Git                 : pengelolaan versi kode
+
+Runtime dan paket
+- Node.js             : menjalankan tools pengembangan
+- npm                 : pengelolaan paket
+
+Build
+- Vite 8              : server pengembangan dan build aplikasi
+- vue-tsc 2           : pemeriksaan tipe pada file Vue
+- TypeScript 5.9      : kompiler dan pemeriksa tipe
+- esbuild dan Terser  : kompilasi dan pengecilan kode
+- Capacitor CLI       : sinkronisasi proyek web ke Android/iOS
+- Capacitor Assets    : pembuatan ikon dan splash screen
+
+Android
+- Android Gradle Plugin 8.13.0
+- Gradle 8.14.3
+- Kotlin Gradle Plugin 2.1.21
+- Java (JDK) 21
+- Android SDK: minimum API 24, target API 36
+- Library AndroidX dan Firebase BoM 33.7.0
+
+iOS
+- Proyek Xcode dengan Swift Package Manager
+
+Kualitas kode dan pengujian
+- ESLint 8            : pemeriksaan aturan penulisan kode
+- Vitest 4            : pengujian unit
+- Vue Test Utils 2    : pengujian komponen Vue
+- jsdom 22            : simulasi lingkungan browser saat tes
+
+Komponen
+- shadcn (CLI)        : alat penambah komponen, dikonfigurasi
+                        dengan skema shadcn-vue
+
+
+8. ARSITEKTUR SINGKAT
+----------------------------------------------------------------
+
+   Pengguna (Web / Android / iOS)
+                 |
+                 v
+   Antarmuka: Vue 3 + Ionic + Tailwind CSS
+                 |
+                 |  (Capacitor menghubungkan ke fitur perangkat
+                 |   pada Android dan iOS)
+                 v
+   Supabase: Auth, PostgreSQL, Storage, Realtime,
+             Edge Functions
+                 |
+                 v
+   Layanan luar yang dipanggil server: Fonnte (OTP WhatsApp),
+   Firebase Cloud Messaging (notifikasi push)
+
+
+9. RINGKASAN
+----------------------------------------------------------------
+Bahasa utama : TypeScript, SQL
+Bahasa lain  : JavaScript, Kotlin, Java, Swift, Python (skrip
+               bantu), HTML, CSS, XML, Groovy
+Framework    : Vue 3, Ionic 9, Capacitor 8, Tailwind CSS 4
+Backend      : Supabase (PostgreSQL, Edge Functions/Deno)
+Build        : Vite, Gradle, Xcode
+Pengujian    : Vitest, Vue Test Utils
+Tools        : Visual Studio Code, Git, Node.js, npm, ESLint
+
+================================================================

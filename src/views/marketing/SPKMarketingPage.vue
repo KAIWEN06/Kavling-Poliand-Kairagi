@@ -959,6 +959,7 @@ async function submitSPK() {
   if (oversizedFile) {
     submitError.value =
       `${oversizedFile.file.name} melebihi batas 5 MB.`
+    celebrate({ tone: 'failed', title: 'SPK belum terkirim', message: submitError.value })
     return
   }
 
@@ -1003,6 +1004,7 @@ async function submitSPK() {
         : 'Terjadi kesalahan saat mengirim pengajuan SPK.'
 
     submitError.value = message
+    celebrate({ tone: 'failed', title: 'SPK gagal terkirim', message: message })
 
   } finally {
     submitting.value = false

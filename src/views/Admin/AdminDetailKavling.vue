@@ -17,14 +17,14 @@
             alt=""
             class="loading-mascot"
           />
-          <strong>Memuat detail kavling...</strong>
+          <strong>Memuat detail kaveling...</strong>
         </div>
 
         <StatusIllustration
           v-else-if="loadError"
           :variant="resolveErrorVariant(errorMessage)"
           size="md"
-          title="Detail kavling gagal dimuat"
+          title="Detail kaveling gagal dimuat"
           :description="errorMessage"
           action-label="Coba Lagi"
           :on-action="() => loadDetail()"
@@ -36,13 +36,13 @@
               <img
                 v-if="lot.panorama_url"
                 :src="lot.panorama_url"
-                :alt="`Foto kavling ${lot.lot_number}`"
+                :alt="`Foto kaveling ${lot.lot_number}`"
                 class="hero-image"
               />
               <div v-else class="image-placeholder">
                 <img
                   :src="missingPanoramaMascot"
-                  alt="Maskot kebingungan karena foto kavling belum tersedia"
+                  alt="Maskot kebingungan karena foto kaveling belum tersedia"
                   class="image-placeholder-mascot"
                 />
                 <span>Panorama 360° belum tersedia</span>
@@ -81,7 +81,7 @@
             <LotShareActions :content="shareData" class="hero-share" />
           </section>
 
-          <nav class="detail-tabs" aria-label="Detail kavling">
+          <nav class="detail-tabs" aria-label="Detail kaveling">
             <button
               v-for="item in tabs"
               :key="item.key"
@@ -96,9 +96,9 @@
 
           <section v-if="activeTab === 'info'" class="tab-content">
             <article class="panel">
-              <h2>Informasi Kavling</h2>
+              <h2>Informasi Kaveling</h2>
               <dl class="info-list">
-                <div><dt>Nomor Kavling</dt><dd>{{ lot.lot_number }}</dd></div>
+                <div><dt>Nomor Kaveling</dt><dd>{{ lot.lot_number }}</dd></div>
                 <div><dt>Blok</dt><dd>{{ blockLabel }}</dd></div>
                 <div><dt>Luas Tanah</dt><dd>{{ formatArea(lot.area) }}</dd></div>
                 <div><dt>Dimensi</dt><dd>{{ lot.dimension || '-' }}</dd></div>
@@ -116,7 +116,7 @@
 
           <section v-else-if="activeTab === 'price'" class="tab-content">
             <article class="panel">
-              <h2>Harga Kavling</h2>
+              <h2>Harga Kaveling</h2>
               <div class="price-edit-row">
                 <div><span>Harga normal</span><strong>{{ rupiah(lot.cash_price) }}</strong></div>
                 <AppButton class="icon-action" variant="neutral" fill="outline" size="small" aria-label="Ubah harga normal" @click="openPriceEditor('cash')"><ion-icon :icon="createOutline" aria-hidden="true" /></AppButton>
@@ -138,7 +138,7 @@
 
             <article class="panel table-panel">
               <div v-if="installmentsLoading" class="inline-state"><ion-spinner name="crescent" /> Memuat skema...</div>
-              <div v-else-if="!installments.length" class="empty-inline">Belum ada skema cicilan untuk kavling ini.</div>
+              <div v-else-if="!installments.length" class="empty-inline">Belum ada skema cicilan untuk kaveling ini.</div>
               <div v-else class="installment-list">
                 <div v-for="item in installments" :key="item.id" class="installment-row">
                   <div class="installment-main">
@@ -154,7 +154,7 @@
           <section v-else-if="activeTab === 'panorama'" class="tab-content">
             <article class="panel panorama-panel">
               <div v-if="lot.panorama_url" class="panorama-preview">
-                <img :src="lot.panorama_url" :alt="`Panorama kavling ${lot.lot_number}`" />
+                <img :src="lot.panorama_url" :alt="`Panorama kaveling ${lot.lot_number}`" />
                 <AppButton class="preview-expand" variant="neutral" size="small" aria-label="Lihat panorama" @click="openPanorama"><ion-icon :icon="expandOutline" aria-hidden="true" /></AppButton>
               </div>
                 <div v-else class="panorama-empty">
@@ -178,7 +178,7 @@
               <div class="section-heading audit-heading">
                 <div>
                   <h2>Riwayat Perubahan</h2>
-                  <p class="audit-subtitle">Catatan perubahan informasi kavling oleh Admin.</p>
+                  <p class="audit-subtitle">Catatan perubahan informasi kaveling oleh Admin.</p>
                 </div>
               </div>
 
@@ -199,7 +199,7 @@
                 variant="empty-history"
                 size="sm"
                 title="Belum ada riwayat perubahan"
-                description="Perubahan informasi kavling akan tercatat di sini secara otomatis."
+                description="Perubahan informasi kaveling akan tercatat di sini secara otomatis."
               />
 
               <div v-else class="timeline audit-timeline">
@@ -226,11 +226,11 @@
                     </div>
 
                     <div v-else-if="log.action === 'INSERT'" class="audit-detail">
-                      Kavling baru ditambahkan ke sistem.
+                      Kaveling baru ditambahkan ke sistem.
                     </div>
 
                     <div v-else-if="log.action === 'DELETE'" class="audit-detail">
-                      Data kavling dihapus. Salinan data sebelum penghapusan tersimpan pada log audit.
+                      Data kaveling dihapus. Salinan data sebelum penghapusan tersimpan pada log audit.
                     </div>
 
                     <span class="audit-date">{{ formatAuditDateTime(log.created_at) }}</span>
@@ -254,7 +254,7 @@
     <AppModal
       guard-unsaved
       v-model="statusModalOpen"
-      title="Ubah Status Kavling"
+      title="Ubah Status Kaveling"
       variant="bottom-sheet"
       :loading="saving"
       confirm-text="Simpan Status"
@@ -266,19 +266,19 @@
         <option value="Booking">Dipesan</option>
         <option value="Sold">Terjual</option>
       </select>
-      <p class="helper-note">Perubahan status langsung memperbarui data kavling.</p>
+      <p class="helper-note">Perubahan status langsung memperbarui data kaveling.</p>
     </AppModal>
 
     <AppModal
       guard-unsaved
       v-model="editModalOpen"
-      title="Ubah Informasi Kavling"
+      title="Ubah Informasi Kaveling"
       variant="bottom-sheet"
       :loading="saving"
       confirm-text="Simpan"
       @confirm="saveInfo"
     >
-      <label class="field-label" for="edit-lot-number">Nomor Kavling</label>
+      <label class="field-label" for="edit-lot-number">Nomor Kaveling</label>
       <input
         id="edit-lot-number"
         v-model="editDraft.lot_number"
@@ -343,11 +343,9 @@
       @confirm="savePanorama"
     >
       <label class="field-label" for="panorama-file">File Panorama 360°</label>
-      <input
+      <FileInput :selected="!!panoramaSelectedFile"
         id="panorama-file"
         ref="panoramaFileInput"
-        class="form-control"
-        type="file"
         accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
         @change="handlePanoramaFile"
       />
@@ -369,6 +367,7 @@
 </template>
 
 <script setup lang="ts">
+import FileInput from '@/components/ui/FileInput.vue'
 import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
@@ -474,7 +473,7 @@ interface BlockOption { id: number; code: string | null; name: string | null }
 const blockOptions = ref<BlockOption[]>([])
 const blocksLoading = ref(false)
 const priceDraft = reactive<{ type: 'cash' | 'promo'; value: string }>({ type: 'cash', value: '' })
-const panoramaFileInput = ref<HTMLInputElement | null>(null)
+const panoramaFileInput = ref<InstanceType<typeof FileInput> | null>(null)
 const panoramaSelectedFile = ref<File | null>(null)
 const installments = ref<InstallmentRow[]>([])
 const transactions = ref<TransactionRow[]>([])
@@ -603,7 +602,7 @@ function fillEditDraft() {
 }
 function clearPanoramaDraft() {
   panoramaSelectedFile.value = null
-  if (panoramaFileInput.value) panoramaFileInput.value.value = ''
+  panoramaFileInput.value?.reset()
 }
 // Setiap modal dibuka dari data tersimpan, jadi isian yang sudah dibuang tidak muncul lagi.
 watch(statusModalOpen, (open) => { if (open) fillStatusDraft() })
@@ -611,7 +610,7 @@ watch(editModalOpen, (open) => { if (open) fillEditDraft() })
 watch(panoramaModalOpen, (open) => { if (open) clearPanoramaDraft() })
 async function loadDetail({ silent = false }: LoadOptions = {}) {
   if (!Number.isInteger(lotId.value) || lotId.value <= 0) {
-    loadError.value = true; errorMessage.value = 'ID kavling tidak valid.'; loading.value = false; return
+    loadError.value = true; errorMessage.value = 'ID kaveling tidak valid.'; loading.value = false; return
   }
   if (!silent) { loading.value = true; loadError.value = false; errorMessage.value = '' }
   try {
@@ -780,17 +779,17 @@ function auditTitle(log: ActivityLogRow) {
     return 'Skema cicilan diubah'
   }
 
-  if (log.action === 'INSERT') return 'Kavling ditambahkan'
+  if (log.action === 'INSERT') return 'Kaveling ditambahkan'
   if (log.action === 'DELETE') {
     const lotNumber = log.metadata?.lot_number
-    return `Kavling ${typeof lotNumber === 'string' ? lotNumber : ''} dihapus`.trim()
+    return `Kaveling ${typeof lotNumber === 'string' ? lotNumber : ''} dihapus`.trim()
   }
-  return 'Informasi kavling diperbarui'
+  return 'Informasi kaveling diperbarui'
 }
 
 function auditFieldLabel(field: string | null) {
   const labels: Record<string, string> = {
-    lot_number: 'Nomor kavling',
+    lot_number: 'Nomor kaveling',
     polygon_id: 'ID polygon',
     block_id: 'Blok',
     dimension: 'Dimensi',
@@ -802,7 +801,7 @@ function auditFieldLabel(field: string | null) {
     customer_id: 'Pembeli',
     booking_date: 'Tanggal pemesanan',
     sold_date: 'Tanggal terjual',
-    color: 'Warna kavling',
+    color: 'Warna kaveling',
     description: 'Keterangan',
     panorama_url: 'Panorama 360°',
     panorama_boundary: 'Batas panorama',
@@ -898,13 +897,13 @@ async function saveStatus() {
   if (!lot.value) return
   await runSave(async () => {
     throw new Error(
-      'Status kavling tidak dapat diubah manual. Status Tersedia, Dipesan, dan Terjual harus mengikuti konfirmasi pembayaran melalui alur transaksi.'
+      'Status kaveling tidak dapat diubah manual. Status Tersedia, Dipesan, dan Terjual harus mengikuti konfirmasi pembayaran melalui alur transaksi.'
     )
-  }, 'Status kavling berhasil diperbarui.')
+  }, 'Status kaveling berhasil diperbarui.')
 }
 async function saveInfo() {
   if (!lot.value) return
-  if (!editDraft.lot_number.trim()) { notify('Nomor kavling wajib diisi.', 'warning'); return }
+  if (!editDraft.lot_number.trim()) { notify('Nomor kaveling wajib diisi.', 'warning'); return }
   await runSave(async () => {
     const { error } = await supabase.from('lots').update({
       lot_number: editDraft.lot_number.trim(),
@@ -916,7 +915,7 @@ async function saveInfo() {
     }).eq('id', lot.value!.id)
     if (error) throw error
     editModalOpen.value = false
-  }, 'Informasi kavling berhasil diperbarui.')
+  }, 'Informasi kaveling berhasil diperbarui.')
 }
 function openPriceEditor(type: 'cash' | 'promo') {
   priceDraft.type = type
@@ -967,13 +966,13 @@ async function savePrice() {
       .single()
 
     if (error) throw error
-    if (!data) throw new Error('Data kavling tidak ditemukan atau tidak memiliki izin untuk diperbarui.')
+    if (!data) throw new Error('Data kaveling tidak ditemukan atau tidak memiliki izin untuk diperbarui.')
     priceModalOpen.value = false
-  }, 'Harga kavling berhasil diperbarui.')
+  }, 'Harga kaveling berhasil diperbarui.')
 }
 
 async function clearPromoPrice() {
-  if (!lot.value || !(await confirm({ title: 'Hapus harga promo?', message: 'Kavling kembali memakai harga normal.', confirmText: 'Hapus', tone: 'error' }))) return
+  if (!lot.value || !(await confirm({ title: 'Hapus harga promo?', message: 'Kaveling kembali memakai harga normal.', confirmText: 'Hapus', tone: 'error' }))) return
   await runSave(async () => {
     const { data, error } = await supabase
       .from('lots')
@@ -1063,17 +1062,17 @@ async function savePanorama() {
     if (updateError || !data) {
       await supabase.storage.from('lot-media').remove([storagePath])
       if (updateError) throw updateError
-      throw new Error('URL panorama gagal disimpan ke data kavling.')
+      throw new Error('URL panorama gagal disimpan ke data kaveling.')
     }
 
     panoramaModalOpen.value = false
     panoramaSelectedFile.value = null
-    if (panoramaFileInput.value) panoramaFileInput.value.value = ''
+    panoramaFileInput.value?.reset()
   }, 'Panorama berhasil diunggah dan disimpan.')
 }
 
 async function removePanorama() {
-  if (!lot.value || !(await confirm({ title: 'Hapus panorama?', message: 'Foto 360 dilepas dari kavling ini.', confirmText: 'Hapus', tone: 'error' }))) return
+  if (!lot.value || !(await confirm({ title: 'Hapus panorama?', message: 'Foto 360 dilepas dari kaveling ini.', confirmText: 'Hapus', tone: 'error' }))) return
   await runSave(async () => {
     const { data, error } = await supabase
       .from('lots')
@@ -1082,8 +1081,8 @@ async function removePanorama() {
       .select('id')
       .single()
     if (error) throw error
-    if (!data) throw new Error('Panorama tidak berhasil dilepas dari kavling.')
-  }, 'Panorama berhasil dilepas dari kavling.')
+    if (!data) throw new Error('Panorama tidak berhasil dilepas dari kaveling.')
+  }, 'Panorama berhasil dilepas dari kaveling.')
 }
 function openPanorama() {
   if (!lot.value?.panorama_url) { notify('Panorama belum tersedia.', 'warning'); return }

@@ -96,7 +96,7 @@
                 </div>
                 <div v-if="client.transactions.length" class="client-transactions">
                   <div v-for="transaction in client.transactions" :key="transaction.id" class="transaction-row">
-                    <div><strong>{{ transaction.lot_number || `Kavling #${transaction.lot_id}` }}</strong><small>{{ transaction.payment_type === 'Installment' ? 'Cicilan' : 'Tunai' }} · {{ currency(transaction.final_price) }}</small></div>
+                    <div><strong>{{ transaction.lot_number || `Kaveling #${transaction.lot_id}` }}</strong><small>{{ transaction.payment_type === 'Installment' ? 'Cicilan' : 'Tunai' }} · {{ currency(transaction.final_price) }}</small></div>
                     <span :class="['transaction-status', transaction.status.toLowerCase()]">{{ transactionStatus(transaction.status) }}</span>
                   </div>
                 </div>
@@ -110,7 +110,7 @@
             <StatusIllustration v-if="!marketingDetail?.commissions.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Catatan komisi akan tampil di sini setelah dicatat Admin." />
             <div v-else class="commission-list">
               <article v-for="commission in marketingDetail.commissions" :key="commission.id" class="commission-row">
-                <div><strong>{{ commission.commission_type === 'Sales' ? 'Komisi Penjualan' : 'Komisi tanda jadi' }}</strong><small>{{ commission.customer_name || 'Klien tidak tersedia' }} · {{ commission.lot_number || 'Kavling tidak tersedia' }}</small><small>{{ formatDate(commission.created_at) }}</small></div>
+                <div><strong>{{ commission.commission_type === 'Sales' ? 'Komisi Penjualan' : 'Komisi tanda jadi' }}</strong><small>{{ commission.customer_name || 'Klien tidak tersedia' }} · {{ commission.lot_number || 'Kaveling tidak tersedia' }}</small><small>{{ formatDate(commission.created_at) }}</small></div>
                 <div class="commission-row__amount"><strong>{{ currency(commission.commission_amount) }}</strong><span :class="['commission-status', commission.status.toLowerCase()]">{{ commissionStatus(commission.status) }}</span></div>
               </article>
             </div>
@@ -233,7 +233,7 @@
           <AppInput v-model="form.address" label="Alamat" />
           <label class="form-label date-field">
             Tanggal bergabung
-            <input v-model="form.joinDate" type="date" :disabled="saving" />
+            <DateField clearable v-model="form.joinDate" :disabled="saving" />
           </label>
         </template>
         <AppInput v-model="form.password" label="Kata sandi awal" type="password" required />
@@ -260,7 +260,7 @@
         <AppInput v-model="editForm.address" label="Alamat" />
         <label class="form-label date-field">
           Tanggal bergabung
-          <input v-model="editForm.joinDate" type="date" :disabled="editSaving" />
+          <DateField clearable v-model="editForm.joinDate" :disabled="editSaving" />
         </label>
         <AppNotice v-if="editError" tone="error">
           {{ editError }}
@@ -271,6 +271,7 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useConfirm } from '@/composables/useConfirm'

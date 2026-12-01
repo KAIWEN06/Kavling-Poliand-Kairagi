@@ -5,9 +5,8 @@
       :key="current.id"
       class="cel"
       :class="`cel--${current.tone}`"
-      role="status"
-      aria-live="polite"
-      @click="close"
+      :role="current.tone === 'failed' ? 'alert' : 'status'"
+      @click="dismissByBackdrop"
     >
       <span class="cel__glow" aria-hidden="true" />
 
@@ -31,26 +30,52 @@
               pathLength="1"
             />
             <path
-              v-else
+              v-else-if="current.tone === 'rejected'"
               class="cel__stroke"
               d="M44 44l32 32M76 44L44 76"
               pathLength="1"
             />
+            <template v-else>
+              <path class="cel__stroke" d="M60 36v30" pathLength="1" />
+              <circle class="cel__point" cx="60" cy="83" r="5" />
+            </template>
           </svg>
         </div>
 
         <h2 class="cel__title">{{ current.title }}</h2>
         <p v-if="current.message" class="cel__msg">{{ current.message }}</p>
-        <button class="cel__done" type="button" @click.stop="close">Lanjut</button>
+        <button v-if="current.action" class="cel__done" type="button" @click.stop="follow">{{ current.action.label }}</button>
+        <button
+          class="cel__done"
+          :class="{ 'cel__done--quiet': current.action }"
+          type="button"
+          @click.stop="close"
+        >{{ current.tone === 'failed' || current.action ? 'Tutup' : 'Lanjut' }}</button>
       </div>
     </div>
   </Transition>
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router'
 import { useCelebration } from '@/composables/useCelebration'
+import { useBackToClose } from '@/composables/useBackStack'
 
 const { current, close } = useCelebration()
+const router = useRouter()
+
+useBackToClose(() => current.value !== null, close)
+
+// Layar gagal atau yang punya tombol lanjutan hanya ditutup lewat tombol.
+function dismissByBackdrop() {
+  if (current.value?.tone !== 'failed' && !current.value?.action) close()
+}
+
+function follow() {
+  const to = current.value?.action?.to
+  close()
+  if (to) void router.push(to)
+}
 
 // 16 titik cahaya menyebar dari pusat; sudut dan jarak tetap agar tidak acak tiap render.
 const particles = Array.from({ length: 16 }, (_, i) => {
@@ -85,6 +110,12 @@ const particles = Array.from({ length: 16 }, (_, i) => {
   overscroll-behavior: none;
 }
 .cel--rejected { --cel-accent: #F2A394; }
+.cel--failed { --cel-accent: #F2A394; --cel-bg: #3A1914; cursor: default; }
+.cel--failed .cel__msg { color: var(--on-forest); }
+/* Gagal: tanda bergoyang sekali, tanpa percikan perayaan. */
+.cel--failed .cel__mark { animation: cel-shake 420ms var(--ease-out) 760ms both; }
+.cel--failed .cel__dot,
+.cel--failed .cel__pulse--late { display: none; }
 
 /* Cahaya emas di pojok kanan atas, sama seperti panel hero. */
 .cel__glow {
@@ -135,6 +166,7 @@ const particles = Array.from({ length: 16 }, (_, i) => {
 }
 .cel__ring { stroke-width: 4; transform: rotate(-90deg); transform-origin: center; animation: cel-draw 620ms var(--ease-out) 160ms forwards; }
 .cel__stroke { stroke-width: 7; animation: cel-draw 420ms var(--ease-out) 560ms forwards; }
+.cel__point { fill: var(--cel-accent); opacity: 0; animation: cel-fade 200ms var(--ease-out) 860ms forwards; }
 
 .cel__pulse {
   position: absolute;
@@ -195,6 +227,8 @@ const particles = Array.from({ length: 16 }, (_, i) => {
   transition: transform var(--dur-fast) var(--ease-spring);
 }
 .cel__done:active { transform: scale(0.97); }
+.cel__done + .cel__done { margin-top: 0; }
+.cel__done--quiet { background: transparent; color: var(--on-forest); }
 
 /* Masuk dan keluar layar */
 .cel-enter-active { transition: opacity var(--dur-base) var(--ease-out); }
@@ -204,6 +238,14 @@ const particles = Array.from({ length: 16 }, (_, i) => {
 .cel-leave-to { transform: scale(1.03); }
 
 @keyframes cel-glow { to { opacity: 1; } }
+@keyframes cel-fade { to { opacity: 1; } }
+@keyframes cel-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
 @keyframes cel-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes cel-draw { to { stroke-dashoffset: 0; } }
 @keyframes cel-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
@@ -218,6 +260,8 @@ const particles = Array.from({ length: 16 }, (_, i) => {
   .cel__glow, .cel__svg, .cel__title, .cel__msg, .cel__done { animation: none; opacity: 1; transform: none; }
   .cel__ring, .cel__stroke { animation: none; stroke-dashoffset: 0; }
   .cel__pulse, .cel__dot { display: none; }
+  .cel--failed .cel__mark { animation: none; }
+  .cel__point { animation: none; opacity: 1; }
   .cel-leave-to { transform: none; }
 }
 </style>

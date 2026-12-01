@@ -8,7 +8,7 @@
     <!-- Peta Satelit Interaktif (Bisa di-zoom, digeser, & tombol Buka Maps) -->
     <div class="location-map">
       <div class="map-container">
-        <div ref="mapEl" class="map-canvas" role="img" aria-label="Peta lokasi kavling PoliLand Kairagi"></div>
+        <div ref="mapEl" class="map-canvas" role="img" aria-label="Peta lokasi kaveling PoliLand Kairagi"></div>
         <div class="map-actions">
           <button type="button" class="map-float-btn" :aria-pressed="satellite" @click="toggleBase">{{ satellite ? 'Peta' : 'Satelit' }}</button>
           <a :href="openUrl" target="_blank" rel="noopener noreferrer" class="map-float-btn">

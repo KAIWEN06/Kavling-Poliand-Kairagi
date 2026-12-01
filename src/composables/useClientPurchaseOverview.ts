@@ -91,7 +91,7 @@ function toOverview(tx: any, paymentRows: any[], scheduleRows: any[]): PurchaseO
   return {
     transactionId: Number(tx.id),
     lotId: Number(tx.lot_id),
-    lotLabel: [blockName, lot?.lot_number].filter(Boolean).join(' - ') || lot?.lot_number || 'Kavling',
+    lotLabel: [blockName, lot?.lot_number].filter(Boolean).join(' - ') || lot?.lot_number || 'Kaveling',
     area: lot?.area == null ? null : Number(lot.area),
     bookingDate: tx.booking_date ?? null,
     createdAt: tx.created_at,

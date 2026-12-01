@@ -16,7 +16,7 @@ const props = defineProps<{
 
 const router = useRouter()
 
-const STAGES = ['Pilih kavling', 'Ajukan SPK', 'Tanda tangan SPK', 'Notaris sampai serah terima']
+const STAGES = ['Pilih kaveling', 'Ajukan SPK', 'Tanda tangan SPK', 'Notaris sampai serah terima']
 
 const steps = ref<SpkProcessStep[]>([])
 const stepsState = ref<'loading' | 'ready' | 'error'>('ready')
@@ -74,7 +74,7 @@ const marked = computed(() => (pending.value ? -1 : current.value))
 const note = computed(() => {
   if (current.value === STAGES.length) return 'Semua tahap selesai.'
   return [
-    'Kavling berstatus Tersedia bisa langsung diajukan.',
+    'Kaveling berstatus Tersedia bisa langsung diajukan.',
     'Admin sedang memeriksa pengajuan Anda.',
     'SPK disetujui. Jadwal tanda tangan ada di detail pengajuan.',
     'Proses berlanjut sampai sertifikat Anda terima.',
@@ -86,7 +86,7 @@ const note = computed(() => {
   <section v-if="visible" class="journey" aria-labelledby="journey-title" :aria-busy="pending">
     <header>
       <h2 id="journey-title">Perjalanan pembelian</h2>
-      <span v-if="spk && showLot">Kavling {{ spk.lot.name }}</span>
+      <span v-if="spk && showLot">Kaveling {{ spk.lot.name }}</span>
     </header>
 
     <template v-if="stepsState === 'error'">

@@ -117,7 +117,7 @@
               :while-tap="reduced ? undefined : { scale: 0.97 }"
               @click="explore"
             >
-              Lihat kavling
+              Lihat kaveling
             </motion.button>
             <motion.button
               type="button"
@@ -155,7 +155,7 @@ const headlineLines = ['Kaveling Siap Bangun,', 'Temukan Kaveling Impian Anda.']
 /** Alur sapaan: tiap langkah punya gerakan maskot dan ucapannya sendiri. */
 const story = [
   { text: 'Halo, saya Poli!', clip: 'wave' },
-  { text: 'Pilih kavling lewat tombol di bawah.', clip: 'point' },
+  { text: 'Pilih kaveling lewat tombol di bawah.', clip: 'point' },
   { text: 'Sudah punya akun? Langsung masuk saja.', clip: 'wave' },
 ] as const
 const lineIndex = ref(0)

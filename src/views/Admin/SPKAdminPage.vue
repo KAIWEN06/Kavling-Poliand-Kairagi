@@ -219,7 +219,7 @@
 
               <label>
                 <span>Waktu transfer (WITA) <b>*</b></span>
-                <input v-model="refundTransferAt" type="datetime-local" required />
+                <DateField with-time v-model="refundTransferAt" />
               </label>
 
               <label>
@@ -430,10 +430,10 @@
           <section class="spk-form-section">
             <h3>4. Dokumen Wajib</h3>
             <p class="spk-required-note">KTP, KK, dan bukti tanda jadi wajib disertakan. Uang muka, bila dipakai, dibayar terpisah dari tanda jadi.</p>
-            <label class="spk-upload-field">KTP <b>*</b><input type="file" accept="image/*,.pdf" required @change="onCreateFileChange('KTP', $event)" /><small>{{ createFiles.KTP?.name || 'Belum ada file dipilih' }}</small></label>
-            <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><input type="file" accept="image/*,.pdf" required @change="onCreateFileChange('KK', $event)" /><small>{{ createFiles.KK?.name || 'Belum ada file dipilih' }}</small></label>
-            <label class="spk-upload-field">Bukti Pembayaran <b>*</b><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="onCreateFileChange('Payment Proof', $event)" /><small>{{ createFiles['Payment Proof']?.name || 'Belum ada file dipilih' }}</small></label>
-            <label class="spk-upload-field">NPWP <span>(opsional)</span><input type="file" accept="image/*,.pdf" @change="onCreateFileChange('NPWP', $event)" /><small>{{ createFiles.NPWP?.name || 'Belum ada file dipilih' }}</small></label>
+            <label class="spk-upload-field">KTP <b>*</b><FileInput :selected="!!createFiles.KTP" accept="image/*,.pdf" required @change="onCreateFileChange('KTP', $event)" /><small>{{ createFiles.KTP?.name || 'Belum ada file dipilih' }}</small></label>
+            <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><FileInput :selected="!!createFiles.KK" accept="image/*,.pdf" required @change="onCreateFileChange('KK', $event)" /><small>{{ createFiles.KK?.name || 'Belum ada file dipilih' }}</small></label>
+            <label class="spk-upload-field">Bukti Pembayaran <b>*</b><FileInput :selected="!!createFiles['Payment Proof']" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="onCreateFileChange('Payment Proof', $event)" /><small>{{ createFiles['Payment Proof']?.name || 'Belum ada file dipilih' }}</small></label>
+            <label class="spk-upload-field">NPWP <span>(opsional)</span><FileInput :selected="!!createFiles.NPWP" accept="image/*,.pdf" @change="onCreateFileChange('NPWP', $event)" /><small>{{ createFiles.NPWP?.name || 'Belum ada file dipilih' }}</small></label>
           </section>
 
           <section class="spk-form-section">
@@ -463,6 +463,8 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
+import FileInput from '@/components/ui/FileInput.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -505,6 +507,9 @@ import {
   uploadBookingFeeRefundProof, recordBookingFeeRefund,
   type AdminLotInstallmentOption, type AdminSPKRequest, type SPKDocument, type SPKStatus, type CreateAdminSPKInput, type CustomerSource, type SPKDocumentType,
 } from '@/services/Admin/spkAdminService'
+import { useCelebration } from '@/composables/useCelebration'
+
+const { celebrate } = useCelebration()
 type AdminAvailableLot = Awaited<ReturnType<typeof getAvailableLotsForAdmin>>[number]
 type AdminSPKCustomer = Awaited<ReturnType<typeof getCustomersForAdminSPK>>[number]
 const requests = ref<AdminSPKRequest[]>([])
@@ -832,25 +837,33 @@ function closeDocumentPreview() {
 async function confirmApprove() {
   if (!actionRequest.value) return
   saving.value = true
+  let committed = false
   try {
     await approveSPKRequest(actionRequest.value.id)
+    committed = true
+    celebrate({ title: 'SPK disetujui', message: 'Daftar pengajuan sudah diperbarui.' })
     approveOpen.value = false
     detailOpen.value = false
     await loadRequests()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'SPK gagal disetujui.'
+    if (!committed) celebrate({ tone: 'failed', title: 'Persetujuan gagal', message: errorMessage.value })
   } finally { saving.value = false }
 }
 async function confirmReject() {
   if (!actionRequest.value || !rejectionReason.value.trim()) return
   saving.value = true
+  let committed = false
   try {
     await rejectSPKRequest(actionRequest.value.id, rejectionReason.value, rejectionCategory.value)
+    committed = true
+    celebrate({ title: 'SPK ditolak', message: 'Alasan penolakan sudah disimpan.', tone: 'rejected' })
     rejectOpen.value = false
     detailOpen.value = false
     await loadRequests()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'SPK gagal ditolak.'
+    if (!committed) celebrate({ tone: 'failed', title: 'Penolakan gagal', message: errorMessage.value })
   } finally { saving.value = false }
 }
 
@@ -1372,7 +1385,6 @@ useRealtimeRefresh(
 .spk-dp-warning { margin:0; color:#A12C22; font-size:11px; font-weight:700; line-height:1.4; }
 .spk-create-blocker { margin:0; padding:10px 12px; border-radius:var(--radius-sm,10px); background:var(--status-success-bg,#E8EEE4); color:var(--poliland-green,#355A2C); font-size:12px; font-weight:700; line-height:1.45; }
 .spk-upload-field { border:1px dashed #cfd8ca; border-radius:11px; padding:11px; }
-.spk-upload-field input { width:100%; font-size:11px; }
 .spk-upload-field small { color:#8a9488; font-weight:400; }
 
 @media (max-width:390px) { .spk-refresh { justify-content:center; } .spk-create-fab { right:calc(14px + var(--safe-right)); bottom:calc(84px + var(--safe-bottom)); }}
@@ -1456,7 +1468,7 @@ useRealtimeRefresh(
 .spk-refund-form>label { display:grid; gap:7px; color:#252525; font-size:11px; font-weight:700; }
 .spk-refund-form label>span:first-child b { color:#d94b45; }
 .spk-refund-form label>span:first-child small { color:#717178; font-weight:400; }
-.spk-refund-form input[type="text"],.spk-refund-form input[type="datetime-local"],.spk-refund-form textarea {
+.spk-refund-form input[type="text"],.spk-refund-form textarea {
   width:100%; min-height:46px; border:1px solid #e0ddd5; border-radius:12px; padding:11px 12px;
   background:#fff; color:#252525; font:inherit; font-size:12px; font-weight:400; outline:none;
 }

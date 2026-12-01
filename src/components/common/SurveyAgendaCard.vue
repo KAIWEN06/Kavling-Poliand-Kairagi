@@ -17,7 +17,7 @@
       <li v-for="item in visible" :key="item.survey_id">
         <button type="button" class="agenda__row" @click="open(item)">
           <span class="agenda__copy">
-            <strong>{{ item.lot_number ?? `Kavling #${item.lot_id}` }}<template v-if="item.customer_name"> · {{ item.customer_name }}</template></strong>
+            <strong>{{ item.lot_number ?? `Kaveling #${item.lot_id}` }}<template v-if="item.customer_name"> · {{ item.customer_name }}</template></strong>
             <small>{{ formatSurveyWhen(item.scheduled_at) }}</small>
           </span>
           <StatusBadge

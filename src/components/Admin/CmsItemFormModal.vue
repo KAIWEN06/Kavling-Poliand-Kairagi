@@ -17,7 +17,7 @@
       </label>
       <template v-if="type === 'progress'">
         <label class="field">Tanggal kabar *
-          <input v-model="form.progress_date" type="date">
+          <DateField v-model="form.progress_date" />
         </label>
         <label class="field">Persentase selesai (0–100)
           <input v-model.number="form.percentage" type="number" min="0" max="100" inputmode="numeric">
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'

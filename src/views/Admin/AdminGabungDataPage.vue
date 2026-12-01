@@ -239,14 +239,17 @@ async function confirmMerge() {
   if (dropId === undefined) return
   merging.value = true
   mergeError.value = ''
+  let committed = false
   try {
     await customerMergeService.merge(keepId.value, dropId, reason.value)
+    committed = true
     mergeOpen.value = false
     celebrate({ title: 'Data tergabung', message: 'Dua data klien kini menjadi satu.' })
     await load()
   } catch (error: any) {
     console.error('Gagal menggabungkan data.', error)
     mergeError.value = error?.message || 'Data gagal digabung. Tidak ada yang berubah, silakan coba lagi.'
+    if (!committed) celebrate({ tone: 'failed', title: 'Data gagal digabung', message: mergeError.value })
   } finally {
     merging.value = false
   }

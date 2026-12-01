@@ -5,14 +5,14 @@ import { documentTextOutline, homeOutline, shieldCheckmarkOutline } from 'ionico
 // Berlaku sama untuk semua kavling. Bila ada kavling yang statusnya berbeda,
 // pindahkan data ini ke tabel lots.
 const FACTS = [
-  { icon: shieldCheckmarkOutline, text: 'SHM telah Pecah Per Unit Kavling' },
+  { icon: shieldCheckmarkOutline, text: 'SHM telah Pecah Per Unit Kaveling' },
   { icon: homeOutline, text: 'Peruntukan Lokasi Untuk Pemukiman' },
   { icon: documentTextOutline, text: 'Gratis SHM Atas Nama Pembeli' },
 ]
 </script>
 
 <template>
-  <section class="legal" aria-label="Legalitas kavling">
+  <section class="legal" aria-label="Legalitas kaveling">
     <h3>Legalitas</h3>
     <ul>
       <li v-for="fact in FACTS" :key="fact.text">

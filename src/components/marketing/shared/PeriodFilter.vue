@@ -17,11 +17,11 @@
       <template v-if="preset === 'custom'">
         <label class="mk-field">
           <span>Dari</span>
-          <input v-model="customFrom" class="mk-input" type="date" @change="emitRange" />
+          <DateField clearable v-model="customFrom" @change="emitRange" />
         </label>
         <label class="mk-field">
           <span>Sampai</span>
-          <input v-model="customTo" class="mk-input" type="date" @change="emitRange" />
+          <DateField clearable v-model="customTo" @change="emitRange" />
         </label>
       </template>
       <label v-if="members.length" class="mk-field">
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { computed, onMounted, ref } from 'vue'
 import { PERIOD_OPTIONS, periodRange, todayIso, type PeriodPreset } from '@/utils/marketingStatus'
 

@@ -4,13 +4,15 @@ import AppModal from '@/components/ui/AppModal.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import CancellationBreakdown from './CancellationBreakdown.vue'
 import RecipientFields from './RecipientFields.vue'
-import { useToast } from '@/composables/useToast'
 import {
   purchaseCancellationService,
   type CancellationQuote,
   type RefundRecipient,
 } from '@/services/Finance/purchaseCancellationService'
+import { useCelebration } from '@/composables/useCelebration'
 import './cancellation.css'
+
+const { celebrate } = useCelebration()
 
 const props = defineProps<{ modelValue: boolean; transactionId: number | null }>()
 const emit = defineEmits<{
@@ -19,7 +21,6 @@ const emit = defineEmits<{
   submitted: [transactionId: number]
 }>()
 
-const toast = useToast()
 const emptyRecipient = (): RefundRecipient => ({ bank: '', accountNumber: '', accountName: '' })
 const quote = ref<CancellationQuote | null>(null)
 const recipient = ref(emptyRecipient())
@@ -58,15 +59,16 @@ async function submit() {
   error.value = ''
   try {
     const requestId = await purchaseCancellationService.request(transactionId, reason.value.trim(), recipient.value)
-    toast.success('Admin akan memeriksa permintaan dan riwayat pembayaran Anda.', {
-      title: `Pengajuan pembatalan #${requestId} terkirim`,
-      to: `/client/pembayaran?transactionId=${transactionId}&bagian=pembatalan`,
-      actionLabel: 'Lihat status',
+    celebrate({
+      title: `Pengajuan #${requestId} terkirim`,
+      message: 'Admin akan memeriksa permintaan dan riwayat pembayaran Anda.',
+      action: { label: 'Lihat status', to: `/client/pembayaran?transactionId=${transactionId}&bagian=pembatalan` },
     })
     emit('update:modelValue', false)
     emit('submitted', transactionId)
   } catch (cause: any) {
     error.value = cause?.message || 'Pengajuan pembatalan belum dapat dikirim.'
+    celebrate({ tone: 'failed', title: 'Pengajuan gagal', message: error.value })
   } finally {
     saving.value = false
     emit('update:saving', false)

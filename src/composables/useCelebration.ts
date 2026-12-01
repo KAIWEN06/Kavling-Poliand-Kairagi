@@ -1,12 +1,20 @@
 import { readonly, ref } from 'vue'
+import { haptic } from '@/utils/haptics'
 
-export type CelebrationTone = 'success' | 'rejected'
+/** success: berhasil. rejected: keputusan menolak tersimpan. failed: aksi gagal dijalankan. */
+export type CelebrationTone = 'success' | 'rejected' | 'failed'
+
+export interface CelebrationAction {
+  label: string
+  to: string
+}
 
 export interface CelebrationState {
   id: number
   tone: CelebrationTone
   title: string
   message: string
+  action?: CelebrationAction
 }
 
 const current = ref<CelebrationState | null>(null)
@@ -22,19 +30,23 @@ interface CelebrateOptions {
   title: string
   message?: string
   tone?: CelebrationTone
-  /** Lama tampil dalam ms sebelum menutup sendiri. */
+  /** Tujuan lanjutan. Bila ada, layar menunggu pengguna. */
+  action?: CelebrationAction
+  /** Lama tampil dalam ms sebelum menutup sendiri; 0 = menunggu pengguna. */
   duration?: number
 }
 
 /**
  * Layar penuh untuk aksi penting yang sudah selesai (kirim SPK, kirim bukti bayar,
- * verifikasi pembayaran). Aksi kecil tetap memakai useToast.
+ * verifikasi pembayaran), termasuk saat gagal. Aksi kecil tetap memakai useToast.
  */
-function celebrate({ title, message = '', tone = 'success', duration = 2800 }: CelebrateOptions) {
+function celebrate({ title, message = '', tone = 'success', action, duration }: CelebrateOptions) {
   window.clearTimeout(timer)
-  current.value = { id: nextId++, tone, title, message }
-  try { navigator.vibrate?.(tone === 'success' ? [14, 40, 22] : 24) } catch { /* perangkat tanpa getar */ }
-  if (duration > 0) timer = window.setTimeout(close, duration)
+  current.value = { id: nextId++, tone, title, message, action }
+  haptic(tone === 'success' ? 'success' : tone === 'rejected' ? 'warning' : 'error')
+  // Pesan gagal harus sempat dibaca, jadi layarnya tidak menutup sendiri.
+  const wait = duration ?? (tone === 'failed' || action ? 0 : 2800)
+  if (wait > 0) timer = window.setTimeout(close, wait)
 }
 
 export function useCelebration() {

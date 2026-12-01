@@ -28,7 +28,7 @@ async function change(key: keyof RecommendationSettings, event: Event) {
     await recommendationService.saveSettings({ [key]: next })
     if (settings.value) settings.value = { ...settings.value, [key]: next }
     if (key === 'matchAlerts' && next) {
-      void askNotificationPermission('Supaya kabar kavling yang cocok sampai ke HP Anda.', { requested: true })
+      void askNotificationPermission('Supaya kabar kaveling yang cocok sampai ke HP Anda.', { requested: true })
     }
   } catch (error) {
     console.error('[Rekomendasi] Gagal menyimpan pengaturan:', error)
@@ -42,7 +42,7 @@ async function change(key: keyof RecommendationSettings, event: Event) {
 async function clearHistory() {
   const ok = await confirm({
     title: 'Hapus riwayat lihat?',
-    message: 'Rekomendasi dihitung ulang dari kavling yang Anda simpan atau pesan.',
+    message: 'Rekomendasi dihitung ulang dari kaveling yang Anda simpan atau pesan.',
     confirmText: 'Hapus',
     tone: 'error',
   })
@@ -67,7 +67,7 @@ defineExpose({ refresh })
     <label class="pref__row">
       <span>
         <strong>Simpan riwayat lihat</strong>
-        <small>Dipakai memilih kavling yang cocok. Tidak ditampilkan ke staf.</small>
+        <small>Dipakai memilih kaveling yang cocok. Tidak ditampilkan ke staf.</small>
       </span>
       <input
         type="checkbox"

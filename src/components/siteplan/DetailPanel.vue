@@ -64,7 +64,7 @@
             </svg>
           </div>
           <h3 class="sold-title">Sudah ada pemiliknya</h3>
-          <p class="sold-text">Lihat kavling lain yang masih tersedia di denah.</p>
+          <p class="sold-text">Lihat kaveling lain yang masih tersedia di denah.</p>
         </div>
 
         <div v-else-if="lot.panorama_url" class="media-preview">
@@ -636,7 +636,7 @@ const buyLabel = computed(() => {
   if (!clientLotAvailable.value) {
     return normalizeLotStatus(props.lot?.status) === 'booking' ? 'Sudah Dipesan' : 'Tidak Tersedia'
   }
-  return props.clientMode ? 'Beli Kavling' : 'Beli'
+  return props.clientMode ? 'Beli Kaveling' : 'Beli'
 })
 
 /* ===================================================== */

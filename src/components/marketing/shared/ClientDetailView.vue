@@ -342,7 +342,7 @@
     <AppModal guard-unsaved v-model="followupModal" title="Catat tindak lanjut" confirm-text="Simpan" :loading="saving" @confirm="saveFollowup">
       <div class="mk-form">
         <div class="mk-filters">
-          <label class="mk-field"><span>Tanggal</span><input v-model="followupForm.followup_date" type="date" class="mk-input" /></label>
+          <label class="mk-field"><span>Tanggal</span><DateField v-model="followupForm.followup_date" /></label>
           <label class="mk-field">
             <span>Metode</span>
             <select v-model="followupForm.method" class="mk-input"><option v-for="m in FOLLOWUP_METHODS" :key="m" :value="m">{{ followupLabel(m) }}</option></select>
@@ -351,7 +351,7 @@
             <span>Hasil</span>
             <select v-model="followupForm.status" class="mk-input"><option v-for="r in FOLLOWUP_RESULTS" :key="r" :value="r">{{ followupLabel(r) }}</option></select>
           </label>
-          <label class="mk-field"><span>Tindak lanjut berikutnya</span><input v-model="followupForm.next_followup_date" type="date" class="mk-input" /></label>
+          <label class="mk-field"><span>Tindak lanjut berikutnya</span><DateField clearable v-model="followupForm.next_followup_date" /></label>
         </div>
         <label class="mk-field">
           <span>Catatan</span>
@@ -398,6 +398,7 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useToast } from '@/composables/useToast'

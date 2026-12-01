@@ -206,6 +206,9 @@ import {
   validateClientDraft,
   type ClientDraftRules,
 } from '@/utils/clientDraft'
+import { useCelebration } from '@/composables/useCelebration'
+
+const { celebrate } = useCelebration()
 
 const worriedMascot = MASCOT_ART.actionBlocked
 const panickedMascot = MASCOT_ART.confirmDelete
@@ -347,13 +350,13 @@ async function loadCustomers(silent = false, background = false) {
           : 'gold',
       interests: (row.customer_interests ?? []).map((interest: any) => ({
         id: interest.id,
-        lotNumber: interest.lots?.lot_number || `Kavling #${interest.lot_id}`,
+        lotNumber: interest.lots?.lot_number || `Kaveling #${interest.lot_id}`,
         block: blockLabel(interest.lots?.blocks),
         paymentType: interest.payment_type === 'Installment' ? 'Cicilan' : 'Cash',
       })),
       transactions: (row.lot_transactions ?? []).map((transaction: any) => ({
         id: transaction.id,
-        lotNumber: transaction.lots?.lot_number || `Kavling #${transaction.lot_id}`,
+        lotNumber: transaction.lots?.lot_number || `Kaveling #${transaction.lot_id}`,
         block: blockLabel(transaction.lots?.blocks),
         status: transaction.status,
         paymentType: transaction.payment_type === 'Installment' ? 'Cicilan' : 'Cash',
@@ -419,8 +422,10 @@ async function confirmDeleteCustomer() {
     deleteTarget.value = null
     deleteChecked.value = false
     deleteUsages.value = []
+    celebrate({ title: 'Pembeli dihapus', message: 'Daftar pembeli sudah diperbarui.' })
   } catch (error) {
     deleteError.value = error instanceof Error ? error.message : 'Data pembeli gagal dihapus. Periksa koneksi dan coba lagi.'
+    celebrate({ tone: 'failed', title: 'Gagal menghapus', message: deleteError.value })
   } finally {
     deleteSaving.value = false
   }

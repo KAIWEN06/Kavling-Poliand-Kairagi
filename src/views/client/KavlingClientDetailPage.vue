@@ -115,73 +115,14 @@
                 </div>
 
                 <div class="date-picker-row">
-                  <button
-                    type="button"
-                    class="date-trigger-btn"
-                    :aria-expanded="calendarOpen"
-                    aria-label="Buka kalender tanggal survei"
-                    @click="toggleCalendar"
-                  >
-                    <ion-icon :icon="calendarOutline" aria-hidden="true" />
-                    <span>{{ formattedShortDate }}</span>
-                  </button>
+                  <DateField
+                    v-model="selectedSurveyDate"
+                    :min="todayISO"
+                    :is-disabled="isClosedDate"
+                    aria-label="Tanggal survei"
+                    @change="selectedSurveyTime = ''"
+                  />
                   <span class="selected-date-label">{{ selectedDateLabel }}</span>
-                </div>
-
-                <div v-if="calendarOpen" class="id-calendar-popover" role="dialog" aria-label="Kalender pilih tanggal">
-                  <div class="id-calendar-head">
-                    <button
-                      type="button"
-                      class="id-cal-nav"
-                      aria-label="Bulan sebelumnya"
-                      :disabled="!canPrevMonth"
-                      @click="shiftCalendarMonth(-1)"
-                    >
-                      <ion-icon :icon="chevronBackOutline" />
-                    </button>
-                    <strong class="id-cal-title">{{ calendarMonthTitle }}</strong>
-                    <button
-                      type="button"
-                      class="id-cal-nav"
-                      aria-label="Bulan berikutnya"
-                      @click="shiftCalendarMonth(1)"
-                    >
-                      <ion-icon :icon="chevronForwardOutline" />
-                    </button>
-                  </div>
-
-                  <div class="id-cal-weekdays" aria-hidden="true">
-                    <span v-for="dayName in idWeekdays" :key="dayName">{{ dayName }}</span>
-                  </div>
-
-                  <div class="id-cal-grid" role="grid">
-                    <button
-                      v-for="cell in calendarCells"
-                      :key="cell.key"
-                      type="button"
-                      class="id-cal-cell"
-                      :class="{
-                        outside: !cell.inMonth,
-                        today: cell.isToday,
-                        selected: cell.iso === selectedSurveyDate,
-                        closed: cell.isClosed,
-                      }"
-                      :disabled="cell.isDisabled"
-                      :aria-pressed="cell.iso === selectedSurveyDate"
-                      @click="pickCalendarDate(cell.iso)"
-                    >
-                      <span>{{ cell.day }}</span>
-                    </button>
-                  </div>
-
-                  <div class="id-cal-footer">
-                    <button type="button" class="id-cal-action" @click="jumpToToday">
-                      Hari Ini
-                    </button>
-                    <button type="button" class="id-cal-action secondary" @click="calendarOpen = false">
-                      Selesai
-                    </button>
-                  </div>
                 </div>
 
                 <div class="operating-hours-hint">
@@ -275,7 +216,7 @@
               <img
                 v-if="lot.panorama_url"
                 :src="lot.panorama_url"
-                :alt="`Foto kavling ${lot.lot_number}`"
+                :alt="`Foto kaveling ${lot.lot_number}`"
                 class="hero-image"
                 @click="openPanorama"
               />
@@ -410,7 +351,7 @@
           <section v-else-if="!hideSoldInfo" class="tab-content">
             <article class="panel panorama-panel">
               <div v-if="lot.panorama_url" class="panorama-preview" @click="openPanorama">
-                <img :src="lot.panorama_url" :alt="`Panorama kavling ${lot.lot_number}`" />
+                <img :src="lot.panorama_url" :alt="`Panorama kaveling ${lot.lot_number}`" />
                 <AppButton
                   class="preview-expand"
                   variant="neutral"
@@ -447,6 +388,7 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { useToast } from '@/composables/useToast'
@@ -454,7 +396,6 @@ import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import SkeletonDetailHeader from '@/components/ui/skeletons/SkeletonDetailHeader.vue'
 import { computed, reactive, ref, watch } from 'vue'
-import { useBackToClose } from '@/composables/useBackStack'
 import { useRoute, useRouter } from 'vue-router'
 import {
   IonPage, IonContent, IonIcon, onIonViewWillEnter,
@@ -692,114 +633,9 @@ function getTimePartsInTimeZone(timeZone: string) {
   }
 }
 
-const calendarOpen = ref(false)
-useBackToClose(() => calendarOpen.value, () => { calendarOpen.value = false })
-const initialDate = parseISODate(selectedSurveyDate.value) || new Date()
-const calendarYear = ref(initialDate.getFullYear())
-const calendarMonth = ref(initialDate.getMonth())
-const idWeekdays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
-
-const formattedShortDate = computed(() => {
-  if (!selectedDate.value) return 'Pilih tanggal'
-  return new Intl.DateTimeFormat('id-ID', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(selectedDate.value)
-})
-
-const calendarMonthTitle = computed(() =>
-  new Intl.DateTimeFormat('id-ID', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(calendarYear.value, calendarMonth.value, 1))
-)
-
-const todayDateObj = computed(() => parseISODate(todayISO.value) || new Date())
-const canPrevMonth = computed(() => {
-  const minYear = todayDateObj.value.getFullYear()
-  const minMonth = todayDateObj.value.getMonth()
-  return calendarYear.value > minYear || (calendarYear.value === minYear && calendarMonth.value > minMonth)
-})
-
-const calendarCells = computed(() => {
-  const firstDay = new Date(calendarYear.value, calendarMonth.value, 1)
-  const startWeekday = firstDay.getDay()
-  const gridStart = new Date(calendarYear.value, calendarMonth.value, 1 - startWeekday)
-  const cells: {
-    key: string
-    iso: string
-    day: number
-    inMonth: boolean
-    isToday: boolean
-    isClosed: boolean
-    isDisabled: boolean
-  }[] = []
-
-  for (let i = 0; i < 42; i += 1) {
-    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i)
-    const iso = toISODate(date)
-    const inMonth = date.getMonth() === calendarMonth.value
-    const dayKey = dayKeyByIndex[date.getDay()]
-    const dayCfg = operatingHours.value.days[dayKey]
-    const isPast = iso < todayISO.value
-    const isClosed = !dayCfg || Boolean(dayCfg.closed)
-
-    cells.push({
-      key: `${iso}-${i}`,
-      iso,
-      day: date.getDate(),
-      inMonth,
-      isToday: iso === todayISO.value,
-      isClosed,
-      isDisabled: isPast || isClosed,
-    })
-  }
-
-  return cells
-})
-
-watch(selectedSurveyDate, (val) => {
-  const parsed = parseISODate(val)
-  if (parsed) {
-    calendarYear.value = parsed.getFullYear()
-    calendarMonth.value = parsed.getMonth()
-  }
-})
-
-function toggleCalendar() {
-  const parsed = selectedDate.value || todayDateObj.value
-  calendarYear.value = parsed.getFullYear()
-  calendarMonth.value = parsed.getMonth()
-  calendarOpen.value = !calendarOpen.value
-}
-
-function shiftCalendarMonth(delta: number) {
-  if (delta < 0 && !canPrevMonth.value) return
-  const next = new Date(calendarYear.value, calendarMonth.value + delta, 1)
-  calendarYear.value = next.getFullYear()
-  calendarMonth.value = next.getMonth()
-}
-
-function pickCalendarDate(iso: string) {
-  if (iso < todayISO.value) {
-    notify('Tanggal yang sudah lewat tidak bisa dipilih.', 'warning')
-    return
-  }
-  selectedSurveyDate.value = iso
-  selectedSurveyTime.value = ''
-  calendarOpen.value = false
-}
-
-function jumpToToday() {
-  const todayCfg = operatingHours.value.days[dayKeyByIndex[todayDateObj.value.getDay()]]
-  if (!todayCfg || todayCfg.closed) {
-    calendarYear.value = todayDateObj.value.getFullYear()
-    calendarMonth.value = todayDateObj.value.getMonth()
-    notify('Hari ini tidak buka survei, coba pilih tanggal lain ya.', 'warning')
-    return
-  }
-  pickCalendarDate(todayISO.value)
+function isClosedDate(iso: string) {
+  const config = operatingHours.value.days[dayKeyByIndex[parseISODate(iso)?.getDay() ?? 0]]
+  return !config || Boolean(config.closed)
 }
 
 function getDateInTimeZone(timeZone: string) {
@@ -1092,7 +928,7 @@ const tabs: { key: TabKey; label: string }[] = [
 useRealtimeRefresh(
   ['lots', 'survey_requests', 'spk_requests', 'lot_transactions', 'contacts'],
   () => loadDetail({ silent: true }),
-  { pauseWhen: () => loading.value || surveyRequestSaving.value || calendarOpen.value },
+  { pauseWhen: () => loading.value || surveyRequestSaving.value },
 )
 
 </script>
@@ -1420,8 +1256,7 @@ useRealtimeRefresh(
 .quick-date-chip:focus-visible,
 .time-slot:focus-visible,
 .detail-tabs button:focus-visible,
-.refresh-survey-status:focus-visible,
-.date-input-shell:focus-within {
+.refresh-survey-status:focus-visible {
   outline: 3px solid var(--poliland-green, #355a2c);
   outline-offset: 2px;
 }
@@ -1491,24 +1326,6 @@ useRealtimeRefresh(
   border-radius: var(--radius-control, 12px);
   background: var(--surface-primary, #ffffff);
   flex-wrap: wrap;
-}
-
-.date-input-shell {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--border-default, #eae7e0);
-  border-radius: 10px;
-  background: var(--surface-muted, #f5f3ee);
-  color: var(--poliland-green, #355a2c);
-  cursor: pointer;
-}
-
-.date-input-shell ion-icon {
-  flex: 0 0 16px;
-  font-size: 16px;
 }
 
 .survey-date-input {
@@ -1978,172 +1795,6 @@ textarea.form-control {
   color: var(--text-primary, #252525);
 }
 
-.date-trigger-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--border-default, #eae7e0);
-  border-radius: 10px;
-  background: var(--surface-muted, #f5f3ee);
-  color: var(--text-primary, #252525);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.date-trigger-btn ion-icon {
-  font-size: 16px;
-  color: var(--poliland-green, #355a2c);
-}
-
-.date-trigger-btn:focus-visible,
-.id-cal-nav:focus-visible,
-.id-cal-cell:focus-visible,
-.id-cal-action:focus-visible {
-  outline: 3px solid var(--poliland-green, #355a2c);
-  outline-offset: 2px;
-}
-
-.id-calendar-popover {
-  margin-top: 10px;
-  padding: 12px;
-  border: 1px solid var(--border-default, #eae7e0);
-  border-radius: 14px;
-  background: var(--surface-primary, #ffffff);
-  box-shadow: 0 8px 24px rgba(37, 37, 37, 0.08);
-}
-
-.id-calendar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.id-cal-title {
-  color: var(--text-primary, #252525);
-  font-size: 13.5px;
-  font-weight: 800;
-}
-
-.id-cal-nav {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 1px solid var(--border-default, #eae7e0);
-  border-radius: 10px;
-  background: var(--surface-muted, #f5f3ee);
-  color: var(--text-primary, #252525);
-  font-size: 17px;
-  cursor: pointer;
-}
-
-.id-cal-nav:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.id-cal-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  margin-bottom: 6px;
-  text-align: center;
-}
-
-.id-cal-weekdays span {
-  padding: 4px 0;
-  color: var(--text-secondary, #63636a);
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.id-cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.id-cal-cell {
-  display: grid;
-  min-height: 40px;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--text-primary, #252525);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .id-cal-cell:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--poliland-green, #355a2c) 35%, transparent);
-    background: var(--surface-muted, #f5f3ee);
-  }
-}
-
-.id-cal-cell.outside {
-  opacity: 0.35;
-}
-
-.id-cal-cell.today:not(.selected) {
-  border-color: var(--poliland-green, #355a2c);
-  color: var(--poliland-green, #355a2c);
-  font-weight: 800;
-}
-
-.id-cal-cell.selected {
-  background: var(--poliland-green, #355a2c);
-  color: #ffffff;
-  font-weight: 800;
-}
-
-.id-cal-cell.closed:not(:disabled) {
-  opacity: 0.45;
-}
-
-.id-cal-cell:disabled {
-  opacity: 0.28;
-  cursor: not-allowed;
-}
-
-.id-cal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-default, #eae7e0);
-}
-
-.id-cal-action {
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--poliland-green, #355a2c);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--poliland-green, #355a2c) 10%, transparent);
-  color: var(--poliland-green, #355a2c);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.id-cal-action.secondary {
-  border-color: var(--border-default, #eae7e0);
-  background: var(--surface-muted, #f5f3ee);
-  color: var(--text-primary, #252525);
-}
-
 @media (max-width: 380px) {
   .quick-date-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2195,4 +1846,5 @@ ion-content { --padding-bottom: 0px; }
 .contact-panel h2::after { content: none; }
 
 @media (max-width: 340px) { .detail-page { padding-inline: 16px; } .detail-tabs { margin-inline: -16px; } }
+.date-picker-row .date-field { flex: 0 1 180px; }
 </style>

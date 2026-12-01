@@ -1,18 +1,21 @@
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
+import FileInput from '@/components/ui/FileInput.vue'
 import { computed, onMounted, ref } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
-import { useToast } from '@/composables/useToast'
 import { paymentService } from '@/services/Finance/paymentService'
 import { currentMakassarDay } from '@/utils/financialCashflow'
 import { formatRupiah } from '@/utils/installmentFormat'
 import { purchaseCancellationService, type PurchaseRefundRow } from '@/services/Finance/purchaseCancellationService'
+import { useCelebration } from '@/composables/useCelebration'
 import './cancellation.css'
 
-const toast = useToast()
+const { celebrate } = useCelebration()
+
 const refunds = ref<PurchaseRefundRow[]>([])
 const loading = ref(true)
 const loadError = ref('')
@@ -54,13 +57,16 @@ async function save() {
   if (!target.value || !ready.value || !proof.value || saving.value) return
   saving.value = true
   formError.value = ''
+  let committed = false
   try {
     await purchaseCancellationService.recordRefundPayment(target.value.id, transferDate.value, reference.value.trim(), proof.value)
+    committed = true
     target.value = null
-    toast.success('Transfer pengembalian tercatat di buku kas.')
+    celebrate({ title: 'Transfer tercatat', message: 'Pengembalian dana sudah masuk buku kas.' })
     await load()
   } catch (cause: any) {
     formError.value = cause?.message || 'Transfer belum tercatat.'
+    if (!committed) celebrate({ tone: 'failed', title: 'Transfer gagal dicatat', message: formError.value })
   } finally {
     saving.value = false
   }
@@ -99,7 +105,7 @@ async function openProof(item: PurchaseRefundRow) {
         <div class="pc-card__top">
           <div>
             <h3>{{ item.customer_name }}</h3>
-            <p class="pc-muted">Kavling {{ item.lot_number }}</p>
+            <p class="pc-muted">Kaveling {{ item.lot_number }}</p>
           </div>
           <span class="pc-strong">{{ formatRupiah(item.amount) }}</span>
         </div>
@@ -128,12 +134,12 @@ async function openProof(item: PurchaseRefundRow) {
     >
       <div v-if="target" class="pc-stack">
         <p><span class="pc-strong">{{ formatRupiah(target.amount) }}</span> untuk {{ target.customer_name }}. Catatan buku kas tidak bisa diubah.</p>
-        <label class="pc-field">Tanggal transfer<input v-model="transferDate" type="date" :max="currentMakassarDay()" /></label>
+        <label class="pc-field">Tanggal transfer<DateField v-model="transferDate" :max="currentMakassarDay()" /></label>
         <label class="pc-field">Nomor referensi bank<input v-model="reference" type="text" maxlength="100" autocomplete="off" /></label>
         <label class="pc-field">
           Bukti transfer
-          <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" :disabled="saving" @change="proof = ($event.target as HTMLInputElement).files?.[0] ?? null" />
-          <small>Maksimal 5 MB.</small>
+          <FileInput :selected="!!proof" accept="image/jpeg,image/png,image/webp,application/pdf" :disabled="saving" @change="proof = ($event.target as HTMLInputElement).files?.[0] ?? null" />
+          <small>{{ proof?.name || 'Maksimal 5 MB.' }}</small>
         </label>
         <AppNotice v-if="formError" tone="error" :message="formError" />
       </div>

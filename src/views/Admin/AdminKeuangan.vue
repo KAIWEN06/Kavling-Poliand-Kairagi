@@ -131,7 +131,7 @@
                   </label>
                   <label class="refund-field">
                     Waktu transfer (WITA)
-                    <input v-model="refundTransferAt" type="datetime-local" required />
+                    <DateField with-time v-model="refundTransferAt" />
                   </label>
                   <label class="refund-field">
                     Referensi bank <span>(opsional, untuk rekonsiliasi)</span>
@@ -143,7 +143,7 @@
                   </label>
                   <label class="refund-upload">
                     Bukti pengembalian
-                    <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" :disabled="refundSubmitting" @change="onRefundProofSelected" />
+                    <FileInput :selected="!!refundFile" accept="image/jpeg,image/png,image/webp,application/pdf" :disabled="refundSubmitting" @change="onRefundProofSelected" />
                     <span>{{ refundFile?.name || 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.' }}</span>
                   </label>
                   <AppNotice v-if="refundError" tone="error">
@@ -234,7 +234,7 @@
                 <header><span>3</span><div><strong>Bukti dan Rincian Pembayaran</strong><small>JPG, PNG, WEBP, atau PDF · Maksimal 5 MB</small></div></header>
                 <div class="payment-step-body">
                   <div class="instruction-field" :class="{ 'instruction-field--error': fieldError('method') }"><label for="new-payment-method">Metode dan Bank</label><select id="new-payment-method" v-model="newPaymentMethod" :aria-invalid="Boolean(fieldError('method'))"><option value="">Pilih metode pembayaran</option><option v-for="bank in bankAccounts.filter((item) => item.is_active)" :key="bank.id" :value="`Transfer ${bank.bank_name}`">Transfer {{ bank.bank_name }}</option><option value="Tunai">Tunai</option></select><div v-if="selectedPaymentBank" class="payment-bank-target" role="status"><span>Rekening tujuan</span><strong>{{ selectedPaymentBank.account_number }}</strong><small>a.n. {{ selectedPaymentBank.account_holder }}</small></div><small v-if="fieldError('method')" class="field-error" role="alert" data-field-error>{{ fieldError('method') }}</small></div>
-                  <div class="instruction-field" :class="{ 'instruction-field--error': fieldError('date') }"><label for="new-payment-date">Tanggal Pembayaran</label><input id="new-payment-date" v-model="newPaymentDate" type="date" :max="todayDate" :aria-invalid="Boolean(fieldError('date'))" /><small v-if="fieldError('date')" class="field-error" role="alert" data-field-error>{{ fieldError('date') }}</small></div>
+                  <div class="instruction-field" :class="{ 'instruction-field--error': fieldError('date') }"><label for="new-payment-date">Tanggal Pembayaran</label><DateField id="new-payment-date" v-model="newPaymentDate" :max="todayDate" :aria-invalid="Boolean(fieldError('date'))" /><small v-if="fieldError('date')" class="field-error" role="alert" data-field-error>{{ fieldError('date') }}</small></div>
                   <div class="instruction-field"><label for="new-payment-reference">Nomor Referensi Transfer <span>(Opsional)</span></label><input id="new-payment-reference" v-model.trim="newPaymentReference" maxlength="100" placeholder="Masukkan nomor referensi bank" /></div>
                   <div class="payment-proof-field">
                     <label class="payment-proof-upload" for="new-payment-proof">
@@ -752,7 +752,7 @@
                   </article>
                   <AppPagination v-model:page="lotsPager.page" :total-pages="lotsPager.totalPages" :total="lotsPager.total" :page-size="lotsPager.pageSize" label="Halaman daftar kaveling" />
                 </div>
-                <StatusIllustration v-else :variant="reportQuery ? 'no-result' : 'empty-transaction'" size="sm" :title="reportQuery ? 'Kavling tidak ditemukan' : 'Belum ada transaksi kavling'" :description="reportQuery ? 'Tidak ada kavling yang cocok dengan pencarian.' : 'Data akan tampil setelah ada transaksi.'" />
+                <StatusIllustration v-else :variant="reportQuery ? 'no-result' : 'empty-transaction'" size="sm" :title="reportQuery ? 'Kaveling tidak ditemukan' : 'Belum ada transaksi kaveling'" :description="reportQuery ? 'Tidak ada kaveling yang cocok dengan pencarian.' : 'Data akan tampil setelah ada transaksi.'" />
               </template>
 
               <template v-else>
@@ -1217,10 +1217,10 @@
       guard-unsaved
       v-model="cancellationDecisionOpen"
       :title="cancellationDecision === 'Approved' ? 'Setujui Pembatalan' : 'Tolak Pengajuan Pembatalan'"
-      :confirm-text="cancellationDecision === 'Approved' ? 'Setujui dan Lepaskan Kavling' : 'Tolak Pengajuan'"
+      :confirm-text="cancellationDecision === 'Approved' ? 'Setujui dan Lepaskan Kaveling' : 'Tolak Pengajuan'"
       :confirm-variant="cancellationDecision === 'Approved' ? 'danger' : 'neutral'"
       slide-confirm
-      :slide-label="cancellationDecision === 'Approved' ? 'Geser untuk melepas kavling' : 'Geser untuk menolak'"
+      :slide-label="cancellationDecision === 'Approved' ? 'Geser untuk melepas kaveling' : 'Geser untuk menolak'"
       :loading="cancellationDecisionSaving"
       :confirm-disabled="!cancellationDecisionReady"
       @confirm="saveCancellationDecision"
@@ -1243,6 +1243,8 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
+import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useConfirm } from '@/composables/useConfirm'
@@ -1633,7 +1635,7 @@ const newPaymentTotal = computed(() => selectedReportLot.value?.paymentType === 
   : Math.max(0, Number(manualPaymentAmount.value || 0)))
 const reportTabs = [
   { value: 'summary' as const, label: 'Ringkasan', icon: walletOutline },
-  { value: 'lots' as const, label: 'Per Kavling', icon: businessOutline },
+  { value: 'lots' as const, label: 'Per Kaveling', icon: businessOutline },
   { value: 'buyers' as const, label: 'Per Pembeli', icon: peopleOutline },
 ]
 
@@ -1708,7 +1710,7 @@ function normalizeReportPayment(payment: FinancePaymentRecord, customer: Finance
     customerName: customer.full_name || 'Pembeli',
     customerPhone: customer.whatsapp_phone || customer.phone || '',
     lotId: String(payment.lot_id ?? transaction?.lot_id ?? lot?.id ?? ''),
-    lotCode: lot?.lot_number || `Kavling #${payment.lot_id ?? transaction?.lot_id ?? '-'}`,
+    lotCode: lot?.lot_number || `Kaveling #${payment.lot_id ?? transaction?.lot_id ?? '-'}`,
     transactionId: String(payment.transaction_id ?? transaction?.id ?? ''),
     date,
     amount: Math.max(0, Number(payment.amount || 0)),
@@ -1775,7 +1777,7 @@ const reportLots = computed<ReportLot[]>(() => {
           key: `${customer.id}-${transaction.id}`,
           transactionId: String(transaction.id),
           lotId,
-          lotCode: lot?.lot_number || `Kavling #${transaction.lot_id}`,
+          lotCode: lot?.lot_number || `Kaveling #${transaction.lot_id}`,
           blockName: lot?.blocks?.name ? `${lot.blocks.name}` : '',
           area: lot?.area != null ? Number(lot.area) : null,
           customerId: String(customer.id),
@@ -2086,17 +2088,20 @@ async function saveCancellationDecision() {
   if (!target || !cancellationDecisionReady.value || cancellationDecisionSaving.value) return
   cancellationDecisionSaving.value = true
   cancellationDecisionError.value = ''
+  let committed = false
   try {
     const refundId = await purchaseCancellationService.review(
       target.id, cancellationDecision.value, note,
       cancellationDecision.value === 'Approved' ? cancellationQuote.value?.refund_amount ?? null : null)
     cancellationDecisionOpen.value = false
-    showMessage(cancellationDecision.value === 'Approved'
-      ? `Pembatalan disetujui. ${refundId ? `Pengajuan pengembalian dana #${refundId} dibuat.` : 'Pengembalian dana tidak diperlukan.'}`
-      : 'Pengajuan pembatalan ditolak.')
+    committed = true
+    celebrate(cancellationDecision.value === 'Approved'
+      ? { title: 'Pembatalan disetujui', message: refundId ? `Pengajuan pengembalian dana #${refundId} dibuat.` : 'Pengembalian dana tidak diperlukan.' }
+      : { title: 'Pengajuan ditolak', message: 'Pembelian tidak dibatalkan.', tone: 'rejected' })
     await loadCancellationRequests()
   } catch (error: any) {
     cancellationDecisionError.value = error?.message || 'Keputusan pembatalan gagal disimpan.'
+    if (!committed) celebrate({ tone: 'failed', title: 'Keputusan gagal disimpan', message: cancellationDecisionError.value })
     if (cancellationDecision.value === 'Approved') await loadCancellationQuote(target)
   } finally {
     cancellationDecisionSaving.value = false
@@ -2450,15 +2455,18 @@ async function reviewPayment(status: 'Confirmed' | 'Rejected' | 'Needs Reupload'
   }
   reviewSaving.value = true
   reviewTargetStatus.value = status
+  let committed = false
   try {
     await paymentService.reviewPayment(selectedProofPayment.value.payment.id, status, null)
-    showMessage('Pembayaran berhasil diverifikasi.')
+    committed = true
     celebrate({ title: 'Pembayaran terverifikasi', message: 'Status transaksi sudah diperbarui.' })
     await loadSelectedPaymentProof()
     await loadTransactions()
     if (selectedReportLot.value) await loadSchedulesForSelectedLot()
   } catch (error) {
-    showMessage(error instanceof Error ? error.message : 'Verifikasi pembayaran gagal.', 'error')
+    const message = error instanceof Error ? error.message : 'Verifikasi pembayaran gagal.'
+    if (committed) showMessage(message, 'error')
+    else celebrate({ tone: 'failed', title: 'Verifikasi gagal', message })
   } finally {
     reviewSaving.value = false
   }
@@ -2476,15 +2484,19 @@ function openReversalDialog() {
 async function submitReversal() {
   if (!selectedProofPayment.value || !reversalDraft.value.trim() || !reversalNoMoney.value || reversalSaving.value) return
   reversalSaving.value = true
+  let committed = false
   try {
     await financialLedgerService.reversePayment(selectedProofPayment.value.payment.id, reversalDraft.value)
     reversalDialogOpen.value = false
-    showMessage('Pembayaran dibatalkan.')
+    committed = true
+    celebrate({ title: 'Pembayaran dibatalkan', message: 'Status transaksi sudah diperbarui.' })
     await loadSelectedPaymentProof()
     await Promise.all([loadTransactions(), loadFinancialLedger({ silent: true })])
     if (selectedReportLot.value) await loadSchedulesForSelectedLot()
   } catch (error) {
-    showMessage(error instanceof Error ? error.message : 'Pembayaran gagal dibatalkan.', 'error')
+    const message = error instanceof Error ? error.message : 'Pembayaran gagal dibatalkan.'
+    if (committed) showMessage(message, 'error')
+    else celebrate({ tone: 'failed', title: 'Pembatalan gagal', message })
   } finally {
     reversalSaving.value = false
   }
@@ -2501,17 +2513,20 @@ watch(
 async function submitPaymentReview() {
   if (!selectedProofPayment.value || !reviewReason.value.trim() || reviewSaving.value) return
   reviewSaving.value = true
+  let committed = false
   try {
     await paymentService.reviewPayment(selectedProofPayment.value.payment.id, reviewTargetStatus.value, reviewReason.value.trim())
+    committed = true
     reviewDialogOpen.value = false
-    showMessage(reviewTargetStatus.value === 'Rejected' ? 'Pembayaran berhasil ditolak.' : 'Permintaan unggah ulang berhasil dikirim.')
     celebrate(reviewTargetStatus.value === 'Rejected'
       ? { title: 'Pembayaran ditolak', message: 'Alasan penolakan sudah dikirim ke klien.', tone: 'rejected' }
       : { title: 'Permintaan terkirim', message: 'Klien diminta mengunggah ulang bukti.' })
     await loadSelectedPaymentProof()
     await loadTransactions()
   } catch (error) {
-    showMessage(error instanceof Error ? error.message : 'Tindakan review gagal.', 'error')
+    const message = error instanceof Error ? error.message : 'Tindakan review gagal.'
+    if (committed) showMessage(message, 'error')
+    else celebrate({ tone: 'failed', title: 'Review gagal disimpan', message })
   } finally {
     reviewSaving.value = false
   }
@@ -3024,10 +3039,12 @@ async function deletePaymentPlan() {
   if (!planToDelete.value || planDeleting.value) return
   planDeleting.value = true
   planDeleteError.value = ''
+  let committed = false
   try {
     await paymentPlanService.remove(planToDelete.value.id)
+    committed = true
     planDeleteModalOpen.value = false
-    showMessage(`Skema ${formatPaymentPlanName(planToDelete.value.plan_name, planToDelete.value.months)} berhasil dihapus.`)
+    celebrate({ title: 'Skema dihapus', message: formatPaymentPlanName(planToDelete.value.plan_name, planToDelete.value.months) })
     planToDelete.value = null
     await loadPaymentPlans()
   } catch (error) {
@@ -3037,6 +3054,7 @@ async function deletePaymentPlan() {
       : error instanceof Error && error.name === 'PaymentPlanDeleteNotAppliedError'
         ? 'Skema tidak terhapus. Pastikan policy DELETE payment_plans mengizinkan Admin dan skema masih ada di database.'
       : message
+    if (!committed) celebrate({ tone: 'failed', title: 'Skema gagal dihapus', message: planDeleteError.value })
   } finally {
     planDeleting.value = false
   }
@@ -3081,7 +3099,7 @@ async function loadTransactions(silent = false, background = false) {
     transactions.value = directPayments.map(({ payment, customer, lot, spk }) => {
       const date = payment.payment_date || payment.created_at || customer?.created_at || new Date().toISOString()
       const status: FinanceStatus = payment.status === 'Confirmed' ? 'verified' : payment.status === 'Rejected' || payment.status === 'Reversed' ? 'overdue' : 'pending'
-      const lotCode = lot?.lot_number || `Kavling #${payment.lot_id ?? '-'}`
+      const lotCode = lot?.lot_number || `Kaveling #${payment.lot_id ?? '-'}`
       const paymentType = payment.spk_request_id && !payment.transaction_id
         ? `Booking Fee SPK${spk?.spk_number ? ` · ${spk.spk_number}` : ''}`
         : paymentRecordLabel(payment)
@@ -3631,7 +3649,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .refund-field input:focus-visible, .refund-field textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--poliland-green) 35%, transparent); outline-offset: 2px; }
 .refund-field textarea { resize: vertical; }
 .refund-upload { display: grid; gap: 6px; min-height: 44px; padding: 10px 12px; border: 1px dashed var(--border-default); border-radius: var(--radius-control); font-size: 11px; }
-.refund-upload input { min-height: 44px; font-size: 11px; }
 .refund-upload span { color: var(--text-secondary); }
 
 .proof-refund-submit { min-height: 46px; border: 0; border-radius: var(--radius-control); background: var(--poliland-green); color: #fff; font: inherit; font-size: 12px; font-weight: var(--font-weight-semibold); cursor: pointer; }

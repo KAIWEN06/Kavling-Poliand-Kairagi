@@ -531,7 +531,7 @@ const MISSING_FIELD_TARGETS: Record<string, string> = {
   'Detail alamat': '#client-address',
   'NIK (16 digit)': '.idf [data-input="nik"]',
   'Tempat lahir': '.idf input[maxlength="100"]',
-  'Tanggal lahir': '.idf input[type="date"]',
+  'Tanggal lahir': '.idf .date-field__trigger',
 }
 const routeQuery = useOwnRouteQuery()
 const pageRoot = () => document.querySelector('[aria-label="Formulir data diri"]')

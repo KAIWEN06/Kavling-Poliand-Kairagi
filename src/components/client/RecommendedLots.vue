@@ -52,8 +52,8 @@ defineExpose({ refresh })
 </script>
 
 <template>
-  <section v-if="items.length" class="reco" :aria-label="lotId ? 'Kavling serupa' : 'Cocok untuk Anda'">
-    <SectionHeader :title="lotId ? 'Kavling serupa' : 'Cocok untuk Anda'">
+  <section v-if="items.length" class="reco" :aria-label="lotId ? 'Kaveling serupa' : 'Cocok untuk Anda'">
+    <SectionHeader :title="lotId ? 'Kaveling serupa' : 'Cocok untuk Anda'">
       <button v-if="!lotId" type="button" class="reco__manage" @click="router.push('/client/favorit')">Atur</button>
     </SectionHeader>
 

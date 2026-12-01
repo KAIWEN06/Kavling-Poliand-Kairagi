@@ -41,6 +41,7 @@ export function crmStatusLabel(status?: string | null): string {
 }
 
 const FOLLOWUP_VALUE_LABEL: Partial<Record<string, string>> = {
+  'Preferensi Kavling': 'Preferensi Kaveling',
   'Follow Up': 'Tindak Lanjut',
   'Informasi Customer': 'Informasi Klien',
 }

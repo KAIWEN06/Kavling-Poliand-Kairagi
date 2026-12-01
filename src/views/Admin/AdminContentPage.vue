@@ -88,7 +88,7 @@ const toast = useToast()
 /** `where` menjelaskan halaman publik yang terpengaruh; `path` dipakai tombol "Lihat di situs web". */
 const TABS: Record<CmsTab, TabDef> = {
   home: { key: 'home', label: 'Beranda', summary: 'Sampul, sorotan, keunggulan, tentang kami, ajakan', where: 'Tampil di halaman Beranda.', path: '/home', icon: homeOutline },
-  location: { key: 'location', label: 'Lokasi', summary: 'Titik peta dan tempat terdekat', where: 'Tampil di bagian Lokasi & Denah Kavling pada Beranda.', path: '/home', icon: locationOutline },
+  location: { key: 'location', label: 'Lokasi', summary: 'Titik peta dan tempat terdekat', where: 'Tampil di bagian Lokasi & Denah Kaveling pada Beranda.', path: '/home', icon: locationOutline },
   gallery: { key: 'gallery', label: 'Galeri', summary: 'Foto kawasan dan fasilitas', where: 'Tampil di halaman Galeri dan pratinjau galeri di Beranda.', path: '/gallery', icon: imagesOutline },
   progress: { key: 'progress', label: 'Kemajuan', summary: 'Update perkembangan pembangunan', where: 'Tampil di halaman Kemajuan dan bagian Kemajuan di Beranda.', path: '/progress', icon: constructOutline },
   faq: { key: 'faq', label: 'FAQ', summary: 'Pertanyaan yang sering diajukan', where: 'Tampil di bagian FAQ pada Beranda.', path: '/home', icon: helpCircleOutline },

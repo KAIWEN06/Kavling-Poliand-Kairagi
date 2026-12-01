@@ -423,6 +423,9 @@ import CustomerNotes from '@/components/Admin/CustomerNotes.vue'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import { customerService } from '@/services/marketing/customerService'
 import { formatProgressLine, formatRupiah, summarizeInstallmentProgress } from '@/utils/installmentFormat'
+import { useCelebration } from '@/composables/useCelebration'
+
+const { celebrate } = useCelebration()
 
 const worriedMascot = MASCOT_ART.actionBlocked
 const panickedMascot = MASCOT_ART.confirmDelete
@@ -562,7 +565,7 @@ async function addCustomerInterest() {
     const alreadyAddedIds = new Set((customer.value?.interests ?? []).map((interest: any) => interest.lotId))
     availableLots.value = availableLots.value.filter((lot) => !alreadyAddedIds.has(lot.id))
     interestForm.lot_ids = selectedLotIds.filter((lotId) => !savedIds.has(lotId) && !alreadyAddedIds.has(lotId))
-    interestError.value = `Sebagian kavling berhasil disimpan (${savedLotIds.length}/${selectedLotIds.length}). ${error instanceof Error ? error.message : 'Kavling lainnya gagal ditambahkan.'}`
+    interestError.value = `Sebagian kaveling berhasil disimpan (${savedLotIds.length}/${selectedLotIds.length}). ${error instanceof Error ? error.message : 'Kaveling lainnya gagal ditambahkan.'}`
   } finally {
     interestSaving.value = false
   }
@@ -657,12 +660,14 @@ async function confirmDeleteCustomer() {
     await customerService.deleteCustomer(target.id)
   } catch (error) {
     deleteError.value = error instanceof Error ? error.message : 'Data pembeli gagal dihapus. Periksa koneksi dan coba lagi.'
+    celebrate({ tone: 'failed', title: 'Gagal menghapus', message: deleteError.value })
     deleteSaving.value = false
     return
   }
 
   deleteSaving.value = false
   deleteModalOpen.value = false
+  celebrate({ title: 'Pembeli dihapus', message: 'Daftar pembeli sudah diperbarui.' })
   await router.replace('/admin/pembeli')
 }
 
@@ -710,7 +715,7 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
         return {
           id: interest.id,
           lotId: Number(interest.lot_id ?? 0),
-          lotNumber: lot.lot_number || `Kavling #${interest.lot_id}`,
+          lotNumber: lot.lot_number || `Kaveling #${interest.lot_id}`,
           block: blockLabel(lot.blocks),
           dimension: lot.dimension || null,
           area: lot.area != null ? Number(lot.area) : null,
@@ -766,7 +771,7 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
         return {
           id: transaction.id,
           lotId: Number(transaction.lot_id ?? 0),
-          lotNumber: transaction.lots?.lot_number || `Kavling #${transaction.lot_id}`,
+          lotNumber: transaction.lots?.lot_number || `Kaveling #${transaction.lot_id}`,
           block: blockLabel(transaction.lots?.blocks),
           status: transaction.status,
           statusLabel: transaction.status === 'Sold' && remainingAmount > 0 ? 'Terjual · Belum Lunas' : remainingAmount <= 0 && finalPrice > 0 && transaction.status !== 'Cancelled' ? 'Lunas' : transactionStatusLabel(transaction.status),

@@ -11,7 +11,7 @@
           </svg>
         </button>
         <div class="lot-info">
-          <span class="lot-number">Kavling {{ lotNumber }}</span>
+          <span class="lot-number">Kaveling {{ lotNumber }}</span>
           <span class="lot-status">
             <span class="status-dot" :style="{ backgroundColor: statusColor }"></span>
             {{ status }}

@@ -4,7 +4,7 @@ export type FunnelStage = 'lot_view' | 'simulation_used' | 'survey_submitted' | 
 
 /** Urutan dan nama tahap untuk ringkasan Admin. */
 export const FUNNEL_STAGES: Array<{ key: FunnelStage; label: string }> = [
-  { key: 'lot_view', label: 'Membuka kavling' },
+  { key: 'lot_view', label: 'Membuka kaveling' },
   { key: 'simulation_used', label: 'Memakai simulasi' },
   { key: 'survey_submitted', label: 'Mengajukan survei' },
   { key: 'spk_form_open', label: 'Membuka formulir SPK' },

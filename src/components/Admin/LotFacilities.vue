@@ -79,7 +79,7 @@ async function add() {
 async function remove(item: LotHighlight) {
   const ok = await confirm({
     title: 'Hapus fasilitas ini?',
-    message: `${item.facility} tidak akan tampil lagi pada kavling ini.`,
+    message: `${item.facility} tidak akan tampil lagi pada kaveling ini.`,
     confirmText: 'Hapus',
     tone: 'error',
   })
@@ -100,7 +100,7 @@ onMounted(() => void load())
 <template>
   <section v-if="state !== 'unavailable'" class="facs" aria-labelledby="facs-title">
     <h2 id="facs-title">Fasilitas terdekat</h2>
-    <p class="facs__note">Tampil di detail kavling dan denah. Isi jarak hasil pengukuran.</p>
+    <p class="facs__note">Tampil di detail kaveling dan denah. Isi jarak hasil pengukuran.</p>
 
     <p v-if="state === 'loading'" class="facs__note" role="status">Memuat fasilitas...</p>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -244,7 +245,7 @@ const recentActivities = computed(() => {
     const transactionActivities = (customer.lot_transactions ?? []).map((transaction: any) => ({
       id: `transaction-${transaction.id}`,
       label: transaction.status === 'Sold' ? 'Kaveling terjual' : 'Status kaveling diperbarui',
-      detail: `${customer.full_name} · ${transaction.lots?.lot_number ?? `Kavling #${transaction.lot_id}`}`,
+      detail: `${customer.full_name} · ${transaction.lots?.lot_number ?? `Kaveling #${transaction.lot_id}`}`,
       date: transaction.sold_date ?? transaction.created_at,
       icon: checkmarkCircleOutline,
       tone: transaction.status === 'Sold' ? 'green' : 'gold',
@@ -575,7 +576,7 @@ useRealtimeRefresh(
               <div class="date-filter">
                 <label class="date-filter__field">
                   <span class="sr-only">Pilih tanggal aktivitas</span>
-                  <input v-model="selectedActivityDate" type="date" />
+                  <DateField clearable v-model="selectedActivityDate" />
                 </label>
                 <button v-if="selectedActivityDate" type="button" class="see-all" @click="selectedActivityDate = ''">
                   Hapus filter

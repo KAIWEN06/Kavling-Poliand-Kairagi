@@ -26,7 +26,7 @@ function state(entry: PurchaseEntry): { text: string; late: boolean } {
 
 <template>
   <section class="picker" aria-labelledby="picker-title">
-    <h2 id="picker-title">Kavling Anda</h2>
+    <h2 id="picker-title">Kaveling Anda</h2>
     <ul>
       <li v-for="entry in entries" :key="entry.key">
         <button

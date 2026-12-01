@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { useId } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { informationCircleOutline } from 'ionicons/icons'
@@ -54,13 +55,12 @@ function update(key: keyof CustomerIdentity, event: Event) {
     </label>
     <label class="mk-field idf-field">
       <span>Tanggal lahir <b v-if="!optional" aria-hidden="true">*</b></span>
-      <input
-        class="mk-input"
-        :value="modelValue.birthDate"
-        type="date"
+      <DateField clearable
+        :model-value="modelValue.birthDate"
+       
         min="1900-01-01"
         :max="today"
-        @input="update('birthDate', $event)"
+        @update:model-value="emit('update:modelValue', { ...modelValue, birthDate: $event })"
       />
     </label>
   </div>
@@ -89,5 +89,4 @@ function update(key: keyof CustomerIdentity, event: Event) {
 .idf-field { text-align: left; }
 .idf-field b { color: var(--status-danger-text, #b13d36); }
 /* Tanpa ini kolom tanggal kosong di iOS menyusut. */
-.idf-field input[type='date'] { -webkit-appearance: none; appearance: none; }
 </style>

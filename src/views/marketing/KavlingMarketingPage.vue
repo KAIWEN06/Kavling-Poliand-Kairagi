@@ -757,7 +757,7 @@ const matched = computed(() => {
     const q = query.value
       .trim()
       .toLowerCase()
-      .replace(/^(lot|kavling)[\s_-]*/, '')
+      .replace(/^(lot|kaveling|kavling)[\s_-]*/, '')
 
     if (q) {
       result = result.filter(

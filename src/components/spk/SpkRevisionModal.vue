@@ -9,8 +9,10 @@ import {
   type AdminLotInstallmentOption,
 } from '@/services/Admin/spkAdminService'
 import { spkRevisionService, type RevisionQuote, type RevisionTerms } from '@/services/spkRevisionService'
-import { useToast } from '@/composables/useToast'
 import { formatRupiah } from '@/utils/installmentFormat'
+import { useCelebration } from '@/composables/useCelebration'
+
+const { celebrate } = useCelebration()
 
 export interface RevisableSpk {
   id: number
@@ -24,7 +26,6 @@ export interface RevisableSpk {
 
 const props = defineProps<{ open: boolean; spk: RevisableSpk | null }>()
 const emit = defineEmits<{ close: []; revised: [spkId: number] }>()
-const toast = useToast()
 
 const lots = ref<AdminAvailableLot[]>([])
 const plans = ref<AdminLotInstallmentOption[]>([])
@@ -115,10 +116,10 @@ async function save() {
   saving.value = true
   try {
     const newId = await spkRevisionService.apply(terms.value, reason.value, quote.value.total_due)
-    toast.show('success', 'Pesanan direvisi. Minta pembeli menandatangani ulang SPK dan tanda jadi.')
+    celebrate({ title: 'Pesanan direvisi', message: 'Minta pembeli menandatangani ulang SPK dan tanda jadi.' })
     emit('revised', newId)
   } catch (cause) {
-    toast.show('error', cause instanceof Error ? cause.message : 'Revisi gagal disimpan.')
+    celebrate({ tone: 'failed', title: 'Revisi gagal', message: cause instanceof Error ? cause.message : 'Revisi gagal disimpan.' })
   } finally {
     saving.value = false
   }
@@ -145,7 +146,7 @@ async function save() {
       <label class="rev__field">
         Kaveling
         <select v-model.number="lotId">
-          <option :value="spk.lot_id">{{ spk.lot_number || `Kavling #${spk.lot_id}` }} (saat ini)</option>
+          <option :value="spk.lot_id">{{ spk.lot_number || `Kaveling #${spk.lot_id}` }} (saat ini)</option>
           <option v-for="lot in lots" :key="lot.id" :value="lot.id">
             {{ [lot.block_name, lot.lot_number].filter(Boolean).join(' - ') }}
           </option>

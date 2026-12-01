@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FileInput from '@/components/ui/FileInput.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -340,7 +341,7 @@ function statusLabel(status: ClientSpkRecord['status']) {
 
 function rejectionCategoryLabel(category: NonNullable<ClientSpkRecord['rejectionCategory']>) {
   const labels = {
-    'Administrative Error': 'Kesalahan administratif / salah kavling',
+    'Administrative Error': 'Kesalahan administratif / salah kaveling',
     'Buyer Cancellation': 'Pembatalan oleh pembeli',
     Other: 'Alasan lainnya',
   }
@@ -935,7 +936,7 @@ useRealtimeRefresh(
             v-if="!filteredRecords.length"
             :variant="spkRecords.length ? 'no-result' : 'empty-document'"
             :title="spkRecords.length ? 'Pengajuan SPK tidak ditemukan' : 'Belum ada pengajuan SPK'"
-            :description="spkRecords.length ? 'Tidak ada data yang sesuai dengan pencarian atau filter.' : 'Pilih kavling yang tersedia untuk mulai membuat pengajuan SPK.'"
+            :description="spkRecords.length ? 'Tidak ada data yang sesuai dengan pencarian atau filter.' : 'Pilih kaveling yang tersedia untuk mulai membuat pengajuan SPK.'"
           />
         </template>
       </main>
@@ -1084,8 +1085,8 @@ useRealtimeRefresh(
 
         <section class="spk-form-section">
           <h3>4. Dokumen Wajib</h3>
-          <label class="spk-upload-field">KTP <b>*</b><input type="file" accept="image/*,.pdf" required @change="handleCreateFile('ktp', $event)" /><small>{{ createDocuments.ktp?.name || 'Belum ada file dipilih' }}</small></label>
-          <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><input type="file" accept="image/*,.pdf" required @change="handleCreateFile('kk', $event)" /><small>{{ createDocuments.kk?.name || 'Belum ada file dipilih' }}</small></label>
+          <label class="spk-upload-field">KTP <b>*</b><FileInput :selected="!!createDocuments.ktp" accept="image/*,.pdf" required @change="handleCreateFile('ktp', $event)" /><small>{{ createDocuments.ktp?.name || 'Belum ada file dipilih' }}</small></label>
+          <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><FileInput :selected="!!createDocuments.kk" accept="image/*,.pdf" required @change="handleCreateFile('kk', $event)" /><small>{{ createDocuments.kk?.name || 'Belum ada file dipilih' }}</small></label>
           <div v-if="reuseFeesLoading" class="spk-reuse-info" role="status">Memeriksa tanda jadi yang tersedia...</div>
           <div v-else-if="reuseFeesError" class="spk-reuse-error" role="alert">
             {{ reuseFeesError }} Tutup lalu buka kembali formulir untuk mencoba lagi. Jangan kirim tanda jadi baru sebelum status pembayaran sebelumnya dipastikan.
@@ -1103,9 +1104,9 @@ useRealtimeRefresh(
             </label>
             <p v-if="selectedReusePaymentId">Tanda jadi lama akan dipindahkan ke SPK pengganti. Bukti pembayaran lama tetap tersimpan.</p>
           </div>
-          <label v-if="selectedReusePaymentId === null" class="spk-upload-field">Bukti transfer tanda jadi <b>*</b><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="handleCreateFile('paymentProof', $event)" /><small>{{ createDocuments.paymentProof?.name || 'Belum ada file dipilih' }}</small></label>
+          <label v-if="selectedReusePaymentId === null" class="spk-upload-field">Bukti transfer tanda jadi <b>*</b><FileInput :selected="!!createDocuments.paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="handleCreateFile('paymentProof', $event)" /><small>{{ createDocuments.paymentProof?.name || 'Belum ada file dipilih' }}</small></label>
           <div v-else class="spk-reuse-info">Bukti tanda jadi tidak perlu diunggah ulang karena menggunakan pembayaran terverifikasi sebelumnya.</div>
-          <label class="spk-upload-field">NPWP <span>(opsional)</span><input type="file" accept="image/*,.pdf" @change="handleCreateFile('npwp', $event)" /><small>{{ createDocuments.npwp?.name || 'Belum ada file dipilih' }}</small></label>
+          <label class="spk-upload-field">NPWP <span>(opsional)</span><FileInput :selected="!!createDocuments.npwp" accept="image/*,.pdf" @change="handleCreateFile('npwp', $event)" /><small>{{ createDocuments.npwp?.name || 'Belum ada file dipilih' }}</small></label>
         </section>
 
         <SpkOrderTerms v-model="termsAccepted" title="5. Ketentuan Pemesanan" />
@@ -1210,8 +1211,7 @@ useRealtimeRefresh(
           <p>{{ selectedRecord.payment.bookingPaymentReviewNote || 'Admin meminta bukti pembayaran yang lebih jelas.' }}</p>
           <label class="spk-upload-field">
             Bukti pengganti
-            <input
-              type="file"
+            <FileInput :selected="!!reuploadProof"
               accept="image/jpeg,image/png,image/webp,application/pdf"
               :disabled="reuploadSubmitting"
               @change="onReuploadProofChange"
@@ -1375,7 +1375,6 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-payment-result div { display:flex; justify-content:space-between; gap:10px; font-size:10px; }
 .spk-payment-result strong { color:var(--poliland-green,#355a2c); }
 .spk-upload-field { border:1px dashed var(--border-default,#cfd8ca); border-radius:11px; padding:11px; }
-.spk-upload-field input { width:100%; min-height:44px; font-size:10px; }
 .spk-upload-field small { color:var(--text-secondary,#8a9488); font-weight:400; }
 
 .spk-payment-guidance { display:grid; gap:10px; }

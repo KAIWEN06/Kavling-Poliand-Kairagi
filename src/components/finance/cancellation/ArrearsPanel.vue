@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { computed, onMounted, ref } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -134,7 +135,7 @@ function openDefault(item: ArrearsItem) {
         <div class="pc-card__top">
           <div>
             <h3>{{ item.customer_name }}</h3>
-            <p class="pc-muted">Kavling {{ item.lot_number }}. {{ item.customer_phone || 'Nomor kontak tidak tersedia' }}</p>
+            <p class="pc-muted">Kaveling {{ item.lot_number }}. {{ item.customer_phone || 'Nomor kontak tidak tersedia' }}</p>
           </div>
           <span :class="item.days_overdue >= 90 ? 'pc-late' : 'pc-strong'">Hari ke-{{ item.days_overdue }}</span>
         </div>
@@ -165,16 +166,16 @@ function openDefault(item: ArrearsItem) {
     >
       <div v-if="form" class="pc-stack">
         <template v-if="form.kind === 'notice'">
-          <label class="pc-field">Tanggal kirim<input v-model="sentDate" type="date" :max="currentMakassarDay()" /></label>
+          <label class="pc-field">Tanggal kirim<DateField v-model="sentDate" :max="currentMakassarDay()" /></label>
           <label class="pc-field">Cara kirim<input v-model="method" type="text" maxlength="100" placeholder="Contoh: kurir, pos tercatat" /></label>
           <label class="pc-field">
             Tanggal diterima
-            <input v-model="receivedDate" type="date" :min="sentDate" :max="currentMakassarDay()" />
+            <DateField clearable v-model="receivedDate" :min="sentDate" :max="currentMakassarDay()" />
             <small v-if="form.level === 3">Tenggang 14 hari dihitung dari tanggal ini.</small>
           </label>
         </template>
         <template v-else>
-          <label class="pc-field">Berlaku sampai<input v-model="untilDate" type="date" :min="currentMakassarDay()" /></label>
+          <label class="pc-field">Berlaku sampai<DateField v-model="untilDate" :min="currentMakassarDay()" /></label>
           <label class="pc-field">Alasan<textarea v-model="extensionReason" rows="3" maxlength="1000" /></label>
         </template>
         <AppNotice v-if="formError" tone="error" :message="formError" />

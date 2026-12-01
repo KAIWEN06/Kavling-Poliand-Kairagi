@@ -410,6 +410,7 @@ Target sentuh minimal 44x44px. `touch-action: manipulation` dan `-webkit-tap-hig
 | Pemberitahuan yang harus dibaca | `useConfirm().alert({ title, message })` |
 | Pesan yang menetap di halaman atau formulir | `<AppNotice tone title message>`; tombol "Coba lagi" masuk ke slot |
 | Aksi penting selesai (kirim SPK, kirim bukti bayar) | `useCelebration().celebrate({ title, message })` |
+| Semua aksi geser (`SlideToConfirm`), berhasil maupun gagal | `celebrate()` dengan `tone` `success`, `rejected` (keputusan menolak), atau `failed`. Getar sudah termasuk; jangan tambah toast berisi sama |
 
 - Warna, radius, ukuran ikon, bayangan, jarak, dan urutan lapisan hanya diubah di `src/theme/notify.css`. Bentuk kartu ada di `AppNotice.vue`, ikon dan geraknya di `NotifyIcon.vue`.
 - `tone="error"` pada dialog dipakai untuk aksi yang menghapus atau tidak bisa dibatalkan.

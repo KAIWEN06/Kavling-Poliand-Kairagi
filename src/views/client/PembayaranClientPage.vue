@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useConfirm } from '@/composables/useConfirm'
@@ -433,7 +434,7 @@ function getCategoryLabel(category: string) {
 function getLotLabel(lot: any) {
   if (!lot) return 'Kaveling tidak tersedia'
   const blockName = lot.blocks?.name ?? lot.blocks?.code
-  return [blockName, lot.lot_number].filter(Boolean).join(' - ') || lot.lot_number || 'Kavling'
+  return [blockName, lot.lot_number].filter(Boolean).join(' - ') || lot.lot_number || 'Kaveling'
 }
 function getPaymentInstallmentNumbers(row: any): number[] {
   return (row.payment_allocations ?? [])
@@ -693,6 +694,7 @@ async function submitPayment() {
   submitting.value = true
   submitError.value = ''
   let uploadedPath: string | null = null
+  let committed = false
 
   try {
     const { data: authData, error: authError } = await supabase.auth.getUser()
@@ -729,6 +731,8 @@ async function submitPayment() {
     if (rpcError) throw new Error(`Pembayaran belum tercatat. ${rpcError.message}`)
     if (!paymentId) throw new Error('Server tidak mengembalikan ID pembayaran.')
 
+    committed = true
+    uploadedPath = null
     celebrate({
       title: 'Bukti terkirim',
       message: 'Admin akan memeriksa pembayaran Anda.',
@@ -737,6 +741,7 @@ async function submitPayment() {
   } catch (error: any) {
     console.error('Gagal mengirim pembayaran:', error)
     submitError.value = error?.message || 'Pembayaran gagal dikirim. Silakan coba kembali.'
+    if (!committed) celebrate({ tone: 'failed', title: 'Bukti gagal terkirim', message: submitError.value })
     if (uploadedPath) {
       const { error: removeError } = await supabase.storage.from(PAYMENT_PROOF_BUCKET).remove([uploadedPath])
       if (removeError) console.warn('Gagal membersihkan file bukti yang belum tercatat:', removeError)
@@ -1257,9 +1262,8 @@ useRealtimeRefresh(
                 </label>
                 <div class="proof-input">
                   <label for="payment-proof-file"><strong>Bukti pembayaran</strong></label>
-                  <input
+                  <FileInput :selected="!!selectedProof"
                     id="payment-proof-file"
-                    type="file"
                     accept="image/jpeg,image/png,image/webp,application/pdf"
                     :disabled="submitting"
                     @change="onProofChange"
@@ -1369,8 +1373,7 @@ useRealtimeRefresh(
               <p>Pengajuan pembayaran lama akan dipertahankan. Bukti baru mengembalikan status ke Menunggu Verifikasi.</p>
               <label class="proof-input">
                 <strong>Pilih bukti pengganti</strong>
-                <input
-                  type="file"
+                <FileInput :selected="!!reuploadProof"
                   accept="image/jpeg,image/png,image/webp,application/pdf"
                   :disabled="reuploadSubmitting"
                   @change="onReuploadProofChange"
@@ -1942,7 +1945,6 @@ useRealtimeRefresh(
 .payment-total span { color:var(--text-secondary,#717178); font-size:12px; }
 .payment-total strong { margin-left:auto; white-space:nowrap; color:var(--poliland-green); font-family:var(--font-display, Georgia, serif); font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
 .proof-input { display:grid; gap:8px; padding:14px; border:1px dashed var(--border-default,#c9c9c9); border-radius:12px; }
-.proof-input input { width:100%; font-size:12px; }
 .proof-name { color:var(--poliland-green,#355a2c); font-size:12px; overflow-wrap:anywhere; }
 .submit-payment-button {
   display:flex; min-height:50px; align-items:center; justify-content:center; gap:8px; width:100%;

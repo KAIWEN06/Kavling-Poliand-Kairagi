@@ -43,6 +43,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { IonIcon, IonSpinner } from '@ionic/vue'
 import { checkmarkOutline, chevronForwardOutline } from 'ionicons/icons'
+import { haptic } from '@/utils/haptics'
 
 type SlideVariant = 'primary' | 'success' | 'danger' | 'neutral'
 
@@ -86,7 +87,7 @@ function complete() {
   if (done.value) return
   done.value = true
   offset.value = maxOffset.value
-  try { navigator.vibrate?.(18) } catch { /* perangkat tanpa getar */ }
+  haptic('confirm')
   emit('confirm')
   // Tanpa proses lanjutan (loading), geser kembali agar bisa dicoba lagi.
   resetTimer = setTimeout(() => {

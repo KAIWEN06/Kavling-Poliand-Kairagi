@@ -6,7 +6,7 @@
       type="button"
       class="marker"
       :style="{ transform: `translate3d(${marker.x}px, ${marker.y}px, 0)`, '--order': Math.min(index, 8) }"
-      :aria-label="`${marker.name}, ${marker.available} dari ${marker.total} kavling tersedia. Perbesar`"
+      :aria-label="`${marker.name}, ${marker.available} dari ${marker.total} kaveling tersedia. Perbesar`"
       @click="$emit('select', marker.key)"
     >
       <span class="marker-face">{{ marker.shortLabel }}</span>

@@ -31,7 +31,7 @@
       <div class="mk-filters">
         <label class="mk-field">
           <span>Tanggal</span>
-          <input v-model="form.followup_date" class="mk-input" type="date" />
+          <DateField v-model="form.followup_date" />
         </label>
         <label class="mk-field">
           <span>Metode</span>
@@ -86,6 +86,7 @@
 </template>
 
 <script setup>
+import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'

@@ -32,7 +32,7 @@
       </div>
     </div>
 
-    <p class="hint">Ketuk peta atau geser pin merah untuk menandai titik kavling.</p>
+    <p class="hint">Ketuk peta atau geser pin merah untuk menandai titik kaveling.</p>
     <p v-if="addressLabel" class="selected"><ion-icon :icon="pinOutline" aria-hidden="true" /> {{ addressLabel }}</p>
   </div>
 </template>
@@ -86,7 +86,7 @@ function publish(lat: number, lng: number) {
 function place(lat: number, lng: number, move = true) {
   if (!map) return
   if (!marker) {
-    marker = L.marker([lat, lng], { icon: pinIcon, draggable: true, keyboard: true, title: 'Pin lokasi kavling' }).addTo(map)
+    marker = L.marker([lat, lng], { icon: pinIcon, draggable: true, keyboard: true, title: 'Pin lokasi kaveling' }).addTo(map)
     marker.on('dragend', () => { const p = marker!.getLatLng(); publish(p.lat, p.lng) })
   } else marker.setLatLng([lat, lng])
   if (move) map.panTo([lat, lng])

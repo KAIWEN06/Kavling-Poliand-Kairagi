@@ -32,7 +32,7 @@ const SEED_SUFFIX: Record<SeedKind, string> = {
 /** Satu kalimat pendek yang menjelaskan kenapa sebuah kavling ditampilkan. */
 export function matchReason({ traits, seedKind, seedLotNumber }: LotMatch): string {
   const similar = seedKind === 'similar'
-  const seed = `kavling ${seedLotNumber}${SEED_SUFFIX[seedKind]}`
+  const seed = `kaveling ${seedLotNumber}${SEED_SUFFIX[seedKind]}`
   const price = traits.includes('price')
   const area = traits.includes('area')
 

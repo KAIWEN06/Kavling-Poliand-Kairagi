@@ -19,7 +19,7 @@
 
         <router-link v-if="favoritesStatus === 'ready'" to="/client/favorit" class="kv-favorites">
           <ion-icon :icon="heart" aria-hidden="true" />
-          <span>Kavling Impian</span>
+          <span>Kaveling Impian</span>
           <strong v-if="favoriteIds.length">{{ favoriteIds.length }}</strong>
           <ion-icon :icon="chevronForwardOutline" class="kv-favorites__go" aria-hidden="true" />
         </router-link>
@@ -288,8 +288,8 @@
           <StatusIllustration
             v-if="filtered.length === 0"
             :variant="lots.length ? 'no-result' : 'empty-lot'"
-            :title="lots.length ? 'Kavling tidak ditemukan' : 'Belum ada data kavling'"
-            :description="lots.length ? 'Coba ubah kata kunci, jenis pencarian, atau filter status.' : 'Data kavling akan tampil di sini setelah tersedia.'"
+            :title="lots.length ? 'Kaveling tidak ditemukan' : 'Belum ada data kaveling'"
+            :description="lots.length ? 'Coba ubah kata kunci, jenis pencarian, atau filter status.' : 'Data kaveling akan tampil di sini setelah tersedia.'"
             :on-action="lots.length ? resetFilters : undefined"
           />
         </template>
@@ -812,7 +812,7 @@ const matched = computed(() => {
     const q = query.value
       .trim()
       .toLowerCase()
-      .replace(/^(lot|kavling)[\s_-]*/, '')
+      .replace(/^(lot|kaveling|kavling)[\s_-]*/, '')
 
     if (q) {
       result = result.filter(

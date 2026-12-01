@@ -76,11 +76,11 @@
       </label>
       <label class="mk-field">
         <span>Ditambahkan dari</span>
-        <input v-model="filters.from" class="mk-input" type="date" />
+        <DateField clearable v-model="filters.from" />
       </label>
       <label class="mk-field">
         <span>Sampai</span>
-        <input v-model="filters.to" class="mk-input" type="date" />
+        <DateField clearable v-model="filters.to" />
       </label>
       <button v-if="hasFilter" type="button" class="mk-link cl-reset" @click="resetFilters">Hapus semua filter</button>
     </div>
@@ -159,6 +159,7 @@
 </template>
 
 <script setup lang="ts">
+import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { IonIcon } from '@ionic/vue'
 import { addOutline, chevronForwardOutline, closeOutline, optionsOutline, searchOutline } from 'ionicons/icons'
