@@ -258,6 +258,11 @@ textarea.mk-input { min-height: 96px; resize: vertical; }
   .mk-table--stack .num { text-align: right; }
 }
 
+/* Nama yang membuka detail baris; area sentuh minimal 44px. */
+.mk-row-open { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--poliland-green); font: 700 var(--text-sm)/1.35 var(--font-ui); text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.mk-row-open:active { transform: scale(0.97); }
+.mk-row-open:focus-visible { outline: 2px solid var(--poliland-green); outline-offset: 2px; }
+
 /* Tabel dua kolom: tetap tabel di ponsel, keterangan ditumpuk di bawah teks utama. */
 .mk-table--duo td { vertical-align: top; }
 .mk-table--duo td strong { display: block; font-weight: 600; overflow-wrap: anywhere; }

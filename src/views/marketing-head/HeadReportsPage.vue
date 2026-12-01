@@ -35,7 +35,7 @@
         </section>
 
         <section class="mk-section">
-          <div class="mk-section-head"><div><h2>Nilai kontrak</h2><p>Belum tentu sudah dibayar</p></div></div>
+          <div class="mk-section-head"><div><h2>Nilai kontrak</h2></div></div>
           <div class="mk-grid">
             <StatCard label="Kaveling terjual" :value="s.units_sold" :hint="`${s.units_booked} dipesan · ${s.units_paid_off} lunas`" />
             <StatCard label="Total nilai penjualan" :value="formatRupiahShort(s.contract_value)" accent />

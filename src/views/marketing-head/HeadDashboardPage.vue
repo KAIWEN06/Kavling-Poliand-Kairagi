@@ -81,7 +81,7 @@
 
       <ScrollReveal>
         <section class="mk-section">
-          <BarChart title="Nilai kontrak per periode" subtitle="Belum tentu sudah dibayar" orientation="vertical" :items="salesTrend" :formatter="formatRupiahShort" label-header="Periode" value-header="Nilai kontrak" />
+          <BarChart title="Nilai kontrak per periode" orientation="vertical" :items="salesTrend" :formatter="formatRupiahShort" label-header="Periode" value-header="Nilai kontrak" />
           <button type="button" class="mk-btn mk-btn--ghost" @click="go('/kepala-marketing/laporan', { tab: 'performance' })">
             Lihat peringkat {{ s.team_size }} pemasar
           </button>

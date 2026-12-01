@@ -1,3 +1,4 @@
+import { buyersOfSales, periodName } from '@/utils/ownerReport'
 import { describe, expect, it } from 'vitest'
 import { availableYears, blockInventory, buildPayments, buildSales, countBy, monthlySeries, periodOfYear, summarizeSales } from '@/utils/ownerReport'
 import type { FinanceCustomerRecord } from '@/types/finance'
@@ -56,5 +57,14 @@ describe('ownerReport', () => {
     expect(periodOfYear(2026)).toEqual({ from: '2026-01-01', to: '2026-12-31' })
     expect(periodOfYear(2028, 2)).toEqual({ from: '2028-02-01', to: '2028-02-29' })
     expect(periodOfYear(2026, 4).to).toBe('2026-04-30')
+  })
+})
+
+describe('asal pembeli per periode', () => {
+  it('menghitung satu pembeli sekali dan memberi nama periode', () => {
+    const clients = [{ id: 1 }, { id: 2 }]
+    expect(buyersOfSales([{ customerId: 1 }, { customerId: 1 }], clients)).toEqual([{ id: 1 }])
+    expect(periodName(2026)).toBe('Tahun 2026')
+    expect(periodName(2026, 3)).toBe('Maret 2026')
   })
 })

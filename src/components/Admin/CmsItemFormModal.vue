@@ -40,7 +40,7 @@
       </label>
       <label class="switch">
         <input v-model="form.is_active" type="checkbox">
-        <span>Tampilkan di situs web</span>
+        <span>Tampilkan di halaman</span>
       </label>
     </div>
     <AppNotice v-if="formError" tone="error">

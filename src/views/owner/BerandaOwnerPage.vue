@@ -39,12 +39,19 @@
         <HomeMenu :play="menuPlay" :items="MENU" label="Menu Pemilik" @select="openMenu" />
 
         <template v-if="loaded">
+          <div v-if="pendingSpk" class="ow-pad">
+            <button type="button" class="ow-task" @click="go('/owner/data/pembeli', { spk: 'menunggu' })">
+              <span><strong>{{ pendingSpk }} SPK</strong> menunggu keputusan Admin</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+
           <Reveal :order="1">
             <section class="ow-block" aria-label="Keuangan">
               <SectionHeader :title="`Keuangan ${year}`" />
               <div class="mk-grid">
                 <StatCard label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'di buku kas'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
-                <StatCard label="Nilai kontrak" :value="formatRupiahShort(yearSummary.contractValue)" hint="belum tentu dibayar" clickable @open="go('/owner/penjualan')" />
+                <StatCard label="Nilai kontrak" :value="formatRupiahShort(yearSummary.contractValue)" clickable @open="go('/owner/penjualan')" />
                 <StatCard label="Sisa tagihan" :value="formatRupiahShort(outstanding)" hint="semua tahun" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
               </div>
             </section>
@@ -102,18 +109,19 @@ import { financialLedgerService } from '@/services/Finance/financialLedgerServic
 import { getLotStatusColor } from '@/utils/siteplan'
 import { currentMakassarDay, summarizeCashflow } from '@/utils/financialCashflow'
 import { formatRupiahShort } from '@/utils/marketingStatus'
-import { inRange, monthlySeries, periodOfYear, summarizeSales } from '@/utils/ownerReport'
+import { inRange, isPendingSpk, monthlySeries, periodOfYear, summarizeSales } from '@/utils/ownerReport'
 
 const router = useIonRouter()
 const { firstName } = useCurrentUser()
 const ownerName = computed(() => firstName.value || 'Pemilik')
-const { sales, inventory, loading, loaded, error, load } = useOwnerData()
+const { clients, sales, inventory, loading, loaded, error, load } = useOwnerData()
 
 const year = Number(currentMakassarDay().slice(0, 4))
 const yearRange = periodOfYear(year)
 const yearSummary = computed(() => summarizeSales(sales.value.filter((sale) => inRange(sale.date, yearRange))))
 const monthlySales = computed(() => monthlySeries(sales.value, year))
 const outstanding = computed(() => summarizeSales(sales.value).remaining)
+const pendingSpk = computed(() => clients.value.reduce((total, client) => total + (client.spks?.filter((spk) => isPendingSpk(spk.status)).length ?? 0), 0))
 const latestSales = computed(() => sales.value.slice(0, 5))
 
 const parts = computed(() => [
@@ -220,6 +228,9 @@ useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 .bar__cols small { font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
 .bar__meter { display: flex; gap: 2px; height: 6px; margin: 0 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
 .bar__meter span { flex-basis: 0; min-width: 4px; }
+
+.ow-task { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--gold-50); color: var(--text-primary); font: 500 var(--text-sm)/1.4 var(--font-ui); text-align: left; cursor: pointer; }
+.ow-task:active { transform: scale(0.98); }
 
 .ow-dash button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .ow-dash button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }

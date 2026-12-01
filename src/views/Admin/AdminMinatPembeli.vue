@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import BuyerRegions from '@/components/owner/BuyerRegions.vue'
 import { IonContent, IonPage, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
@@ -8,7 +9,23 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import Reveal from '@/components/ui/Reveal.vue'
+import Skeleton from '@/components/ui/Skeleton.vue'
+import { useOwnerData } from '@/composables/useOwnerData'
 import { FUNNEL_STAGES, getFunnelSummary } from '@/services/funnelService'
+import { currentMakassarDay } from '@/utils/financialCashflow'
+import { availableYears, buyersOfSales, inRange, MONTH_NAMES, periodName, periodOfYear } from '@/utils/ownerReport'
+
+/* ---------- asal pembeli per tahun dan bulan ---------- */
+
+const { clients, sales, loading, loaded, error: buyersError, load: loadBuyers } = useOwnerData()
+const currentYear = Number(currentMakassarDay().slice(0, 4))
+const year = ref(currentYear)
+const month = ref(0)
+const years = computed(() => availableYears(sales.value, currentYear))
+const periodBuyers = computed(() => {
+  const range = periodOfYear(year.value, month.value)
+  return buyersOfSales(sales.value.filter((sale) => inRange(sale.date, range)), clients.value)
+})
 
 /* ---------- ringkasan tahap pembelian ---------- */
 
@@ -84,6 +101,30 @@ onIonViewWillEnter(() => void loadFunnel())
               </li>
             </ol>
           </section>
+        </Reveal>
+
+        <Reveal :order="2">
+          <div v-if="loading && !loaded" role="status" aria-label="Memuat asal pembeli">
+            <Skeleton height="220px" border-radius="14px" />
+          </div>
+          <div v-else-if="buyersError && !loaded">
+            <AppNotice tone="error">Asal pembeli belum bisa dimuat.</AppNotice>
+            <AppButton size="small" @click="loadBuyers()">Coba lagi</AppButton>
+          </div>
+          <BuyerRegions v-else :buyers="periodBuyers" :period-label="periodName(year, month)">
+            <template #filter>
+              <div class="mk-chips" role="group" aria-label="Tahun">
+                <button v-for="option in years" :key="option" type="button" class="mk-chip" :aria-pressed="year === option" @click="year = option">{{ option }}</button>
+              </div>
+              <label class="mk-field">
+                <span>Bulan</span>
+                <select v-model.number="month" class="mk-input">
+                  <option :value="0">Semua bulan</option>
+                  <option v-for="(name, index) in MONTH_NAMES" :key="name" :value="index + 1">{{ name }}</option>
+                </select>
+              </label>
+            </template>
+          </BuyerRegions>
         </Reveal>
       </main>
       </AdminPageFill>

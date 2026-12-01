@@ -112,6 +112,8 @@ export interface ClientListItem {
   interests: Array<{ lot_number: string; block: string | null; payment_type: string; plan_name: string | null; months: number | null }>
   latest_spk_status: string | null
   latest_spk_number: string | null
+  /** Semua SPK klien, terbaru dulu. */
+  spks?: Array<{ status: string; payment_method: string | null; months: number | null }>
   latest_payment_status: string | null
   has_transaction: boolean
 }
@@ -138,7 +140,7 @@ export async function listClients(): Promise<ClientListItem[]> {
         lots (lot_number, blocks (name, code)),
         payment_plans (plan_name, months)
       ),
-      spk_requests (id, spk_number, status, submitted_at),
+      spk_requests (id, spk_number, status, submitted_at, payment_method, months),
       payments (id, status, submitted_at),
       lot_transactions (id, status)
     `)
@@ -180,6 +182,7 @@ export async function listClients(): Promise<ClientListItem[]> {
       }),
       latest_spk_status: spks[0]?.status ?? null,
       latest_spk_number: spks[0]?.spk_number ?? null,
+      spks: spks.map((spk: any) => ({ status: spk.status, payment_method: spk.payment_method ?? null, months: spk.months ?? null })),
       latest_payment_status: pays[0]?.status ?? null,
       has_transaction: (row.lot_transactions ?? []).some((t: any) => t.status !== 'Cancelled'),
     }
@@ -258,7 +261,7 @@ export async function getClientDetail(customerId: number): Promise<ClientDetail>
     supabase.from('customer_notes').select('*').eq('customer_id', customerId).order('is_pinned', { ascending: false }).order('created_at', { ascending: false }),
     supabase.from('spk_requests')
       .select(`id, spk_number, status, submitted_at, reviewed_at, approved_at, booking_fee_snapshot, lot_price_snapshot,
-        total_payment_snapshot, payment_method, months, monthly_payment, down_payment_amount, admin_note, rejection_reason,
+        total_payment_snapshot, payment_method, months, monthly_payment, down_payment_amount, down_payment_snapshot, margin_percent_snapshot, notes, admin_note, rejection_reason,
         rejection_category, submission_source, transaction_id, lots (lot_number, blocks (name)),
         spk_request_status_history (id, old_status, new_status, note, changed_by, created_at)`)
       .eq('customer_id', customerId)

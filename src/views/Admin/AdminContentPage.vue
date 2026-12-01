@@ -93,7 +93,7 @@ const TABS: Record<CmsTab, TabDef> = {
   progress: { key: 'progress', label: 'Kemajuan', summary: 'Update perkembangan pembangunan', where: 'Tampil di halaman Kemajuan dan bagian Kemajuan di Beranda.', path: '/progress', icon: constructOutline },
   faq: { key: 'faq', label: 'FAQ', summary: 'Pertanyaan yang sering diajukan', where: 'Tampil di bagian FAQ pada Beranda.', path: '/home', icon: helpCircleOutline },
   contact: { key: 'contact', label: 'Kontak', summary: 'Alamat, WhatsApp, email, media sosial', where: 'Tampil di bagian Hubungi Kami, halaman Kontak, dan semua tombol WhatsApp.', path: '/contact', icon: callOutline },
-  hours: { key: 'hours', label: 'Jam Operasional', summary: 'Hari dan jam survei lokasi', where: 'Menentukan sesi survei lokasi yang bisa dipilih klien setelah masuk.', path: null, icon: timeOutline },
+  hours: { key: 'hours', label: 'Jam operasional', summary: 'Hari dan jam buka layanan', where: 'Tampil di halaman Kontak dan bagian informasi operasional.', path: '/contact', icon: timeOutline },
 }
 const GROUPS: { label: string; tabs: TabDef[] }[] = [
   { label: 'Halaman publik', tabs: [TABS.home, TABS.location, TABS.gallery, TABS.progress, TABS.faq, TABS.contact] },

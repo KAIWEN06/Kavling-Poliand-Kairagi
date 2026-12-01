@@ -68,6 +68,7 @@ const KavlingOwnerPage = () => import('@/views/owner/KavlingOwnerPage.vue')
 const PenjualanOwnerPage = () => import('@/views/owner/PenjualanOwnerPage.vue')
 const LainnyaOwnerPage = () => import('@/views/owner/LainnyaOwnerPage.vue')
 const OwnerDataPage = () => import('@/views/owner/OwnerDataPage.vue')
+const OwnerBuyerPage = () => import('@/views/owner/OwnerBuyerPage.vue')
 import { setupAuthGuards } from '@/router/guards'
 
 const routes: Array<RouteRecordRaw> = [
@@ -158,6 +159,12 @@ const routes: Array<RouteRecordRaw> = [
     path: '/owner/data/pembeli',
     name: 'OwnerDataPembeli',
     component: OwnerDataPage,
+    meta: { requiresAuth: true, role: 'owner' },
+  },
+  {
+    path: '/owner/data/pembeli/:id',
+    name: 'OwnerDetailPembeli',
+    component: OwnerBuyerPage,
     meta: { requiresAuth: true, role: 'owner' },
   },
   {

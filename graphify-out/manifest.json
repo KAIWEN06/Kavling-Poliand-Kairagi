@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "src/router/index.ts": {
-    "mtime": 1795848804.4101896,
-    "seen": 1795849283.4366152,
-    "ast_hash": "68c876968a7163c4f99c1bfc7c724ca9",
+    "mtime": 1796113287.4799426,
+    "seen": 1796113341.3040133,
+    "ast_hash": "4a30d67acf664fa7d5ce5c3c93fbd44f",
     "semantic_hash": ""
   },
   "src/services/Admin/LotsearchService.ts": {
@@ -1062,9 +1062,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796100870.3195243,
-    "seen": 1796100957.724691,
-    "ast_hash": "b22a40c3641d1543ac009882c18d1362",
+    "mtime": 1796112627.920802,
+    "seen": 1796112719.5568502,
+    "ast_hash": "1f387f12fa74a8fe04032a6936ec71fb",
     "semantic_hash": ""
   },
   "anti-slop/audit-001-2026-11-07.md": {
@@ -5604,9 +5604,9 @@
     "semantic_hash": ""
   },
   "src/services/marketing/marketingCrmService.ts": {
-    "mtime": 1795848804.4242117,
-    "seen": 1795849283.4574351,
-    "ast_hash": "55c4368612e07928c1182bc4be2784f5",
+    "mtime": 1796113287.4749644,
+    "seen": 1796113341.31428,
+    "ast_hash": "9b5b131dd09dafe137024588b5afdca4",
     "semantic_hash": ""
   },
   "src/components/marketing/shared/BarChart.vue": {
@@ -5676,9 +5676,9 @@
     "semantic_hash": ""
   },
   "src/views/marketing-head/HeadDashboardPage.vue": {
-    "mtime": 1795932759.6792893,
-    "seen": 1795932818.9558377,
-    "ast_hash": "d236148a871d5d77003a5b0c03e2757f",
+    "mtime": 1796112335.699674,
+    "seen": 1796112719.519647,
+    "ast_hash": "cc8d2c4eb891815d0fd98ad83cdf1ef9",
     "semantic_hash": ""
   },
   "src/views/marketing-head/HeadClientDetailPage.vue": {
@@ -5718,9 +5718,9 @@
     "semantic_hash": ""
   },
   "src/views/marketing-head/HeadReportsPage.vue": {
-    "mtime": 1795848878.3049548,
-    "seen": 1795849283.5037057,
-    "ast_hash": "a7ee0bb68478d0f97c74009d9e761ec6",
+    "mtime": 1796112335.702173,
+    "seen": 1796112719.5206757,
+    "ast_hash": "2c93e8013cca2d53c632427c65d4beb1",
     "semantic_hash": ""
   },
   "src/views/marketing-head/HeadSpkPage.vue": {
@@ -6954,9 +6954,9 @@
     "semantic_hash": ""
   },
   "src/views/Admin/AdminMinatPembeli.vue": {
-    "mtime": 1795873856.9785712,
-    "seen": 1795873927.428174,
-    "ast_hash": "e9b22f4697f0eca52bc344e8e7d3cdb9",
+    "mtime": 1796113628.9956672,
+    "seen": 1796113694.743319,
+    "ast_hash": "13496fe51da458b5e9ce17ca94f574ad",
     "semantic_hash": ""
   },
   "reports/Aspek aplikasi kavling mudah dipakai.md": {
@@ -7182,21 +7182,21 @@
     "semantic_hash": ""
   },
   "src/composables/useOwnerData.ts": {
-    "mtime": 1795781546.8902614,
-    "seen": 1795781898.2666845,
-    "ast_hash": "8084f85491efbe1222be29fb24db80db",
+    "mtime": 1796113287.4761467,
+    "seen": 1796113341.3040133,
+    "ast_hash": "47c7e788246edc103de03d4e662d0f11",
     "semantic_hash": ""
   },
   "src/utils/ownerReport.ts": {
-    "mtime": 1795785054.2063067,
-    "seen": 1795785166.0542903,
-    "ast_hash": "20f6749540f1cfe7d0a33cd81891a814",
+    "mtime": 1796113628.9835577,
+    "seen": 1796113694.734087,
+    "ast_hash": "e2909b24d2099a87e1c4b44ccb11e1a3",
     "semantic_hash": ""
   },
   "src/views/owner/BerandaOwnerPage.vue": {
-    "mtime": 1795931886.607124,
-    "seen": 1795931945.9267466,
-    "ast_hash": "144be34b1792f408f51b4efd3274a593",
+    "mtime": 1796113287.4902847,
+    "seen": 1796113341.337654,
+    "ast_hash": "c2d89fee88e7dd0cf545aab9675bcc72",
     "semantic_hash": ""
   },
   "src/views/owner/KavlingOwnerPage.vue": {
@@ -7206,21 +7206,21 @@
     "semantic_hash": ""
   },
   "src/views/owner/LainnyaOwnerPage.vue": {
-    "mtime": 1795931827.7634113,
-    "seen": 1795931945.92776,
-    "ast_hash": "22355233db20b29df6e73cdde88eb24f",
+    "mtime": 1796113287.48762,
+    "seen": 1796113341.337654,
+    "ast_hash": "954580cbeded277b4721039f08b3c0b6",
     "semantic_hash": ""
   },
   "src/views/owner/OwnerDataPage.vue": {
-    "mtime": 1795782820.882477,
-    "seen": 1795783201.8931692,
-    "ast_hash": "83d01f9b3b3121fbd98013ce1e081733",
+    "mtime": 1796113287.4864492,
+    "seen": 1796113341.337654,
+    "ast_hash": "4c87d2c71f1f7cb1a223c26963cc0465",
     "semantic_hash": ""
   },
   "tests/unit/ownerReport.spec.ts": {
-    "mtime": 1795785054.2105608,
-    "seen": 1795785166.098329,
-    "ast_hash": "5bd81efeecc367ac037164a44cd983fa",
+    "mtime": 1796113628.9956672,
+    "seen": 1796113694.7789283,
+    "ast_hash": "65ee474cb56d24fde453346af19d79d9",
     "semantic_hash": ""
   },
   "owner.md": {
@@ -7230,9 +7230,9 @@
     "semantic_hash": ""
   },
   "src/components/owner/OwnerSalesTable.vue": {
-    "mtime": 1795782977.2349594,
-    "seen": 1795783201.7889488,
-    "ast_hash": "55adec6190ae938abc74fbb452be46ee",
+    "mtime": 1796113287.4819791,
+    "seen": 1796113341.2878933,
+    "ast_hash": "8a0d6443db348d2ebfa434ec5db2a032",
     "semantic_hash": ""
   },
   "src/router/access.ts": {
@@ -7242,9 +7242,9 @@
     "semantic_hash": ""
   },
   "src/views/owner/PenjualanOwnerPage.vue": {
-    "mtime": 1795785054.2049594,
-    "seen": 1795785166.090225,
-    "ast_hash": "bd2c5e3aa07872f673d5c694dd696e46",
+    "mtime": 1796114280.5616672,
+    "seen": 1796114340.9408932,
+    "ast_hash": "28a5cb7d8b27b89d3c030a4e875facc1",
     "semantic_hash": ""
   },
   "tests/unit/ownerAccess.spec.ts": {
@@ -7254,9 +7254,9 @@
     "semantic_hash": ""
   },
   "src/components/owner/BuyerRegions.vue": {
-    "mtime": 1795784685.9319155,
-    "seen": 1795784740.9241138,
-    "ast_hash": "4ddd47f9b1d18434ae6eb82f8767a426",
+    "mtime": 1796113628.9906912,
+    "seen": 1796113694.645668,
+    "ast_hash": "3ce7204906fe838ca5489cd2b15f0951",
     "semantic_hash": ""
   },
   "src/utils/buyerRegions.ts": {
@@ -7467,6 +7467,12 @@
     "mtime": 1796100806.764418,
     "seen": 1796100957.6547222,
     "ast_hash": "7116002f672c8c2f7785f53f6e5007c6",
+    "semantic_hash": ""
+  },
+  "src/views/owner/OwnerBuyerPage.vue": {
+    "mtime": 1796113286.053701,
+    "seen": 1796113341.337654,
+    "ast_hash": "afa06583829b72ba070057af303d18ee",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -19,7 +19,7 @@
         <div class="item-body">
           <strong>{{ itemTitle(item) }}</strong>
           <p>{{ itemSummary(item) }}</p>
-          <span class="badge" :class="item.is_active === false ? 'badge-off' : 'badge-on'">{{ item.is_active === false ? 'Disembunyikan' : 'Tampil di situs web' }}</span>
+          <span class="badge" :class="item.is_active === false ? 'badge-off' : 'badge-on'">{{ item.is_active === false ? 'Disembunyikan' : 'Tampil di halaman' }}</span>
         </div>
         <div class="item-actions">
           <button class="btn btn-secondary" type="button" @click="edit(item)">Ubah</button>

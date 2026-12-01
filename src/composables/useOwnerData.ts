@@ -7,7 +7,7 @@ import { buildPayments, buildSales } from '@/utils/ownerReport'
 import { normalizeLotStatus } from '@/utils/siteplan'
 import type { FinanceCustomerRecord } from '@/types/finance'
 
-const TABLES = ['lots', 'customers', 'lot_transactions', 'payments'] as const
+const TABLES = ['lots', 'customers', 'lot_transactions', 'payments', 'spk_requests'] as const
 
 /** Data seluruh perusahaan untuk panel Owner. Memakai service yang sama dengan Admin dan pemasaran. */
 export function useOwnerData() {

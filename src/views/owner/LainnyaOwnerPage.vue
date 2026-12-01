@@ -42,7 +42,7 @@ const GROUPS: Array<{ title: string; items: Array<{ path: string; label: string;
   {
     title: 'Data',
     items: [
-      { path: '/owner/data/pembeli', label: 'Data pembeli', hint: 'Siapa membeli kaveling yang mana', icon: 'pembeli', gold: true },
+      { path: '/owner/data/pembeli', label: 'Data pembeli', hint: 'Kontak, SPK, dan cara bayar', icon: 'pembeli', gold: true },
     ],
   },
   {

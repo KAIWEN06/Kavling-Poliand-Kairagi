@@ -50,8 +50,15 @@
         <BarChart v-else :title="`Per bulan, ${year}`" :items="monthlySeries(sales, year, (sale) => sale.contractValue)" :formatter="formatRupiahShort" label-header="Bulan" value-header="Nilai kontrak" />
       </section>
 
+      <BuyerRegions v-if="tab === 'sales'" :buyers="periodBuyers" :period-label="periodLabel" />
+
       <section class="mk-section" :aria-label="listTitle">
-        <div class="mk-section-head"><div><h2>{{ listTitle }}</h2><p>{{ periodLabel }}</p></div></div>
+        <div class="mk-section-head">
+          <div><h2>{{ listTitle }}</h2><p>{{ periodLabel }}</p></div>
+          <button type="button" class="mk-btn mk-btn--ghost ow-pdf" :disabled="!activePager.total || exporting" @click="exportPdf">
+            <IonIcon :icon="downloadOutline" aria-hidden="true" />{{ exporting ? 'Menyiapkan…' : 'Unduh PDF' }}
+          </button>
+        </div>
         <label class="mk-field">
           <span>Cari</span>
           <input v-model="search" class="mk-input" type="search" enterkeyhint="search" placeholder="Nama pembeli atau nomor kaveling" />
@@ -76,16 +83,15 @@
           </table>
         </div>
         <AppPagination :page="activePager.page" :total-pages="activePager.totalPages" :total="activePager.total" :page-size="activePager.pageSize" label="Halaman daftar" @update:page="activePager.setPage" />
-        <button type="button" class="mk-btn mk-btn--ghost" :disabled="!activePager.total || exporting" @click="exportPdf">{{ exporting ? 'Menyiapkan…' : 'Unduh PDF' }}</button>
       </section>
-
-      <BuyerRegions v-if="tab === 'sales'" :buyers="buyerAddresses" />
     </template>
   </MarketingPageLayout>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { IonIcon } from '@ionic/vue'
+import { downloadOutline } from 'ionicons/icons'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
 import BarChart from '@/components/marketing/shared/BarChart.vue'
 import BuyerRegions from '@/components/owner/BuyerRegions.vue'
@@ -107,14 +113,13 @@ import { currentMakassarDay, summarizeCashflow, type CashflowTotals } from '@/ut
 import { saveBlobAsFile } from '@/utils/fileDownload'
 import { buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
 import { formatDate, formatRupiah, formatRupiahShort, paymentCategoryLabel, paymentStatusLabel, transactionStatusLabel } from '@/utils/marketingStatus'
-import { availableYears, inRange,monthlySeries, periodOfYear, summarizeSales } from '@/utils/ownerReport'
+import { availableYears, buyersOfSales, inRange, MONTH_NAMES, monthlySeries, periodName, periodOfYear, summarizeSales } from '@/utils/ownerReport'
 
 type Tab = 'sales' | 'payments'
 const TABS: Array<{ value: Tab; label: string }> = [
   { value: 'sales', label: 'Penjualan' },
   { value: 'payments', label: 'Pembayaran' },
 ]
-const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
 
 const query = useOwnRouteQuery()
 const tabFromQuery = (): Tab => (query.value.tab === 'payments' ? 'payments' : 'sales')
@@ -131,7 +136,7 @@ const metric = ref<'units' | 'value'>('units')
 const search = ref('')
 const years = computed(() => availableYears([...sales.value, ...payments.value], currentYear))
 const range = computed(() => periodOfYear(year.value, month.value))
-const periodLabel = computed(() => (month.value ? `${MONTH_NAMES[month.value - 1]} ${year.value}` : `Tahun ${year.value}`))
+const periodLabel = computed(() => periodName(year.value, month.value))
 const listTitle = computed(() => (tab.value === 'sales' ? 'Daftar transaksi' : 'Riwayat pembayaran'))
 
 const cash = ref<CashflowTotals | null>(null)
@@ -166,10 +171,10 @@ const summary = computed(() => summarizeSales(periodSales.value))
 
 /* Pembanding hanya untuk setahun penuh agar yang dibandingkan setara. */
 const growth = computed(() => {
-  if (month.value) return 'belum tentu sudah dibayar'
+  if (month.value) return ''
   const previousRange = periodOfYear(year.value - 1)
   const previous = summarizeSales(sales.value.filter((sale) => inRange(sale.date, previousRange))).contractValue
-  if (!previous) return 'belum tentu sudah dibayar'
+  if (!previous) return ''
   const percent = Math.round(((summary.value.contractValue - previous) / previous) * 100)
   return `${percent >= 0 ? 'Naik' : 'Turun'} ${Math.abs(percent)}% dari ${year.value - 1}`
 })
@@ -182,10 +187,7 @@ const confirmedOf = (category: string) =>
     .reduce((total, payment) => total + payment.amount, 0)
 const paymentTone = (status: string): BadgeTone => (status === 'Confirmed' ? 'success' : status === 'Pending' ? 'gold' : 'danger')
 
-const buyerAddresses = computed(() => {
-  const buyers = new Set(sales.value.map((sale) => sale.customerId))
-  return clients.value.filter((client) => buyers.has(Number(client.id)))
-})
+const periodBuyers = computed(() => buyersOfSales(periodSales.value, clients.value))
 
 const salesRows = computed(() => periodSales.value.filter((sale) => matches(`${sale.customerName} ${sale.lotNumber}`)))
 const paymentRows = computed(() => periodPayments.value.filter((payment) => matches(`${payment.customerName} ${payment.lotNumber}`)))
@@ -255,3 +257,7 @@ async function exportPdf() {
 
 useRealtimeRefresh(['payments', 'lot_transactions'], () => loadCash({ silent: true }))
 </script>
+
+<style scoped>
+.ow-pdf { flex: 0 0 auto; gap: 6px; white-space: nowrap; }
+</style>

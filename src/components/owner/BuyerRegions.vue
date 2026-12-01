@@ -2,8 +2,10 @@
   <section class="regions" aria-labelledby="regions-title">
     <header class="regions__head">
       <h2 id="regions-title">Asal pembeli</h2>
-      <p>{{ buyers.length }} pembeli, semua tahun</p>
+      <p>{{ buyers.length }} pembeli, {{ periodLabel }}</p>
     </header>
+
+    <slot name="filter" />
 
     <div class="regions__levels" role="group" aria-label="Rincian wilayah">
       <button v-for="(item, index) in REGION_LEVELS" :key="item.value" type="button" :aria-pressed="level === item.value" @click="showLevel(index)">
@@ -17,7 +19,7 @@
     </div>
 
     <p v-if="!ranking.rows.length" class="regions__empty">
-      {{ ranking.total ? `Belum ada pembeli yang mengisi ${current.noun}.` : 'Belum ada pembeli.' }}
+      {{ ranking.total ? `Belum ada pembeli yang mengisi ${current.noun}.` : 'Belum ada pembeli pada periode ini.' }}
     </p>
 
     <template v-else>
@@ -68,7 +70,7 @@ import { IonIcon } from '@ionic/vue'
 import { chevronForwardOutline } from 'ionicons/icons'
 import { rankRegions, REGION_LEVELS, type BuyerAddress, type RegionLevel, type RegionRow } from '@/utils/buyerRegions'
 
-const props = defineProps<{ buyers: BuyerAddress[] }>()
+const props = defineProps<{ buyers: BuyerAddress[]; periodLabel: string }>()
 
 const LIMIT = 5
 const level = ref<RegionLevel>('city')

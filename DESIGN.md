@@ -70,23 +70,23 @@ Arah visual PoliLand adalah **Modern-Natural** yang memadukan ketenangan hijau a
 
 ### 3.2 Brand & Semantic Tokens (Light & Dark Mode)
 
-| Kategori            | Token                  | Light Mode | Dark Mode (Rekomendasi) | Penggunaan Utama                        |
-| :------------------ | :--------------------- | :--------- | :---------------------- | :-------------------------------------- |
-| **Brand Primary**   | `--poliland-green`     | `#355A2C`  | `#5C8D4E`               | Tombol utama (CTA), ikon aktif, fokus   |
-| **Brand Accent**    | `--poliland-gold`      | `#CBA044`  | `#DFB863`               | Aksen grafis, highlight promo, lencana  |
-| **Gold Soft**       | `--poliland-gold-soft` | `#F4D69A`  | `#3D3118`               | Latar lembut sorotan/badge              |
-| **Gold Text**       | `--poliland-gold-text` | `#805708`  | `#F4D69A`               | Teks aksen emas (5,9:1 di krem, lolos AA) |
-| **Paper**           | `--pl-paper`           | `#F9F5EC`  | `#121412`               | Latar halaman publik (krem hangat)      |
-| **Forest**          | `--green-800` / `--green-900` | `#2B4824` / `#1F3519` | sama        | Panel hero, statistik, dan CTA bergaya Welcome |
-| **App Background**  | `--app-background`     | `#FAF9F6`  | `#121412`               | Latar belakang utama halaman            |
-| **Surface Primary** | `--surface-primary`    | `#FFFFFF`  | `#1C1F1C`               | Kartu utama, modal, bottom sheet        |
-| **Surface Muted**   | `--surface-muted`      | `#F5F3EE`  | `#262A26`               | Input field, kartu sekunder, bento tile |
-| **Text Primary**    | `--text-primary`       | `#252525`  | `#F3F4F2`               | Judul dan teks utama                    |
-| **Text Secondary**  | `--text-secondary`     | `#5F5F66`  | `#A3A6A0`               | Subjudul, metadata, placeholder (5,2:1 di krem gelap) |
-| **Border Default**  | `--border-default`     | `#EAE7E0`  | `#323732`               | Garis pemisah dan tepi kartu            |
-| **Status Success**  | `--status-success`     | `#355A2C`  | `#5C8D4E`               | Status tersedia, berhasil disimpan      |
-| **Status Warning**  | `--status-warning`     | `#805708`  | `#E5B95C`               | Status _booking_ / menunggu konfirmasi  |
-| **Status Danger**   | `--status-danger`      | `#D94B45`  | `#F06A65`               | Status terjual, error validasi, hapus   |
+| Kategori            | Token                         | Light Mode            | Dark Mode (Rekomendasi) | Penggunaan Utama                                      |
+| :------------------ | :---------------------------- | :-------------------- | :---------------------- | :---------------------------------------------------- |
+| **Brand Primary**   | `--poliland-green`            | `#355A2C`             | `#5C8D4E`               | Tombol utama (CTA), ikon aktif, fokus                 |
+| **Brand Accent**    | `--poliland-gold`             | `#CBA044`             | `#DFB863`               | Aksen grafis, highlight promo, lencana                |
+| **Gold Soft**       | `--poliland-gold-soft`        | `#F4D69A`             | `#3D3118`               | Latar lembut sorotan/badge                            |
+| **Gold Text**       | `--poliland-gold-text`        | `#805708`             | `#F4D69A`               | Teks aksen emas (5,9:1 di krem, lolos AA)             |
+| **Paper**           | `--pl-paper`                  | `#F9F5EC`             | `#121412`               | Latar halaman publik (krem hangat)                    |
+| **Forest**          | `--green-800` / `--green-900` | `#2B4824` / `#1F3519` | sama                    | Panel hero, statistik, dan CTA bergaya Welcome        |
+| **App Background**  | `--app-background`            | `#FAF9F6`             | `#121412`               | Latar belakang utama halaman                          |
+| **Surface Primary** | `--surface-primary`           | `#FFFFFF`             | `#1C1F1C`               | Kartu utama, modal, bottom sheet                      |
+| **Surface Muted**   | `--surface-muted`             | `#F5F3EE`             | `#262A26`               | Input field, kartu sekunder, bento tile               |
+| **Text Primary**    | `--text-primary`              | `#252525`             | `#F3F4F2`               | Judul dan teks utama                                  |
+| **Text Secondary**  | `--text-secondary`            | `#5F5F66`             | `#A3A6A0`               | Subjudul, metadata, placeholder (5,2:1 di krem gelap) |
+| **Border Default**  | `--border-default`            | `#EAE7E0`             | `#323732`               | Garis pemisah dan tepi kartu                          |
+| **Status Success**  | `--status-success`            | `#355A2C`             | `#5C8D4E`               | Status tersedia, berhasil disimpan                    |
+| **Status Warning**  | `--status-warning`            | `#805708`             | `#E5B95C`               | Status _booking_ / menunggu konfirmasi                |
+| **Status Danger**   | `--status-danger`             | `#D94B45`             | `#F06A65`               | Status terjual, error validasi, hapus                 |
 
 > **Aturan Kontras & Warna**:
 >
@@ -107,16 +107,16 @@ Dua keluarga huruf:
 
 ### Skala Tipografi Mobile
 
-| Peran Teks          | Ukuran        | Line-Height | Weight        | Penggunaan                                         |
-| :------------------ | :------------ | :---------- | :------------ | :------------------------------------------------- |
-| **Display (serif)** | `clamp(34px, 10vw, 52px)` | `1.06` | `650` | Judul hero halaman publik (Welcome, Tentang, Kontak, Galeri, Progress) |
-| **Section (serif)** | `clamp(24px, 6.8vw, 30px)` | `1.12` | `650` | Judul section (`SectionHeader`, otomatis lewat `pl-surface`) |
-| **Angka (serif)**   | `30px – 38px` | `1`         | `650`         | Statistik, persentase (`CountUp`)                  |
-| **Display / Hero**  | `24px – 28px` | `1.25`      | `700` / `800` | Halaman internal (dashboard role): judul dan ringkasan harga/metrik |
-| **Section Title**   | `18px – 20px` | `1.35`      | `700`         | Judul bagian (_section_), judul modal/bottom-sheet |
-| **Card Title**      | `16px`        | `1.4`       | `600`         | Nomor kavling, nama pelanggan, judul kartu         |
-| **Body Primary**    | `14px – 16px` | `1.5`       | `400` / `500` | Paragraf deskripsi, isi formulir, catatan          |
-| **Caption / Label** | `12px – 13px` | `1.4`       | `500` / `600` | Label navigasi bawah, _badge_ status, timestamp    |
+| Peran Teks          | Ukuran                     | Line-Height | Weight        | Penggunaan                                                             |
+| :------------------ | :------------------------- | :---------- | :------------ | :--------------------------------------------------------------------- |
+| **Display (serif)** | `clamp(34px, 10vw, 52px)`  | `1.06`      | `650`         | Judul hero halaman publik (Welcome, Tentang, Kontak, Galeri, Progress) |
+| **Section (serif)** | `clamp(24px, 6.8vw, 30px)` | `1.12`      | `650`         | Judul section (`SectionHeader`, otomatis lewat `pl-surface`)           |
+| **Angka (serif)**   | `30px – 38px`              | `1`         | `650`         | Statistik, persentase (`CountUp`)                                      |
+| **Display / Hero**  | `24px – 28px`              | `1.25`      | `700` / `800` | Halaman internal (dashboard role): judul dan ringkasan harga/metrik    |
+| **Section Title**   | `18px – 20px`              | `1.35`      | `700`         | Judul bagian (_section_), judul modal/bottom-sheet                     |
+| **Card Title**      | `16px`                     | `1.4`       | `600`         | Nomor kavling, nama pelanggan, judul kartu                             |
+| **Body Primary**    | `14px – 16px`              | `1.5`       | `400` / `500` | Paragraf deskripsi, isi formulir, catatan                              |
+| **Caption / Label** | `12px – 13px`              | `1.4`       | `500` / `600` | Label navigasi bawah, _badge_ status, timestamp                        |
 
 ---
 
@@ -178,15 +178,15 @@ Gerak dipakai untuk memberi umpan balik, menunjukkan asal-usul elemen, atau meng
 
 ### Token gerak (sumber tunggal: `src/theme/variables.css`)
 
-| Token            | Nilai                          | Penggunaan                                         |
-| :--------------- | :----------------------------- | :------------------------------------------------- |
-| `--ease-out`     | `cubic-bezier(0.22, 1, 0.36, 1)` | Standar untuk masuk, keluar, dan hover             |
-| `--ease-drawer`  | `cubic-bezier(0.32, 0.72, 0, 1)` | Modal dan sheet saat masuk                         |
-| `--ease-spring`  | `cubic-bezier(0.34, 1.4, 0.64, 1)` | Momen playful: kartu masuk, lepas tekan tombol, blok `scale` saat discroll (lihat §12.3) |
-| `--dur-instant`  | `90ms`                         | Umpan balik tekan (`:active`)                      |
-| `--dur-fast`     | `160ms`                        | Hover, perubahan warna, chip, tooltip kecil        |
-| `--dur-base`     | `240ms`                        | Dropdown, tab, transisi halaman, backdrop          |
-| `--dur-slow`     | `380ms`                        | Gerak ilustratif yang jarang dilihat               |
+| Token           | Nilai                              | Penggunaan                                                                               |
+| :-------------- | :--------------------------------- | :--------------------------------------------------------------------------------------- |
+| `--ease-out`    | `cubic-bezier(0.22, 1, 0.36, 1)`   | Standar untuk masuk, keluar, dan hover                                                   |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)`   | Modal dan sheet saat masuk                                                               |
+| `--ease-spring` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | Momen playful: kartu masuk, lepas tekan tombol, blok `scale` saat discroll (lihat §12.3) |
+| `--dur-instant` | `90ms`                             | Umpan balik tekan (`:active`)                                                            |
+| `--dur-fast`    | `160ms`                            | Hover, perubahan warna, chip, tooltip kecil                                              |
+| `--dur-base`    | `240ms`                            | Dropdown, tab, transisi halaman, backdrop                                                |
+| `--dur-slow`    | `380ms`                            | Gerak ilustratif yang jarang dilihat                                                     |
 
 Kode JS memakai cermin nilai yang sama di `src/utils/motionTokens.ts` (`MOTION_EASE_OUT`, `MOTION_EASE_DRAWER`). Ubah token CSS dan file ini bersamaan.
 
@@ -273,6 +273,7 @@ Komponen input standar untuk teks, email, telepon, dan kata sandi.
 - **`dialog`**: Untuk konfirmasi singkat dan pencegahan error sebelum aksi berisiko (misal: konfirmasi hapus data).
 - **`fullscreen`**: Untuk tampilan imersif seperti penampil Siteplan interaktif atau Panorama 360°.
 - **Aksesibilitas Modal**: Mengunci _scroll_ latar belakang, memindahkan dan menjebak fokus (_focus trap_) di dalam dialog, mendukung tombol `Escape`, serta mencegah penutupan tidak sengaja saat `loading="true"`.
+  Nilai Kontra
 
 ---
 
@@ -335,45 +336,45 @@ Halaman publik (Welcome, Beranda, Siteplan, Galeri, Progress dan detailnya, Tent
 
 ### 12.1 Unsur tetap
 
-| Unsur | Aturan |
-| :--- | :--- |
-| Permukaan | Krem `--pl-paper` (`#F9F5EC`). Kartu putih `--surface-primary` di atasnya. Bukan putih atau abu dingin. |
-| Panel gelap | Hero, statistik, dan CTA memakai gradasi hijau hutan (`--green-800` ke `--green-900`) dengan cahaya emas di pojok kanan atas (`radial-gradient` emas `rgba(244,214,154,.22)`). |
-| Latar adegan | `SceneBackdrop`: matahari, tiga lapis bukit, garis petak kavling. Satu per hero, dan boleh di penutup halaman atau kartu CTA. Tidak di setiap kartu. |
-| Peralihan | Pada hero berfoto atau hero yang diikuti halaman krem, bukit terdepan diisi warna latar (`solid-front="#F9F5EC"`) agar panel mengalir ke isi tanpa garis potong. |
-| Judul | Serif Fraunces (§4). Judul hero naik per baris dari garis bawahnya (mask `overflow: hidden`, `y: 110%` ke `0`). |
-| Garis judul | Garis emas 40px x 3px di bawah judul section (`SectionHeader`, atau `.heading-line` lewat `pl-surface`). |
-| Aksen | Hijau = aksi dan teks penting. Emas = garis, angka di atas panel gelap, dan tombol utama di atas panel gelap (teks `--ink`). |
-| Bayangan | Hanya `--shadow-sm/md/lg`. Dilarang `rgba(0,0,0,x)` abu generik. |
-| Radius | `--radius-control` 12, `--radius-card` 16, `--radius-panel` 20; panel hero 24–28. |
-| Ikon | SVG/ionicons. Dilarang emoji. |
+| Unsur        | Aturan                                                                                                                                                                         |
+| :----------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Permukaan    | Krem `--pl-paper` (`#F9F5EC`). Kartu putih `--surface-primary` di atasnya. Bukan putih atau abu dingin.                                                                        |
+| Panel gelap  | Hero, statistik, dan CTA memakai gradasi hijau hutan (`--green-800` ke `--green-900`) dengan cahaya emas di pojok kanan atas (`radial-gradient` emas `rgba(244,214,154,.22)`). |
+| Latar adegan | `SceneBackdrop`: matahari, tiga lapis bukit, garis petak kavling. Satu per hero, dan boleh di penutup halaman atau kartu CTA. Tidak di setiap kartu.                           |
+| Peralihan    | Pada hero berfoto atau hero yang diikuti halaman krem, bukit terdepan diisi warna latar (`solid-front="#F9F5EC"`) agar panel mengalir ke isi tanpa garis potong.               |
+| Judul        | Serif Fraunces (§4). Judul hero naik per baris dari garis bawahnya (mask `overflow: hidden`, `y: 110%` ke `0`).                                                                |
+| Garis judul  | Garis emas 40px x 3px di bawah judul section (`SectionHeader`, atau `.heading-line` lewat `pl-surface`).                                                                       |
+| Aksen        | Hijau = aksi dan teks penting. Emas = garis, angka di atas panel gelap, dan tombol utama di atas panel gelap (teks `--ink`).                                                   |
+| Bayangan     | Hanya `--shadow-sm/md/lg`. Dilarang `rgba(0,0,0,x)` abu generik.                                                                                                               |
+| Radius       | `--radius-control` 12, `--radius-card` 16, `--radius-panel` 20; panel hero 24–28.                                                                                              |
+| Ikon         | SVG/ionicons. Dilarang emoji.                                                                                                                                                  |
 
 ### 12.2 Komponen bersama
 
-| Kebutuhan | Komponen |
-| :--- | :--- |
-| Matahari, bukit, garis petak, titik cahaya | `ui/SceneBackdrop.vue` (`breathe`, `sparkle`, `sway`, `solid-front`) |
-| Kepala section | `ui/SectionHeader.vue` (`title`, `eyebrow` opsional, slot aksi) |
-| Muncul saat discroll | `ui/ScrollReveal.vue` (`variant` up, fade, scale; `delay`; `enabled`) |
-| Angka naik dari 0 | `ui/CountUp.vue` (menerima teks CMS bebas seperti "120+", "1.200", "4,5 Ha") |
-| Masuk berurutan saat halaman dibuka | `ui/Reveal.vue` (`order`) |
-| Rasa global | Kelas `pl-surface` pada pembungkus halaman (`src/theme/poliland-look.css`) menyeragamkan judul `section h2`, garis emas, label, dan tombol "Lihat Semua". |
+| Kebutuhan                                  | Komponen                                                                                                                                                  |
+| :----------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Matahari, bukit, garis petak, titik cahaya | `ui/SceneBackdrop.vue` (`breathe`, `sparkle`, `sway`, `solid-front`)                                                                                      |
+| Kepala section                             | `ui/SectionHeader.vue` (`title`, `eyebrow` opsional, slot aksi)                                                                                           |
+| Muncul saat discroll                       | `ui/ScrollReveal.vue` (`variant` up, fade, scale; `delay`; `enabled`)                                                                                     |
+| Angka naik dari 0                          | `ui/CountUp.vue` (menerima teks CMS bebas seperti "120+", "1.200", "4,5 Ha")                                                                              |
+| Masuk berurutan saat halaman dibuka        | `ui/Reveal.vue` (`order`)                                                                                                                                 |
+| Rasa global                                | Kelas `pl-surface` pada pembungkus halaman (`src/theme/poliland-look.css`) menyeragamkan judul `section h2`, garis emas, label, dan tombol "Lihat Semua". |
 
 ### 12.3 Gerak: bermain, tapi tidak mengganggu
 
 Gerak boleh lebih hidup daripada dashboard, dengan batas berikut. Semua memakai token §6.1, hanya `transform`, `translate`, `scale`, dan `opacity`.
 
-| Tingkat | Gerak | Nilai |
-| :--- | :--- | :--- |
-| Masuk halaman | Judul naik per baris, lalu paragraf dan tombol menyusul | `700ms` `--ease-out`, jeda `70–120ms`, total di bawah `1,3s` |
-| Foto hero | Turun dari `scale(1.14)` ke `1` | `2,6s` `--ease-out` |
-| Latar | Bukit naik berurutan, garis petak tergambar (`pathLength`) | `0,8s` dan `1,2s` |
-| Ambient (hanya hero) | Matahari berdenyut (`breathe`), bukit belakang bergoyang 6px (`sway`), 7 titik cahaya naik (`sparkle`) | `7s`, `14–19s`, `9–12s`, berulang, `pointer-events: none` |
-| Discroll | Blok muncul sekali: fade + naik 18px (`up`) atau membesar dengan pantulan (`scale`) | `480ms`; `scale` memakai `--ease-spring` untuk transform |
-| Daftar kartu | Masuk berurutan, jeda `60–70ms` per kartu, indeks dibatasi 8 | `560ms` `--ease-spring` |
-| Angka dan bar | `CountUp` dan bar progres tumbuh dari kiri | `0,9–1,4s`, mulai setelah judul masuk |
+| Tingkat                  | Gerak                                                                                                                                        | Nilai                                                                                                                                           |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Masuk halaman            | Judul naik per baris, lalu paragraf dan tombol menyusul                                                                                      | `700ms` `--ease-out`, jeda `70–120ms`, total di bawah `1,3s`                                                                                    |
+| Foto hero                | Turun dari `scale(1.14)` ke `1`                                                                                                              | `2,6s` `--ease-out`                                                                                                                             |
+| Latar                    | Bukit naik berurutan, garis petak tergambar (`pathLength`)                                                                                   | `0,8s` dan `1,2s`                                                                                                                               |
+| Ambient (hanya hero)     | Matahari berdenyut (`breathe`), bukit belakang bergoyang 6px (`sway`), 7 titik cahaya naik (`sparkle`)                                       | `7s`, `14–19s`, `9–12s`, berulang, `pointer-events: none`                                                                                       |
+| Discroll                 | Blok muncul sekali: fade + naik 18px (`up`) atau membesar dengan pantulan (`scale`)                                                          | `480ms`; `scale` memakai `--ease-spring` untuk transform                                                                                        |
+| Daftar kartu             | Masuk berurutan, jeda `60–70ms` per kartu, indeks dibatasi 8                                                                                 | `560ms` `--ease-spring`                                                                                                                         |
+| Angka dan bar            | `CountUp` dan bar progres tumbuh dari kiri                                                                                                   | `0,9–1,4s`, mulai setelah judul masuk                                                                                                           |
 | Maket 3D (hanya Beranda) | `home/KavlingMaket.vue`: denah datar miring menjadi maket, teras bukit naik, petak terangkat. Mengikuti gulir, tidak dipaku (tanpa `sticky`) | `rotateX 6°→56°`, `rotateZ 0→-32°`; rAF + interpolasi `90ms` (`utils/maketMotion.ts`), berhenti saat sampai; reduced-motion = bentuk jadi, diam |
-| Tekan | Turun ke `scale(0.97)`, lepas dengan sedikit pantulan | tekan `--dur-fast`, lepas `--dur-base` `--ease-spring` |
+| Tekan                    | Turun ke `scale(0.97)`, lepas dengan sedikit pantulan                                                                                        | tekan `--dur-fast`, lepas `--dur-base` `--ease-spring`                                                                                          |
 
 Batas agar tidak mengganggu:
 
@@ -403,13 +404,13 @@ Target sentuh minimal 44x44px. `touch-action: manipulation` dan `-webkit-tap-hig
 
 ### 12.6 Notifikasi: satu pintu, satu gaya
 
-| Kebutuhan | Pakai |
-| --- | --- |
-| Hasil aksi yang lewat sebentar (tersimpan, gagal kirim) | `useToast().success / error / warning / info(pesan, { title, duration })` |
-| Pertanyaan ya/tidak sebelum aksi | `await useConfirm().confirm({ title, message, confirmText, tone })` |
-| Pemberitahuan yang harus dibaca | `useConfirm().alert({ title, message })` |
-| Pesan yang menetap di halaman atau formulir | `<AppNotice tone title message>`; tombol "Coba lagi" masuk ke slot |
-| Aksi penting selesai (kirim SPK, kirim bukti bayar) | `useCelebration().celebrate({ title, message })` |
+| Kebutuhan                                                  | Pakai                                                                                                                                       |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hasil aksi yang lewat sebentar (tersimpan, gagal kirim)    | `useToast().success / error / warning / info(pesan, { title, duration })`                                                                   |
+| Pertanyaan ya/tidak sebelum aksi                           | `await useConfirm().confirm({ title, message, confirmText, tone })`                                                                         |
+| Pemberitahuan yang harus dibaca                            | `useConfirm().alert({ title, message })`                                                                                                    |
+| Pesan yang menetap di halaman atau formulir                | `<AppNotice tone title message>`; tombol "Coba lagi" masuk ke slot                                                                          |
+| Aksi penting selesai (kirim SPK, kirim bukti bayar)        | `useCelebration().celebrate({ title, message })`                                                                                            |
 | Semua aksi geser (`SlideToConfirm`), berhasil maupun gagal | `celebrate()` dengan `tone` `success`, `rejected` (keputusan menolak), atau `failed`. Getar sudah termasuk; jangan tambah toast berisi sama |
 
 - Warna, radius, ukuran ikon, bayangan, jarak, dan urutan lapisan hanya diubah di `src/theme/notify.css`. Bentuk kartu ada di `AppNotice.vue`, ikon dan geraknya di `NotifyIcon.vue`.
@@ -440,43 +441,43 @@ Teks dari CMS (isi dari Admin) tidak diedit oleh kode. Aturan ini berlaku untuk 
 
 Rasio dihitung dengan rumus WCAG 2.x. Teks normal minimal 4,5:1, teks besar (24px, atau 19px tebal) dan ikon bermakna minimal 3:1.
 
-| Teks | Latar | Rasio | Hasil |
-| :--- | :--- | ---: | :--- |
-| `--text-primary` `#252525` | krem `#F9F5EC` | 14,1 | Lolos |
-| `--text-secondary` `#5F5F66` | krem gelap `#F1E8D4` | 5,2 | Lolos (nilai lama `#717178` hanya 3,98 dan 4,45) |
-| `--poliland-gold-text` `#805708` | krem `#F9F5EC` | 5,9 | Lolos (nilai lama `#966A12` hanya 4,42) |
-| `--poliland-gold-text` `#805708` | putih | 6,4 | Lolos |
-| `--poliland-green` `#355A2C` | krem | 7,3 | Lolos |
-| `--green-800` `#2B4824` | krem gelap `#F1E8D4` | 8,4 | Lolos |
-| Putih `#FFFFFF` | hijau `#355A2C` | 7,9 | Lolos |
-| `--poliland-gold-soft` `#F4D69A` | `--green-800` | 7,3 | Lolos |
-| `--poliland-gold-soft` `#F4D69A` | `--green-900` | 9,4 | Lolos |
-| `--on-forest` `#F4F1E8` | `--green-800` | 9,1 | Lolos |
-| `#F4F1E8` pada 88% | `--green-800` | 7,4 | Lolos |
-| `--ink` `#1B1F1A` | emas `#CBA044` | 6,9 | Lolos |
-| Putih `#FFFFFF` | emas `#CBA044` | 2,4 | **Gagal. Dilarang.** |
-| `#A7A7A7` / `--pl-warm-gray` | krem | sekitar 2,2 | **Gagal.** Hanya dekoratif. |
-| `--text-tertiary` `#8A8A90` | putih | 3,4 | **Gagal untuk teks.** Hanya disabled. |
-| Merah `#A8322D` (chip "Terjual") | `#FDF0EF` | 6,0 | Lolos (`--status-danger` `#D94B45` di latar ini hanya 4,0) |
-| `--poliland-gold-text` `#805708` (chip "Dipesan") | `#FBF4E5` | 5,9 | Lolos |
-| `--poliland-green` `#355A2C` (pilihan DP aktif) | `--status-success-bg` `#E8EEE4` | 6,7 | Lolos |
-| `--text-secondary` `#5F5F66` | `--status-success-bg` `#E8EEE4` | 5,4 | Lolos |
-| Merah `#A12C22` (peringatan DP) | putih | 7,2 | Lolos |
-| `--on-forest` `#F4F1E8` (ringkasan Ajukan SPK) | `--surface-forest` `#243D1E` | 10,6 | Lolos |
-| `--poliland-gold-soft` `#F4D69A` (cicilan per bulan) | `--surface-forest` `#243D1E` | 8,5 | Lolos |
-| `--poliland-gold-text` `#805708` (harga kaveling) | `--gold-50` `#FBF4E4` | 5,8 | Lolos |
-| `--poliland-gold-soft` `#F4D69A` (label daerah teratas, Asal pembeli) | titik paling terang pancaran emas di atas `--surface-forest` | 5,9 | Lolos |
-| Putih / `--on-forest` (nama dan alamat daerah teratas) | titik paling terang pancaran emas di atas `--surface-forest` | 8,3 / 7,3 | Lolos |
-| `--text-secondary` `#5F5F66` | `--gold-50` `#FBF4E4` | 5,8 | Lolos |
-| `--danger-text` `#A8322D` (galat, alamat kosong) | `--danger-bg` `#FBE7E6` | 5,6 | Lolos |
-| `--danger-text` `#A8322D` | `--surface-muted` `#F5F3EE` | 6,0 | Lolos |
-| `--poliland-green` `#355A2C` (pilihan aktif) | `--green-50` `#EEF3EA` | 7,0 | Lolos |
-| `--danger-text` `#A8322D` (status "Terlambat" di pemilih kavling) | putih | 6,7 | Lolos |
-| `#E8837C` (bar "Terjual" Beranda Owner, non-teks) | `--green-800` `#2B4824` | 3,9 | Lolos 3:1; bukan untuk teks kecil |
-| `#8FAF82` (bar "Tersedia" Beranda Owner, non-teks) | `--green-800` `#2B4824` | 4,2 | Lolos 3:1; bukan untuk teks kecil |
-| `--text-secondary` `#5F5F66` (baris blok terpilih) | `--green-50` `#EEF3EA` | 5,6 | Lolos |
-| `--green-800` `#2B4824` (nama di penutup Beranda) | tiga lapis bukit di atas krem | 5,9 | Lolos |
-| `--on-forest` / putih (judul maket Beranda) | titik paling terang pancaran emas di atas `--green-800` | 5,4 / 6,1 | Lolos |
+| Teks                                                                  | Latar                                                        |       Rasio | Hasil                                                      |
+| :-------------------------------------------------------------------- | :----------------------------------------------------------- | ----------: | :--------------------------------------------------------- |
+| `--text-primary` `#252525`                                            | krem `#F9F5EC`                                               |        14,1 | Lolos                                                      |
+| `--text-secondary` `#5F5F66`                                          | krem gelap `#F1E8D4`                                         |         5,2 | Lolos (nilai lama `#717178` hanya 3,98 dan 4,45)           |
+| `--poliland-gold-text` `#805708`                                      | krem `#F9F5EC`                                               |         5,9 | Lolos (nilai lama `#966A12` hanya 4,42)                    |
+| `--poliland-gold-text` `#805708`                                      | putih                                                        |         6,4 | Lolos                                                      |
+| `--poliland-green` `#355A2C`                                          | krem                                                         |         7,3 | Lolos                                                      |
+| `--green-800` `#2B4824`                                               | krem gelap `#F1E8D4`                                         |         8,4 | Lolos                                                      |
+| Putih `#FFFFFF`                                                       | hijau `#355A2C`                                              |         7,9 | Lolos                                                      |
+| `--poliland-gold-soft` `#F4D69A`                                      | `--green-800`                                                |         7,3 | Lolos                                                      |
+| `--poliland-gold-soft` `#F4D69A`                                      | `--green-900`                                                |         9,4 | Lolos                                                      |
+| `--on-forest` `#F4F1E8`                                               | `--green-800`                                                |         9,1 | Lolos                                                      |
+| `#F4F1E8` pada 88%                                                    | `--green-800`                                                |         7,4 | Lolos                                                      |
+| `--ink` `#1B1F1A`                                                     | emas `#CBA044`                                               |         6,9 | Lolos                                                      |
+| Putih `#FFFFFF`                                                       | emas `#CBA044`                                               |         2,4 | **Gagal. Dilarang.**                                       |
+| `#A7A7A7` / `--pl-warm-gray`                                          | krem                                                         | sekitar 2,2 | **Gagal.** Hanya dekoratif.                                |
+| `--text-tertiary` `#8A8A90`                                           | putih                                                        |         3,4 | **Gagal untuk teks.** Hanya disabled.                      |
+| Merah `#A8322D` (chip "Terjual")                                      | `#FDF0EF`                                                    |         6,0 | Lolos (`--status-danger` `#D94B45` di latar ini hanya 4,0) |
+| `--poliland-gold-text` `#805708` (chip "Dipesan")                     | `#FBF4E5`                                                    |         5,9 | Lolos                                                      |
+| `--poliland-green` `#355A2C` (pilihan DP aktif)                       | `--status-success-bg` `#E8EEE4`                              |         6,7 | Lolos                                                      |
+| `--text-secondary` `#5F5F66`                                          | `--status-success-bg` `#E8EEE4`                              |         5,4 | Lolos                                                      |
+| Merah `#A12C22` (peringatan DP)                                       | putih                                                        |         7,2 | Lolos                                                      |
+| `--on-forest` `#F4F1E8` (ringkasan Ajukan SPK)                        | `--surface-forest` `#243D1E`                                 |        10,6 | Lolos                                                      |
+| `--poliland-gold-soft` `#F4D69A` (cicilan per bulan)                  | `--surface-forest` `#243D1E`                                 |         8,5 | Lolos                                                      |
+| `--poliland-gold-text` `#805708` (harga kaveling)                     | `--gold-50` `#FBF4E4`                                        |         5,8 | Lolos                                                      |
+| `--poliland-gold-soft` `#F4D69A` (label daerah teratas, Asal pembeli) | titik paling terang pancaran emas di atas `--surface-forest` |         5,9 | Lolos                                                      |
+| Putih / `--on-forest` (nama dan alamat daerah teratas)                | titik paling terang pancaran emas di atas `--surface-forest` |   8,3 / 7,3 | Lolos                                                      |
+| `--text-secondary` `#5F5F66`                                          | `--gold-50` `#FBF4E4`                                        |         5,8 | Lolos                                                      |
+| `--danger-text` `#A8322D` (galat, alamat kosong)                      | `--danger-bg` `#FBE7E6`                                      |         5,6 | Lolos                                                      |
+| `--danger-text` `#A8322D`                                             | `--surface-muted` `#F5F3EE`                                  |         6,0 | Lolos                                                      |
+| `--poliland-green` `#355A2C` (pilihan aktif)                          | `--green-50` `#EEF3EA`                                       |         7,0 | Lolos                                                      |
+| `--danger-text` `#A8322D` (status "Terlambat" di pemilih kavling)     | putih                                                        |         6,7 | Lolos                                                      |
+| `#E8837C` (bar "Terjual" Beranda Owner, non-teks)                     | `--green-800` `#2B4824`                                      |         3,9 | Lolos 3:1; bukan untuk teks kecil                          |
+| `#8FAF82` (bar "Tersedia" Beranda Owner, non-teks)                    | `--green-800` `#2B4824`                                      |         4,2 | Lolos 3:1; bukan untuk teks kecil                          |
+| `--text-secondary` `#5F5F66` (baris blok terpilih)                    | `--green-50` `#EEF3EA`                                       |         5,6 | Lolos                                                      |
+| `--green-800` `#2B4824` (nama di penutup Beranda)                     | tiga lapis bukit di atas krem                                |         5,9 | Lolos                                                      |
+| `--on-forest` / putih (judul maket Beranda)                           | titik paling terang pancaran emas di atas `--green-800`      |   5,4 / 6,1 | Lolos                                                      |
 
 Aturan tambahan:
 
@@ -555,13 +556,13 @@ Font tokens:
 
 ## 5. Brand Colors
 
-| Token                       | Value     | Intended usage                                |
-| --------------------------- | --------- | --------------------------------------------- |
-| `--poliland-green`          | `#355A2C` | Primary brand and action color                |
-| `--poliland-gold`           | `#CBA044` | Brand accent and graphic accent               |
-| `--poliland-gold-soft`      | `#F4D69A` | Soft gold surface accent                      |
+| Token                       | Value     | Intended usage                                          |
+| --------------------------- | --------- | ------------------------------------------------------- |
+| `--poliland-green`          | `#355A2C` | Primary brand and action color                          |
+| `--poliland-gold`           | `#CBA044` | Brand accent and graphic accent                         |
+| `--poliland-gold-soft`      | `#F4D69A` | Soft gold surface accent                                |
 | `--poliland-gold-text`      | `#805708` | Accessible gold text on light surfaces (5.9:1 on cream) |
-| `--poliland-gold-text-soft` | `#805708` | Accessible deeper gold text on cream surfaces |
+| `--poliland-gold-text-soft` | `#805708` | Accessible deeper gold text on cream surfaces           |
 
 Brand gold must not be used as text by default. Gold used as text should use a gold text token and be contrast-tested.
 
@@ -1287,20 +1288,20 @@ Defined in `src/theme/variables.css`: `--ease-out`, `--ease-in`, `--ease-drawer`
 
 ### Where motion lives
 
-| Concern                | File                                                       |
-| ---------------------- | ---------------------------------------------------------- |
-| Page transition        | `src/utils/pageTransition.ts` (registered in `src/main.ts`) |
-| Shared modal (Vue)     | `src/components/ui/AppModal.vue`                           |
-| Ionic modal and sheet  | `src/utils/modalAnimation.ts` (must match `AppModal.vue`)  |
-| Staggered entrance     | `src/components/ui/Reveal.vue`                             |
-| Scroll reveal          | `src/components/ui/ScrollReveal.vue`                       |
-| Section heading reveal | `src/components/ui/SectionHeader.vue`                      |
-| Count-up numbers       | `src/components/ui/CountUp.vue`                            |
-| Scene (sun, hills, sparkle) | `src/components/ui/SceneBackdrop.vue`                 |
-| Scroll-driven 3D (Home) | `src/components/home/KavlingMaket.vue`, math in `src/utils/maketMotion.ts` |
-| Reduced-motion global  | `src/styles/main.css`                                      |
-| JS reduced-motion      | `src/composables/useReducedMotion.ts`                      |
-| Toast                  | `src/components/ui/ToastHost.vue`                          |
+| Concern                     | File                                                                       |
+| --------------------------- | -------------------------------------------------------------------------- |
+| Page transition             | `src/utils/pageTransition.ts` (registered in `src/main.ts`)                |
+| Shared modal (Vue)          | `src/components/ui/AppModal.vue`                                           |
+| Ionic modal and sheet       | `src/utils/modalAnimation.ts` (must match `AppModal.vue`)                  |
+| Staggered entrance          | `src/components/ui/Reveal.vue`                                             |
+| Scroll reveal               | `src/components/ui/ScrollReveal.vue`                                       |
+| Section heading reveal      | `src/components/ui/SectionHeader.vue`                                      |
+| Count-up numbers            | `src/components/ui/CountUp.vue`                                            |
+| Scene (sun, hills, sparkle) | `src/components/ui/SceneBackdrop.vue`                                      |
+| Scroll-driven 3D (Home)     | `src/components/home/KavlingMaket.vue`, math in `src/utils/maketMotion.ts` |
+| Reduced-motion global       | `src/styles/main.css`                                                      |
+| JS reduced-motion           | `src/composables/useReducedMotion.ts`                                      |
+| Toast                       | `src/components/ui/ToastHost.vue`                                          |
 
 ### Implemented conventions
 

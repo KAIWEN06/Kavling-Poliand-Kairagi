@@ -46,6 +46,28 @@ export interface DateRange {
 const one = <T>(value: T | T[] | null | undefined): T | null =>
   Array.isArray(value) ? value[0] ?? null : value ?? null
 
+export const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']
+
+export function periodName(year: number, month = 0): string {
+  return month ? `${MONTH_NAMES[month - 1]} ${year}` : `Tahun ${year}`
+}
+
+/** Pembeli unik dari sekumpulan penjualan; satu orang dengan dua kaveling dihitung sekali. */
+export function buyersOfSales<T extends { id: number | string }>(sales: Array<{ customerId: number }>, clients: T[]): T[] {
+  const ids = new Set(sales.map((sale) => sale.customerId))
+  return clients.filter((client) => ids.has(Number(client.id)))
+}
+
+export function purchasePlanLabel(method?: string | null, months?: number | null): string {
+  if (method === 'Cash') return 'Tunai'
+  if (method === 'Installment') return months ? `Cicilan ${months} bulan` : 'Cicilan'
+  return 'Belum dipilih'
+}
+
+export function isPendingSpk(status?: string | null): boolean {
+  return status === 'Submitted' || status === 'Under Review'
+}
+
 export function inRange(day: string, range: DateRange): boolean {
   return Boolean(day) && day >= range.from && day <= range.to
 }
