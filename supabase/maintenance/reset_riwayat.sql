@@ -13,7 +13,14 @@
 -- Tetap   : akun, profil, data diri client dan marketing, nomor
 --           terverifikasi, nomor/blok/ukuran/luas/harga kavling, panorama,
 --           skema cicilan (payment_plans, lot_installments), konten web,
---           rekening bank, instruksi pembayaran, data wilayah.
+--           rekening bank, instruksi pembayaran, data wilayah,
+--           token perangkat dan preferensi notifikasi.
+--
+-- Diperiksa terhadap skema live (2 Des 2026): semua tabel public sudah
+-- masuk salah satu daftar di atas. Kalau menambah tabel riwayat baru,
+-- masukkan ke daftar TRUNCATE di bawah.
+-- File di Storage (bukti bayar, dokumen SPK) TIDAK ikut terhapus oleh
+-- skrip ini. Hapus lewat Dashboard > Storage bila perlu.
 --
 -- Seluruh reset ada di dalam satu blok DO, yaitu satu perintah. Kalau ada
 -- yang gagal, tidak ada data yang berubah, walaupun editor menjalankan

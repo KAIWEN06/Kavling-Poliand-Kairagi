@@ -139,6 +139,11 @@ export function resolveNotificationRoute(role: UserRole | null, n: AppNotificati
       if (n.category === 'commission') return withQuery(`${base}/komisi`, { commissionId })
       return customerId ? `${base}/clients/${customerId}` : `${base}/clients`
     }
+    case 'owner':
+      if (n.category === 'reminder') {
+        return customerId ? `/owner/data/pembeli/${customerId}` : withQuery('/owner/penjualan', { tab: 'payments' })
+      }
+      return null
     case 'client':
       if (n.type.startsWith('favorite_') || n.type.startsWith('match_')) return lotId ? `/client/kavling/${lotId}` : '/client/favorit'
       if (n.category === 'survey') return lotId ? `/client/kavling/${lotId}?survei=1` : '/client/kavling'
