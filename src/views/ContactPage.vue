@@ -361,7 +361,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
   max-width: 30ch;
   margin: 14px 0 0;
   color: rgba(244, 241, 232, 0.92);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .hero-admin { margin-top: 16px; }
@@ -406,7 +406,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
   border-radius: 16px;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 .contact-card.phone .contact-icon { background: var(--gold-50, #fbf4e4); color: var(--poliland-gold-text, #805708); }
 
@@ -420,12 +420,12 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
 .social-info strong {
   overflow: hidden;
   color: var(--text-primary, #252525);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.25;
   font-weight: 800;
   text-overflow: ellipsis;
 }
-.contact-desc { color: var(--text-secondary, #5f5f66); font-size: 13px; line-height: 1.45; }
+.contact-desc { color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; line-height: 1.45; }
 
 .contact-arrow {
   display: grid;
@@ -436,7 +436,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
   border-radius: 50%;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 18px;
+  font-size: 1.125rem;
   transition: transform var(--dur-base) var(--ease-spring);
 }
 .contact-card:active .contact-arrow { transform: translateX(3px); }
@@ -452,7 +452,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
 }
 .contact-card.is-primary .contact-icon { background: rgba(244, 214, 154, 0.18); color: var(--poliland-gold-soft, #f4d69a); }
 .contact-card.is-primary .contact-label { color: var(--poliland-gold-soft, #f4d69a); }
-.contact-card.is-primary .contact-info strong { color: #fff; font-size: 19px; }
+.contact-card.is-primary .contact-info strong { color: #fff; font-size: 1.1875rem; }
 .contact-card.is-primary .contact-desc { color: rgba(244, 241, 232, 0.9); }
 .contact-card.is-primary .contact-arrow { background: var(--poliland-gold, #cba044); color: var(--ink, #1b1f1a); }
 
@@ -463,7 +463,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
   border-radius: var(--radius-card, 16px);
   background: var(--surface-primary, #fff);
   color: var(--text-secondary, #5f5f66);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
   text-align: center;
 }
@@ -497,16 +497,16 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
   border-radius: 14px;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 .social-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-.social-info strong { font-size: 15px; white-space: nowrap; }
-.social-arrow { flex: 0 0 auto; color: var(--poliland-green, #355a2c); font-size: 18px; transition: transform var(--dur-base) var(--ease-spring); }
+.social-info strong { font-size: 0.9375rem; white-space: nowrap; }
+.social-arrow { flex: 0 0 auto; color: var(--poliland-green, #355a2c); font-size: 1.125rem; transition: transform var(--dur-base) var(--ease-spring); }
 .social-card:active .social-arrow { transform: translateX(3px); }
 
 /* ---------- Lokasi ---------- */
 .location { margin-top: 32px; padding: 0 16px; }
-.location-address { margin: 0 0 14px; color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.55; }
+.location-address { margin: 0 0 14px; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.55; }
 .location-btn {
   display: flex;
   align-items: center;

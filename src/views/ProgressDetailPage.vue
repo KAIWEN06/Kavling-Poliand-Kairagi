@@ -235,40 +235,40 @@ useRealtimeRefresh(['progress'], () => load({ silent: true }))
 .detail-page { width: 100%; max-width: 680px; margin: 0 auto; padding: 14px 16px 24px; }
 
 .detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-.icon-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--border-default, #eae7e0); border-radius: 12px; background: var(--surface-primary, #fff); color: var(--text-primary, #252525); font-size: 20px; cursor: pointer; }
+.icon-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--border-default, #eae7e0); border-radius: 12px; background: var(--surface-primary, #fff); color: var(--text-primary, #252525); font-size: 1.25rem; cursor: pointer; }
 .icon-button:focus-visible { outline: 3px solid var(--poliland-green, #355a2c); outline-offset: 2px; }
 .header-title { min-width: 0; display: grid; gap: 2px; }
-.header-title span { color: var(--text-secondary, #717178); font-size: 10px; font-weight: 800; letter-spacing: .12em; }
-.header-title strong { overflow: hidden; color: var(--text-primary, #252525); font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.header-title span { color: var(--text-secondary, #717178); font-size: 0.625rem; font-weight: 800; letter-spacing: .12em; }
+.header-title strong { overflow: hidden; color: var(--text-primary, #252525); font-size: 1rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 
 .hero-photo { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 20px; background: var(--surface-muted, #f5f3ee); }
 .hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hero-empty { display: grid; place-items: center; width: 100%; height: 100%; color: var(--poliland-green, #355a2c); font-size: 44px; }
+.hero-empty { display: grid; place-items: center; width: 100%; height: 100%; color: var(--poliland-green, #355a2c); font-size: 2.75rem; }
 
 .summary { margin-top: 18px; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.status-chip { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--status-success-bg, #e8eee4); color: var(--poliland-green, #355a2c); }
+.status-chip { padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; background: var(--status-success-bg, #e8eee4); color: var(--poliland-green, #355a2c); }
 .status-planned { background: var(--surface-muted, #f5f3ee); color: var(--text-secondary, #717178); }
 .status-ongoing { background: var(--warning-bg, #fbf0d8); color: var(--warning-text, #805708); }
-.date { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary, #717178); font-size: 13px; }
-.summary h1 { margin: 12px 0 0; color: var(--text-primary, #252525); font-size: 24px; line-height: 1.2; font-weight: 850; letter-spacing: -.02em; }
+.date { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary, #717178); font-size: 0.8125rem; }
+.summary h1 { margin: 12px 0 0; color: var(--text-primary, #252525); font-size: 1.5rem; line-height: 1.2; font-weight: 850; letter-spacing: -.02em; }
 
 .progress-block { margin-top: 18px; padding: 16px; border: 1px solid var(--border-default, #eae7e0); border-radius: 16px; background: var(--surface-primary, #fff); }
-.progress-top { display: flex; align-items: baseline; justify-content: space-between; color: var(--text-secondary, #717178); font-size: 13px; font-weight: 700; }
-.progress-top strong { color: var(--poliland-green, #355a2c); font-size: 28px; font-weight: 850; letter-spacing: -.03em; }
+.progress-top { display: flex; align-items: baseline; justify-content: space-between; color: var(--text-secondary, #717178); font-size: 0.8125rem; font-weight: 700; }
+.progress-top strong { color: var(--poliland-green, #355a2c); font-size: 1.75rem; font-weight: 850; letter-spacing: -.03em; }
 .track { height: 8px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--surface-muted, #f5f3ee); }
 .fill { height: 100%; border-radius: inherit; background: var(--poliland-green, #355a2c); }
 
-.description { margin: 18px 0 0; color: var(--text-primary, #252525); font-size: 15px; line-height: 1.7; white-space: pre-line; }
+.description { margin: 18px 0 0; color: var(--text-primary, #252525); font-size: 0.9375rem; line-height: 1.7; white-space: pre-line; }
 .description.muted { color: var(--text-secondary, #717178); }
 
 .admin-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--border-strong, #d5d0c4); }
 
 .state-card { display: grid; justify-items: center; gap: 8px; padding: 36px 20px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: 18px; text-align: center; color: var(--text-secondary, #717178); }
-.state-card ion-icon { font-size: 36px; color: var(--poliland-green, #355a2c); }
-.state-card h2 { margin: 4px 0 0; color: var(--text-primary, #252525); font-size: 17px; }
-.state-card p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
-.confirm-text { margin: 0; color: var(--text-secondary, #717178); font-size: 14px; line-height: 1.6; }
+.state-card ion-icon { font-size: 2.25rem; color: var(--poliland-green, #355a2c); }
+.state-card h2 { margin: 4px 0 0; color: var(--text-primary, #252525); font-size: 1.0625rem; }
+.state-card p { margin: 0 0 8px; font-size: 0.875rem; line-height: 1.5; }
+.confirm-text { margin: 0; color: var(--text-secondary, #717178); font-size: 0.875rem; line-height: 1.6; }
 
 /* =====================================================================
    Rasa Welcome (poliland-design): foto penuh lebar, bukit krem, judul serif
@@ -277,7 +277,7 @@ useRealtimeRefresh(['progress'], () => load({ silent: true }))
 .detail-page { position: relative; }
 .icon-button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-base) var(--ease-spring), background-color var(--dur-fast) var(--ease-out); }
 .icon-button:active { transform: scale(0.94); }
-.header-title span { color: var(--poliland-gold-text, #966a12); font-size: 11px; letter-spacing: .14em; }
+.header-title span { color: var(--poliland-gold-text, #966a12); font-size: 0.6875rem; letter-spacing: .14em; }
 
 /* Header melayang di atas foto saat data sudah ada */
 .detail-page.has-hero { padding-top: 0; }
@@ -290,10 +290,10 @@ useRealtimeRefresh(['progress'], () => load({ silent: true }))
 .hero-photo { position: relative; margin: 0 -16px; height: clamp(300px, 48dvh, 400px); aspect-ratio: auto; border-radius: 0; background: var(--green-900, #1f3519); }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(27, 40, 22, .62) 0%, rgba(27, 40, 22, 0) 38%, rgba(27, 40, 22, .35) 100%); pointer-events: none; }
 .hero-scene { z-index: 2; }
-.hero-empty { background: radial-gradient(90% 70% at 100% 0%, rgba(244, 214, 154, .22) 0%, rgba(244, 214, 154, 0) 60%), linear-gradient(150deg, var(--green-800, #2b4824), var(--green-900, #1f3519)); color: var(--poliland-gold-soft, #f4d69a); font-size: 56px; }
+.hero-empty { background: radial-gradient(90% 70% at 100% 0%, rgba(244, 214, 154, .22) 0%, rgba(244, 214, 154, 0) 60%), linear-gradient(150deg, var(--green-800, #2b4824), var(--green-900, #1f3519)); color: var(--poliland-gold-soft, #f4d69a); font-size: 3.5rem; }
 
 .summary { position: relative; z-index: 3; margin-top: -6px; }
-.status-chip { font-size: 12px; }
+.status-chip { font-size: 0.75rem; }
 .title-mask { overflow: hidden; margin: 14px 0 0; padding-bottom: .1em; }
 .title-inner { display: block; will-change: transform; }
 .summary h1 { color: var(--text-primary, #252525); font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: clamp(30px, 8.4vw, 38px); line-height: 1.1; font-weight: 650; letter-spacing: -.02em; }
@@ -309,12 +309,12 @@ useRealtimeRefresh(['progress'], () => load({ silent: true }))
     linear-gradient(155deg, var(--green-700, #355a2c) 0%, var(--green-900, #1f3519) 100%);
   box-shadow: var(--shadow-md);
 }
-.progress-top { color: var(--on-forest, #f4f1e8); font-size: 14px; }
-.progress-top strong { color: var(--poliland-gold-soft, #f4d69a); font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 52px; line-height: 1; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.progress-top { color: var(--on-forest, #f4f1e8); font-size: 0.875rem; }
+.progress-top strong { color: var(--poliland-gold-soft, #f4d69a); font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 3.25rem; line-height: 1; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .track { height: 12px; margin-top: 16px; background: rgba(255, 255, 255, .16); }
 .fill { background: linear-gradient(90deg, var(--poliland-gold, #cba044), var(--poliland-gold-soft, #f4d69a)); transform-origin: left; animation: bar-grow 900ms var(--ease-out) 650ms backwards; }
 .description { margin-top: 22px; color: var(--text-primary, #252525); font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: clamp(18px, 5vw, 20px); line-height: 1.6; font-weight: 450; }
-.description.muted { font-family: var(--font-ui, 'Plus Jakarta Sans', sans-serif); font-size: 15px; }
+.description.muted { font-family: var(--font-ui, 'Plus Jakarta Sans', sans-serif); font-size: 0.9375rem; }
 
 @keyframes bar-grow { from { transform: scaleX(0); } }
 

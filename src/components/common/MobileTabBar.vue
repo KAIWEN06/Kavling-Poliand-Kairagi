@@ -599,7 +599,7 @@ function isActive(path: string) {
 
   font-family: var(--font-primary);
 
-  font-size: 11px;
+  font-size: 0.6875rem;
 
   font-weight: 600;
 
@@ -653,7 +653,7 @@ function isActive(path: string) {
 
 
 .nav-item ion-icon {
-  font-size: 21px;
+  font-size: 1.3125rem;
 
   transition:
     transform 300ms var(--ease-out),
@@ -711,7 +711,7 @@ function isActive(path: string) {
 .nav-item.active ion-icon {
   color: var(--poliland-green);
 
-  font-size: 22px;
+  font-size: 1.375rem;
 
   transform: scale(1.03);
 
@@ -791,7 +791,7 @@ function isActive(path: string) {
   .is-docked .nav-item .icon-wrap,
   .is-docked .nav-item.active .icon-wrap { width: 28px; height: 28px; background: transparent; transition: none; }
   .is-docked .nav-item ion-icon,
-  .is-docked .nav-item.active ion-icon { font-size: 22px; transform: none; transition: none; }
+  .is-docked .nav-item.active ion-icon { font-size: 1.375rem; transform: none; transition: none; }
   .is-docked .nav-label { line-height: 1.35; transition: none; }
   .is-docked .nav-item.active::after { content: none; }
 }
@@ -867,7 +867,7 @@ function isActive(path: string) {
 
   .nav-item ion-icon,
   .nav-item.active ion-icon {
-    font-size: 20px;
+    font-size: 1.25rem;
     transform: none;
   }
 

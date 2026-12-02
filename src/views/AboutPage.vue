@@ -241,7 +241,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
 }
 .back-btn:active { transform: scale(0.96); }
 .back-btn:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 3px; }
-.back-btn ion-icon { font-size: 18px; }
+.back-btn ion-icon { font-size: 1.125rem; }
 
 .hero-copy {
   position: relative;
@@ -288,7 +288,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
 .body-text {
   margin: 0 0 14px;
   color: var(--text-secondary, #717178);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.75;
 }
 
@@ -314,13 +314,13 @@ useRealtimeRefresh(['contacts', 'videos'], load)
   border-radius: 12px;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .point-text {
   align-self: center;
   color: var(--text-primary, #252525);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   font-weight: 600;
 }
@@ -371,7 +371,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
 
 .stat span {
   color: var(--on-forest, #f4f1e8);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.35;
   font-weight: 600;
 }
@@ -424,7 +424,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
   max-width: 34ch;
   margin: 12px 0 22px;
   color: rgba(244, 241, 232, 0.9);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 
@@ -446,7 +446,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.cta-btn ion-icon { font-size: 22px; }
+.cta-btn ion-icon { font-size: 1.375rem; }
 .cta-btn:active { transform: scale(0.97); }
 .cta-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
@@ -454,7 +454,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
 
 .admin-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 20px 0; }
 
-.empty-hint { margin: 20px 20px 0; padding: 14px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: 12px; color: var(--text-secondary, #717178); font-size: 14px; }
+.empty-hint { margin: 20px 20px 0; padding: 14px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: 12px; color: var(--text-secondary, #717178); font-size: 0.875rem; }
 .empty-hint.soft { text-align: center; border-style: solid; border-color: var(--border-default, #eae7e0); background: var(--surface-primary, #fff); }
 
 @media (min-width: 768px) {

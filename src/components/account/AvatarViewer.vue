@@ -78,7 +78,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: rgba(244, 241, 232, 0.14);
   color: var(--on-forest, #f4f1e8);
-  font-size: 24px;
+  font-size: 1.5rem;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out);

@@ -90,7 +90,7 @@ defineExpose({ refresh })
   background: none;
   color: var(--poliland-green, #355a2c);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -142,7 +142,7 @@ defineExpose({ refresh })
 
 .reco__name {
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -150,12 +150,12 @@ defineExpose({ refresh })
 
 .reco__meta {
   color: var(--text-secondary, #5f5f66);
-  font-size: 12.5px;
+  font-size: 0.7813rem;
 }
 
 .reco__price {
   color: var(--poliland-green, #355a2c);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -168,14 +168,14 @@ defineExpose({ refresh })
   padding-top: 8px;
   border-top: 1px solid var(--border-default, #eae7e0);
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
 .reco__reason ion-icon {
   flex-shrink: 0;
   color: var(--poliland-green, #355a2c);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .reco__manage,

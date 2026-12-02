@@ -206,7 +206,7 @@ async function save() {
 
 <style scoped>
 .rev { display: grid; gap: 14px; }
-.rev__field { display: grid; gap: 6px; color: var(--text-primary); font-size: 13px; font-weight: var(--font-weight-semibold); }
+.rev__field { display: grid; gap: 6px; color: var(--text-primary); font-size: 0.8125rem; font-weight: var(--font-weight-semibold); }
 .rev__field :is(select, input, textarea) {
   width: 100%;
   min-height: 46px;
@@ -217,17 +217,17 @@ async function save() {
   color: var(--text-primary);
   font: inherit;
   /* 16px: iOS tidak memperbesar halaman saat isian disentuh. */
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
   touch-action: manipulation;
 }
 .rev__field textarea { resize: vertical; }
 .rev__result { display: grid; gap: 8px; }
-.rev__muted { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.rev__muted { margin: 0; color: var(--text-secondary); font-size: 0.8125rem; }
 .rev__summary { display: grid; margin: 0; padding: 4px 14px; border-radius: var(--radius-control); background: var(--surface-muted); }
-.rev__summary div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 13px; }
+.rev__summary div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 0.8125rem; }
 .rev__summary div + div { border-top: 1px solid var(--border-default); }
 .rev__summary dt { color: var(--text-secondary); }
 .rev__summary dd { margin: 0; color: var(--text-primary); text-align: right; font-variant-numeric: tabular-nums; }
-.rev__strong dd { font-weight: var(--font-weight-semibold); font-size: 15px; }
+.rev__strong dd { font-weight: var(--font-weight-semibold); font-size: 0.9375rem; }
 </style>

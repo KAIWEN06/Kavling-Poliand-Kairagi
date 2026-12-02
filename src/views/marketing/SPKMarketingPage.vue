@@ -1454,7 +1454,7 @@ export default defineComponent({
   margin: 0;
   padding-top: 4px;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -1518,7 +1518,7 @@ export default defineComponent({
   border-radius: var(--radius-control);
   background: var(--surface-primary);
   color: var(--text-primary);
-  font-size: 16px; /* di bawah 16px, iOS memperbesar halaman */
+  font-size: 1rem; /* di bawah 16px, iOS memperbesar halaman */
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
@@ -1747,7 +1747,7 @@ select.spk-input {
 
 .spk-choice > ion-icon {
   flex: 0 0 22px;
-  font-size: 22px;
+  font-size: 1.375rem;
   color: var(--green-700);
 }
 
@@ -1851,7 +1851,7 @@ select.spk-input {
 
 .spk-state > ion-icon {
   flex: 0 0 20px;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .spk-state > div {
@@ -1909,7 +1909,7 @@ select.spk-input {
   border-radius: 50%;
   background: var(--surface-muted);
   color: var(--text-secondary);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .spk-docs :deep(.has-file .document-upload-icon) {
@@ -1989,7 +1989,7 @@ select.spk-input {
 
 .spk-docs :deep(.file-name ion-icon) {
   flex: 0 0 16px;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--green-700);
 }
 
@@ -2010,7 +2010,7 @@ select.spk-input {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--danger-text);
-  font-size: 18px;
+  font-size: 1.125rem;
   cursor: pointer;
 }
 .spk-docs :deep(.remove-file:active) { background: var(--danger-bg); }
@@ -2048,7 +2048,7 @@ select.spk-input {
   position: relative;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
 }
 
@@ -2124,7 +2124,7 @@ select.spk-input {
 .spk-success ion-icon {
   flex: 0 0 18px;
   margin-top: 1px;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 /* ---------- layar sempit ---------- */

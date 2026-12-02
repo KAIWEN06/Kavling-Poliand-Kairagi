@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminStartChecklist from '@/components/Admin/AdminStartChecklist.vue'
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -402,12 +403,14 @@ onBeforeUnmount(() => {
   requestSequence += 1
 })
 
+const startChecklist = ref<InstanceType<typeof AdminStartChecklist> | null>(null)
+
 useRealtimeRefresh(
   [
     'lots', 'blocks', 'lot_transactions', 'spk_requests', 'customers', 'payments',
     'installment_schedules', 'survey_requests', 'purchase_cancellation_requests',
   ],
-  () => Promise.all([loadInventory(true, { silent: true }), loadBuyerData(true)]),
+  () => Promise.all([loadInventory(true, { silent: true }), loadBuyerData(true), startChecklist.value?.refresh()]),
 )
 
 </script>
@@ -486,6 +489,10 @@ useRealtimeRefresh(
 
         <!-- 3. Menu pintas -->
         <HomeMenu :play="menuPlay" :items="menuItems" label="Menu admin" @select="openQuickAction" />
+
+        <div class="agenda-slot">
+          <AdminStartChecklist ref="startChecklist" class="start-slot" />
+        </div>
 
         <!-- Tidak tampil sama sekali bila tidak ada jadwal. -->
         <div class="agenda-slot">
@@ -694,7 +701,7 @@ input:focus-visible {
   border-radius: var(--radius-control);
   background: transparent;
   color: var(--on-forest);
-  font-size: 20px;
+  font-size: 1.25rem;
   cursor: pointer;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
@@ -745,7 +752,7 @@ input:focus-visible {
   order: -1;
   color: var(--poliland-green);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -764,6 +771,7 @@ input:focus-visible {
 .bar__meter span { min-width: 4px; }
 
 .agenda-slot { padding: 0 20px; }
+.start-slot { margin-top: var(--space-3); }
 .agenda-slot > :deep(.agenda) { margin: var(--space-3) 0 0; }
 
 /* ---------- section ---------- */
@@ -833,16 +841,16 @@ input:focus-visible {
   border-radius: 14px;
   background: var(--green-50);
   color: var(--green-700);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .row__icon--gold { background: var(--gold-50); color: var(--gold-800); }
 .row__icon--danger { background: var(--danger-bg); color: var(--danger-text); }
 .row__copy { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
-.row__copy strong { font-size: 14px; font-weight: 700; line-height: 1.35; }
+.row__copy strong { font-size: 0.875rem; font-weight: 700; line-height: 1.35; }
 .row__copy small { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.4; }
 .row__copy time { color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
 .row__badge { justify-self: start; margin-top: 2px; }
-.row__chev { color: var(--text-secondary); font-size: 16px; }
+.row__chev { color: var(--text-secondary); font-size: 1rem; }
 
 /* ---------- filter tanggal ---------- */
 .date-filter { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
@@ -858,7 +866,7 @@ input:focus-visible {
   color: var(--text-primary);
   font: inherit;
   /* Di bawah 16px, iOS memperbesar halaman saat input difokuskan. */
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 /* ---------- footer ---------- */

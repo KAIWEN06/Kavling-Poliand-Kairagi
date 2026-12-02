@@ -60,7 +60,7 @@ function onClick() {
 
 .fav ion-icon {
   color: #b13a3a;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .fav.is-saved {
@@ -76,7 +76,7 @@ function onClick() {
 }
 
 .fav--compact ion-icon {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .fav:active {

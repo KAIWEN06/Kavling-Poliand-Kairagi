@@ -1127,14 +1127,14 @@ function getBlockCode(
 }
 
 .deal-box .deal-price {
-  font-size: 22px;
+  font-size: 1.375rem;
   color: var(--poliland-green, #355a2c);
 }
 
 .sold-title {
   margin: 4px 0 0;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--text-primary, #252525);
@@ -1144,7 +1144,7 @@ function getBlockCode(
 .sold-text {
   margin: 8px auto 0;
   max-width: 28ch;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: #4a4a50;
   animation: sold-rise 520ms var(--ease-out, ease-out) 280ms both;
@@ -1222,7 +1222,7 @@ function getBlockCode(
 }
 
 .status-box span {
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   text-transform: uppercase;
 
@@ -1232,7 +1232,7 @@ function getBlockCode(
 }
 
 .status-box strong {
-  font-size: 14px;
+  font-size: 0.875rem;
 
   font-weight: 700;
 
@@ -1270,7 +1270,7 @@ function getBlockCode(
 .detail-section h3 {
   margin: 0 0 12px;
 
-  font-size: 15px;
+  font-size: 0.9375rem;
 
   font-weight: 700;
 
@@ -1310,7 +1310,7 @@ function getBlockCode(
 .spec-card small {
   color: var(--text-secondary, #5f5f66);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   text-transform: uppercase;
 
@@ -1320,7 +1320,7 @@ function getBlockCode(
 .spec-card strong {
   color: #1a1a1a;
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   font-weight: 700;
 }
@@ -1342,11 +1342,11 @@ function getBlockCode(
 .price-row span {
   color: var(--text-secondary, #5f5f66);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .price-row strong {
-  font-size: 14px;
+  font-size: 0.875rem;
 
   font-weight: 700;
 
@@ -1362,7 +1362,7 @@ function getBlockCode(
 
   color: var(--text-secondary, #5f5f66);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   line-height: 1.6;
 }
@@ -1414,7 +1414,7 @@ function getBlockCode(
   --padding-start: 10px;
   --padding-end: 10px;
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   font-weight: 700;
 }
@@ -1454,7 +1454,7 @@ function getBlockCode(
 
   padding: 6px 10px;
 
-  font-size: 12px;
+  font-size: 0.75rem;
 
   font-weight: 700;
 
@@ -1495,7 +1495,7 @@ function getBlockCode(
 }
 
 .survey-lot-info span {
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   color: var(--text-secondary, #5f5f66);
 
@@ -1505,7 +1505,7 @@ function getBlockCode(
 }
 
 .survey-lot-info strong {
-  font-size: 18px;
+  font-size: 1.125rem;
 
   color: #1a1a1a;
 }
@@ -1523,7 +1523,7 @@ function getBlockCode(
 }
 
 .survey-field label {
-  font-size: 14px;
+  font-size: 0.875rem;
 
   font-weight: 700;
 
@@ -1638,7 +1638,7 @@ function getBlockCode(
 }
 
 .purchase-icon ion-icon {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 
 .purchase-text {
@@ -1651,7 +1651,7 @@ function getBlockCode(
   color: var(--ink, #1b1f1a);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
 
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
 
   font-weight: 700;
@@ -1689,7 +1689,7 @@ function getBlockCode(
   box-shadow: 0 1px 2px rgba(27, 31, 26, 0.06), 0 0 0 1px rgba(27, 31, 26, 0.05);
 
   color: var(--text-secondary, #5f5f66);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 
@@ -1708,7 +1708,7 @@ function getBlockCode(
   margin: 18px 0 0;
 
   color: var(--ink, #1b1f1a);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.4;
   font-weight: 700;
 }
@@ -1729,7 +1729,7 @@ function getBlockCode(
   --border-radius: 14px;
 
   min-height: 48px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -1774,7 +1774,7 @@ function getBlockCode(
 
   .survey-button,
   .buy-button {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 }
 
@@ -1808,7 +1808,7 @@ function getBlockCode(
   margin: 0;
   text-align: center;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.1;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1846,7 +1846,7 @@ function getBlockCode(
 
 .nav-button ion-icon {
   flex: none;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .nav-button span {
@@ -1943,7 +1943,7 @@ function getBlockCode(
 
 .detail-section h3 {
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 650;
   letter-spacing: -0.01em;
   color: var(--text-primary, #252525);
@@ -1958,7 +1958,7 @@ function getBlockCode(
 }
 
 .spec-card strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: var(--text-primary, #252525);
 }
 
@@ -1997,7 +1997,7 @@ function getBlockCode(
   --border-radius: 16px;
   --min-height: 52px;
   min-height: 52px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0;
@@ -2045,7 +2045,7 @@ function getBlockCode(
   margin: 0;
   border: 0;
   background: transparent;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: none;
   letter-spacing: 0;
@@ -2207,7 +2207,7 @@ function getBlockCode(
   .detail-footer .buy-button.app-button.app-button {
     --min-height: 44px;
     min-height: 44px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .detail-footer .ask-button.app-button.app-button {
@@ -2215,7 +2215,7 @@ function getBlockCode(
     width: auto;
     --min-height: 44px;
     min-height: 44px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .detail-footer--admin {

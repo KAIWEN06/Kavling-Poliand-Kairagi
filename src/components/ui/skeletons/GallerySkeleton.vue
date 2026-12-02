@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
 }
 
 .gallery-header ion-title {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -330,7 +330,7 @@ onBeforeUnmount(() => {
 }
 
 .header-icon-button ion-icon {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 
 .gallery-page {
@@ -367,13 +367,13 @@ onBeforeUnmount(() => {
   border-radius: 999px;
   color: var(--gallery-gold-light);
   background: rgba(255,255,255,.06);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
 
-.eyebrow ion-icon { font-size: 15px; }
+.eyebrow ion-icon { font-size: 0.9375rem; }
 
 .gallery-hero h1 {
   margin: 0;
@@ -388,7 +388,7 @@ onBeforeUnmount(() => {
   max-width: 560px;
   margin: 15px 0 0;
   color: rgba(255,255,255,.72);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.7;
 }
 
@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
 .hero-decoration > ion-icon {
   position: relative;
   z-index: 2;
-  font-size: 96px;
+  font-size: 6rem;
 }
 
 .hero-ring {
@@ -434,7 +434,7 @@ onBeforeUnmount(() => {
 .section-label {
   display: block;
   color: var(--gallery-gold);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 850;
   letter-spacing: .14em;
 }
@@ -442,14 +442,14 @@ onBeforeUnmount(() => {
 .section-heading h2 {
   margin: 4px 0 0;
   color: var(--gallery-charcoal);
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1.15;
   font-weight: 850;
 }
 
 .photo-count {
   color: var(--gallery-gray);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -475,13 +475,13 @@ onBeforeUnmount(() => {
   color: var(--gallery-slate);
   background: var(--gallery-surface);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
   cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.category-chip ion-icon { font-size: 17px; }
+.category-chip ion-icon { font-size: 1.0625rem; }
 
 .category-chip.active {
   border-color: var(--gallery-olive);
@@ -562,7 +562,7 @@ onBeforeUnmount(() => {
   color: #fff;
   background: rgba(26,26,26,.66);
   backdrop-filter: blur(7px);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 800;
   letter-spacing: .04em;
 }
@@ -580,18 +580,18 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(7px);
 }
 
-.zoom-button ion-icon { font-size: 15px; }
+.zoom-button ion-icon { font-size: 0.9375rem; }
 
 .photo-bottom span {
   color: rgba(255,255,255,.76);
-  font-size: 9px;
+  font-size: 0.5625rem;
   font-weight: 600;
 }
 
 .photo-bottom strong {
   margin-top: 3px;
   color: #fff;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.25;
 }
 
@@ -616,9 +616,9 @@ onBeforeUnmount(() => {
   background: var(--gallery-sand);
 }
 
-.empty-icon ion-icon { font-size: 27px; }
-.empty-state h3 { margin: 0; color: var(--gallery-charcoal); font-size: 18px; }
-.empty-state p { margin: 6px 0 0; color: var(--gallery-gray); font-size: 13px; }
+.empty-icon ion-icon { font-size: 1.6875rem; }
+.empty-state h3 { margin: 0; color: var(--gallery-charcoal); font-size: 1.125rem; }
+.empty-state p { margin: 6px 0 0; color: var(--gallery-gray); font-size: 0.8125rem; }
 
 .gallery-cta {
   position: relative;
@@ -645,20 +645,20 @@ onBeforeUnmount(() => {
   background: rgba(85,107,47,.1);
 }
 
-.cta-icon ion-icon { font-size: 25px; }
+.cta-icon ion-icon { font-size: 1.5625rem; }
 .cta-copy { position: relative; z-index: 1; }
 
 .cta-copy h2 {
   margin: 3px 0 4px;
   color: var(--gallery-charcoal);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 850;
 }
 
 .cta-copy p {
   margin: 0;
   color: var(--gallery-gray);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
 }
 
@@ -695,7 +695,7 @@ onBeforeUnmount(() => {
   background: rgba(255,255,255,.08);
 }
 
-.lightbox-close ion-icon { font-size: 21px; }
+.lightbox-close ion-icon { font-size: 1.3125rem; }
 
 .lightbox-image {
   width: 100%;
@@ -710,8 +710,8 @@ onBeforeUnmount(() => {
 }
 
 .lightbox-info .photo-category { background: var(--gallery-olive); }
-.lightbox-info h2 { margin: 8px 0 3px; color: #fff; font-size: 21px; }
-.lightbox-info p { margin: 0; color: rgba(255,255,255,.58); font-size: 12px; }
+.lightbox-info h2 { margin: 8px 0 3px; color: #fff; font-size: 1.3125rem; }
+.lightbox-info p { margin: 0; color: rgba(255,255,255,.58); font-size: 0.75rem; }
 
 @media (min-width: 700px) {
   .gallery-page { padding: 28px 28px 28px; }

@@ -1,26 +1,26 @@
 .cms-panel { padding: 18px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); color: var(--text-primary); }
 .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
-.panel-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
-.panel-head p { margin: 6px 0 0; max-width: 60ch; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+.panel-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+.panel-head p { margin: 6px 0 0; max-width: 60ch; color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.55; }
 
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.field { display: grid; gap: 6px; color: var(--text-secondary); font-size: 12px; font-weight: 700; }
+.field { display: grid; gap: 6px; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; }
 .field.wide { grid-column: 1 / -1; }
 .field input, .field textarea, .field select {
   inline-size: 100%; box-sizing: border-box; min-height: 44px; padding: 11px 12px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
-  background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 500;
+  background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 500;
 }
-.field textarea { resize: vertical; line-height: 1.5; }
+.field textarea { resize: vertical; line-height: 1.5; overflow-y: auto; overflow-wrap: anywhere; }
 .field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--poliland-green) 30%, transparent); border-color: var(--poliland-green);
 }
-.hint { color: var(--text-secondary); font-size: 11px; font-weight: 500; line-height: 1.5; }
+.hint { color: var(--text-secondary); font-size: 0.6875rem; font-weight: 500; line-height: 1.5; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary);
-  color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  color: var(--text-primary); font: inherit; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
 .btn:focus-visible, .icon-btn:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .btn:disabled, .icon-btn:disabled { cursor: not-allowed; opacity: .5; }
@@ -28,18 +28,26 @@
 .btn-secondary { background: var(--surface-muted); }
 .btn-ghost { border-color: transparent; background: transparent; color: var(--text-secondary); text-decoration: underline; }
 .btn-danger { border-color: color-mix(in srgb, var(--status-danger) 40%, var(--border-default)); background: transparent; color: var(--status-danger); }
-.icon-btn { inline-size: 44px; block-size: 44px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 16px; cursor: pointer; }
+.icon-btn { inline-size: 44px; block-size: 44px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 1rem; cursor: pointer; }
 
-.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; }
+/* Bilah simpan menempel di dasar layar selama panel masih terbuka, jadi tidak perlu gulir ke atas. */
+.save-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 18px -18px -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-default); border-radius: 0 0 var(--radius-card) var(--radius-card); background: var(--surface-primary); }
+.save-bar .hint-dirty { margin-inline-end: auto; color: var(--text-secondary); font-size: 0.75rem; }
+.save-bar .btn { min-inline-size: 140px; }
+.embedded .save-bar { display: none; }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; white-space: nowrap; flex: none; cursor: pointer; }
 .switch input { inline-size: 18px; block-size: 18px; accent-color: var(--poliland-green); }
 
-.state, .empty { margin: 0; padding: 28px 12px; color: var(--text-secondary); font-size: 13px; line-height: 1.6; text-align: center; }
+.state, .empty { margin: 0; padding: 28px 12px; color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.6; text-align: center; }
 .empty { border: 1px dashed var(--border-default); border-radius: var(--radius-control); }
 
 @media (max-width: 720px) {
   .cms-panel { padding: 14px; }
   .panel-head { flex-direction: column; align-items: stretch; }
   .panel-head .btn { inline-size: 100%; }
+  .save-bar { margin: 14px -14px -14px; padding-inline: 14px; }
+  .save-bar .btn { inline-size: 100%; }
   .fields { grid-template-columns: 1fr; }
   .field.wide { grid-column: auto; }
 }

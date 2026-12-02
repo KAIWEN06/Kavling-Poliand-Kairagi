@@ -36,7 +36,7 @@ const FACTS = [
 .legal h3 {
   margin: 0 0 8px;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -54,7 +54,7 @@ const FACTS = [
   grid-template-columns: 28px minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
@@ -66,6 +66,6 @@ const FACTS = [
   border-radius: 50%;
   background: var(--status-success-bg, #eef5ec);
   color: var(--poliland-green, #355a2c);
-  font-size: 16px;
+  font-size: 1rem;
 }
 </style>

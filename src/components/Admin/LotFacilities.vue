@@ -169,14 +169,14 @@ onMounted(() => void load())
 
 .facs h2 {
   margin: 0 0 4px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
 .facs__note {
   margin: 0 0 10px;
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -184,7 +184,7 @@ onMounted(() => void load())
   display: grid;
   justify-items: start;
   gap: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .facs__list {
@@ -199,7 +199,7 @@ onMounted(() => void load())
   align-items: center;
   gap: 8px;
   border-bottom: 1px solid var(--border-default, #eae7e0);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .facs__list li > span {
@@ -208,7 +208,7 @@ onMounted(() => void load())
 
 .facs__list li > ion-icon {
   color: var(--poliland-green, #355a2c);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .facs__list strong {
@@ -225,7 +225,7 @@ onMounted(() => void load())
   border-radius: var(--radius-control, 12px);
   background: transparent;
   color: var(--status-danger, #b13a3a);
-  font-size: 18px;
+  font-size: 1.125rem;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
@@ -247,7 +247,7 @@ onMounted(() => void load())
   display: grid;
   align-content: start;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -261,7 +261,7 @@ onMounted(() => void load())
   background: var(--surface-primary, #fff);
   color: var(--text-primary, #252525);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 400;
 }
 
@@ -283,7 +283,7 @@ onMounted(() => void load())
 .facs__error {
   margin: 0;
   color: color-mix(in srgb, var(--status-danger, #b13a3a) 70%, black);
-  font-size: 12.5px;
+  font-size: 0.7813rem;
 }
 
 .facs__add {

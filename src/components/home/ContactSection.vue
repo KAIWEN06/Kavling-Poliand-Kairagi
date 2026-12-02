@@ -1,7 +1,10 @@
 <template>
   <section class="section contact-section">
     <SectionHeader title="Hubungi kami">
-      <AdminEditButton v-if="isAdmin" label="Ubah kontak" @click="editOpen = true" />
+      <div v-if="isAdmin" class="contact-admin">
+        <AdminEditButton label="Ubah kontak" @click="editOpen = true" />
+        <AdminEditButton label="Ubah jam survei" :icon="timeOutline" @click="hoursOpen = true" />
+      </div>
     </SectionHeader>
 
     <div class="contact-grid">
@@ -64,6 +67,7 @@
     </div>
 
     <CmsPanelModal v-model="editOpen" title="Ubah kontak" panel="contact" @saved="loadContacts()" />
+    <CmsPanelModal v-model="hoursOpen" title="Ubah jam survei" panel="hours" />
   </section>
 </template>
 
@@ -84,6 +88,7 @@ import { useCmsAdmin } from '@/composables/useCmsAdmin'
 const contacts = ref<ContactRecord[]>([])
 const loading = ref(true)
 const editOpen = ref(false)
+const hoursOpen = ref(false)
 const { isAdmin } = useCmsAdmin()
 
 const valueOf = (...keys: string[]) => contacts.value.find((row) => keys.includes(row.key))?.value?.trim() || ''
@@ -130,6 +135,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts({ silent: true }))
 <style scoped>
 .section { padding: 36px 20px 0; }
 .contact-section { padding-top: 40px; }
+.contact-admin { display: flex; flex-wrap: wrap; gap: 8px; }
 .contact-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .contact-card {
   display: flex;
@@ -153,15 +159,15 @@ useRealtimeRefresh(['contacts'], () => loadContacts({ silent: true }))
 .contact-card.clickable { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-base) var(--ease-spring); }
 .contact-card.clickable:active { transform: scale(0.97); }
 .contact-card.clickable:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 2px; }
-.contact-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; font-size: 22px; background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); }
+.contact-icon { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 14px; font-size: 1.375rem; background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); }
 .contact-icon.warning-bg { background: var(--gold-50, #fbf4e4); color: var(--poliland-gold-text, #805708); }
 
 .contact-text-wrap { min-width: 0; flex: 1; }
-.contact-card strong { display: block; color: var(--text-secondary, #5f5f66); font-size: 12px; font-weight: 800; letter-spacing: 0.04em; }
-.contact-card span { display: block; margin-top: 3px; color: var(--text-primary, #252525); font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.contact-card strong { display: block; color: var(--text-secondary, #5f5f66); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em; }
+.contact-card span { display: block; margin-top: 3px; color: var(--text-primary, #252525); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .contact-card.missing span { color: var(--text-secondary, #5f5f66); font-style: italic; font-weight: 500; }
 
-.empty-hint { margin: 0; padding: 16px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: var(--radius-card, 16px); color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.5; }
+.empty-hint { margin: 0; padding: 16px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: var(--radius-card, 16px); color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.5; }
 
 /* Tombol aksi */
 .contact-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
@@ -181,7 +187,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts({ silent: true }))
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.action ion-icon { font-size: 20px; }
+.action ion-icon { font-size: 1.25rem; }
 .action:active { transform: scale(0.97); }
 .action:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 3px; }
 .action--primary {
@@ -190,7 +196,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts({ silent: true }))
   color: #fff;
   box-shadow: 0 12px 26px -12px rgba(31, 53, 25, 0.8);
 }
-.action--primary ion-icon { color: var(--poliland-gold-soft, #f4d69a); font-size: 22px; }
+.action--primary ion-icon { color: var(--poliland-gold-soft, #f4d69a); font-size: 1.375rem; }
 .action--outline { border-color: var(--poliland-green, #355a2c); background: var(--surface-primary, #fff); color: var(--poliland-green, #355a2c); }
 .action--wide { grid-column: 1 / -1; }
 .action--outline ion-icon { transition: transform var(--dur-base) var(--ease-spring); }

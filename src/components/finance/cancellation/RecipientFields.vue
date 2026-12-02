@@ -15,7 +15,7 @@ function update(key: keyof RefundRecipient, event: Event) {
     <legend>Rekening tujuan pengembalian</legend>
     <label class="pc-field">
       Nama bank
-      <input :value="modelValue.bank" type="text" maxlength="100" autocomplete="off" @input="update('bank', $event)" />
+      <textarea :value="modelValue.bank" maxlength="100" autocomplete="off" @input="update('bank', $event)" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
     </label>
     <label class="pc-field">
       Nomor rekening
@@ -23,7 +23,7 @@ function update(key: keyof RefundRecipient, event: Event) {
     </label>
     <label class="pc-field">
       Nama pemilik rekening
-      <input :value="modelValue.accountName" type="text" maxlength="150" autocomplete="off" @input="update('accountName', $event)" />
+      <textarea :value="modelValue.accountName" maxlength="150" autocomplete="off" @input="update('accountName', $event)" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
       <small>Bila berbeda dari nama pembeli, lampirkan surat kuasa kepada Admin.</small>
     </label>
   </fieldset>

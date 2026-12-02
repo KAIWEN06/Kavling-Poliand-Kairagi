@@ -48,7 +48,7 @@
 }
 
 .search-icon {
-  font-size: 20px;
+  font-size: 1.25rem;
   color: #6b7280;
 }
 
@@ -57,7 +57,7 @@
   border: none;
   outline: none;
   background: transparent;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #111827;
 }
 
@@ -118,12 +118,12 @@
 }
 
 .search-result strong {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
 .search-result small {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #6b7280;
 }
 
@@ -205,7 +205,7 @@
 }
 
 .detail-label {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -214,7 +214,7 @@
 
 .detail-header h2 {
   margin: 4px 0 0;
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 800;
   color: #111827;
 }
@@ -229,7 +229,7 @@
   border-radius: 50%;
   background: #eff6ff;
   color: #1d4ed8;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .detail-body {
@@ -319,14 +319,14 @@
 
 .status-box span:first-child {
   display: block;
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: #6b7280;
 }
 
 .status-box strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #111827;
 }
@@ -336,7 +336,7 @@
   align-items: center;
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -367,7 +367,7 @@
 
 .detail-section h3 {
   margin: 0 0 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: #111827;
 }
@@ -390,14 +390,14 @@
 
 .spec-card small {
   color: #6b7280;
-  font-size: 11px;
+  font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .spec-card strong {
   color: #111827;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -444,11 +444,11 @@
 .price-row span,
 .normal-price span {
   color: #374151;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .price-row strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -460,11 +460,11 @@
 
 .normal-price del {
   color: #9ca3af;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .payment-note {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #6b7280;
 }
 
@@ -489,17 +489,17 @@
 
 .installment-item span {
   color: #374151;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .installment-item strong {
   color: #111827;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
 .installment-item small {
   grid-column: 1 / -1;
   color: #6b7280;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }

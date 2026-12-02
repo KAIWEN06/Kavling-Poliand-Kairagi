@@ -109,11 +109,47 @@ export async function updateInstallmentSchedule(
   fail(error)
 }
 
-export async function payMarketingCommission(commissionId: number, bankReference: string) {
+const PROOF_BUCKET = 'payment-proofs'
+const PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+
+export function validateCommissionProof(file: File): string {
+  if (!PROOF_TYPES.includes(file.type)) return 'Format bukti harus JPG, PNG, WEBP, atau PDF.'
+  if (file.size > 5 * 1024 * 1024) return 'Ukuran bukti maksimal 5 MB.'
+  return ''
+}
+
+/** Unggah bukti transfer lebih dulu, lalu catat pencairan. File dihapus bila pencatatan gagal. */
+export async function payMarketingCommission(
+  commissionId: number,
+  proof: File,
+  bankReference: string,
+) {
+  const problem = validateCommissionProof(proof)
+  if (problem) throw new Error(problem)
+
+  const extension = proof.name.split('.').pop()?.toLowerCase() || 'jpg'
+  const safeExtension = /^[a-z0-9]{2,5}$/.test(extension) ? extension : 'jpg'
+  const path = `commission/${commissionId}/${Date.now()}-${crypto.randomUUID()}.${safeExtension}`
+
+  const upload = await supabase.storage
+    .from(PROOF_BUCKET)
+    .upload(path, proof, { cacheControl: '3600', upsert: false, contentType: proof.type })
+  if (upload.error) throw new Error(upload.error.message)
+
   const { error } = await supabase.rpc('admin_pay_marketing_commission', {
     p_commission_id: commissionId,
+    p_proof_path: path,
     p_bank_reference: bankReference.trim() || null,
     p_paid_at: new Date().toISOString(),
   })
-  if (error) throw new Error(error.message)
+  if (error) {
+    await supabase.storage.from(PROOF_BUCKET).remove([path])
+    throw new Error(error.message)
+  }
+}
+
+export async function getCommissionProofUrl(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from(PROOF_BUCKET).createSignedUrl(path, 300)
+  if (error || !data?.signedUrl) throw new Error(error?.message || 'Bukti transfer tidak dapat dibuka.')
+  return data.signedUrl
 }

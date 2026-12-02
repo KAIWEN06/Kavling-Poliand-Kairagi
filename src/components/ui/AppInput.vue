@@ -181,7 +181,7 @@ function togglePassword() {
   margin: 0;
   padding: 0;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   font-weight: 600;
 }
@@ -250,7 +250,7 @@ function togglePassword() {
   --padding-end: 0;
   --padding-top: 0;
   --padding-bottom: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-family: var(--font-primary);
 }
 

@@ -287,6 +287,12 @@ async function registerWithGoogle() {
               <ion-icon :icon="logInOutline" aria-hidden="true" />
               <span>Sudah punya akun? Masuk</span>
             </RouterLink>
+                      <p class="legal-note">
+              Dengan melanjutkan, Anda menyetujui
+              <RouterLink to="/syarat-ketentuan">Syarat dan Ketentuan</RouterLink>
+              serta
+              <RouterLink to="/kebijakan-privasi">Kebijakan Privasi</RouterLink>.
+            </p>
           </ion-card-content>
         </ion-card>
 
@@ -396,7 +402,7 @@ async function registerWithGoogle() {
   background: transparent;
   color: #5f6858;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -432,7 +438,7 @@ async function registerWithGoogle() {
 }
 
 .back-home-button ion-icon {
-  font-size: 16px;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
@@ -521,7 +527,7 @@ ion-card-content {
 }
 
 .register-form :deep(.app-field__label) {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.25;
 }
 
@@ -538,13 +544,13 @@ ion-card-content {
 }
 
 .register-form :deep(input) {
-  font-size: 16px; /* cegah iOS zoom saat fokus */
+  font-size: 1rem; /* cegah iOS zoom saat fokus */
 }
 
 .password-hint {
   margin: -4px 2px 0;
   color: #5f6858;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.3;
   white-space: nowrap;
 }
@@ -562,7 +568,7 @@ ion-card-content {
   --box-shadow: 0 4px 12px rgb(138 106 36 / 24%);
   margin: 2px 0 0;
   min-height: 48px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: .02em;
   white-space: nowrap;
@@ -575,7 +581,7 @@ ion-card-content {
   gap: 12px;
   margin: 12px 0;
   color: #6b6b66;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1;
 }
 
@@ -596,7 +602,7 @@ ion-card-content {
   --background-activated: #f8f4eb;
   margin: 0;
   min-height: 48px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -630,7 +636,7 @@ ion-card-content {
   border-radius: 12px;
   background: #fbf1d9;
   color: #4d3b0f;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 750;
   white-space: nowrap;
   text-decoration: none;
@@ -644,7 +650,7 @@ ion-card-content {
 }
 
 .login-link ion-icon {
-  font-size: 20px;
+  font-size: 1.25rem;
   flex-shrink: 0;
 }
 
@@ -680,13 +686,13 @@ ion-card-content {
 
 .register-footer strong {
   color: #2f3b2b;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
 .register-footer span {
   color: #3f4a3a;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 /* ---------- Responsif ---------- */
@@ -727,5 +733,22 @@ ion-card-content {
   .register-form {
     gap: 8px;
   }
+}
+
+.legal-note {
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.legal-note a {
+  display: inline-block;
+  padding: 10px 2px;
+  color: var(--poliland-green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>

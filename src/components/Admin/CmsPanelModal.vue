@@ -15,6 +15,7 @@
     <CmsHomePanel v-if="panel === 'home' && modelValue" ref="editor" embedded :only="section" @notify="onNotify" @saved="onSaved" />
     <CmsLocationPanel v-else-if="panel === 'location' && modelValue" ref="editor" embedded @notify="onNotify" @saved="onSaved" />
     <CmsContactPanel v-else-if="panel === 'contact' && modelValue" ref="editor" embedded @notify="onNotify" @saved="onSaved" />
+    <CmsHoursPanel v-else-if="panel === 'hours' && modelValue" ref="editor" embedded @notify="onNotify" @saved="onSaved" />
   </AppModal>
 </template>
 
@@ -25,6 +26,7 @@ import AppModal from '@/components/ui/AppModal.vue'
 import CmsHomePanel from '@/components/Admin/CmsHomePanel.vue'
 import CmsLocationPanel from '@/components/Admin/CmsLocationPanel.vue'
 import CmsContactPanel from '@/components/Admin/CmsContactPanel.vue'
+import CmsHoursPanel from '@/components/Admin/CmsHoursPanel.vue'
 import { useToast } from '@/composables/useToast'
 
 const toast = useToast()
@@ -38,7 +40,7 @@ type HomeSection = 'hero' | 'highlights' | 'features' | 'about' | 'cta'
 const props = defineProps<{
   modelValue: boolean
   title: string
-  panel: 'home' | 'location' | 'contact'
+  panel: 'home' | 'location' | 'contact' | 'hours'
   section?: HomeSection
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; saved: [] }>()

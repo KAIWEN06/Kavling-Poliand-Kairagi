@@ -299,7 +299,7 @@ onBeforeUnmount(() => {
   line-height: 1.2;
 }
 .lot-number {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -309,7 +309,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--on-forest-muted, #B9C9B1);
   white-space: nowrap;
 }
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
   min-height: 48px;
   padding: 0 18px;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
   border-radius: 18px;
   background: rgba(27, 31, 26, 0.82);
   color: var(--on-forest, #F4F1E8);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.4;
   text-align: center;
 }
@@ -420,7 +420,7 @@ onBeforeUnmount(() => {
 .prompt p {
   margin: 0 0 8px;
   color: var(--text-secondary, #5F5F66);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   background: rgba(16, 21, 16, 0.9);
   color: var(--on-forest, #F4F1E8);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .viewer-error-art {
   width: 150px;

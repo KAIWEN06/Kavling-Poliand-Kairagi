@@ -120,7 +120,7 @@ const { profile } = useCurrentUser()
 
 .brand-text strong {
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: var(--font-weight-extrabold);
   letter-spacing: -0.2px;
 }
@@ -128,7 +128,7 @@ const { profile } = useCurrentUser()
 .brand-text span {
   margin-top: 2px;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.3px;
 }

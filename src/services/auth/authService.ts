@@ -173,6 +173,41 @@ export const authService = {
   },
 
   /**
+   * Hapus akun milik sendiri (Edge Function delete-account), lalu bersihkan sesi lokal.
+   */
+  async deleteAccount() {
+    try {
+      const { roleNotificationService } = await import('@/services/notification/roleNotificationService')
+      await roleNotificationService.unregisterPush()
+    } catch {
+      // Gagal melepas push tidak boleh menghalangi penghapusan.
+    }
+
+    const { data, error } = await supabase.functions.invoke('delete-account', {
+      body: { confirm: true },
+    })
+
+    if (error) {
+      const context = (error as { context?: Response }).context
+      if (context && typeof context.json === 'function') {
+        try {
+          const body = (await context.json()) as { error?: string }
+          if (body?.error) throw new Error(body.error)
+        } catch (cause) {
+          if (cause instanceof Error && !/JSON/i.test(cause.message)) throw cause
+        }
+      }
+      throw new Error(error.message || 'Akun gagal dihapus.')
+    }
+    if (data?.error) throw new Error(String(data.error))
+
+    // Sesi di server sudah hilang; bersihkan penyimpanan lokal.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined)
+    forgetIdentity()
+    clearStalePkceVerifier()
+  },
+
+  /**
    * Mendapatkan role user dari tabel public.profiles.
    */
   async getUserRole(userId: ID): Promise<UserRole | null> {

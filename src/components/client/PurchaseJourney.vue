@@ -147,14 +147,14 @@ const note = computed(() => {
 .journey h2 {
   margin: 0;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
 .journey header span,
 .journey p {
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .journey p {
@@ -178,7 +178,7 @@ const note = computed(() => {
   gap: 12px;
   min-height: 40px;
   color: var(--text-secondary, #5f5f66);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 /* Garis penghubung antar tahap. */
@@ -203,7 +203,7 @@ const note = computed(() => {
   height: 28px;
   border: 1.5px solid var(--border-default, #eae7e0);
   border-radius: 50%;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   transition:

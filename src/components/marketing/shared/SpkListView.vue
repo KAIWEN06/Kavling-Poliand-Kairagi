@@ -28,6 +28,8 @@
       :variant="rows.length ? 'no-result' : 'empty-document'"
       :title="rows.length ? 'Tidak ada yang cocok' : 'Belum ada pengajuan'"
       :description="rows.length ? 'Ubah pencarian atau filter status.' : isHead ? 'Pengajuan SPK klien muncul di sini.' : 'Mulai dari kaveling yang tersedia untuk klien Anda.'"
+      :action-label="!rows.length && !isHead ? 'Lihat kaveling' : undefined"
+      :on-action="!rows.length && !isHead ? () => emit('browse') : undefined"
     />
 
     <div v-else class="mk-table-wrap">
@@ -84,7 +86,7 @@ import { sortByRunningStage, spkStage, SPK_STAGE_LABEL } from '@/utils/spkStage'
 
 const props = defineProps<{ role: 'marketing' | 'head'; focusId?: number; focusStamp?: string }>()
 const { focusedId, focusRow } = useRowFocus()
-const emit = defineEmits<{ 'open-client': [id: number] }>()
+const emit = defineEmits<{ 'open-client': [id: number]; browse: [] }>()
 const isHead = computed(() => props.role === 'head')
 
 const rows = ref<any[]>([])
@@ -167,9 +169,9 @@ useRealtimeRefresh(
 
 /* Marketing: bar angka seperti beranda, nilai di atas label. */
 .spk-bar { gap: 0; padding: 4px; border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-sm); }
-.spk-bar .mk-chip.mk-chip { display: flex; flex: 1 0 76px; flex-direction: column-reverse; align-items: center; justify-content: flex-end; gap: 2px; min-height: 58px; padding: 8px 4px; border: 0; border-radius: 9px; font-size: 12px; line-height: 1.3; }
+.spk-bar .mk-chip.mk-chip { display: flex; flex: 1 0 76px; flex-direction: column-reverse; align-items: center; justify-content: flex-end; gap: 2px; min-height: 58px; padding: 8px 4px; border: 0; border-radius: 9px; font-size: 0.75rem; line-height: 1.3; }
 .spk-bar .mk-chip + .mk-chip { box-shadow: -1px 0 0 var(--border-default); }
 .spk-bar .mk-chip.mk-chip[aria-pressed='true'] { background: var(--green-50); color: var(--poliland-green); box-shadow: inset 0 -3px 0 var(--poliland-green); }
 .spk-bar .mk-chip:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
-.spk-bar .spk-count { color: var(--poliland-green); font-family: var(--font-display); font-size: 20px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.spk-bar .spk-count { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
 </style>

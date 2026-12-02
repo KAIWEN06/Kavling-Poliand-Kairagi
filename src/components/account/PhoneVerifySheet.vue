@@ -199,7 +199,7 @@ onBeforeUnmount(stopTimer)
 
 .otp-copy {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
   color: var(--text-secondary, #5f5f66);
 }
@@ -218,7 +218,7 @@ onBeforeUnmount(stopTimer)
 }
 
 .otp-label {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-primary, #252525);
 }
@@ -233,7 +233,7 @@ onBeforeUnmount(stopTimer)
   background: var(--pl-paper, #f9f5ec);
   color: var(--ink, #1b1f1a);
   font-family: inherit;
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.4em;
@@ -265,7 +265,7 @@ onBeforeUnmount(stopTimer)
   background: none;
   color: var(--poliland-gold-text, #805708);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;

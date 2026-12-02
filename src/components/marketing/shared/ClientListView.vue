@@ -96,7 +96,9 @@
       v-else-if="!rows.length"
       variant="empty-people"
       title="Belum ada klien"
-      :description="isHead ? 'Klien muncul setelah dicatat pemasar atau Admin, atau mendaftar sendiri.' : 'Tekan tombol + untuk mulai.'"
+      :description="isHead ? 'Klien muncul setelah dicatat pemasar atau Admin, atau mendaftar sendiri.' : 'Catat klien pertama Anda untuk mulai tindak lanjut.'"
+      :action-label="isHead ? undefined : 'Tambah klien'"
+      :on-action="isHead ? undefined : () => emit('add')"
     />
     <StatusIllustration
       v-else-if="!filtered.length"
@@ -317,7 +319,7 @@ useRealtimeRefresh(
   flex: none; min-height: 40px; padding: 0 13px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
   background: var(--surface-primary); color: var(--text-primary);
-  font: inherit; font-size: 12px; white-space: nowrap;
+  font: inherit; font-size: 0.75rem; white-space: nowrap;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
   transition: transform var(--dur-instant) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
 }
@@ -333,14 +335,14 @@ useRealtimeRefresh(
   border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary);
 }
 .cl-search:focus-within { border-color: var(--poliland-green); }
-.cl-search > ion-icon { flex: none; color: var(--text-secondary); font-size: 18px; }
+.cl-search > ion-icon { flex: none; color: var(--text-secondary); font-size: 1.125rem; }
 /* 16px: iOS tidak memperbesar halaman saat kolom difokuskan. */
-.cl-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 16px; }
+.cl-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 1rem; }
 .cl-search button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; background: transparent; color: var(--text-secondary); touch-action: manipulation; }
 .cl-filter-toggle {
   position: relative; display: grid; place-items: center; width: 46px; height: 46px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
-  background: var(--surface-primary); color: var(--text-primary); font-size: 20px;
+  background: var(--surface-primary); color: var(--text-primary); font-size: 1.25rem;
   touch-action: manipulation;
   transition: transform var(--dur-instant) var(--ease-out);
 }
@@ -350,7 +352,7 @@ useRealtimeRefresh(
 .cl-filter-dot {
   position: absolute; top: -6px; right: -6px; display: grid; place-items: center;
   min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
-  background: var(--poliland-green); color: #fff; font-size: 11px; font-weight: var(--font-weight-bold);
+  background: var(--poliland-green); color: #fff; font-size: 0.6875rem; font-weight: var(--font-weight-bold);
 }
 
 .cl-filters {
@@ -358,12 +360,12 @@ useRealtimeRefresh(
   margin-top: 10px; padding: 14px; border: 1px solid var(--border-default);
   border-radius: var(--radius-card); background: var(--surface-primary);
 }
-.cl-filters .mk-input { font-size: 16px; }
+.cl-filters .mk-input { font-size: 1rem; }
 .cl-reset { grid-column: 1 / -1; justify-self: start; }
 
 .cl-list-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 10px; }
-.cl-list-head h2 { margin: 0; font-size: 16px; font-weight: var(--font-weight-bold); }
-.cl-list-head span { color: var(--text-secondary); font-size: 12px; font-weight: var(--font-weight-bold); }
+.cl-list-head h2 { margin: 0; font-size: 1rem; font-weight: var(--font-weight-bold); }
+.cl-list-head span { color: var(--text-secondary); font-size: 0.75rem; font-weight: var(--font-weight-bold); }
 
 .cl-list { display: grid; gap: 12px; }
 .cl-card {
@@ -387,19 +389,19 @@ useRealtimeRefresh(
   to { opacity: 1; transform: none; }
 }
 
-.cl-avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-size: 13px; font-weight: var(--font-weight-bold); }
+.cl-avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-size: 0.8125rem; font-weight: var(--font-weight-bold); }
 .cl-avatar.mint { background: var(--status-success-bg); color: var(--poliland-green); }
 .cl-avatar.gold { background: var(--poliland-gold-soft); color: var(--poliland-gold-text-soft); }
 .cl-avatar.rose { background: color-mix(in srgb, var(--status-danger) 11%, white); color: var(--status-danger); }
 .cl-avatar.blue { background: color-mix(in srgb, var(--poliland-green) 10%, white); color: var(--poliland-green); }
 
 .cl-details { min-width: 0; }
-.cl-details h3 { margin: 0 0 2px; font-size: 14px; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
-.cl-details p, .cl-details small { display: block; margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.cl-details h3 { margin: 0 0 2px; font-size: 0.875rem; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.cl-details p, .cl-details small { display: block; margin: 0; color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .cl-owner { color: var(--poliland-gold-text-soft) !important; }
 
 .cl-side { display: grid; justify-items: end; align-self: start; gap: 8px; cursor: default; }
-.cl-chevron { color: var(--text-secondary); font-size: 18px; }
+.cl-chevron { color: var(--text-secondary); font-size: 1.125rem; }
 
 .cl-fab {
   position: fixed; right: 16px; bottom: calc(92px + var(--safe-bottom)); z-index: 20; /* di bawah AppModal (11000) dan tab bar */
@@ -410,7 +412,7 @@ useRealtimeRefresh(
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
   transition: transform var(--dur-instant) var(--ease-out);
 }
-.cl-fab ion-icon { font-size: 24px; }
+.cl-fab ion-icon { font-size: 1.5rem; }
 .cl-fab:active { transform: scale(0.97); transition-timing-function: var(--ease-spring); }
 .cl-fab:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 3px; }
 
@@ -440,34 +442,34 @@ useRealtimeRefresh(
 .pl-marketing .cl-chips { order: -1; gap: 0; margin: 14px 0 4px; padding: 4px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-primary); box-shadow: var(--shadow-sm); }
 .pl-marketing .cl-chip { display: flex; flex: 1 0 76px; flex-direction: column-reverse; align-items: center; justify-content: flex-end; gap: 2px; min-height: 58px; padding: 8px 4px; border: 0; border-radius: 9px; background: transparent; color: var(--text-secondary); line-height: 1.3; white-space: normal; }
 .pl-marketing .cl-chip + .cl-chip { box-shadow: -1px 0 0 var(--border-default); }
-.pl-marketing .cl-chip span { margin: 0; color: var(--poliland-green); font-family: var(--font-display); font-size: 20px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pl-marketing .cl-chip span { margin: 0; color: var(--poliland-green); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pl-marketing .cl-chip.active { background: var(--green-50); color: var(--poliland-green); font-weight: var(--font-weight-bold); box-shadow: inset 0 -3px 0 var(--poliland-green); }
 .pl-marketing .cl-chip:focus-visible { outline-offset: -3px; }
 
 .pl-marketing .cl-list-head { margin: 24px 0 14px; align-items: flex-end; }
-.pl-marketing .cl-list-head h2 { font-size: 24px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.pl-marketing .cl-list-head h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
 .pl-marketing .cl-list-head h2::after { content: ''; display: block; width: 40px; height: 3px; margin-top: 8px; border-radius: 999px; background: var(--poliland-gold); }
-.pl-marketing .cl-list-head span { font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pl-marketing .cl-list-head span { font-size: 0.8125rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Kartu: avatar, isi, panah; status dan WhatsApp di baris bawah. */
 .pl-marketing .cl-card { grid-template-columns: 44px minmax(0, 1fr) 18px; column-gap: 12px; row-gap: 8px; box-shadow: var(--shadow-sm); }
-.pl-marketing .cl-avatar { grid-column: 1; grid-row: 1; align-self: start; width: 44px; height: 44px; border-radius: 14px; font-size: 14px; }
+.pl-marketing .cl-avatar { grid-column: 1; grid-row: 1; align-self: start; width: 44px; height: 44px; border-radius: 14px; font-size: 0.875rem; }
 .pl-marketing .cl-details { grid-column: 2; grid-row: 1; }
-.pl-marketing .cl-details h3 { margin-bottom: 3px; font-size: 15px; }
+.pl-marketing .cl-details h3 { margin-bottom: 3px; font-size: 0.9375rem; }
 .pl-marketing .cl-details p,
-.pl-marketing .cl-details small { font-size: 12px; line-height: 1.55; }
+.pl-marketing .cl-details small { font-size: 0.75rem; line-height: 1.55; }
 .pl-marketing .cl-side { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .pl-marketing .cl-chevron { grid-column: 3; grid-row: 1 / span 2; }
 
 .pl-marketing .cl-no-result { display: grid; justify-items: center; gap: 8px; padding: 32px 0; text-align: center; }
-.pl-marketing .cl-no-result__mascot { color: var(--poliland-green); font-size: 40px; }
-.pl-marketing .cl-no-result h2 { margin: 0; font-size: 20px; }
-.pl-marketing .cl-no-result p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+.pl-marketing .cl-no-result__mascot { color: var(--poliland-green); font-size: 2.5rem; }
+.pl-marketing .cl-no-result h2 { margin: 0; font-size: 1.25rem; }
+.pl-marketing .cl-no-result p { margin: 0; color: var(--text-secondary); font-size: 0.875rem; }
 .pl-marketing .cl-no-result__action {
   min-height: 44px; margin-top: 4px; padding: 0 18px;
   border: 1px solid var(--poliland-green); border-radius: var(--radius-control);
   background: var(--surface-primary); color: var(--poliland-green);
-  font: inherit; font-size: 14px; font-weight: var(--font-weight-bold); cursor: pointer;
+  font: inherit; font-size: 0.875rem; font-weight: var(--font-weight-bold); cursor: pointer;
 }
 .pl-marketing .cl-no-result__action:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 </style>

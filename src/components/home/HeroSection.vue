@@ -185,7 +185,7 @@ useRealtimeRefresh(['home_hero', 'contacts'], () => loadHeroData({ silent: true 
 .hero-admin { position: absolute; z-index: 3; top: 14px; right: 14px; }
 .hero-skel { margin-top: 14px; }
 .hero-empty { opacity: .9; }
-.hero-content p.hero-hint { margin-top: 12px; color: #f4d69a; font-size: 12px; }
+.hero-content p.hero-hint { margin-top: 12px; color: #f4d69a; font-size: 0.75rem; }
 
 .hero-overlay {
   position: absolute;
@@ -207,7 +207,7 @@ useRealtimeRefresh(['home_hero', 'contacts'], () => loadHeroData({ silent: true 
   display: block;
   margin-bottom: 16px;
   color: #8CA072;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 2px;
 }
@@ -236,14 +236,14 @@ useRealtimeRefresh(['home_hero', 'contacts'], () => loadHeroData({ silent: true 
   margin: 6px 0 0;
   max-width: 40ch;
   color: #F4F1E8;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
 .hero-content p.hero-subtitle {
   margin: 8px 0 0;
   color: var(--poliland-gold-soft, #F4D69A);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -260,7 +260,7 @@ useRealtimeRefresh(['home_hero', 'contacts'], () => loadHeroData({ silent: true 
   margin: 0;
   min-height: 44px;
   --border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   text-transform: none;
   letter-spacing: 0;
@@ -303,7 +303,7 @@ useRealtimeRefresh(['home_hero', 'contacts'], () => loadHeroData({ silent: true 
   }
 
   .hero-actions ion-button {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
 
   .contact-skeleton {

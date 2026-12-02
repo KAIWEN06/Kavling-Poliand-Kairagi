@@ -406,14 +406,14 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   max-width: 30ch;
   margin: 14px 0 0;
   color: rgba(244, 241, 232, 0.92);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .hero-admin { margin-top: 16px; }
 
 /* ---------- Kategori ---------- */
 .category-section { padding: 8px 20px 4px; }
-.photo-count { color: var(--text-secondary, #5f5f66); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.photo-count { color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
 
 .category-scroll {
   display: flex;
@@ -444,7 +444,7 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring);
 }
-.category-chip ion-icon { font-size: 18px; }
+.category-chip ion-icon { font-size: 1.125rem; }
 .category-chip:active { transform: scale(0.96); }
 .category-chip:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 2px; }
 .category-chip.active {
@@ -530,7 +530,7 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   -webkit-backdrop-filter: blur(7px);
   backdrop-filter: blur(7px);
   color: #fff;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -546,10 +546,10 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   backdrop-filter: blur(7px);
   color: #fff;
 }
-.zoom-button ion-icon { font-size: 16px; }
+.zoom-button ion-icon { font-size: 1rem; }
 
-.photo-bottom span { color: rgba(255, 255, 255, 0.9); font-size: 12px; font-weight: 600; line-height: 1.3; }
-.photo-bottom strong { margin-top: 3px; color: #fff; font-size: 14px; line-height: 1.25; }
+.photo-bottom span { color: rgba(255, 255, 255, 0.9); font-size: 0.75rem; font-weight: 600; line-height: 1.3; }
+.photo-bottom strong { margin-top: 3px; color: #fff; font-size: 0.875rem; line-height: 1.25; }
 
 .photo-grid.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .photo-grid.compact .photo-card.featured { grid-column: span 3; }
@@ -587,7 +587,7 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   max-width: 34ch;
   margin: 12px 0 22px;
   color: rgba(244, 241, 232, 0.92);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
 }
 .cta-btn {
@@ -607,16 +607,16 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.cta-btn ion-icon { font-size: 20px; }
+.cta-btn ion-icon { font-size: 1.25rem; }
 .cta-btn:active { transform: scale(0.97); }
 .cta-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* ---------- Lightbox ---------- */
 .lightbox-image { display: block; width: 100%; max-height: 52dvh; object-fit: contain; border-radius: 12px; background: #000; }
 .lightbox-info { margin-top: 12px; }
-.lightbox-info .photo-category { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--poliland-green, #355a2c); color: #fff; font-size: 11px; font-weight: 800; }
-.lightbox-info p { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.6; }
-.confirm-text { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.6; }
+.lightbox-info .photo-category { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--poliland-green, #355a2c); color: #fff; font-size: 0.6875rem; font-weight: 800; }
+.lightbox-info p { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.6; }
+.confirm-text { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.6; }
 
 @media (min-width: 700px) {
   .gallery-page { max-width: 1100px; margin: 0 auto; }

@@ -10,7 +10,7 @@
   >
     <div class="fields">
       <label class="field wide">{{ type === 'faq' ? 'Pertanyaan' : 'Judul' }} *
-        <input v-model="form.title" maxlength="140">
+        <textarea v-model="form.title" maxlength="140" rows="2" @keydown.enter.prevent></textarea>
       </label>
       <label v-if="type === 'gallery'" class="field">Kategori
         <input v-model="form.category" maxlength="40" placeholder="Umum">

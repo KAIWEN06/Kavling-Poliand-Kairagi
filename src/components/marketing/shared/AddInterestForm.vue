@@ -136,7 +136,7 @@ onMounted(load)
 
 <style scoped>
 .ai { display: grid; gap: var(--space-3); min-width: 0; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--pl-paper); }
-.ai-state { display: grid; justify-items: center; gap: 4px; margin: 0; padding: var(--space-3); color: var(--text-secondary); font-size: 13px; text-align: center; }
+.ai-state { display: grid; justify-items: center; gap: 4px; margin: 0; padding: var(--space-3); color: var(--text-secondary); font-size: 0.8125rem; text-align: center; }
 .ai-lots { display: grid; gap: 8px; max-height: 280px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; }
 .ai-lot { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .ai-lot:active { transform: scale(0.97); }
@@ -144,8 +144,8 @@ onMounted(load)
 .ai-lot input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--poliland-green); }
 .ai-lot:has(input:focus-visible) { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
 .ai-lot-copy { display: grid; gap: 2px; min-width: 0; }
-.ai-lot-copy strong { font-size: 14px; }
-.ai-lot-copy small { color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.ai-lot-copy strong { font-size: 0.875rem; }
+.ai-lot-copy small { color: var(--text-secondary); font-size: 0.75rem; overflow-wrap: anywhere; }
 .ai-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
 .ai-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ai-lot:active { transform: none; } }

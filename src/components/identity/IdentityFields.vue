@@ -79,12 +79,12 @@ function update(key: keyof CustomerIdentity, event: Event) {
   border-radius: var(--radius-sm, 10px);
   background: var(--surface-muted, #fbf8f2);
   color: var(--text-primary, #252525);
-  font-size: 12.5px;
+  font-size: 0.7813rem;
   font-weight: 500;
   line-height: 1.55;
 }
 
-.idf-note ion-icon { flex: 0 0 auto; margin-top: 1px; color: var(--poliland-green, #355a2c); font-size: 18px; }
+.idf-note ion-icon { flex: 0 0 auto; margin-top: 1px; color: var(--poliland-green, #355a2c); font-size: 1.125rem; }
 
 .idf-field { text-align: left; }
 .idf-field b { color: var(--status-danger-text, #b13d36); }

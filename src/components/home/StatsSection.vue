@@ -111,7 +111,7 @@ useRealtimeRefresh(['contacts'], loadHighlights)
   margin: 0;
   color: var(--poliland-green, #355a2c);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.1;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -119,7 +119,7 @@ useRealtimeRefresh(['contacts'], loadHighlights)
 }
 .stat-item dt {
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.3;
   text-wrap: balance;
 }

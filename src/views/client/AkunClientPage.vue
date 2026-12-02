@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import GuideCard from '@/components/account/GuideCard.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 import { useConfirm } from '@/composables/useConfirm'
@@ -786,6 +787,8 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
             </form>
           </section>
 
+          <GuideCard />
+
           <!-- Kartu Sesi & Keluar Akun -->
           <section class="account-card account-session-card" aria-label="Pengaturan sesi akun">
             <div class="session-copy">
@@ -896,7 +899,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
 }
 
 .avatar-placeholder {
-  font-size: 48px;
+  font-size: 3rem;
 }
 
 .avatar-wrap {
@@ -919,7 +922,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   border-radius: 50%;
   background: var(--poliland-green, #355a2c);
   color: #ffffff;
-  font-size: 15px;
+  font-size: 0.9375rem;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out);
@@ -961,7 +964,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   overflow: hidden;
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -972,7 +975,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   width: 100%;
   overflow: hidden;
   color: var(--text-secondary, #63636a);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -980,7 +983,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
 .avatar-hint {
   margin-top: 2px;
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .avatar-change-btn {
@@ -994,7 +997,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   background: var(--surface-primary);
   color: var(--poliland-green);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -1044,7 +1047,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   display: block;
   margin: 0 0 6px 2px;
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -1080,7 +1083,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   --placeholder-color: var(--text-secondary);
   --padding-top: 11px;
   --padding-bottom: 11px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .textarea-item {
@@ -1092,7 +1095,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   display: block;
   margin: 6px 2px 0;
   color: var(--text-secondary, #63636a);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .save-button {
@@ -1103,7 +1106,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   --box-shadow: none;
   min-height: 52px;
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
@@ -1118,7 +1121,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
 .session-desc {
   margin: 0;
   color: var(--text-secondary, #63636a);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -1127,7 +1130,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   --border-width: 1.5px;
   min-height: 48px;
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;

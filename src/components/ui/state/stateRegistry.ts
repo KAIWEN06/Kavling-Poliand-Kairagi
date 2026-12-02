@@ -232,7 +232,7 @@ export function resolveVariant(variant: StatusVariantAlias): StatusVariant {
 export function resolveErrorVariant(error?: unknown): 'offline-error' | 'fetch-error' {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline-error'
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
-  if (/failed to fetch|network ?error|networkerror|timeout|timed out|load failed/i.test(message)) {
+  if (/failed to fetch|network ?error|networkerror|timeout|timed out|load failed|koneksi terputus/i.test(message)) {
     return 'offline-error'
   }
   return 'fetch-error'

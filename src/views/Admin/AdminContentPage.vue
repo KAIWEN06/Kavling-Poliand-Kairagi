@@ -93,7 +93,7 @@ const TABS: Record<CmsTab, TabDef> = {
   progress: { key: 'progress', label: 'Kemajuan', summary: 'Update perkembangan pembangunan', where: 'Tampil di halaman Kemajuan dan bagian Kemajuan di Beranda.', path: '/progress', icon: constructOutline },
   faq: { key: 'faq', label: 'FAQ', summary: 'Pertanyaan yang sering diajukan', where: 'Tampil di bagian FAQ pada Beranda.', path: '/home', icon: helpCircleOutline },
   contact: { key: 'contact', label: 'Kontak', summary: 'Alamat, WhatsApp, email, media sosial', where: 'Tampil di bagian Hubungi Kami, halaman Kontak, dan semua tombol WhatsApp.', path: '/contact', icon: callOutline },
-  hours: { key: 'hours', label: 'Jam operasional', summary: 'Hari dan jam buka layanan', where: 'Tampil di halaman Kontak dan bagian informasi operasional.', path: '/contact', icon: timeOutline },
+  hours: { key: 'hours', label: 'Jam operasional', summary: 'Hari dan jam buka layanan', where: 'Menentukan hari dan jam sesi survei yang bisa dipilih klien. Bisa juga diubah dari bagian Hubungi kami di Beranda.', path: '/home', icon: timeOutline },
 }
 const GROUPS: { label: string; tabs: TabDef[] }[] = [
   { label: 'Halaman publik', tabs: [TABS.home, TABS.location, TABS.gallery, TABS.progress, TABS.faq, TABS.contact] },
@@ -168,7 +168,7 @@ useRealtimeRefresh(['gallery', 'progress', 'faqs', 'contacts', 'home_features'],
 .cms-shell { min-height: 100%; max-width: 1180px; margin: auto; padding: 20px 16px calc(112px + var(--safe-bottom)); background: var(--app-background); }
 .cms-intro { margin-bottom: 18px; }
 .cms-intro h1 { margin: 0; font-size: clamp(22px, 5.5vw, 30px); font-weight: 800; letter-spacing: -.01em; }
-.cms-intro p { margin: 6px 0 0; max-width: 62ch; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+.cms-intro p { margin: 6px 0 0; max-width: 62ch; color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.55; }
 
 /* Mobile: daftar bagian ATAU editor, tidak keduanya. */
 .cms-layout { display: block; }
@@ -176,28 +176,28 @@ useRealtimeRefresh(['gallery', 'progress', 'faqs', 'contacts', 'home_features'],
 .cms-layout:not(.has-detail) .cms-detail { display: none; }
 
 .nav-group + .nav-group { margin-top: 22px; }
-.nav-group h2 { margin: 0 0 10px; color: var(--text-secondary); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.nav-group h2 { margin: 0 0 10px; color: var(--text-secondary); font-size: 0.6875rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .nav-group ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 
 .nav-card { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background-color .15s ease; }
 .nav-card:active { background: var(--surface-muted); }
 .nav-card:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .nav-card.active { border-color: var(--poliland-green); background: var(--status-success-bg); }
-.nav-icon { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 20px; }
+.nav-icon { flex: none; display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 1.25rem; }
 .nav-card.active .nav-icon { background: var(--poliland-green); color: #fff; }
 .nav-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.nav-text strong { font-size: 14px; font-weight: 800; }
-.nav-text small { color: var(--text-secondary); font-size: 12px; line-height: 1.4; }
-.nav-count { flex: none; min-inline-size: 26px; padding: 2px 8px; border-radius: 99px; background: var(--surface-muted); color: var(--text-secondary); font-size: 12px; font-weight: 800; text-align: center; }
-.nav-chevron { flex: none; color: var(--text-tertiary, var(--text-secondary)); font-size: 18px; }
+.nav-text strong { font-size: 0.875rem; font-weight: 800; }
+.nav-text small { color: var(--text-secondary); font-size: 0.75rem; line-height: 1.4; }
+.nav-count { flex: none; min-inline-size: 26px; padding: 2px 8px; border-radius: 99px; background: var(--surface-muted); color: var(--text-secondary); font-size: 0.75rem; font-weight: 800; text-align: center; }
+.nav-chevron { flex: none; color: var(--text-tertiary, var(--text-secondary)); font-size: 1.125rem; }
 
 .detail-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.bar-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--radius-control); background: transparent; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.bar-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--radius-control); background: transparent; font: inherit; font-size: 0.8125rem; font-weight: 800; cursor: pointer; }
 .bar-btn:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .bar-btn.back { margin-inline-start: -10px; color: var(--text-primary); }
 .bar-btn.site { color: var(--poliland-green); }
-.bar-btn ion-icon { font-size: 18px; }
-.where { margin: 0 0 14px; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+.bar-btn ion-icon { font-size: 1.125rem; }
+.where { margin: 0 0 14px; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
 
 /* Layar lebar: daftar di kiri, editor di kanan. */
 @media (min-width: 960px) {

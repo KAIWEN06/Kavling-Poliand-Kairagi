@@ -150,3 +150,9 @@ async function bootstrap() {
 }
 
 bootstrap()
+
+// Uji skala huruf (dev saja): buka /?fs=1.3 untuk meniru Large Font 130%.
+if (import.meta.env.DEV) {
+  const fs = Number(new URLSearchParams(location.search).get('fs'))
+  if (fs >= 0.8 && fs <= 2) document.documentElement.style.fontSize = `${fs * 100}%`
+}

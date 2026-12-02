@@ -511,7 +511,7 @@ const explore = () => {
 .lead {
   max-width: 34ch;
   margin: 14px 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--text-secondary, #63636a);
 }
@@ -539,7 +539,7 @@ const explore = () => {
   border-radius: 16px;
   background: var(--poliland-green, #355a2c);
   color: #fff;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   box-shadow: 0 10px 24px -10px rgba(53, 90, 44, 0.7);
 }
@@ -559,7 +559,7 @@ const explore = () => {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.55);
   color: var(--poliland-green, #355a2c);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -569,7 +569,7 @@ const explore = () => {
   border: 0;
   background: transparent;
   color: var(--poliland-gold-text, #966a12);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 

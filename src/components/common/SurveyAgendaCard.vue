@@ -140,13 +140,13 @@ useRealtimeRefresh(['survey_requests'], () => load({ silent: true }))
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .agenda__title ion-icon {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--poliland-gold-text-soft);
 }
 
@@ -156,14 +156,14 @@ useRealtimeRefresh(['survey_requests'], () => load({ silent: true }))
   border-radius: 999px;
   background: color-mix(in srgb, var(--poliland-gold) 22%, white);
   color: var(--poliland-gold-text-soft);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
 }
 
 .agenda__hint {
   margin: 4px 0 0;
-  font-size: 12.5px;
+  font-size: 0.7813rem;
   font-weight: 600;
   color: var(--poliland-gold-text-soft);
 }
@@ -207,20 +207,20 @@ useRealtimeRefresh(['survey_requests'], () => load({ silent: true }))
 
 .agenda__copy strong {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .agenda__copy small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-secondary);
 }
 
 .agenda__go {
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--text-secondary);
 }
 
@@ -237,7 +237,7 @@ useRealtimeRefresh(['survey_requests'], () => load({ silent: true }))
   background: var(--surface-muted);
   color: var(--poliland-green);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: 700;
   cursor: pointer;
 }

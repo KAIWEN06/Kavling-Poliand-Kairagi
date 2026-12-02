@@ -47,7 +47,7 @@ useRealtimeRefresh(['home_features'], load)
 
 <style scoped>
 .section { padding: 36px 20px 0; }
-.empty-hint { margin: 0; padding: 16px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: var(--radius-card, 16px); color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.55; }
+.empty-hint { margin: 0; padding: 16px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: var(--radius-card, 16px); color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.55; }
 
 .feature-scroll {
   display: flex;
@@ -82,18 +82,18 @@ useRealtimeRefresh(['home_features'], load)
   border-radius: 15px;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .feature-card h3 {
   margin: 0 0 8px;
   color: var(--text-primary, #252525);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.2;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.feature-card p { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.6; }
+.feature-card p { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.6; }
 
 /* Ditahan sampai ScrollReveal menampilkan blok; tanpa ini animasinya selesai saat belum terlihat. */
 :global(.scroll-reveal:not(.is-shown) .feature-card) { animation-play-state: paused; }

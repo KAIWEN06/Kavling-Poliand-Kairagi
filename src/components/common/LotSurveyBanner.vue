@@ -30,14 +30,14 @@ const pending = computed(() => [...props.surveys.values()].filter((s) => s.statu
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--poliland-gold) 14%, white);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
 .survey-banner ion-icon {
   flex-shrink: 0;
   margin-top: 1px;
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--poliland-gold-text-soft);
 }
 </style>

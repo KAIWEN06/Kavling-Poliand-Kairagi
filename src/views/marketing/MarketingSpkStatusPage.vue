@@ -1,7 +1,7 @@
 <template>
   <MarketingPageLayout title="Status SPK" footer show-back back-route="/marketing/more" @refresh="view?.reload()">
     <Reveal :order="1">
-      <SpkListView ref="view" role="marketing" :focus-id="Number(query.spkId) || undefined" :focus-stamp="String(query.nt ?? '')" @open-client="(id) => router.push(`/marketing/clients/${id}`)" />
+      <SpkListView ref="view" role="marketing" :focus-id="Number(query.spkId) || undefined" :focus-stamp="String(query.nt ?? '')" @open-client="(id) => router.push(`/marketing/clients/${id}`)" @browse="router.push('/kavling')" />
     </Reveal>
     <template #fixed>
       <!-- Form SPK Marketing selalu terikat ke satu kaveling, jadi mulai dari daftar kaveling. -->
@@ -43,7 +43,7 @@ const view = ref<InstanceType<typeof SpkListView> | null>(null)
   border-radius: 999px;
   background: var(--poliland-green);
   color: #fff;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   box-shadow: var(--shadow-md);
   cursor: pointer;
@@ -53,7 +53,7 @@ const view = ref<InstanceType<typeof SpkListView> | null>(null)
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast) var(--ease-spring);
 }
-.spk-apply-fab ion-icon { font-size: 22px; }
+.spk-apply-fab ion-icon { font-size: 1.375rem; }
 .spk-apply-fab:active { transform: scale(0.97); }
 .spk-apply-fab:focus-visible { outline: 3px solid #78936d; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {

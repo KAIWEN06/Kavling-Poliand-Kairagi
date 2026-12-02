@@ -1164,7 +1164,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-page-heading p {
   margin: 0;
   color: var(--text-secondary, #717178);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -1180,7 +1180,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   margin: 0;
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -1199,7 +1199,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-card-heading p {
   margin: 8px 0 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -1221,7 +1221,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-field > label,
 .spk-label-row label {
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
@@ -1232,7 +1232,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-field > label small {
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-regular, 400);
 }
 
@@ -1257,7 +1257,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-input-wrap > ion-icon {
   flex: 0 0 auto;
   color: var(--poliland-green);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .spk-input-wrap input,
@@ -1270,7 +1270,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: var(--text-primary, #252525);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .spk-input-wrap input::placeholder,
@@ -1314,7 +1314,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 }
 
 .spk-lot-summary-icon ion-icon {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 
 .spk-lot-summary > div {
@@ -1325,12 +1325,12 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-lot-summary strong {
   color: var(--text-primary, #252525);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .spk-lot-summary > div > span {
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-lot-status {
@@ -1340,7 +1340,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   border-radius: 999px;
   color: var(--poliland-green);
   background: var(--green-50);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1388,7 +1388,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: var(--text-primary, #252525);
   background: var(--surface-primary, #fff);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-semibold, 600);
   cursor: pointer;
 }
@@ -1414,7 +1414,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-payment-note {
   margin: -4px 0 0;
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -1437,12 +1437,12 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-payment-lot-title strong {
   color: var(--poliland-green, #355a2c);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .spk-payment-lot-title span {
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: right;
 }
 
@@ -1451,7 +1451,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   justify-content: space-between;
   gap: 12px;
   color: var(--text-secondary, #717178);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .spk-payment-summary-line strong {
@@ -1462,7 +1462,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-dp-label,
 .spk-tenor-field > label {
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
@@ -1484,7 +1484,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-dp-input-wrap > span {
   color: var(--text-secondary, #717178);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
@@ -1496,7 +1496,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: var(--text-primary, #252525);
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .spk-dp-input-wrap input::placeholder {
@@ -1506,7 +1506,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-dp-help {
   margin-top: -8px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -1525,7 +1525,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: var(--poliland-green);
   background: var(--surface-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1553,7 +1553,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   border-radius: var(--radius-control);
   color: var(--text-secondary);
   background: var(--green-50);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-installment-estimate strong {
@@ -1564,7 +1564,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-installment-estimate small {
   grid-column: 1 / -1;
   color: var(--text-secondary, #717178);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .spk-transfer-card {
@@ -1587,7 +1587,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-transfer-heading h3 {
   margin: 0;
   color: var(--text-primary, #30332e);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
@@ -1610,12 +1610,12 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-bank-name-row strong {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .spk-bank-name-row div > span {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-account-number-row {
@@ -1650,20 +1650,20 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: var(--poliland-green);
   background: var(--surface-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .spk-account-number-row button ion-icon {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .spk-transfer-breakdown {
   display: grid;
   gap: 12px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-transfer-breakdown > div {
@@ -1683,14 +1683,14 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   margin-top: 2px;
   padding-top: 10px;
   border-top: 1px solid var(--border-default, #eae7e0);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
 .spk-transfer-total strong {
   color: var(--poliland-green);
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -1741,26 +1741,26 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-tenor-options strong {
   color: var(--text-primary, #252525);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-tenor-options small {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .spk-plan-message,
 .spk-notary-note {
   margin: 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
 }
 
 .spk-monthly-estimate {
   margin: 0;
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -1783,7 +1783,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-upload-note {
   margin: 0;
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-document-grid {
@@ -1822,7 +1822,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   border-radius: var(--radius-control);
   color: var(--poliland-green);
   background: var(--green-50);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .spk-document-heading > span:last-child {
@@ -1833,12 +1833,12 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-document-heading strong {
   color: var(--text-primary, #252525);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-document-heading small {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .spk-file-picker {
@@ -1854,13 +1854,13 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   border-radius: var(--radius-control);
   color: var(--poliland-green);
   background: var(--surface-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .spk-file-picker ion-icon {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .spk-file-picker input {
@@ -1881,7 +1881,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 .spk-file-name {
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1902,7 +1902,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: var(--text-secondary, #717178);
   background: var(--surface-primary, #fff);
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .spk-success {
@@ -1920,12 +1920,12 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 }
 
 .spk-success-icon ion-icon {
-  font-size: 27px;
+  font-size: 1.6875rem;
 }
 
 .spk-state strong {
   color: var(--text-primary, #252525);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .spk-state p {
@@ -1962,13 +1962,13 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   color: #fff;
   background: var(--poliland-green);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .spk-save-button ion-icon {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 
 .spk-field input:focus-visible,
@@ -1994,7 +1994,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   }
 
   .spk-transfer-heading h3 {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 
   .spk-account-number-row button {
@@ -2003,7 +2003,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   }
 
   .spk-transfer-total strong {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
 
   .spk-document-grid {
@@ -2016,7 +2016,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
   .spk-lot-status {
     padding: 6px 8px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
@@ -2061,7 +2061,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-reuse-label small {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .spk-reuse-clear {
@@ -2071,7 +2071,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   background: transparent;
   color: var(--poliland-green);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }

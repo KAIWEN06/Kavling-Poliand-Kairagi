@@ -204,7 +204,7 @@ useRealtimeRefresh(['lots', 'payment_plans'], refreshOptions, {
   border-radius: var(--radius-control);
   background: var(--surface-primary);
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: var(--font-weight-bold);
   cursor: pointer;
   touch-action: manipulation;
@@ -236,7 +236,7 @@ useRealtimeRefresh(['lots', 'payment_plans'], refreshOptions, {
   border-radius: var(--radius-control);
   background: var(--poliland-green);
   color: #fff;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: var(--font-weight-bold);
   cursor: pointer;
 }

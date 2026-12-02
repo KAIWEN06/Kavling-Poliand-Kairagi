@@ -271,7 +271,7 @@ function glowStyle(i: number) {
 
 .kv-label {
   height: 11px;
-  font-size: 9px;
+  font-size: 0.5625rem;
   line-height: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;

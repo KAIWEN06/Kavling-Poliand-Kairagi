@@ -95,16 +95,16 @@ const selected = (event: Event) => Number((event.target as HTMLSelectElement).va
 .cal { padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card, 14px); background: var(--surface-primary); font-family: var(--font-ui); text-align: center; }
 .cal__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
 .cal__period { display: flex; min-width: 0; gap: 4px; }
-.cal__period select { width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 16px; font-weight: 700; }
-.cal__nav { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--poliland-green); font-size: 18px; }
+.cal__period select { width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 700; }
+.cal__nav { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--poliland-green); font-size: 1.125rem; }
 .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cal__weekdays { margin-bottom: 4px; color: var(--text-secondary); font-size: 11px; font-weight: 700; }
-.cal__day { display: grid; place-items: center; width: 100%; min-height: 40px; aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; }
+.cal__weekdays { margin-bottom: 4px; color: var(--text-secondary); font-size: 0.6875rem; font-weight: 700; }
+.cal__day { display: grid; place-items: center; width: 100%; min-height: 40px; aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.875rem; }
 .cal__day.is-today { box-shadow: inset 0 0 0 2px var(--poliland-gold); }
 .cal__day.is-selected { background: var(--poliland-green); color: #fff; font-weight: 700; box-shadow: none; }
 .cal__day:disabled, .cal__nav:disabled { opacity: .4; }
 .cal__footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-default); }
-.cal__action, .cal__footer :slotted(.cal__action) { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--poliland-green); font-family: var(--font-ui); font-size: 13px; font-weight: 700; }
+.cal__action, .cal__footer :slotted(.cal__action) { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--poliland-green); font-family: var(--font-ui); font-size: 0.8125rem; font-weight: 700; }
 .cal__action:disabled { opacity: .4; }
 .cal button, .cal :slotted(button) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out); }
 .cal button:active:not(:disabled), .cal :slotted(button:active) { transform: scale(.94); }

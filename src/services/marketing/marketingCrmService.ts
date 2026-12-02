@@ -560,7 +560,7 @@ export async function listCommissions() {
   const { data, error } = await supabase
     .from('marketing_commissions')
     .select(`id, transaction_id, marketing_id, commission_type, base_amount, commission_rate, commission_amount,
-      release_threshold_percent, status, paid_at, notes, created_at,
+      release_threshold_percent, status, paid_at, proof_path, notes, created_at,
       lot_transactions (id, final_price, payment_type, customers (full_name), lots (lot_number))`)
     .order('created_at', { ascending: false })
   if (error) fail(error)
@@ -633,4 +633,35 @@ export async function getMarketingNotifications(limit = 40): Promise<MarketingNo
   const { data, error } = await supabase.rpc('get_marketing_notifications', { p_limit: limit })
   if (error) fail(error)
   return (data ?? []) as MarketingNotification[]
+}
+
+// ---------------------------------------------------------------------
+// Langkah awal pemasar baru
+// ---------------------------------------------------------------------
+
+export interface MarketingStartProgress {
+  hasClient: boolean
+  hasFollowup: boolean
+  hasSpk: boolean
+}
+
+/** Cukup tahu "sudah pernah atau belum", jadi tiap tabel hanya dihitung (head, limit 1). */
+export async function getMarketingStartProgress(): Promise<MarketingStartProgress> {
+  const { data: auth } = await supabase.auth.getUser()
+  const uid = auth.user?.id
+  if (!uid) throw new Error('Sesi masuk tidak ditemukan.')
+  const exists = (table: string, column: string) =>
+    supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, uid).limit(1)
+  const [clients, followups, spks] = await Promise.all([
+    exists('customers', 'marketing_id'),
+    exists('customer_followups', 'user_id'),
+    exists('spk_requests', 'marketing_id'),
+  ])
+  const error = clients.error ?? followups.error ?? spks.error
+  if (error) fail(error)
+  return {
+    hasClient: (clients.count ?? 0) > 0,
+    hasFollowup: (followups.count ?? 0) > 0,
+    hasSpk: (spks.count ?? 0) > 0,
+  }
 }

@@ -5,9 +5,6 @@
         <h2 id="home-title">Beranda</h2>
         <p>Bagian-bagian di halaman utama yang bisa Anda ubah. Perubahan tampil setelah disimpan.</p>
       </div>
-      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">
-        {{ saving ? 'Menyimpan…' : 'Simpan perubahan' }}
-      </button>
     </header>
 
     <p v-if="loading" class="state" role="status">Memuat konten beranda…</p>
@@ -22,10 +19,10 @@
         </div>
         <div class="fields">
           <label class="field wide">Judul utama *
-            <input v-model="hero.title" maxlength="90" placeholder="Investasi Tanah Masa Depan Anda">
+            <textarea v-model="hero.title" maxlength="90" placeholder="Investasi Tanah Masa Depan Anda" rows="2" @keydown.enter.prevent></textarea>
           </label>
           <label class="field wide">Subjudul
-            <input v-model="hero.subtitle" maxlength="120" placeholder="Boleh dikosongkan">
+            <textarea v-model="hero.subtitle" maxlength="120" placeholder="Boleh dikosongkan" rows="2" @keydown.enter.prevent></textarea>
           </label>
           <label class="field wide">Deskripsi
             <textarea v-model="hero.description" rows="3" maxlength="240" placeholder="Satu atau dua kalimat yang menjelaskan kawasan."></textarea>
@@ -63,7 +60,7 @@
       <section v-if="shows('highlights')" class="block" aria-labelledby="hl-title">
         <div class="block-head">
           <h3 id="hl-title">Angka & sorotan</h3>
-          <button class="btn btn-secondary" type="button" :disabled="highlights.length >= 4" data-discard-change @click="addHighlight">Tambah sorotan</button>
+          <button v-if="highlights.length < 4" class="btn btn-secondary" type="button" data-discard-change @click="addHighlight">Tambah sorotan</button>
         </div>
         <p class="hint lead">Total kaveling dan jumlah terjual dihitung otomatis dari data kaveling. Sorotan di bawah ini tampil di sebelahnya.</p>
         <p v-if="!highlights.length" class="empty">Belum ada sorotan.</p>
@@ -106,7 +103,7 @@
                 </select>
               </label>
               <label class="field wide">Deskripsi
-                <input v-model="feature.description" maxlength="120" placeholder="Satu kalimat singkat">
+                <textarea v-model="feature.description" maxlength="120" placeholder="Satu kalimat singkat" rows="2" @keydown.enter.prevent></textarea>
               </label>
             </div>
             <div class="feature-controls">
@@ -126,7 +123,7 @@
       <section v-if="shows('about')" class="block" aria-labelledby="about-title">
         <div class="block-head">
           <h3 id="about-title">Tentang Kami</h3>
-          <button class="btn btn-secondary" type="button" :disabled="aboutPoints.length >= 6" data-discard-change @click="aboutPoints.push('')">Tambah poin</button>
+          <button v-if="aboutPoints.length < 6" class="btn btn-secondary" type="button" data-discard-change @click="aboutPoints.push('')">Tambah poin</button>
         </div>
         <div class="fields">
           <label class="field wide">Deskripsi singkat
@@ -157,7 +154,7 @@
           </div>
 
           <label class="field wide">Judul video
-            <input v-model="videoTitle" maxlength="80" placeholder="Video Profil PoliLand">
+            <textarea v-model="videoTitle" maxlength="80" placeholder="Video Profil PoliLand" rows="2" @keydown.enter.prevent></textarea>
           </label>
 
           <div v-if="videoUrl || selectedVideo" class="image-actions">
@@ -173,7 +170,7 @@
         <ul class="rows">
           <li v-for="(_, index) in aboutPoints" :key="index" class="row-item">
             <label class="field grow">Poin {{ index + 1 }}
-              <input v-model="aboutPoints[index]" maxlength="80" placeholder="Contoh: Kawasan berkembang dan potensial">
+              <textarea v-model="aboutPoints[index]" maxlength="80" placeholder="Contoh: Kawasan berkembang dan potensial" rows="2" @keydown.enter.prevent></textarea>
             </label>
             <button class="btn btn-danger" type="button" :aria-label="`Hapus poin ${index + 1}`" data-discard-change @click="aboutPoints.splice(index, 1)">Hapus</button>
           </li>
@@ -184,15 +181,20 @@
         <div class="block-head"><h3 id="cta-title">Ajakan di bagian bawah</h3></div>
         <div class="fields">
           <label class="field wide">Judul
-            <input v-model="cta.title" maxlength="60" placeholder="Siap memiliki kaveling impian?">
+            <textarea v-model="cta.title" maxlength="60" placeholder="Siap memiliki kaveling impian?" rows="2" @keydown.enter.prevent></textarea>
           </label>
           <label class="field wide">Teks pendukung
-            <input v-model="cta.text" maxlength="120" placeholder="Hubungi tim kami sekarang dan dapatkan informasi lengkap.">
+            <textarea v-model="cta.text" maxlength="120" placeholder="Hubungi tim kami sekarang dan dapatkan informasi lengkap." rows="2" @keydown.enter.prevent></textarea>
           </label>
         </div>
         <p class="hint lead">Tombol WhatsApp di bagian ini memakai nomor dari bagian Kontak.</p>
       </section>
     </template>
+    <div v-if="!embedded" class="save-bar">
+      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">
+        {{ saving ? 'Menyimpan…' : 'Simpan perubahan' }}
+      </button>
+    </div>
   </section>
 </template>
 
@@ -474,19 +476,19 @@ onBeforeUnmount(() => { resetLocalPreview(); if (thumbPreview.value) URL.revokeO
 .embedded .block:first-child { padding-top: 0; border-top: 0; }
 .block { padding: 20px 0; border-top: 1px solid var(--border-default); }
 .block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.block-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.block-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
 .lead { margin: 0 0 12px; }
 .image-field { display: grid; grid-template-columns: minmax(0, 260px) 1fr; gap: 16px; margin-top: 18px; align-items: start; }
 .image-frame { aspect-ratio: 16 / 9; overflow: hidden; border: 1px dashed var(--border-default); border-radius: var(--radius-control); background: var(--surface-muted); display: grid; place-items: center; }
 .image-frame img { width: 100%; height: 100%; object-fit: cover; }
-.image-frame p { margin: 0; padding: 12px; color: var(--text-secondary); font-size: 12px; text-align: center; }
+.image-frame p { margin: 0; padding: 12px; color: var(--text-secondary); font-size: 0.75rem; text-align: center; }
 .image-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .image-actions .hint { flex-basis: 100%; }
 .video-field { display: grid; gap: 12px; margin: 16px 0; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
 .video-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.video-head h4 { margin: 0; font-size: 14px; font-weight: 800; }
+.video-head h4 { margin: 0; font-size: 0.875rem; font-weight: 800; }
 .seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; background: var(--surface-muted); }
-.seg button { min-block-size: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.seg button { min-block-size: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
 .seg button.on { background: var(--poliland-green); color: #fff; }
 .rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .row-item { display: flex; align-items: end; gap: 10px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
@@ -497,7 +499,7 @@ onBeforeUnmount(() => { resetLocalPreview(); if (thumbPreview.value) URL.revokeO
 .feature-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
 .feature-item.off { background: var(--surface-muted); }
 .feature-item.off .feature-fields { opacity: .65; }
-.feature-icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 10px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 20px; }
+.feature-icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 10px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 1.25rem; }
 .feature-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
 .feature-controls { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .feature-controls .icon-btn { align-self: flex-start; }

@@ -416,7 +416,7 @@ onMounted(updateColors)
   bottom: 6px;
   z-index: 5;
 
-  font-size: 10px;
+  font-size: 0.625rem;
   line-height: 1;
   font-weight: 700;
   color: #1A1A1A; /* Charcoal */
@@ -434,7 +434,7 @@ onMounted(updateColors)
   }
 
   .minimap-label {
-    font-size: 9px;
+    font-size: 0.5625rem;
     padding: 3px 6px;
   }
 }

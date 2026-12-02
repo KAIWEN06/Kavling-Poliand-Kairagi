@@ -167,7 +167,7 @@ function openDefault(item: ArrearsItem) {
       <div v-if="form" class="pc-stack">
         <template v-if="form.kind === 'notice'">
           <label class="pc-field">Tanggal kirim<DateField v-model="sentDate" :max="currentMakassarDay()" /></label>
-          <label class="pc-field">Cara kirim<input v-model="method" type="text" maxlength="100" placeholder="Contoh: kurir, pos tercatat" /></label>
+          <label class="pc-field">Cara kirim<textarea v-model="method" maxlength="100" placeholder="Contoh: kurir, pos tercatat" class="wrap-text" rows="2" @keydown.enter.prevent></textarea></label>
           <label class="pc-field">
             Tanggal diterima
             <DateField clearable v-model="receivedDate" :min="sentDate" :max="currentMakassarDay()" />

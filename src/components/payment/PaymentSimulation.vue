@@ -244,7 +244,7 @@ function quickValue(percent: number) {
 .sim__field > label,
 .sim__field > span {
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -257,7 +257,7 @@ function quickValue(percent: number) {
   background: var(--surface-primary, #fff);
   color: var(--text-primary, #252525);
   font-family: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -296,12 +296,12 @@ function quickValue(percent: number) {
 
 .sim__result span {
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .sim__result strong {
   color: var(--poliland-green, #355a2c);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -310,7 +310,7 @@ function quickValue(percent: number) {
 .sim__error {
   margin: 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -337,7 +337,7 @@ function quickValue(percent: number) {
   align-items: center;
   justify-content: space-between;
   color: var(--poliland-green, #355a2c);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   list-style: none;
   cursor: pointer;
@@ -353,7 +353,7 @@ function quickValue(percent: number) {
 
 .sim__details summary::after {
   content: '+';
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
@@ -373,7 +373,7 @@ function quickValue(percent: number) {
   gap: 4px 12px;
   padding: 9px 0;
   border-top: 1px solid var(--border-default, #eae7e0);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .sim__details dt {
@@ -395,7 +395,7 @@ function quickValue(percent: number) {
 .sim__details p {
   margin: 4px 0 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

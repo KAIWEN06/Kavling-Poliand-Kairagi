@@ -1,6 +1,7 @@
 import { getCurrentInstance, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { subscribeToTables } from '@/services/realtime/realtimeHub'
+import { NETWORK_RESTORED_EVENT } from '@/composables/useNetworkStatus'
 
 /** Opsi untuk fungsi pemuat data: `silent` berarti tanpa skeleton dan tanpa mereset tampilan. */
 export interface LoadOptions {
@@ -97,6 +98,13 @@ export function useRealtimeRefresh(
     ]
     document.addEventListener('visibilitychange', schedule)
     cleanups.push(() => document.removeEventListener('visibilitychange', schedule))
+    // Koneksi pulih: perubahan selama offline tidak terdengar, jadi muat ulang senyap.
+    const onRestored = () => {
+      dirty = true
+      schedule()
+    }
+    window.addEventListener(NETWORK_RESTORED_EVENT, onRestored)
+    cleanups.push(() => window.removeEventListener(NETWORK_RESTORED_EVENT, onRestored))
   })
 
   if (options.pauseWhen) {

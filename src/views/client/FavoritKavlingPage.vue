@@ -290,12 +290,12 @@ function openLot(id: number) {
 .favp__alerts > span {
   display: grid;
   gap: 2px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .favp__alerts small {
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .favp__alerts input {
@@ -361,6 +361,8 @@ function openLot(id: number) {
 .favp__compare-section {
   min-width: 0;
   margin-top: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .favp__head,
@@ -380,7 +382,7 @@ function openLot(id: number) {
 .favp__head h2 {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -402,13 +404,13 @@ function openLot(id: number) {
 .favp__head p {
   margin: 2px 0 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .favp__price strong {
   color: var(--poliland-green);
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -418,7 +420,7 @@ function openLot(id: number) {
   border-radius: var(--radius-pill, 999px);
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-primary, #252525);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -442,7 +444,7 @@ function openLot(id: number) {
   min-height: 44px;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -467,7 +469,7 @@ function openLot(id: number) {
 .favp__hint {
   margin: 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -487,20 +489,20 @@ function openLot(id: number) {
 
 .favp__compare-section thead th {
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .favp__compare-section .favp__row-label {
   padding-top: 10px;
   border-top: 1px solid var(--border-default, #eae7e0);
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
 .favp__compare-section td {
   padding-bottom: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 </style>

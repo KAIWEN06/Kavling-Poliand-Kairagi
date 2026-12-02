@@ -180,23 +180,23 @@ onBeforeUnmount(() => {
 .picker { display: grid; gap: 10px; }
 .search { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
 .search:focus-within { border-color: var(--poliland-green); outline: 3px solid color-mix(in srgb, var(--poliland-green) 25%, transparent); }
-.search ion-icon { flex: none; color: var(--text-secondary); font-size: 18px; }
-.search input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; outline: none; }
-.search-btn { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--poliland-green); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.search ion-icon { flex: none; color: var(--text-secondary); font-size: 1.125rem; }
+.search input { flex: 1; min-width: 0; min-height: 40px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.875rem; outline: none; }
+.search-btn { flex: none; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--poliland-green); color: #fff; font: inherit; font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
 .search-btn:disabled { opacity: .5; cursor: not-allowed; }
 
 .results { display: grid; grid-auto-rows: max-content; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); max-height: 220px; overflow: auto; }
-.result { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-primary); font: inherit; font-size: 13px; line-height: 1.4; text-align: left; cursor: pointer; }
+.result { display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.8125rem; line-height: 1.4; text-align: left; cursor: pointer; }
 .result:active, .result:hover { background: var(--status-success-bg); }
 .result ion-icon { flex: none; margin-top: 2px; color: var(--poliland-green); }
-.msg { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
+.msg { margin: 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
 
 .map-wrap { position: relative; isolation: isolate; border: 1px solid var(--border-default); border-radius: var(--radius-control); overflow: hidden; }
 .map { height: 320px; background: var(--surface-muted); }
 .map-tools { position: absolute; z-index: 500; top: 10px; right: 10px; display: grid; gap: 6px; }
-.tool { min-height: 36px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 9px; background: rgb(255 255 255 / 95%); color: var(--text-primary); font: inherit; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px rgb(0 0 0 / 18%); cursor: pointer; }
+.tool { min-height: 36px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 9px; background: rgb(255 255 255 / 95%); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgb(0 0 0 / 18%); cursor: pointer; }
 .tool:disabled { opacity: .6; }
-.hint { margin: 0; color: var(--text-secondary); font-size: 12px; line-height: 1.5; }
-.selected { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--status-success-bg); color: var(--poliland-green); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.hint { margin: 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
+.selected { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--status-success-bg); color: var(--poliland-green); font-size: 0.75rem; font-weight: 600; line-height: 1.5; }
 .selected ion-icon { flex: none; margin-top: 2px; }
 </style>

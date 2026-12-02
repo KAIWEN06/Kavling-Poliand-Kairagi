@@ -1,9 +1,11 @@
 <template>
   <ion-app>
     <ion-router-outlet />
+    <OfflineBanner />
     <ToastHost />
     <CelebrationHost />
     <ConfirmHost />
+    <CoachMarks />
   </ion-app>
 </template>
 
@@ -28,8 +30,10 @@ import {
 import router from './router'
 import { useClientProfileReminder } from '@/composables/useClientProfileReminder'
 import ToastHost from '@/components/ui/ToastHost.vue'
+import OfflineBanner from '@/components/ui/OfflineBanner.vue'
 import CelebrationHost from '@/components/ui/CelebrationHost.vue'
 import ConfirmHost from '@/components/ui/ConfirmHost.vue'
+import CoachMarks from '@/components/ui/CoachMarks.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { App as CapacitorApp } from '@capacitor/app'
 import { useSmartBack } from '@/composables/useSmartBack'

@@ -1825,7 +1825,7 @@ onBeforeUnmount(() => {
 
 .search-icon {
   flex: 0 0 auto;
-  font-size: 20px;
+  font-size: 1.25rem;
   color: var(--text-secondary, #5f5f66);
 }
 
@@ -1840,7 +1840,7 @@ onBeforeUnmount(() => {
 
   background: transparent;
 
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--text-primary, #252525);
 }
 
@@ -1872,7 +1872,7 @@ onBeforeUnmount(() => {
 }
 
 .search-clear ion-icon {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 /* =========================================================
@@ -1907,7 +1907,7 @@ onBeforeUnmount(() => {
 }
 
 .search-filter-button ion-icon {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 /* =========================================================
@@ -1968,14 +1968,14 @@ onBeforeUnmount(() => {
 }
 
 .filter-title {
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--text-primary, #252525);
 }
 
 .filter-subtitle {
   margin-top: 3px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-secondary, #5f5f66);
 }
 
@@ -2009,7 +2009,7 @@ onBeforeUnmount(() => {
 .filter-label {
   margin-bottom: 8px;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 
   letter-spacing: 0.1em;
@@ -2044,7 +2044,7 @@ onBeforeUnmount(() => {
   background: #ffffff;
   color: var(--text-primary, #252525);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 
   text-align: left;
@@ -2070,7 +2070,7 @@ onBeforeUnmount(() => {
 
   background: var(--surface-sunken, #f0ede5);
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -2094,7 +2094,7 @@ onBeforeUnmount(() => {
   background: #ffffff;
   color: var(--text-primary, #252525);
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .filter-input:focus {
@@ -2110,7 +2110,7 @@ onBeforeUnmount(() => {
 
   margin-top: 6px;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 
   color: var(--text-secondary, #5f5f66);
@@ -2146,12 +2146,12 @@ onBeforeUnmount(() => {
 }
 
 .price-mode strong {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-primary, #252525);
 }
 
 .price-mode small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-secondary, #5f5f66);
 }
 
@@ -2199,7 +2199,7 @@ onBeforeUnmount(() => {
 .area-input-wrapper > span {
   flex-shrink: 0;
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 
   color: var(--text-secondary, #5f5f66);
@@ -2237,7 +2237,7 @@ onBeforeUnmount(() => {
   --box-shadow: none;
   min-height: 44px;
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -2259,7 +2259,7 @@ onBeforeUnmount(() => {
   background: #f9fafb;
   color: var(--text-secondary, #5f5f66);
 
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -2368,18 +2368,18 @@ onBeforeUnmount(() => {
 }
 
 .search-result strong {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
 .result-price {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--poliland-gold-text, #805708);
 }
 
 .search-result small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-secondary, #5f5f66);
 }
 

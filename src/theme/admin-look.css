@@ -49,7 +49,7 @@
 /* Di bawah 16px, iOS memperbesar halaman saat input difokuskan. */
 @media (pointer: coarse) {
   :is(.pl-admin, .pl-client, .pl-marketing) :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
-    font-size: 16px !important;
+    font-size: 1rem !important;
   }
 }
 
@@ -75,7 +75,7 @@
 :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.section-heading, .section-head, .spk-list-head, .nav-group, .panel, .review-panel, .mnt__card) h2 {
   color: var(--text-primary, #252525);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -114,19 +114,19 @@
   box-shadow: none;
 }
 :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-stats article, .spk-stat) + :is(article, .spk-stat) { box-shadow: -1px 0 0 var(--border-default, #eae7e0); }
-:is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-stats, .spk-stats) span { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 12px; }
+:is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-stats, .spk-stats) span { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.75rem; }
 :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-stats, .spk-stats) strong {
   margin: 0;
   color: var(--poliland-green, #355a2c);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main .spk-stat.spk-stat-active { background: var(--green-50, #eef3ea); box-shadow: inset 0 -3px 0 var(--poliland-green, #355a2c); }
 
 /* Filter dan tab: tinggi 44px, pilihan aktif hijau muda. */
-:is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-tabs, .tabs, .survey-filters, .spk-filters, .spk-source-filters, .mnt__periods) button { min-height: 44px; font-size: 12px; }
+:is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-tabs, .tabs, .survey-filters, .spk-filters, .spk-source-filters, .mnt__periods) button { min-height: 44px; font-size: 0.75rem; }
 :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.tabs, .survey-filters, .spk-filters, .spk-source-filters) button { border-radius: 999px; }
 :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main :is(.team-tabs button.selected, .tabs button.active, .survey-filter.active, .spk-filters button.active, .spk-source-filters button.active) {
   border-color: var(--poliland-green, #355a2c);

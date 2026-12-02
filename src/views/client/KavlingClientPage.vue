@@ -914,7 +914,7 @@ useRealtimeRefresh(
   border-radius: var(--radius-control);
   background: var(--surface-primary);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
   touch-action: manipulation;
@@ -926,14 +926,14 @@ useRealtimeRefresh(
 .kv-favorites:active { transform: scale(0.97); }
 .kv-favorites:focus-visible,
 .kv-nearby:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
-.kv-favorites > ion-icon:first-child { color: var(--danger-text); font-size: 20px; }
+.kv-favorites > ion-icon:first-child { color: var(--danger-text); font-size: 1.25rem; }
 .kv-favorites strong {
   min-width: 24px;
   padding: 3px 7px;
   border-radius: var(--radius-pill);
   background: var(--green-50);
   color: var(--poliland-green);
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
 }
 .kv-favorites__go { margin-left: auto; color: var(--text-secondary); }
@@ -953,7 +953,7 @@ useRealtimeRefresh(
   background: var(--surface-primary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -969,7 +969,7 @@ useRealtimeRefresh(
 }
 
 .kv-badge.held { background: color-mix(in srgb, var(--poliland-gold) 20%, white); color: var(--poliland-gold-text-soft); }
-.kv-hold { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--poliland-gold) 14%, white); color: var(--poliland-gold-text-soft); font-size: 12px; font-weight: 700; }
+.kv-hold { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--poliland-gold) 14%, white); color: var(--poliland-gold-text-soft); font-size: 0.75rem; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   .kv-favorites { transition: none; }

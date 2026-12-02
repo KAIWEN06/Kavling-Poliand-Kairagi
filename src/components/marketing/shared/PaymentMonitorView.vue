@@ -213,6 +213,6 @@ useRealtimeRefresh(
 
 /* Marketing: kolom filter aktif dan nominal sebagai angka kunci. */
 .pl-marketing .mk-grid > .ui-stat.ui-stat.is-selected.is-selected { background: var(--green-50); box-shadow: inset 0 -3px 0 var(--poliland-green); }
-.pl-marketing .mk-table td[data-label='Nominal'] { align-items: baseline; color: var(--poliland-green); font-family: var(--font-display); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.pl-marketing .mk-table td.mk-cell-main { font-size: 15px; }
+.pl-marketing .mk-table td[data-label='Nominal'] { align-items: baseline; color: var(--poliland-green); font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pl-marketing .mk-table td.mk-cell-main { font-size: 0.9375rem; }
 </style>

@@ -63,6 +63,7 @@ const KavlingClientPage = () => import('@/views/client/KavlingClientPage.vue')
 const KavlingClientDetailPage = () => import('@/views/client/KavlingClientDetailPage.vue')
 const SPKClientPage = () => import('@/views/client/SPKClientPage.vue')
 const SettingsPage = () => import('@/views/account/SettingsPage.vue')
+const LegalPage = () => import('@/views/LegalPage.vue')
 const BerandaOwnerPage = () => import('@/views/owner/BerandaOwnerPage.vue')
 const KavlingOwnerPage = () => import('@/views/owner/KavlingOwnerPage.vue')
 const PenjualanOwnerPage = () => import('@/views/owner/PenjualanOwnerPage.vue')
@@ -410,6 +411,10 @@ const routes: Array<RouteRecordRaw> = [
   // Profil & Pengaturan dipakai bersama oleh semua role (tanpa meta.role).
   { path: '/akun', name: 'Akun', component: AkunPage, meta: { requiresAuth: true } },
   { path: '/profil', redirect: '/akun' },
+  // Dokumen legal: publik, harus bisa dibuka tanpa login (syarat Google Play).
+  { path: '/kebijakan-privasi', name: 'KebijakanPrivasi', component: LegalPage, meta: { doc: 'privacy' } },
+  { path: '/syarat-ketentuan', name: 'SyaratKetentuan', component: LegalPage, meta: { doc: 'terms' } },
+  { path: '/hapus-akun', name: 'HapusAkun', component: LegalPage, meta: { doc: 'deletion' } },
   { path: '/pengaturan', name: 'Pengaturan', component: SettingsPage, meta: { requiresAuth: true } },
   { path: '/marketing/profil', redirect: '/akun' },
   {

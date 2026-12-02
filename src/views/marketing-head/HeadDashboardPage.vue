@@ -9,6 +9,8 @@
 
     <HomeMenu class="hd-menu" :play="menuPlay" :items="MENU" label="Menu Kepala Marketing" @select="openMenu" />
 
+    <HeadStartChecklist class="hd-start" />
+
     <Reveal :order="1">
       <PeriodFilter :members="members" @change="onRange" />
     </Reveal>
@@ -101,6 +103,7 @@
 </template>
 
 <script setup lang="ts">
+import HeadStartChecklist from '@/components/marketing-head/HeadStartChecklist.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
@@ -228,6 +231,7 @@ useRealtimeRefresh(
 </script>
 
 <style scoped>
+.hd-start { margin: 16px 0 0; }
 button { font: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform var(--dur-instant) var(--ease-out); }
 button:active { transform: scale(0.97); }
 button:focus-visible { outline: 3px solid var(--poliland-gold); outline-offset: 2px; }
@@ -237,7 +241,7 @@ button:focus-visible { outline: 3px solid var(--poliland-gold); outline-offset: 
 .hd-banner { display: flex; flex-direction: column; align-items: flex-start; margin: -4px -4px 0; padding: 16px 20px 20px; border-radius: var(--radius-card); background: radial-gradient(120% 90% at 100% 0%, rgba(203, 160, 68, 0.3), rgba(203, 160, 68, 0) 62%), var(--surface-forest); color: var(--on-forest); }
 .hd-banner p { margin: 0; color: var(--poliland-gold-soft); font-size: var(--text-sm); }
 .hd-banner h1 { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(27px, 7.6vw, 38px); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; }
-.hd-banner__cta { min-height: 44px; margin-top: 16px; padding: 0 20px; border: 0; border-radius: var(--radius-control); background: var(--poliland-gold); color: var(--ink); font-weight: 700; font-size: 14px; }
+.hd-banner__cta { min-height: 44px; margin-top: 16px; padding: 0 20px; border: 0; border-radius: var(--radius-control); background: var(--poliland-gold); color: var(--ink); font-weight: 700; font-size: 0.875rem; }
 .hd-banner .hd-banner__cta:focus-visible { outline-color: var(--poliland-gold-soft); }
 .hd-menu { margin: -12px -12px -8px; }
 
@@ -250,14 +254,14 @@ button:focus-visible { outline: 3px solid var(--poliland-gold); outline-offset: 
 .hd-bar span { font-size: var(--text-xs); line-height: 1.3; }
 .hd-bar small { font-size: var(--text-2xs); line-height: 1.4; }
 .hd-bar__cash { width: 100%; padding: 12px 8px; }
-.hd-bar__cash strong { font-size: 28px; line-height: 1.15; }
+.hd-bar__cash strong { font-size: 1.75rem; line-height: 1.15; }
 .hd-bar__split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border-default); }
 .hd-bar__split button { min-height: 64px; padding: 10px 4px; }
 .hd-bar__split button + button { border-left: 1px solid var(--border-default); }
-.hd-bar__split strong { font-size: 18px; }
+.hd-bar__split strong { font-size: 1.125rem; }
 
 .hd-calm { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--text-sm); }
-.hd-calm ion-icon { flex: none; color: var(--poliland-green); font-size: 24px; }
+.hd-calm ion-icon { flex: none; color: var(--poliland-green); font-size: 1.5rem; }
 
 .hd-list { list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-primary); box-shadow: var(--shadow-sm); }
 .hd-list li + li { border-top: 1px solid var(--border-default); }
@@ -268,7 +272,7 @@ button:focus-visible { outline: 3px solid var(--poliland-gold); outline-offset: 
 .hd-row > span { display: grid; gap: 2px; min-width: 0; }
 .hd-row b { font-size: var(--text-sm); }
 .hd-row small { color: var(--text-secondary); font-size: var(--text-xs); }
-.hd-row ion-icon { color: var(--text-secondary); font-size: 18px; }
+.hd-row ion-icon { color: var(--text-secondary); font-size: 1.125rem; }
 .hd-count { display: grid; place-items: center; min-height: 44px; border-radius: var(--radius-sm); background: var(--surface-muted); font-size: 1.125rem; font-variant-numeric: lining-nums tabular-nums; }
 .hd-count.is-urgent { background: var(--gold-100); color: var(--ink); }
 

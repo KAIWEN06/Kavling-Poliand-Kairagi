@@ -247,9 +247,9 @@ defineExpose({ sync })
   padding: 0;
   list-style: none;
 }
-.legend li { display: flex; align-items: center; gap: 7px; color: var(--text-secondary, #5f5f66); font-size: 13px; font-weight: 600; }
+.legend li { display: flex; align-items: center; gap: 7px; color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; font-weight: 600; }
 .legend i { width: 12px; height: 12px; border: 1px solid rgba(0, 0, 0, 0.28); border-radius: 3px; }
-.legend-empty { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 13px; text-align: center; }
+.legend-empty { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; text-align: center; }
 
 .open-btn {
   display: flex;
@@ -271,7 +271,7 @@ defineExpose({ sync })
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.open-btn ion-icon { font-size: 20px; }
+.open-btn ion-icon { font-size: 1.25rem; }
 .open-btn:active { transform: scale(0.97); }
 .open-btn:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 3px; }
 

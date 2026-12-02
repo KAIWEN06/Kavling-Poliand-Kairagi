@@ -871,17 +871,17 @@ useRealtimeRefresh(
   background: var(--poliland-green);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-bold);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .kv-apply:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
-.kv-apply ion-icon { font-size: 18px; }
+.kv-apply ion-icon { font-size: 1.125rem; }
 
 .kv-detail:disabled { background: var(--surface-muted); color: var(--text-secondary); cursor: default; }
 
 .kv-badge.held { background: color-mix(in srgb, var(--poliland-gold) 20%, white); color: var(--poliland-gold-text-soft); }
-.kv-hold { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--poliland-gold) 14%, white); color: var(--poliland-gold-text-soft); font-size: 12px; font-weight: 700; }
+.kv-hold { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--poliland-gold) 14%, white); color: var(--poliland-gold-text-soft); font-size: 0.75rem; font-weight: 700; }
 </style>

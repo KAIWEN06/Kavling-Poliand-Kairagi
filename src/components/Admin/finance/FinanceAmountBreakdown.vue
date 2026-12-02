@@ -21,8 +21,8 @@ defineProps<{
 
 <style scoped>
 .finance-amount-breakdown { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border-radius: var(--radius-control); background: var(--surface-muted); }
-.finance-amount-breakdown div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 11px; }
+.finance-amount-breakdown div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 0.6875rem; }
 .finance-amount-breakdown span, .finance-amount-breakdown small { color: var(--text-secondary); }
 .finance-amount-breakdown strong { color: var(--text-primary); text-align: right; }
-.finance-amount-breakdown small { grid-column: 1 / -1; font-size: 9px; }
+.finance-amount-breakdown small { grid-column: 1 / -1; font-size: 0.5625rem; }
 </style>

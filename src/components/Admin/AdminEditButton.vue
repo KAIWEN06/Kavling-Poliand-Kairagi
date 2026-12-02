@@ -26,13 +26,13 @@ defineEmits<{ click: [] }>()
   background: color-mix(in srgb, var(--surface-primary, #fff) 92%, transparent);
   color: var(--poliland-green, #355a2c);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(6px);
 }
-.admin-edit ion-icon { font-size: 16px; }
+.admin-edit ion-icon { font-size: 1rem; }
 .admin-edit:active { background: var(--status-success-bg, #e8eee4); }
 .admin-edit:focus-visible { outline: 3px solid var(--poliland-green, #355a2c); outline-offset: 2px; }
 </style>

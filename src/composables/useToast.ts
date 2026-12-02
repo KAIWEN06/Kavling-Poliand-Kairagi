@@ -1,4 +1,5 @@
 import { readonly, ref } from 'vue'
+import { friendlyError } from '@/utils/friendlyError'
 
 export type ToastTone = 'success' | 'error' | 'info' | 'warning'
 
@@ -99,7 +100,8 @@ export function useToast() {
     resume,
     show: push,
     success: (m: string, o?: ToastOptions) => push('success', m, o),
-    error: (m: string, o?: ToastOptions) => push('error', m, o),
+    // Galat teknis (jaringan, server, SQL) diganti kalimat yang jelas; pesan manusiawi tetap.
+    error: (m: string, o?: ToastOptions) => push('error', friendlyError(m), o),
     info: (m: string, o?: ToastOptions) => push('info', m, o),
     warning: (m: string, o?: ToastOptions) => push('warning', m, o),
   }

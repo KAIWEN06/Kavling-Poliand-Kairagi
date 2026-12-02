@@ -103,7 +103,7 @@ const { unread, badgeLabel } = useNotifications()
 
 .gmh__greeting {
   color: var(--text-secondary, #717178);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -111,7 +111,7 @@ const { unread, badgeLabel } = useNotifications()
   overflow: hidden;
   max-width: 52vw;
   color: var(--text-primary, #252525);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.2px;
   text-overflow: ellipsis;
@@ -134,7 +134,7 @@ const { unread, badgeLabel } = useNotifications()
 }
 
 .gmh__bell ion-icon {
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 
 .gmh__badge {
@@ -150,7 +150,7 @@ const { unread, badgeLabel } = useNotifications()
   border-radius: 999px;
   color: #fff;
   background: var(--status-danger, #d94b45);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   line-height: 1;
 }

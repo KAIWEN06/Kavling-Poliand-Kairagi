@@ -238,6 +238,13 @@ useRealtimeRefresh(['contacts'], () => loadContactSettings({ silent: true }))
   height: 100%;
 }
 
+/* Tablet, lipat, landscape: isi tetap selebar HP di tengah, latar putih penuh. */
+@media (min-width: 720px) {
+  .home-content::part(scroll) {
+    padding-inline: max(0px, calc((100% - 680px) / 2));
+  }
+}
+
 /* Satu lembar putih menyambung; jarak antar-section cukup dari ruang kosong. */
 .home-block { padding-bottom: 20px; }
 /* Section yang tidak punya data tidak meninggalkan blok kosong. */

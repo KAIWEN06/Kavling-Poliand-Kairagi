@@ -508,15 +508,15 @@ useRealtimeRefresh(['customer_reviews', 'review_reports'], () => load({ silent: 
 
 .terms-open { margin-top: 12px; }
 .terms { display: grid; gap: 12px; min-width: 0; }
-.terms-note { margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.5; }
+.terms-note { margin: 0; color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.5; }
 .terms-msg { margin: 0; }
 
 .terms-add { display: grid; gap: 12px; }
-.form-label { display: grid; gap: 6px; color: var(--text-secondary); font-size:11px; font-weight: 600; }
+.form-label { display: grid; gap: 6px; color: var(--text-secondary); font-size:0.6875rem; font-weight: 600; }
 .form-label select {
   width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 10px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
-  background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 11px;
+  background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.6875rem;
 }
 .form-label select:focus { outline: none; border-color: var(--poliland-green); box-shadow: var(--ring-focus); }
 .terms-submit { width: 100%; }

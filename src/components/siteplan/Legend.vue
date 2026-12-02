@@ -182,7 +182,7 @@ function toggleLegend() {
   border: 1px solid #E5E5E5;
   border-radius: 12px;
   color: #1A1A1A;
-  font-size: 21px;
+  font-size: 1.3125rem;
   box-shadow: 0 8px 18px rgba(26, 26, 26, 0.14);
   cursor: pointer;
 }
@@ -211,7 +211,7 @@ function toggleLegend() {
 }
 
 .legend-title {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: #1A1A1A;
   margin-bottom: 8px;
@@ -224,7 +224,7 @@ function toggleLegend() {
   align-items: center;
   gap: 10px;
   padding: 4px 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #4A4A4A;
 }
 

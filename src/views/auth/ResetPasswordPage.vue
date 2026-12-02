@@ -113,12 +113,12 @@ async function savePassword() {
 .auth-card { width: min(100%, 440px); margin: 0; border-radius: 20px; box-shadow: 0 18px 60px rgb(0 0 0 / 8%); }
 ion-card-header { padding: 28px 24px 12px; }
 ion-card-content { padding: 12px 24px 28px; }
-.eyebrow { margin: 0 0 10px; color: var(--ion-color-primary); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
-ion-card-title { font-size: 26px; font-weight: 750; }
-.subtitle, .hint { color: var(--ion-color-medium); font-size: 14px; line-height: 1.5; }
+.eyebrow { margin: 0 0 10px; color: var(--ion-color-primary); font-size: 0.75rem; font-weight: 800; letter-spacing: .14em; }
+ion-card-title { font-size: 1.625rem; font-weight: 750; }
+.subtitle, .hint { color: var(--ion-color-medium); font-size: 0.875rem; line-height: 1.5; }
 .auth-form { display: grid; gap: 18px; margin-top: 16px; }
 ion-input { --background: var(--ion-item-background, #fff); --padding-start: 12px; border: 1px solid var(--ion-color-step-150, #dfe3dd); border-radius: 10px; }
 ion-button { min-height: 46px; }
-.message { font-size: 13px; line-height: 1.5; }
-.back-link { display: block; margin-top: 18px; text-align: center; color: var(--ion-color-primary); text-decoration: none; font-size: 14px; }
+.message { font-size: 0.8125rem; line-height: 1.5; }
+.back-link { display: block; margin-top: 18px; text-align: center; color: var(--ion-color-primary); text-decoration: none; font-size: 0.875rem; }
 </style>

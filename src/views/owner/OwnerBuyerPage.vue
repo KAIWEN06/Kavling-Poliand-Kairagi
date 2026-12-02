@@ -172,5 +172,5 @@ const transactions = computed(() => (detail.value?.transactions ?? []).filter((t
 .ob-bar div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; padding: 10px 12px; }
 .ob-bar div + div { border-left: 1px solid var(--border-default); }
 .ob-bar dt { color: var(--text-secondary); font-size: var(--text-xs); }
-.ob-bar dd { margin: 0; color: var(--poliland-green); font-family: var(--font-display); font-size: 17px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ob-bar dd { margin: 0; color: var(--poliland-green); font-family: var(--font-display); font-size: 1.0625rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 </style>

@@ -45,7 +45,7 @@ onMounted(async () => {
 .near h3 {
   margin: 0 0 6px;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
 }
 
@@ -62,12 +62,12 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .near ion-icon {
   color: var(--poliland-green, #355a2c);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .near strong {

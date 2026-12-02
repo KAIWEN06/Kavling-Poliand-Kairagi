@@ -135,7 +135,7 @@ async function openProof(item: PurchaseRefundRow) {
       <div v-if="target" class="pc-stack">
         <p><span class="pc-strong">{{ formatRupiah(target.amount) }}</span> untuk {{ target.customer_name }}. Catatan buku kas tidak bisa diubah.</p>
         <label class="pc-field">Tanggal transfer<DateField v-model="transferDate" :max="currentMakassarDay()" /></label>
-        <label class="pc-field">Nomor referensi bank<input v-model="reference" type="text" maxlength="100" autocomplete="off" /></label>
+        <label class="pc-field">Nomor referensi bank<textarea v-model="reference" maxlength="100" autocomplete="off" class="wrap-text" rows="2" @keydown.enter.prevent></textarea></label>
         <label class="pc-field">
           Bukti transfer
           <FileInput :selected="!!proof" accept="image/jpeg,image/png,image/webp,application/pdf" :disabled="saving" @change="proof = ($event.target as HTMLInputElement).files?.[0] ?? null" />

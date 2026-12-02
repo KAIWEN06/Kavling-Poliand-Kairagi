@@ -5,9 +5,6 @@
         <h2 id="contact-title">Kontak</h2>
         <p>Dipakai di bagian Hubungi Kami, halaman Kontak, tombol WhatsApp, dan tombol telepon.</p>
       </div>
-      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">
-        {{ saving ? 'Menyimpan…' : 'Simpan kontak' }}
-      </button>
     </header>
 
     <p v-if="loading" class="state" role="status">Memuat data kontak…</p>
@@ -41,6 +38,11 @@
       </div>
       <p class="hint note">Kolom yang dikosongkan tidak ditampilkan di halaman Kontak.</p>
     </template>
+    <div v-if="!embedded" class="save-bar">
+      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">
+        {{ saving ? 'Menyimpan…' : 'Simpan kontak' }}
+      </button>
+    </div>
   </section>
 </template>
 
@@ -130,7 +132,7 @@ onMounted(load)
 <style scoped src="./cmsPanel.css"></style>
 <style scoped>
 .embedded { padding: 0; border: 0; background: transparent; }
-.group-title { margin: 26px 0 12px; padding-top: 20px; border-top: 1px solid var(--border-default); font-size: 16px; font-weight: 800; }
+.group-title { margin: 26px 0 12px; padding-top: 20px; border-top: 1px solid var(--border-default); font-size: 1rem; font-weight: 800; }
 .hint.error { color: var(--status-danger); font-weight: 700; }
 .note { margin: 14px 0 0; }
 </style>

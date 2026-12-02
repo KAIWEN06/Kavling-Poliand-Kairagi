@@ -387,6 +387,6 @@ watch(() => props.error, async (message) => {
 
 /* Marketing: bagian formulir tanpa kartu pembungkus. Formulir di Admin tidak terkena. */
 .pl-marketing .cf-card { padding: var(--space-3) 0; border: 0; border-radius: 0; box-shadow: none; }
-.pl-marketing .cf-card h3 { font-size: 22px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.pl-marketing .cf-card h3 { font-size: 1.375rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
 .pl-marketing .cf-card h3::after { width: 40px; margin-top: 8px; }
 </style>

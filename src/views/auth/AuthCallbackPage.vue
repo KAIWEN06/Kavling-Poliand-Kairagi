@@ -48,7 +48,7 @@ onMounted(async () => {
 <style scoped>
 .callback-content { --background: var(--ion-background-color, #f5f6f2); }
 .callback-shell { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
-h1 { font-size: 24px; }
+h1 { font-size: 1.5rem; }
 p { max-width: 420px; line-height: 1.5; }
 a { color: var(--ion-color-primary); text-decoration: none; }
 </style>

@@ -257,7 +257,7 @@ const normalizedProgress =
 
   color: #1a1a1a;
 
-  font-size: 20px;
+  font-size: 1.25rem;
 
   font-weight: 800;
 
@@ -276,7 +276,7 @@ const normalizedProgress =
 
   color: #777777;
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 
   line-height: 1.6;
 
@@ -355,7 +355,7 @@ const normalizedProgress =
 
   color: #888888;
 
-  font-size: 11px;
+  font-size: 0.6875rem;
 
 }
 
@@ -386,14 +386,14 @@ const normalizedProgress =
 
   .loading-text h2 {
 
-    font-size: 19px;
+    font-size: 1.1875rem;
 
   }
 
 
   .loading-text p {
 
-    font-size: 13px;
+    font-size: 0.8125rem;
 
   }
 
@@ -428,14 +428,14 @@ const normalizedProgress =
 
   .loading-text h2 {
 
-    font-size: 17px;
+    font-size: 1.0625rem;
 
   }
 
 
   .loading-text p {
 
-    font-size: 12px;
+    font-size: 0.75rem;
 
     margin-top: 6px;
 

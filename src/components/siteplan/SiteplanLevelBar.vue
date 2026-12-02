@@ -55,7 +55,7 @@ defineEmits<{ back: [] }>()
 }
 
 .level-back ion-icon {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .level-back:active {
@@ -80,7 +80,7 @@ defineEmits<{ back: [] }>()
 
 .level-info span {
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 </style>

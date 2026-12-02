@@ -94,13 +94,13 @@ const formatAverage = (n: number) => n.toLocaleString('id-ID', { minimumFraction
 
 .block { display: flex; min-width: 200px; flex: 1 1 200px; flex-direction: column; justify-content: center; gap: 6px; }
 
-.big { margin: 0; color: var(--poliland-green, #355a2c); font-family: var(--font-display); font-size: 44px; font-weight: 650; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.big { margin: 0; color: var(--poliland-green, #355a2c); font-family: var(--font-display); font-size: 2.75rem; font-weight: 650; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
-.big-unit { color: var(--text-secondary, #5f5f66); font-size: 22px; font-weight: 500; }
+.big-unit { color: var(--text-secondary, #5f5f66); font-size: 1.375rem; font-weight: 500; }
 
-.big--empty { color: var(--text-primary, #252525); font-size: 24px; line-height: 1.2; }
+.big--empty { color: var(--text-primary, #252525); font-size: 1.5rem; line-height: 1.2; }
 
-.muted { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 15px; line-height: 1.5; }
+.muted { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.9375rem; line-height: 1.5; }
 
 .avg-row {
   display: flex;
@@ -109,7 +109,7 @@ const formatAverage = (n: number) => n.toLocaleString('id-ID', { minimumFraction
   margin-top: var(--space-1);
 }
 
-.count { color: var(--text-secondary, #5f5f66); font-size: 14px; }
+.count { color: var(--text-secondary, #5f5f66); font-size: 0.875rem; }
 
 .divider {
   display: none;
@@ -119,7 +119,7 @@ const formatAverage = (n: number) => n.toLocaleString('id-ID', { minimumFraction
 
 .dist { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 
-.dist li { display: grid; grid-template-columns: 14px 1fr 32px; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--text-secondary, #5f5f66); }
+.dist li { display: grid; grid-template-columns: 14px 1fr 32px; align-items: center; gap: 10px; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary, #5f5f66); }
 
 .dist-track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-sunken, #f0ede5); }
 
@@ -135,7 +135,7 @@ const formatAverage = (n: number) => n.toLocaleString('id-ID', { minimumFraction
   font-variant-numeric: tabular-nums;
 }
 
-.prompt { margin: 0; color: var(--text-primary, #252525); font-family: var(--font-display); font-size: 22px; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.prompt { margin: 0; color: var(--text-primary, #252525); font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
 
 .rate-row {
   display: flex;

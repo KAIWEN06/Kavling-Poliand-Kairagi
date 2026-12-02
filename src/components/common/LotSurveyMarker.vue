@@ -39,7 +39,7 @@ const emit = defineEmits<{ open: [] }>()
 
 .survey-marker ion-icon {
   flex-shrink: 0;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .survey-marker__text {
@@ -52,13 +52,13 @@ const emit = defineEmits<{ open: [] }>()
 
 .survey-marker__text strong {
   color: var(--text-primary);
-  font-size: 13.5px;
+  font-size: 0.8438rem;
   font-weight: var(--font-weight-bold, 700);
   line-height: 1.3;
 }
 
 .survey-marker__text span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
@@ -82,7 +82,7 @@ const emit = defineEmits<{ open: [] }>()
 
 .survey-marker__text em {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-style: normal;
   font-weight: var(--font-weight-bold, 700);
   text-decoration: underline;

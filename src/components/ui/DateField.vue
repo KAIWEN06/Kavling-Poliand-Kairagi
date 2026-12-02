@@ -100,14 +100,14 @@ function clear() {
 
 <style scoped>
 .date-field { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; min-width: 0; }
-.date-field > .date-field__trigger { display: flex; flex: 1 1 130px; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font-family: var(--font-ui); font-size: 14px; font-weight: 600; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.date-field > .date-field__trigger { display: flex; flex: 1 1 130px; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .date-field__trigger span { color: inherit; font: inherit; }
-.date-field__trigger ion-icon { flex: none; color: var(--poliland-green); font-size: 18px; }
+.date-field__trigger ion-icon { flex: none; color: var(--poliland-green); font-size: 1.125rem; }
 .date-field > .date-field__trigger--empty { color: var(--text-secondary); font-weight: 400; }
 .date-field > .date-field__trigger[aria-invalid='true'] { border-color: var(--status-danger-text, #b13d36); }
 .date-field > .date-field__trigger:disabled { opacity: .55; }
 .date-field > .date-field__trigger:active:not(:disabled) { transform: scale(.98); }
-.date-field > .date-field__time { flex: 0 0 110px; width: 110px; min-height: 44px; margin: 0; padding: 0 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font-family: var(--font-ui); font-size: 16px; }
+.date-field > .date-field__time { flex: 0 0 110px; width: 110px; min-height: 44px; margin: 0; padding: 0 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font-family: var(--font-ui); font-size: 1rem; }
 .date-field > .date-field__trigger:focus-visible, .date-field > .date-field__time:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .date-field__dialog { width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: var(--radius-card, 14px); background: transparent; }
 .date-field__dialog::backdrop { background: rgba(20, 32, 18, .45); }

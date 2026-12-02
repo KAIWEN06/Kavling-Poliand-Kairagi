@@ -32,6 +32,8 @@
         <!-- 3. Menu -->
         <HomeMenu class="dash__menu" :play="menuPlay" :items="menuItems" label="Menu Marketing" @select="openMenu" />
 
+        <MarketingStartChecklist ref="startChecklist" class="dash__start" />
+
         <SurveyAgendaCard variant="marketing" />
 
         <!-- 4. Tenggat pembayaran -->
@@ -149,6 +151,7 @@ import {
 
 import { computed, onMounted, ref } from 'vue'
 import SurveyAgendaCard from '@/components/common/SurveyAgendaCard.vue'
+import MarketingStartChecklist from '@/components/marketing/MarketingStartChecklist.vue'
 
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
@@ -328,6 +331,7 @@ const activities = ref<Array<{
   time: string
 }>>([])
 const activitiesLoaded = ref(false)
+const startChecklist = ref<InstanceType<typeof MarketingStartChecklist> | null>(null)
 
 const KIND_LABEL: Record<string, { status: string; type: string }> = {
   crm: { status: 'Progres', type: 'prospect' },
@@ -412,7 +416,7 @@ function goToCommission() {
 
 useRealtimeRefresh(
   ['customers', 'customer_followups', 'customer_crm_status_history', 'lot_transactions', 'spk_requests', 'payments', 'installment_schedules', 'marketing_commissions', 'survey_requests', 'lots'],
-  () => Promise.all([loadReport(undefined, { silent: true }), loadActivities(), loadDueNotices()]),
+  () => Promise.all([loadReport(undefined, { silent: true }), loadActivities(), loadDueNotices(), startChecklist.value?.refresh()]),
 )
 
 </script>
@@ -467,21 +471,22 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
   cursor: pointer;
 }
 .commission span { display: block; min-width: 0; }
-.commission small { display: block; font-size: 12px; }
+.commission small { display: block; font-size: 0.75rem; }
 .commission strong,
 .commission b { display: block; color: var(--poliland-green); font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .commission .commission__total { padding: 12px 8px; }
-.commission strong { font-size: 26px; line-height: 1.15; }
+.commission strong { font-size: 1.625rem; line-height: 1.15; }
 .commission .commission__split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-default); }
 .commission__split > span { padding: 10px 6px; }
 .commission__split > span + span { border-left: 1px solid var(--border-default); }
-.commission b { font-size: 18px; }
+.commission b { font-size: 1.125rem; }
 .commission:active { transform: scale(0.99); }
 
 .dash__menu { margin: 0 -12px 8px; }
 .block { padding-top: 24px; }
+.dash__start { margin-bottom: 16px; }
 
-.link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; font-size: 0.8125rem; font-weight: 700; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
   .link:hover { text-decoration: underline; }
 }
@@ -492,8 +497,8 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
 
 .due { display: grid; gap: 4px; padding: 12px 0; }
 .due__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.due__top strong { min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.due__body { color: var(--text-secondary); font-size: 13px; line-height: 1.45; }
+.due__top strong { min-width: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+.due__body { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.45; }
 
 /* ---------- klien ---------- */
 .funnel { display: flex; gap: 3px; height: 8px; margin-bottom: 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
@@ -508,8 +513,8 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
 /* Delapan angka dalam satu kotak 4x2 berpembatas 1px. */
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--border-default); }
 .stat { display: flex; min-width: 0; min-height: 70px; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px; border: 0; background: var(--surface-primary); color: var(--text-secondary); font: inherit; cursor: pointer; }
-.stat strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 20px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.stat span { max-width: 100%; font-size: 11px; line-height: 1.3; text-align: center; hyphens: manual; overflow-wrap: break-word; }
+.stat strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat span { max-width: 100%; font-size: 0.6875rem; line-height: 1.3; text-align: center; hyphens: manual; overflow-wrap: break-word; }
 .stat:active { background: var(--green-50); }
 .stat:focus-visible { outline-offset: -3px; }
 
@@ -517,12 +522,12 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
 
 /* ---------- aktivitas ---------- */
 .activity { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; }
-.activity__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--green-50); color: var(--poliland-green); font-size: 13px; font-weight: 700; }
+.activity__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--green-50); color: var(--poliland-green); font-size: 0.8125rem; font-weight: 700; }
 .activity__copy { display: grid; min-width: 0; gap: 2px; }
-.activity__copy strong { overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.activity__copy small { overflow: hidden; color: var(--text-secondary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.activity__copy strong { overflow: hidden; font-size: 0.875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.activity__copy small { overflow: hidden; color: var(--text-secondary); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
 .activity__meta { display: grid; justify-items: end; gap: 4px; }
-.activity__meta time { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+.activity__meta time { color: var(--text-secondary); font-size: 0.75rem; white-space: nowrap; }
 
 /* ---------- footer: sama dengan beranda ---------- */
 .dash-footer { position: relative; height: calc(200px + var(--safe-bottom)); overflow: hidden; background: linear-gradient(180deg, var(--surface-primary) 0%, var(--pl-paper) 55%); }

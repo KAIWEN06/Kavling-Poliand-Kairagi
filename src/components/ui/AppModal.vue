@@ -683,7 +683,7 @@ onBeforeUnmount(() => {
   margin: 0;
   color: var(--text-primary);
   font-family: var(--font-primary);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: var(--font-weight-bold);
   line-height: 1.3;
 }
@@ -703,7 +703,7 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-control);
   background: var(--surface-muted);
   color: var(--text-primary);
-  font-size: 19px;
+  font-size: 1.1875rem;
   cursor: pointer;
 }
 

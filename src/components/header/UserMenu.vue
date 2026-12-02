@@ -113,7 +113,7 @@ async function logout() {
 .user-menu__text strong {
   overflow: hidden;
   color: var(--text-primary, #252525);
-  font-size: 17px;
+  font-size: 1.0625rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -121,7 +121,7 @@ async function logout() {
 .user-menu__email {
   overflow: hidden;
   color: var(--text-secondary, #717178);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -133,7 +133,7 @@ async function logout() {
   border-radius: 999px;
   color: var(--poliland-green, #355a2c);
   background: color-mix(in srgb, var(--poliland-green, #355a2c) 12%, transparent);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 
@@ -154,7 +154,7 @@ async function logout() {
   color: var(--text-primary, #252525);
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -176,13 +176,13 @@ async function logout() {
 }
 
 .user-menu__item ion-icon {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .user-menu__chevron {
   margin-left: auto;
   color: var(--text-secondary, #717178);
-  font-size: 18px !important;
+  font-size: 1.125rem !important;
 }
 
 .user-menu__item--danger {

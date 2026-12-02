@@ -216,7 +216,7 @@ onBeforeUnmount(() => clearTimeout(resetTimer))
   border-radius: 50%;
   background: #fff;
   color: var(--stc-accent);
-  font-size: 24px;
+  font-size: 1.5rem;
   cursor: grab;
   touch-action: none;
   transform: translateX(var(--stc-x, 0px));

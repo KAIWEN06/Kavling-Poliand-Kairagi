@@ -154,17 +154,17 @@ useRealtimeRefresh(['customer_identities'], () => load({ silent: true }), {
 }
 
 .idi-head { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 10px; }
-.idi-head h4 { margin: 0; font-size: 13.5px; font-weight: 800; }
+.idi-head h4 { margin: 0; font-size: 0.8438rem; font-weight: 800; }
 
 .idi-list { display: grid; margin: 0; }
 .idi-list > div { display: grid; gap: 3px; padding: 8px 0; border-top: 1px solid var(--border-default, #eae7e0); }
-.idi-list dt { color: var(--text-secondary, #5f5f66); font-size: 11.5px; font-weight: 500; }
-.idi-list dd { margin: 0; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.idi-list dt { color: var(--text-secondary, #5f5f66); font-size: 0.7188rem; font-weight: 500; }
+.idi-list dd { margin: 0; font-size: 0.8438rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .idi-list dd.is-missing { color: var(--status-danger-text, #b13d36); }
 
-.idi-muted { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 11.5px; line-height: 1.5; }
+.idi-muted { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.7188rem; line-height: 1.5; }
 
-.idi-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--status-danger-text, #b13d36); font-size: 12.5px; }
+.idi-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; color: var(--status-danger-text, #b13d36); font-size: 0.7813rem; }
 
 .idi-edit { display: grid; gap: 12px; }
 .idi-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -177,7 +177,7 @@ useRealtimeRefresh(['customer_identities'], () => load({ silent: true }), {
   background: var(--surface-primary, #fff);
   color: var(--poliland-green, #355a2c);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 0.7813rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;

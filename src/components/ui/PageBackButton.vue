@@ -44,13 +44,13 @@ function goBack() {
   color: var(--text-primary, #252525);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .page-back ion-icon {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .page-back:active {

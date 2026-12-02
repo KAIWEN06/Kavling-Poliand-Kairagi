@@ -65,6 +65,20 @@ export const supabase = createClient(
   supabaseUrl,
   supabaseAnonKey,
   {
+    global: {
+      // Gagal jaringan menjadi respons 503 berpesan jelas, bukan "TypeError: Failed to fetch".
+      fetch: async (input, init) => {
+        try {
+          return await fetch(input, init)
+        } catch (error) {
+          if (init?.signal?.aborted) throw error
+          return new Response(
+            JSON.stringify({ message: 'Koneksi terputus. Periksa jaringan Anda lalu coba lagi.' }),
+            { status: 503, headers: { 'Content-Type': 'application/json' } },
+          )
+        }
+      },
+    },
     auth: {
       // Simpan session agar pengguna tidak perlu login setiap membuka aplikasi.
       persistSession: true,

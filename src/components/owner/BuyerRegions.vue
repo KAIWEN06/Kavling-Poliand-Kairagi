@@ -197,7 +197,7 @@ function reset() {
 .region__count { grid-column: 3; display: grid; justify-items: end; font-variant-numeric: lining-nums tabular-nums; }
 .region__count strong { font-size: var(--text-md); }
 .region__count span { color: var(--text-secondary); font-size: var(--text-xs); }
-.region__chevron { grid-column: 4; color: var(--text-secondary); font-size: 16px; }
+.region__chevron { grid-column: 4; color: var(--text-secondary); font-size: 1rem; }
 .region__track { grid-column: 2 / -1; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
 .region__bar { display: block; width: 100%; height: 100%; background: var(--green-700); transform-origin: left; }
 .region__bar { animation: region-bar var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }

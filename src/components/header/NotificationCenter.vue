@@ -137,7 +137,7 @@ async function open_(n: AppNotification) {
 .notif__sub {
   margin: 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .notif__markall {
@@ -153,7 +153,7 @@ async function open_(n: AppNotification) {
   color: var(--poliland-green, #355a2c);
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -164,7 +164,7 @@ async function open_(n: AppNotification) {
 }
 
 .notif__markall ion-icon {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .notif__body {
@@ -217,7 +217,7 @@ async function open_(n: AppNotification) {
   color: var(--nt-title);
   background: var(--nt-bg);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nt-solid) 30%, transparent);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .notif__content {
@@ -235,7 +235,7 @@ async function open_(n: AppNotification) {
 
 .notif__title-row strong {
   color: var(--text-primary, #252525);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.3;
 }
 
@@ -245,7 +245,7 @@ async function open_(n: AppNotification) {
   border-radius: 999px;
   color: var(--status-danger, #d94b45);
   background: color-mix(in srgb, var(--status-danger, #d94b45) 12%, transparent);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
 }
 
@@ -253,7 +253,7 @@ async function open_(n: AppNotification) {
   display: -webkit-box;
   overflow: hidden;
   color: var(--text-secondary, #717178);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -262,7 +262,7 @@ async function open_(n: AppNotification) {
 
 .notif__time {
   color: var(--text-secondary, #717178);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .notif__dot {
@@ -281,7 +281,7 @@ async function open_(n: AppNotification) {
   margin: 0;
   padding: 40px 24px;
   color: var(--text-secondary, #717178);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -313,18 +313,18 @@ async function open_(n: AppNotification) {
   border-radius: 50%;
   color: var(--poliland-green, #355a2c);
   background: color-mix(in srgb, var(--poliland-green, #355a2c) 10%, transparent);
-  font-size: 34px;
+  font-size: 2.125rem;
 }
 
 .notif__empty strong {
   color: var(--text-primary, #252525);
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .notif__empty p {
   margin: 0;
   color: var(--text-secondary, #717178);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 </style>

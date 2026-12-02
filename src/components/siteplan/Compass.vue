@@ -118,7 +118,7 @@ defineEmits(['rotate'])
 
   transform: translateX(-50%);
 
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
 
   color: #D32F2F; /* Error / Red */
@@ -128,7 +128,7 @@ defineEmits(['rotate'])
 .compass-s,
 .compass-w {
   position: absolute;
-  font-size: 8px;
+  font-size: 0.5rem;
   font-weight: 800;
   color: #6B6B6B; /* Gray */
 }

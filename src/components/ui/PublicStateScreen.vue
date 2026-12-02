@@ -112,7 +112,7 @@ defineEmits<{ (e: 'action'): void; (e: 'secondary'): void }>()
   max-width: 34ch;
   margin: 14px 0 0;
   color: rgba(244, 241, 232, 0.9);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
   text-wrap: pretty;
 }

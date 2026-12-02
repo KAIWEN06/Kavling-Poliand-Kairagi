@@ -5,9 +5,6 @@
         <h2 id="location-title">Lokasi</h2>
         <p>Cari dan tandai titik kaveling di peta, lalu atur daftar tempat terdekat. Tampil di bagian Lokasi & Denah Kaveling pada Beranda.</p>
       </div>
-      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">
-        {{ saving ? 'Menyimpan…' : 'Simpan lokasi' }}
-      </button>
     </header>
 
     <p v-if="loading" class="state" role="status">Memuat pengaturan lokasi…</p>
@@ -18,7 +15,7 @@
 
       <div class="block-head">
         <h3>Tempat terdekat</h3>
-        <button class="btn btn-secondary" type="button" :disabled="settings.places.length >= 10" data-discard-change @click="addPlace">Tambah tempat</button>
+        <button v-if="settings.places.length < 10" class="btn btn-secondary" type="button" data-discard-change @click="addPlace">Tambah tempat</button>
       </div>
       <p v-if="!settings.places.length" class="empty">Belum ada tempat terdekat. Bagian ini akan tampil tanpa daftar.</p>
       <ul class="place-list">
@@ -26,7 +23,7 @@
           <span class="place-icon" aria-hidden="true"><ion-icon :icon="resolvePlaceIcon(place.icon)" /></span>
           <div class="place-fields">
             <label class="field">Nama tempat
-              <input v-model="place.name" maxlength="70" placeholder="Nama tempat atau akses">
+              <textarea v-model="place.name" maxlength="70" placeholder="Nama tempat atau akses" rows="2" @keydown.enter.prevent></textarea>
             </label>
             <label class="field">Jarak / waktu tempuh
               <input v-model="place.time" maxlength="20" placeholder="± 5 menit">
@@ -45,6 +42,11 @@
         </li>
       </ul>
     </template>
+    <div v-if="!embedded" class="save-bar">
+      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">
+        {{ saving ? 'Menyimpan…' : 'Simpan lokasi' }}
+      </button>
+    </div>
   </section>
 </template>
 
@@ -114,10 +116,10 @@ onMounted(load)
 .embedded { padding: 0; border: 0; background: transparent; }
 .map-block { display: grid; gap: 10px; margin-bottom: 8px; }
 .block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 14px; padding-top: 20px; border-top: 1px solid var(--border-default); }
-.block-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
+.block-head h3 { margin: 0; font-size: 1rem; font-weight: 800; }
 .place-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .place-item { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); }
-.place-icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 10px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 20px; }
+.place-icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 10px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 1.25rem; }
 .place-fields { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; min-width: 0; }
 .place-controls { display: flex; flex-direction: column; gap: 8px; }
 .place-controls .icon-btn { align-self: flex-start; }

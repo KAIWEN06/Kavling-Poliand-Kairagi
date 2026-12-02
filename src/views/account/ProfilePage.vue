@@ -126,6 +126,8 @@
             </form>
           </section>
 
+          <GuideCard />
+
           <!-- Kartu Sesi & Keluar Akun -->
           <section class="account-card account-session-card" aria-label="Pengaturan sesi akun">
             <div class="session-copy">
@@ -174,6 +176,7 @@
 </template>
 
 <script setup lang="ts">
+import GuideCard from '@/components/account/GuideCard.vue'
 import PageFooterScene from '@/components/ui/PageFooterScene.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, reactive, ref, watch } from 'vue'
@@ -369,7 +372,7 @@ async function saveAvatar(file: File) {
 .card-section-title {
   margin: 0 0 16px;
   color: var(--text-primary, #252525);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -426,7 +429,7 @@ async function saveAvatar(file: File) {
 }
 
 .avatar-placeholder {
-  font-size: 48px;
+  font-size: 3rem;
 }
 
 .avatar-wrap {
@@ -453,7 +456,7 @@ async function saveAvatar(file: File) {
   border-radius: 50%;
   background: var(--poliland-green, #355a2c);
   color: #ffffff;
-  font-size: 15px;
+  font-size: 0.9375rem;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out);
@@ -494,7 +497,7 @@ async function saveAvatar(file: File) {
   width: 100%;
   overflow: hidden;
   color: var(--text-primary, #252525);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 700;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -505,7 +508,7 @@ async function saveAvatar(file: File) {
   width: 100%;
   overflow: hidden;
   color: var(--text-secondary, #63636a);
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -513,7 +516,7 @@ async function saveAvatar(file: File) {
 .avatar-hint {
   margin-top: 2px;
   color: var(--text-secondary, #717178);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .avatar-change-btn {
@@ -527,7 +530,7 @@ async function saveAvatar(file: File) {
   background: var(--surface-muted, #f5f3ee);
   color: var(--poliland-green, #355a2c);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 150ms ease-out;
@@ -576,7 +579,7 @@ async function saveAvatar(file: File) {
   display: block;
   margin: 0 0 6px 2px;
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -608,7 +611,7 @@ async function saveAvatar(file: File) {
   --placeholder-color: var(--text-secondary, #717178);
   --padding-top: 11px;
   --padding-bottom: 11px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .textarea-item {
@@ -620,7 +623,7 @@ async function saveAvatar(file: File) {
   display: block;
   margin: 6px 2px 0;
   color: var(--text-secondary, #63636a);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 /* Umpan Balik Simpan / Error */
@@ -635,7 +638,7 @@ async function saveAvatar(file: File) {
   --box-shadow: 0 4px 12px rgba(53, 90, 44, 0.2);
   min-height: 48px;
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -655,7 +658,7 @@ async function saveAvatar(file: File) {
 .session-desc {
   margin: 0;
   color: var(--text-secondary, #63636a);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 
@@ -664,7 +667,7 @@ async function saveAvatar(file: File) {
   --border-width: 1.5px;
   min-height: 46px;
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -680,7 +683,7 @@ async function saveAvatar(file: File) {
 .logout-confirm-text {
   margin: 0 0 12px;
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -695,7 +698,7 @@ async function saveAvatar(file: File) {
   --border-radius: var(--radius-control, 12px);
   min-height: 44px;
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-transform: none;
 }
@@ -771,7 +774,7 @@ async function saveAvatar(file: File) {
   border-radius: 999px;
   color: var(--poliland-green, #355a2c);
   background: color-mix(in srgb, var(--poliland-green, #355a2c) 12%, transparent);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 
@@ -801,14 +804,14 @@ async function saveAvatar(file: File) {
 .pl-marketing .account-content { --padding-bottom: 0px; }
 .pl-marketing .account-page { gap: 24px; padding: 16px 20px calc(120px + var(--safe-bottom)); font-family: var(--font-ui); }
 .pl-marketing .account-card { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
-.pl-marketing .card-section-title { font-family: var(--font-display); font-size: 22px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.pl-marketing .card-section-title { font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
 .pl-marketing .card-section-title::after { content: ''; display: block; width: 40px; height: 3px; margin-top: 8px; border-radius: 999px; background: var(--poliland-gold); }
-.pl-marketing .profile-name { font-family: var(--font-display); font-size: 22px; font-weight: 650; white-space: normal; overflow-wrap: anywhere; }
+.pl-marketing .profile-name { font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; white-space: normal; overflow-wrap: anywhere; }
 .pl-marketing .profile-email { white-space: normal; overflow-wrap: anywhere; }
 .pl-marketing .avatar-change-btn { min-height: 44px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .pl-marketing .avatar-change-btn:active:not(:disabled) { transform: scale(0.97); }
 .pl-marketing .input-item { --min-height: 48px; }
-.pl-marketing .input-item ion-input { font-size: 16px; }
+.pl-marketing .input-item ion-input { font-size: 1rem; }
 .pl-marketing .save-button { --box-shadow: none; }
 .pl-marketing .logout-button { min-height: 48px; }
 .account-wrap { display: flex; min-height: 100%; flex-direction: column; }

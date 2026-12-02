@@ -110,7 +110,7 @@ async function go(next: number) {
 .app-pager__summary {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.35;
 }
 .app-pager__summary strong { color: var(--text-primary); font-weight: var(--font-weight-bold); }
@@ -136,7 +136,7 @@ async function go(next: number) {
   background: var(--surface-primary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-bold);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -145,7 +145,7 @@ async function go(next: number) {
   cursor: pointer;
   transition: transform 120ms var(--ease-spring, ease), background-color 120ms var(--ease-out, ease), border-color 120ms var(--ease-out, ease);
 }
-.app-pager__btn { font-size: 20px; }
+.app-pager__btn { font-size: 1.25rem; }
 .app-pager__btn:active:not(:disabled),
 .app-pager__num:active:not(:disabled) { transform: scale(0.97); }
 .app-pager__btn:disabled,
@@ -171,7 +171,7 @@ async function go(next: number) {
   flex: 1;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 .app-pager__compact strong { color: var(--text-primary); font-weight: var(--font-weight-bold); }

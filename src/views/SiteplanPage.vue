@@ -787,7 +787,7 @@ useRealtimeRefresh(
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.96);
   color: var(--green-800, #2b4824);
-  font-size: 24px;
+  font-size: 1.5rem;
   box-shadow: 0 6px 18px -8px rgba(37, 37, 37, 0.35), 0 0 0 1px rgba(53, 90, 44, 0.08);
   cursor: pointer;
   touch-action: manipulation;
@@ -913,7 +913,7 @@ useRealtimeRefresh(
 .loading-hint {
   margin: 14px 0 22px;
   color: var(--text-secondary, #63636a);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
@@ -1032,7 +1032,7 @@ useRealtimeRefresh(
   margin: 0;
   color: var(--text-primary, #252525);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 28px;
+  font-size: 1.75rem;
   line-height: 1.12;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1041,7 +1041,7 @@ useRealtimeRefresh(
 .siteplan-error p {
   margin: 10px 0 22px;
   color: var(--text-secondary, #63636a);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 

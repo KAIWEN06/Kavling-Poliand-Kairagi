@@ -82,7 +82,7 @@ async function logout() {
 .mk-menu__text { min-width: 0; }
 .mk-menu__text strong { display: block; font-size: var(--text-md); }
 .mk-menu__text small { display: block; margin-top: 2px; color: var(--text-secondary); font-size: var(--text-xs); }
-.mk-menu__chevron { color: var(--text-secondary); font-size: 18px; }
+.mk-menu__chevron { color: var(--text-secondary); font-size: 1.125rem; }
 .mk-scope p { margin: 6px 0 0; font-size: var(--text-sm); line-height: 1.5; color: var(--text-secondary); }
 .mk-logout { width: 100%; }
 </style>

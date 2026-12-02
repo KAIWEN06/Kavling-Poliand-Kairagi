@@ -108,7 +108,7 @@ useRealtimeRefresh(['contacts'], load)
   box-shadow: var(--shadow-sm);
 }
 .location-admin { display: flex; justify-content: flex-end; padding: 10px 12px 0; }
-.location-empty { margin: 0; padding: 18px 16px; color: var(--text-secondary, #5f5f66); font-size: 14px; line-height: 1.55; }
+.location-empty { margin: 0; padding: 18px 16px; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.55; }
 .location-map { height: 260px; padding: 12px; }
 .map-canvas { width: 100%; height: 100%; background: var(--surface-sunken, #f0ede5); }
 .map-actions { position: absolute; z-index: 500; top: 10px; left: 10px; display: flex; gap: 8px; }
@@ -136,7 +136,7 @@ useRealtimeRefresh(['contacts'], load)
 }
 .map-float-btn:active { transform: scale(0.96); }
 .map-float-btn:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 2px; }
-.map-btn-icon { color: var(--poliland-green, #355a2c); font-size: 16px; }
+.map-btn-icon { color: var(--poliland-green, #355a2c); font-size: 1rem; }
 
 /* Kontrol zoom Leaflet: tombol 44px bernuansa PoliLand */
 .map-canvas :deep(.leaflet-bottom.leaflet-right) { margin: 0 10px 10px 0; }
@@ -154,7 +154,7 @@ useRealtimeRefresh(['contacts'], load)
   line-height: 1;
   background: rgba(255, 255, 255, 0.96);
   color: var(--poliland-green, #355a2c);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   touch-action: manipulation;
 }
@@ -165,9 +165,9 @@ useRealtimeRefresh(['contacts'], load)
 .location-info { padding: 4px 16px 14px; }
 .location-info > div { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--border-default, #eae7e0); }
 .location-info > div:last-child { border-bottom: 0; }
-.place-icon { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 11px; background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); font-size: 18px; }
-.place-name { flex: 1; color: var(--text-primary, #252525); font-size: 15px; font-weight: 600; line-height: 1.35; }
-.location-info small { color: var(--text-secondary, #5f5f66); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.place-icon { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 11px; background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); font-size: 1.125rem; }
+.place-name { flex: 1; color: var(--text-primary, #252525); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
+.location-info small { color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .map-float-btn:active { transform: none; }

@@ -69,7 +69,7 @@ const { share, copy } = useShareLot()
 .share-action ion-icon {
   flex: none;
   color: var(--poliland-green, #355a2c);
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -94,7 +94,7 @@ const { share, copy } = useShareLot()
     min-height: 56px;
     gap: 4px;
     border-radius: 16px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
 

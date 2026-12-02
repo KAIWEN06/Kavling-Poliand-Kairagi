@@ -38,6 +38,8 @@
         <!-- 3. Menu -->
         <HomeMenu :play="menuPlay" :items="MENU" label="Menu Pemilik" @select="openMenu" />
 
+        <OwnerStartChecklist class="ow-start" />
+
         <template v-if="loaded">
           <div v-if="pendingSpk" class="ow-pad">
             <button type="button" class="ow-task" @click="go('/owner/data/pembeli', { spk: 'menunggu' })">
@@ -85,6 +87,7 @@
 </template>
 
 <script setup lang="ts">
+import OwnerStartChecklist from '@/components/owner/OwnerStartChecklist.vue'
 import { computed, onMounted, ref } from 'vue'
 import { IonContent, IonPage, useIonRouter } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -194,6 +197,7 @@ useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 </script>
 
 <style scoped>
+.ow-start { margin: 12px 12px 0; }
 .ow-content { --background: var(--surface-primary); --padding-bottom: 0px; }
 .ow-dash { width: min(100%, 720px); margin-inline: auto; color: var(--text-primary); font-family: var(--font-ui); }
 .ow-pad { margin: 0; padding: 10px 12px 0; }
@@ -222,7 +226,7 @@ useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 .bar__cols li + li { border-left: 1px solid var(--border-default); }
 .bar__cols button { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 3px; padding: 12px 4px 10px; border: 0; border-radius: 11px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
 .bar__cols button:active { background: var(--green-50); }
-.bar__cols strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 22px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bar__cols strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.375rem; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .bar__cols span { font-size: var(--text-xs); }
 .bar__cols i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 3px; }
 .bar__cols small { font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }

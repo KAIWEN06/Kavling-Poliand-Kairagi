@@ -106,7 +106,7 @@ defineExpose({ refresh })
 
 .pref h2 {
   margin: 0 0 4px;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .pref__row {
@@ -123,12 +123,12 @@ defineExpose({ refresh })
 .pref__row > span {
   display: grid;
   gap: 2px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .pref__row small {
   color: var(--text-secondary, #5f5f66);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -171,7 +171,7 @@ defineExpose({ refresh })
   background: none;
   color: var(--poliland-green, #355a2c);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }

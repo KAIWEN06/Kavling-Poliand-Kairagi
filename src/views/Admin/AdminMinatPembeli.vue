@@ -158,14 +158,14 @@ onIonViewWillEnter(() => void loadFunnel())
 .mnt h2 {
   margin: 0;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
 .mnt__help {
   margin: 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
 }
 
@@ -220,7 +220,7 @@ onIonViewWillEnter(() => void loadFunnel())
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .mnt__funnel strong {

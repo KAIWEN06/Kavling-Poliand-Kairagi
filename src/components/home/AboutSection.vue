@@ -1280,11 +1280,11 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
   background: var(--surface-primary, #fff);
   box-shadow: var(--shadow-sm);
   color: var(--text-primary, #252525);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.5;
 }
-.check-list ion-icon { flex: 0 0 auto; margin-top: 1px; color: var(--poliland-green, #355a2c); font-size: 22px; }
+.check-list ion-icon { flex: 0 0 auto; margin-top: 1px; color: var(--poliland-green, #355a2c); font-size: 1.375rem; }
 
 .text-btn {
   display: inline-flex;
@@ -1301,7 +1301,7 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.text-btn ion-icon { font-size: 18px; transition: transform var(--dur-base) var(--ease-spring); }
+.text-btn ion-icon { font-size: 1.125rem; transition: transform var(--dur-base) var(--ease-spring); }
 .text-btn:active ion-icon { transform: translateX(4px); }
 .text-btn:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 3px; }
 
@@ -1350,7 +1350,7 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
   border-radius: 50%;
   background: var(--poliland-gold, #cba044);
   color: var(--ink, #1b1f1a);
-  font-size: 28px;
+  font-size: 1.75rem;
   box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.5);
   transform: translate(-50%, -50%);
   cursor: pointer;
@@ -1361,9 +1361,9 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
 .play-button:active { scale: 0.94; }
 .play-button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-.video-empty-box p { margin: 0; color: var(--on-forest, #f4f1e8); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.video-empty-box p { margin: 0; color: var(--on-forest, #f4f1e8); font-size: 0.875rem; font-weight: 600; line-height: 1.5; }
 .video-empty-box .empty-icon { color: var(--poliland-gold-soft, #f4d69a); }
-.empty-hint { padding: 14px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: var(--radius-card, 16px); color: var(--text-secondary, #5f5f66) !important; font-size: 14px !important; }
+.empty-hint { padding: 14px; border: 1px dashed var(--border-strong, #d5d0c4); border-radius: var(--radius-card, 16px); color: var(--text-secondary, #5f5f66) !important; font-size: 0.875rem !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .text-btn:active ion-icon,
@@ -1472,7 +1472,7 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
 }
 
 .empty-icon {
-  font-size: 24px;
+  font-size: 1.5rem;
 
   color: var(--text-secondary, #5F5F66);
 
@@ -1511,7 +1511,7 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
   display: block;
   margin-bottom: 6px;
   color: #717178;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -1527,7 +1527,7 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
   background: #ffffff;
   color: #252525;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .admin-form textarea {
@@ -1553,7 +1553,7 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
   background: #ffffff;
   color: #717178;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1586,12 +1586,12 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
 .drop-icon {
   margin-bottom: 4px;
   color: #717178;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 
 .drop-text {
   color: #252525;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   word-break: break-all;
 }
@@ -1599,14 +1599,14 @@ useRealtimeRefresh(['videos', 'contacts'], refreshAboutContent)
 .drop-hint {
   margin-top: 2px;
   color: var(--text-secondary, #5f5f66);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .helper-success {
   display: block;
   margin-top: 4px;
   color: #355a2c;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 

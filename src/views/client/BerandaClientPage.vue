@@ -26,6 +26,7 @@ import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import ReviewInvite from '@/components/reviews/ReviewInvite.vue'
 import RecommendedLots from '@/components/client/RecommendedLots.vue'
 import PurchaseJourney from '@/components/client/PurchaseJourney.vue'
+import GettingStartedChecklist from '@/components/client/GettingStartedChecklist.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
@@ -257,9 +258,11 @@ onMounted(() => {
 })
 
 const recommendations = ref<InstanceType<typeof RecommendedLots> | null>(null)
+const checklist = ref<InstanceType<typeof GettingStartedChecklist> | null>(null)
 
 onIonViewWillEnter(() => {
   void recommendations.value?.refresh()
+  void checklist.value?.refresh()
   // Data yang sudah tampil diperbarui senyap agar skeleton dan animasi masuk tidak terulang.
   void loadClientDocuments({ silent: documentsLoaded.value && !documentsFailed.value })
   void loadPurchase({ silent: !initialLoading.value && !purchaseError.value })
@@ -339,7 +342,14 @@ useRealtimeRefresh(
           :order="1"
           class="dash__journey"
         >
-          <PurchaseJourney :spk="selected?.spk ?? null" :has-purchase="entries.length > 0" :show-lot="spkOnly" />
+          <!-- Pembeli baru: langkah awal dulu. Setelah SPK pertama, perjalanan pembelian yang tampil. -->
+          <GettingStartedChecklist v-if="!entries.length" ref="checklist" />
+          <PurchaseJourney
+            v-else
+            :spk="selected?.spk ?? null"
+            :has-purchase="entries.length > 0"
+            :show-lot="spkOnly"
+          />
         </Reveal>
 
         <div v-if="initialLoading" class="dash__grid" role="status" aria-label="Memuat data pembelian">
@@ -616,7 +626,7 @@ useRealtimeRefresh(
 }
 .banner__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; }
 .banner__date { margin: 0; color: var(--poliland-gold-soft); font-size: var(--text-sm); }
-.banner__logout { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; margin-right: calc(var(--space-2) * -1); border: 1px solid rgba(244, 241, 232, 0.3); border-radius: var(--radius-control); background: transparent; color: var(--on-forest); font-size: 20px; cursor: pointer; }
+.banner__logout { display: grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; margin-right: calc(var(--space-2) * -1); border: 1px solid rgba(244, 241, 232, 0.3); border-radius: var(--radius-control); background: transparent; color: var(--on-forest); font-size: 1.25rem; cursor: pointer; }
 .banner__title { margin: var(--space-2) 0 0; font-family: var(--font-display); font-size: clamp(27px, 7.6vw, 38px); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .banner__cta { min-height: 44px; margin-top: var(--space-4); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-control); background: var(--poliland-gold); color: var(--ink); font: 700 14px/1 var(--font-ui); cursor: pointer; }
 .banner__logout, .banner__cta { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }

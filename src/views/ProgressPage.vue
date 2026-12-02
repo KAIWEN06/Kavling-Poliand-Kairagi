@@ -392,7 +392,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   max-width: 30ch;
   margin: 14px 0 0;
   color: rgba(244, 241, 232, 0.92);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
 }
 .hero-admin { margin-top: 16px; }
@@ -431,7 +431,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-.stat span { color: var(--on-forest, #f4f1e8); font-size: 12px; line-height: 1.35; font-weight: 600; }
+.stat span { color: var(--on-forest, #f4f1e8); font-size: 0.75rem; line-height: 1.35; font-weight: 600; }
 
 /* ---------- Filter ---------- */
 .filter-section { padding: 22px 0 0; }
@@ -480,11 +480,11 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   border-radius: 999px;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
-.cover-empty { display: grid; place-items: center; width: 100%; height: 100%; background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); font-size: 34px; }
+.cover-empty { display: grid; place-items: center; width: 100%; height: 100%; background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); font-size: 2.125rem; }
 
 /* Kartu terkini */
 .featured-card {
@@ -515,7 +515,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   color: #fff;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .featured-content { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
@@ -525,7 +525,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   margin: 0;
   color: var(--text-primary, #252525);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.15;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -535,7 +535,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   margin: 6px 0 0;
   overflow: hidden;
   color: var(--text-secondary, #5f5f66);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.55;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -545,7 +545,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   flex: 0 0 auto;
   color: var(--poliland-green, #355a2c);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 34px;
+  font-size: 2.125rem;
   line-height: 1;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -559,8 +559,8 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   transform-origin: left;
   animation: bar-grow 900ms var(--ease-out) 350ms backwards;
 }
-.featured-footer { display: flex; align-items: center; gap: 6px; color: var(--text-secondary, #5f5f66); font-size: 13px; }
-.featured-footer ion-icon { font-size: 15px; }
+.featured-footer { display: flex; align-items: center; gap: 6px; color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; }
+.featured-footer ion-icon { font-size: 0.9375rem; }
 
 /* Daftar proyek */
 .project-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -595,7 +595,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   border-radius: 6px;
   background: rgba(27, 40, 22, 0.72);
   color: #fff;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
 }
 .project-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -604,14 +604,14 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   min-width: 0;
   margin: 0;
   color: var(--text-primary, #252525);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.25;
   font-weight: 800;
 }
 .project-progress {
   flex: 0 0 auto;
   color: var(--poliland-green, #355a2c);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -621,16 +621,16 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
   margin: 0;
   overflow: hidden;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 .project-progress-track { width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-sunken, #f0ede5); }
-.project-meta { display: inline-flex; align-items: center; gap: 4px; color: var(--text-secondary, #5f5f66); font-size: 12px; }
-.project-meta ion-icon { font-size: 13px; }
-.project-arrow { color: var(--text-secondary, #5f5f66); font-size: 18px; }
+.project-meta { display: inline-flex; align-items: center; gap: 4px; color: var(--text-secondary, #5f5f66); font-size: 0.75rem; }
+.project-meta ion-icon { font-size: 0.8125rem; }
+.project-arrow { color: var(--text-secondary, #5f5f66); font-size: 1.125rem; }
 
 .bottom-space { height: 20px; }
 
@@ -644,7 +644,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
 @media (max-width: 380px) {
   .project-card { grid-template-columns: 96px minmax(0, 1fr) 18px; gap: 10px; }
   .project-thumbnail { width: 96px; height: 108px; }
-  .project-body h3 { font-size: 15px; }
+  .project-body h3 { font-size: 0.9375rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

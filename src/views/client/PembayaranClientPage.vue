@@ -1450,6 +1450,8 @@ useRealtimeRefresh(
           variant="empty-transaction"
           title="Belum ada transaksi aktif"
           description="Informasi pembayaran akan muncul setelah transaksi kaveling dibuat untuk akun Anda."
+          action-label="Lihat kaveling"
+          :on-action="() => ionRouter.push('/client/kavling')"
           fill
         />
 
@@ -1500,7 +1502,7 @@ useRealtimeRefresh(
 .lot-banner { display: grid; gap: 14px; min-width: 0; margin-inline: -8px; padding: 16px 20px 20px; border-radius: var(--radius-card); color: var(--on-forest); background: radial-gradient(120% 90% at 100% 0%, rgb(203 160 68 / 30%), rgb(203 160 68 / 0%) 62%), var(--surface-forest); }
 
 .lot-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
-.lot-picker legend { margin-bottom: 8px; padding: 0; font-size: 13px; font-weight: 600; }
+.lot-picker legend { margin-bottom: 8px; padding: 0; font-size: 0.8125rem; font-weight: 600; }
 .lot-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(128px, 100%), 1fr)); gap: 8px; }
 
 .lot-option {
@@ -1513,7 +1515,7 @@ useRealtimeRefresh(
   padding: 8px 10px;
   border: 1px solid rgb(244 241 232 / 45%);
   border-radius: var(--radius-control, 12px);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -1532,17 +1534,17 @@ useRealtimeRefresh(
 .lot-picker:disabled .lot-option { cursor: not-allowed; opacity: 0.6; }
 .lot-detail { display: grid; gap: 12px; min-width: 0; animation: view-panel-in var(--dur-base, 240ms) var(--ease-out, ease) both; }
 .lot-hero .lot-heading h2 { margin: 0; color: #fff; font-family: var(--font-display, Georgia, serif); font-size: clamp(27px, 7.6vw, 34px); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: break-word; }
-.lot-heading p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+.lot-heading p { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.5; }
 .lot-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-primary); box-shadow: var(--shadow-sm); }
 .lot-fact { display: flex; min-width: 0; flex-direction: column-reverse; align-items: center; justify-content: flex-end; gap: 2px; padding: 12px 6px; text-align: center; }
 .lot-fact:nth-child(even) { border-left: 1px solid var(--border-default); }
 .lot-fact:nth-child(n + 3) { border-top: 1px solid var(--border-default); }
 .lot-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.lot-fact dt { color: var(--text-secondary); font-size: 12px; line-height: 1.3; }
+.lot-fact dt { color: var(--text-secondary); font-size: 0.75rem; line-height: 1.3; }
 .lot-fact dd { max-width: 100%; margin: 0; color: var(--poliland-green); font-family: var(--font-display, Georgia, serif); font-size: clamp(15px, 4.6vw, 20px); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .lot-fact .lot-fact-waiting { color: var(--poliland-gold-text); }
 .spk-progress { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border-default); border-radius: 12px; }
-.spk-progress p { margin: 0; font-size: 13px; line-height: 1.45; }
+.spk-progress p { margin: 0; font-size: 0.8125rem; line-height: 1.45; }
 .spk-progress-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; color: var(--text-secondary); }
 .spk-progress-status strong { color: var(--poliland-green); }
 .spk-progress-track { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-muted); }
@@ -1560,7 +1562,7 @@ useRealtimeRefresh(
   border: 1px solid transparent;
   border-radius: var(--radius-control, 12px);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
@@ -1569,7 +1571,7 @@ useRealtimeRefresh(
   -webkit-user-select: none;
   transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease), background-color var(--dur-fast, 160ms) var(--ease-out, ease);
 }
-.hero-button ion-icon { flex: 0 0 auto; font-size: 18px; }
+.hero-button ion-icon { flex: 0 0 auto; font-size: 1.125rem; }
 .hero-button:active { transform: scale(0.97); }
 .hero-button-primary { color: var(--ink, #1b1f1a); background: var(--poliland-gold, #cba044); }
 .hero-button-ghost { border-color: rgb(244 241 232 / 45%); color: var(--on-forest, #f4f1e8); background: transparent; }
@@ -1582,7 +1584,7 @@ useRealtimeRefresh(
 }
 .scope-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radius-control); background: var(--surface-muted); }
 .scope-option,
-.reupload-elsewhere { min-height: 44px; border: 0; border-radius: var(--radius-control, 12px); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease); }
+.reupload-elsewhere { min-height: 44px; border: 0; border-radius: var(--radius-control, 12px); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease); }
 .scope-option { padding: 8px; color: var(--text-secondary, #5f5f66); background: transparent; }
 .scope-option[aria-pressed="true"] { color: #fff; background: var(--poliland-green, #355a2c); }
 .scope-option:active,
@@ -1592,7 +1594,7 @@ useRealtimeRefresh(
 .view-tabs::before { content: ''; position: absolute; bottom: -1px; left: 20px; width: calc(50% - 20px); height: 3px; background: var(--poliland-green); transition: transform var(--dur-base, 240ms) var(--ease-out, ease); }
 
 .view-tabs-history::before { transform: translateX(100%); }
-.view-tab { position: relative; display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border: 0; color: var(--text-secondary); background: transparent; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
+.view-tab { position: relative; display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border: 0; color: var(--text-secondary); background: transparent; font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; }
 .view-tab[aria-selected="true"] { color: var(--poliland-green); font-weight: 800; }
 .view-tab:active { transform: scale(0.97); }
 
@@ -1605,7 +1607,7 @@ useRealtimeRefresh(
   border-radius: 999px;
   color: #fff;
   background: #a85a13;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 /* Berjalan ulang setiap panel ditampilkan lagi oleh v-show. */
@@ -1618,14 +1620,14 @@ useRealtimeRefresh(
 
 .transaction-chevron {
   color: #aab3c0;
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .search-box { display: flex; min-height: 52px; align-items: center; gap: 12px; padding: 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
 
 .search-box ion-icon {
   flex: 0 0 auto;
   color: var(--text-secondary, #717178);
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 
 .search-box input {
@@ -1636,7 +1638,7 @@ useRealtimeRefresh(
   color: var(--text-primary, #252525);
   background: transparent;
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   text-overflow: ellipsis;
 }
 
@@ -1667,7 +1669,7 @@ useRealtimeRefresh(
   color: var(--text-secondary, #717178);
   background: var(--surface-primary, #fff);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-medium, 500);
   cursor: pointer;
 }
@@ -1702,17 +1704,17 @@ useRealtimeRefresh(
 
 .transaction-date strong {
   color: var(--text-primary, #252525);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: var(--font-weight-bold, 700);
   line-height: 1.1;
 }
 
 .transaction-date span {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .transaction-date small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .transaction-info {
@@ -1725,7 +1727,7 @@ useRealtimeRefresh(
 .transaction-info strong,
 .transaction-payment > strong {
   color: var(--text-primary, #252525);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: var(--font-weight-semibold, 600);
 }
 
@@ -1740,7 +1742,7 @@ useRealtimeRefresh(
 
 .transaction-info > span {
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .transaction-payment {
@@ -1766,7 +1768,7 @@ useRealtimeRefresh(
   padding: 4px 10px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -1810,7 +1812,7 @@ useRealtimeRefresh(
 }
 
 .empty-state ion-icon {
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 
 .empty-state strong {
@@ -1864,21 +1866,21 @@ useRealtimeRefresh(
   }
 
   .transaction-date strong {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .transaction-info strong,
   .transaction-payment > strong {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 
   .transaction-info > span {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 
   .status-badge {
     padding-inline: 8px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
@@ -1906,27 +1908,27 @@ useRealtimeRefresh(
 .payment-action-card { display: grid; gap: 16px; }
 .payment-action-card h2,
 .payment-action-card h3 { margin: 0; color: var(--text-primary, #252525); }
-.payment-action-card p { margin: 0; color: var(--text-secondary, #717178); font-size: 13px; line-height: 1.55; }
-.form-field { display:grid; gap:7px; color:var(--text-primary,#252525); font-size:13px; font-weight:600; }
+.payment-action-card p { margin: 0; color: var(--text-secondary, #717178); font-size: 0.8125rem; line-height: 1.55; }
+.form-field { display:grid; gap:7px; color:var(--text-primary,#252525); font-size:0.8125rem; font-weight:600; }
 .form-field input,
 .form-field textarea {
   width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--border-default,#eae7e0);
-  border-radius:12px; color:var(--text-primary,#252525); background:var(--surface-primary,#fff); font:inherit; font-size:16px;
+  border-radius:12px; color:var(--text-primary,#252525); background:var(--surface-primary,#fff); font:inherit; font-size:1rem;
 }
 .form-field textarea { min-height:80px; resize:vertical; }
-.reupload-panel { display:grid; gap:10px; padding:14px;border:1px solid var(--border-default); border-radius:var(--nt-radius-inline); background:var(--surface-muted); color:var(--text-primary); font-size:13px; line-height:1.55; }
+.reupload-panel { display:grid; gap:10px; padding:14px;border:1px solid var(--border-default); border-radius:var(--nt-radius-inline); background:var(--surface-muted); color:var(--text-primary); font-size:0.8125rem; line-height:1.55; }
 .cancellation-action { display: grid; gap: 9px; margin-top: 14px; }
-.cancellation-request-button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--status-danger, #a63e38); border-radius: var(--radius-control, 12px); background: var(--surface-primary, #fff); color: var(--status-danger, #a63e38); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.cancellation-request-button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--status-danger, #a63e38); border-radius: var(--radius-control, 12px); background: var(--surface-primary, #fff); color: var(--status-danger, #a63e38); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
 .cancellation-request-button:focus-visible { outline: 3px solid var(--poliland-green, #355a2c); outline-offset: 2px; }
 .cancellation-request-button:disabled { opacity: .65; cursor: not-allowed; }
-.cancellation-withdraw-button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-default, #eae7e0); border-radius: var(--radius-control, 12px); background: var(--surface-primary, #fff); color: var(--text-primary, #252525); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.cancellation-withdraw-button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-default, #eae7e0); border-radius: var(--radius-control, 12px); background: var(--surface-primary, #fff); color: var(--text-primary, #252525); font: inherit; font-size: 0.75rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
 .cancellation-withdraw-button:focus-visible { outline: 3px solid var(--poliland-green, #355a2c); outline-offset: 2px; }
 .cancellation-withdraw-button:disabled { opacity: .65; cursor: not-allowed; }
 .schedule-picker { display:grid; gap:8px; }
 .schedule-picker-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:4px 10px; margin:6px 0 4px; }
-.schedule-picker-header h3 { font-family: var(--font-display, Georgia, serif); font-size: 22px; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
+.schedule-picker-header h3 { font-family: var(--font-display, Georgia, serif); font-size: 1.375rem; font-weight: 650; line-height: 1.15; letter-spacing: -0.02em; }
 .schedule-picker-header h3::after { content: ''; display: block; width: 40px; height: 3px; margin-top: 8px; border-radius: 999px; background: var(--poliland-gold); }
-.schedule-picker-header small { color: var(--text-secondary); font-size: 12px; }
+.schedule-picker-header small { color: var(--text-secondary); font-size: 0.75rem; }
 .schedule-row {
   display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px;
   border:1px solid var(--border-default,#eae7e0); border-radius:12px; background:var(--surface-primary,#fff);
@@ -1936,20 +1938,20 @@ useRealtimeRefresh(
 .schedule-row-main { display:flex; flex:1; align-items:center; gap:10px; min-width:0; }
 .schedule-row input { flex:0 0 auto; width:18px; height:18px; accent-color:var(--poliland-green,#355a2c); }
 .schedule-row-copy { display:grid; gap:3px; min-width:0; }
-.schedule-row-copy strong { color:var(--text-primary,#252525); font-size:13px; }
-.schedule-row-copy small { color:var(--text-secondary,#717178); font-size:11px; }
+.schedule-row-copy strong { color:var(--text-primary,#252525); font-size:0.8125rem; }
+.schedule-row-copy small { color:var(--text-secondary,#717178); font-size:0.6875rem; }
 .schedule-row-amount { flex:0 0 auto; text-align:right; white-space:nowrap; }
-.schedule-row-amount strong { color:var(--text-primary,#252525); font-size:13px; }
-.schedule-row-amount small { display:block; color:var(--text-secondary); font-size:11px; }
+.schedule-row-amount strong { color:var(--text-primary,#252525); font-size:0.8125rem; }
+.schedule-row-amount small { display:block; color:var(--text-secondary); font-size:0.6875rem; }
 .payment-total { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; padding:14px; border:1px solid var(--border-default); border-radius:var(--radius-card); box-shadow:var(--shadow-sm); }
-.payment-total span { color:var(--text-secondary,#717178); font-size:12px; }
-.payment-total strong { margin-left:auto; white-space:nowrap; color:var(--poliland-green); font-family:var(--font-display, Georgia, serif); font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+.payment-total span { color:var(--text-secondary,#717178); font-size:0.75rem; }
+.payment-total strong { margin-left:auto; white-space:nowrap; color:var(--poliland-green); font-family:var(--font-display, Georgia, serif); font-size:1.25rem; font-weight:650; font-variant-numeric:tabular-nums; }
 .proof-input { display:grid; gap:8px; padding:14px; border:1px dashed var(--border-default,#c9c9c9); border-radius:12px; }
-.proof-name { color:var(--poliland-green,#355a2c); font-size:12px; overflow-wrap:anywhere; }
+.proof-name { color:var(--poliland-green,#355a2c); font-size:0.75rem; overflow-wrap:anywhere; }
 .submit-payment-button {
   display:flex; min-height:50px; align-items:center; justify-content:center; gap:8px; width:100%;
   border:0; border-radius:13px; color:#fff; background:var(--poliland-green,#355a2c);
-  font:inherit; font-size:14px; font-weight:700; cursor:pointer;
+  font:inherit; font-size:0.875rem; font-weight:700; cursor:pointer;
 }
 .submit-payment-button:disabled { opacity:.55; cursor:not-allowed; }
 .transaction-card { width:100%; border:1px solid var(--border-default,#eae7e0); text-align:left; }

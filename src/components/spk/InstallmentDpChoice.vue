@@ -112,7 +112,7 @@ function choose(value: boolean) {
 }
 
 .dp-choice__copy strong {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   line-height: 1.3;
 }
@@ -120,7 +120,7 @@ function choose(value: boolean) {
 /* #5F5F66 di atas putih 6,3:1, di atas #E8EEE4 5,4:1 */
 .dp-choice__copy small {
   color: var(--text-secondary, #5F5F66);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.4;
 }
 

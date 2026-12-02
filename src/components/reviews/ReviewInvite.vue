@@ -161,7 +161,7 @@ useRealtimeRefresh(['payments', 'lot_transactions', 'survey_requests', 'customer
     var(--surface-primary);
 }
 
-.invite__stars { display: flex; gap: 4px; color: var(--gold-500); font-size: 20px; }
+.invite__stars { display: flex; gap: 4px; color: var(--gold-500); font-size: 1.25rem; }
 .invite__stars ion-icon {
   animation: invite-star 420ms var(--ease-spring) both;
   animation-delay: calc(180ms + var(--i) * 60ms);

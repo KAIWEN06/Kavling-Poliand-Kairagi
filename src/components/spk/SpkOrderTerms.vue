@@ -55,7 +55,7 @@ const TERMS = [
 .spk-terms__head h3 {
   margin: 0;
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -73,7 +73,7 @@ const TERMS = [
 .spk-terms__head p {
   margin: 10px 0 0;
   color: var(--text-secondary, #5f5f66);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
 }
 
@@ -100,14 +100,14 @@ const TERMS = [
   border-radius: 50%;
   background: var(--poliland-green, #355a2c);
   color: #fff;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .spk-terms__list p {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 
@@ -120,7 +120,7 @@ const TERMS = [
   border: 1.5px solid var(--border-default, #eae7e0);
   border-radius: var(--radius-control, 12px);
   background: var(--surface-muted, #fbf8f2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.45;
   cursor: pointer;

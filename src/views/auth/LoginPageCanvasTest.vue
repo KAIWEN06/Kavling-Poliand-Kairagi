@@ -589,7 +589,7 @@ ion-card-header {
   width: fit-content;
   margin: 0 0 9px;
   color: #496347;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.2;
   font-weight: 650;
   text-decoration: none;
@@ -605,7 +605,7 @@ ion-card-header {
   border: 1px solid #d9d2c4;
   border-radius: 50%;
   background: #faf7f2;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1;
 }
 
@@ -627,7 +627,7 @@ ion-card-content {
 
   color: #556b2f;
 
-  font-size: 9px;
+  font-size: 0.5625rem;
 
   font-weight: 800;
 
@@ -659,7 +659,7 @@ ion-card-title {
 
   color: #6b706d;
 
-  font-size: 12px;
+  font-size: 0.75rem;
 
   line-height: 1.3;
 
@@ -671,7 +671,7 @@ ion-card-title {
 
   margin: 0 0 6px;
 
-  font-size: 11px;
+  font-size: 0.6875rem;
 
   line-height: 1.3;
 
@@ -709,7 +709,7 @@ ion-input {
 
   border-radius: 10px;
 
-  font-size: 13px;
+  font-size: 0.8125rem;
 
 }
 
@@ -737,7 +737,7 @@ ion-input.has-focus {
 
   margin-top: -2px;
 
-  font-size: 11px;
+  font-size: 0.6875rem;
 
 }
 
@@ -789,7 +789,7 @@ ion-input.has-focus {
 
   min-height: 38px;
 
-  font-size: 14px;
+  font-size: 0.875rem;
 
   font-weight: 700;
 
@@ -811,7 +811,7 @@ ion-input.has-focus {
 
   color: #777b7d;
 
-  font-size: 11px;
+  font-size: 0.6875rem;
 
 }
 
@@ -849,7 +849,7 @@ ion-input.has-focus {
 
   min-height: 38px;
 
-  font-size: 12px;
+  font-size: 0.75rem;
 
   font-weight: 600;
 
@@ -873,7 +873,7 @@ ion-input.has-focus {
 
 .google-label ion-icon {
 
-  font-size: 16px;
+  font-size: 1rem;
 
   color: #4285f4;
 

@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
 .crop-title {
   margin: 0;
   font-family: var(--font-display, Georgia, serif);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: rgba(244, 241, 232, 0.12);
   color: var(--on-forest, #f4f1e8);
-  font-size: 20px;
+  font-size: 1.25rem;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease-out);
@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: var(--radius-control, 12px);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;

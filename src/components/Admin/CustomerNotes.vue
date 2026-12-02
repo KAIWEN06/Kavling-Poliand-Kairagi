@@ -681,7 +681,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .notes-heading-copy h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.025em;
 }
@@ -689,7 +689,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .notes-heading-copy p {
   margin: 4px 0 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .notes-toolbar {
@@ -713,7 +713,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .notes-search ion-icon {
   flex: 0 0 auto;
   color: var(--text-secondary);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 .notes-search input {
@@ -724,7 +724,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .notes-search input::placeholder {
@@ -747,7 +747,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   background: var(--surface-primary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .pin-filter {
@@ -760,7 +760,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 }
 
 .pin-filter ion-icon {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .pin-filter.is-active {
@@ -797,7 +797,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .note-title-wrap h3 {
   margin: 1px 0 0;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: var(--font-weight-semibold);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -807,7 +807,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   display: inline-flex;
   flex: 0 0 auto;
   color: var(--poliland-gold-text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .icon-button {
@@ -836,13 +836,13 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   min-width: 36px;
   height: 36px;
   margin: -6px -7px 0 0;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .note-content {
   margin: 9px 0 13px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -851,7 +851,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .note-meta {
   flex-wrap: wrap;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .category-label {
@@ -862,7 +862,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   border-radius: 7px;
   background: var(--surface-muted);
   color: var(--text-primary);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: var(--font-weight-medium);
 }
 
@@ -891,7 +891,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .notes-state strong,
 .history-state strong {
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -900,7 +900,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   max-width: 320px;
   margin: 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
@@ -913,7 +913,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   border-radius: 12px;
   background: var(--surface-muted);
   color: var(--text-secondary);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .state-action,
@@ -929,7 +929,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   background: var(--poliland-green);
   color: #fff;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
@@ -941,7 +941,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   background: transparent;
   color: var(--poliland-green);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -975,7 +975,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .eyebrow {
   margin: 0 0 5px;
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.08em;
 }
@@ -983,7 +983,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .sheet-head h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.025em;
 }
@@ -1004,7 +1004,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   display: grid;
   gap: 7px;
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -1020,7 +1020,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   background: var(--surface-primary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: var(--font-weight-regular);
 }
 
@@ -1040,7 +1040,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 
 .form-field small {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: var(--font-weight-regular);
   text-align: right;
 }
@@ -1068,12 +1068,12 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 
 .pin-toggle strong {
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .pin-toggle small {
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 .sheet-actions {
@@ -1089,7 +1089,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   min-height: 46px;
   border-radius: var(--radius-control);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
@@ -1142,7 +1142,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   color: var(--text-primary);
   text-align: left;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 
@@ -1153,7 +1153,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 }
 
 .note-popover ion-icon {
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--text-secondary);
 }
 
@@ -1170,7 +1170,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   max-width: 390px;
   margin: 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
@@ -1229,13 +1229,13 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 
 .history-entry-head strong {
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: var(--font-weight-semibold);
 }
 
 .history-entry-head time {
   color: var(--text-secondary);
-  font-size: 10px;
+  font-size: 0.625rem;
 }
 
 .history-changes {
@@ -1251,7 +1251,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   border-radius: 9px;
   background: var(--surface-muted);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -1299,7 +1299,7 @@ button:focus-visible {
   }
 
   .notes-head :deep(ion-button) {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 
   .toolbar-controls {

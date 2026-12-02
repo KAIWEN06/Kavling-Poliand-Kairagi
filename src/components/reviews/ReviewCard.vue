@@ -103,7 +103,7 @@ const formattedDate = computed(() =>
 .name {
   margin: 0;
   color: var(--text-primary, #252525);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   line-height: 1.3;
   overflow-wrap: anywhere;
@@ -115,22 +115,22 @@ const formattedDate = computed(() =>
   gap: 4px;
   padding: 3px 10px 3px 6px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.3;
 }
-.rec ion-icon { font-size: 15px; }
+.rec ion-icon { font-size: 0.9375rem; }
 .rec--yes { background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); }
 .rec--no { background: var(--surface-sunken, #f0ede5); color: var(--text-secondary, #5f5f66); }
 
 .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.date { color: var(--text-secondary, #5f5f66); font-size: 13px; }
+.date { color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; }
 
 .title {
   margin: 0 0 8px;
   color: var(--text-primary, #252525);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 21px;
+  font-size: 1.3125rem;
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -140,7 +140,7 @@ const formattedDate = computed(() =>
 .body {
   margin: 0 0 10px;
   color: var(--text-secondary, #5f5f66);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.7;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -184,7 +184,7 @@ const formattedDate = computed(() =>
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring);
 }
-.helpful ion-icon { font-size: 18px; }
+.helpful ion-icon { font-size: 1.125rem; }
 .helpful .count { min-width: 1ch; font-variant-numeric: tabular-nums; }
 .helpful:active:not(:disabled) { transform: scale(0.96); }
 .helpful--on { border-color: var(--poliland-green, #355a2c); background: var(--green-100, #e8eee4); color: var(--poliland-green, #355a2c); }
@@ -204,7 +204,7 @@ const formattedDate = computed(() =>
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.report ion-icon { font-size: 17px; }
+.report ion-icon { font-size: 1.0625rem; }
 .report:active { color: var(--danger-text, #b3261e); }
 
 @media (hover: hover) and (pointer: fine) {

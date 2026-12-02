@@ -68,11 +68,11 @@ function send() {
   width: 100%; min-height: 58px; padding: 0 4px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
   background: var(--surface-primary); color: var(--text-primary);
-  font: inherit; font-size: 11px; cursor: pointer;
+  font: inherit; font-size: 0.6875rem; cursor: pointer;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
   transition: transform var(--dur-instant) var(--ease-out);
 }
-.mk-wa-tile ion-icon { color: #1f7a4a; font-size: 20px; }
+.mk-wa-tile ion-icon { color: #1f7a4a; font-size: 1.25rem; }
 .mk-wa-tile:active { transform: scale(0.97); transition-timing-function: var(--ease-spring); }
 .mk-wa-tile:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .mk-wa-tile[disabled] { opacity: 0.55; cursor: not-allowed; }

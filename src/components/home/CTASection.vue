@@ -88,7 +88,7 @@ useRealtimeRefresh(['contacts'], load)
   font-weight: 650;
   letter-spacing: -0.02em;
 }
-.cta-content p { max-width: 34ch; margin: 12px 0 22px; color: rgba(244, 241, 232, 0.92); font-size: 15px; line-height: 1.6; }
+.cta-content p { max-width: 34ch; margin: 12px 0 22px; color: rgba(244, 241, 232, 0.92); font-size: 0.9375rem; line-height: 1.6; }
 
 .cta-btn {
   display: inline-flex;
@@ -108,7 +108,7 @@ useRealtimeRefresh(['contacts'], load)
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base) var(--ease-spring);
 }
-.cta-btn ion-icon { font-size: 22px; }
+.cta-btn ion-icon { font-size: 1.375rem; }
 .cta-btn:active { transform: scale(0.97); }
 .cta-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .cta-btn:disabled { opacity: 0.55; box-shadow: none; cursor: not-allowed; }

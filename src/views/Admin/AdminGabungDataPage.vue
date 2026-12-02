@@ -277,7 +277,7 @@ useRealtimeRefresh(['customers', 'customer_merge_log'], () => load({ silent: tru
 .link { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; text-decoration: underline; cursor: pointer; touch-action: manipulation; }
 
 .empty { display: grid; justify-items: center; gap: 6px; padding: 40px 16px; text-align: center; }
-.empty ion-icon { color: var(--poliland-green); font-size: 40px; }
+.empty ion-icon { color: var(--poliland-green); font-size: 2.5rem; }
 .empty strong { font-size: var(--font-size-base); }
 .empty p { max-width: 30ch; margin: 0; color: var(--text-secondary); font-size: var(--font-size-sm); line-height: 1.5; }
 
@@ -289,7 +289,7 @@ useRealtimeRefresh(['customers', 'customer_merge_log'], () => load({ silent: tru
 .side { display: grid; gap: 2px; min-width: 0; }
 .side strong { font-size: var(--font-size-sm); line-height: 1.35; overflow-wrap: anywhere; }
 .side small { color: var(--text-secondary); font-size: var(--font-size-xs); }
-.pair-link { color: var(--text-secondary); font-size: 18px; }
+.pair-link { color: var(--text-secondary); font-size: 1.125rem; }
 
 .more { display: block; margin: 16px auto 0; }
 
@@ -319,7 +319,7 @@ useRealtimeRefresh(['customers', 'customer_merge_log'], () => load({ silent: tru
 .reason textarea {
   width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-default);
   border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary);
-  font: inherit; font-size: 16px; font-weight: 400; line-height: 1.45; resize: vertical;
+  font: inherit; font-size: 1rem; font-weight: 400; line-height: 1.45; resize: vertical;
 }
 .reason textarea:focus { outline: none; border-color: var(--poliland-green); box-shadow: var(--ring-focus); }
 

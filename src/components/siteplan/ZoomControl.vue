@@ -44,7 +44,7 @@ defineProps({
   border-radius: 12px;
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

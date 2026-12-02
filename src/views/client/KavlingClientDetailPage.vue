@@ -1012,7 +1012,7 @@ useRealtimeRefresh(
 
 .history-title-group strong {
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -1026,7 +1026,7 @@ useRealtimeRefresh(
   border-radius: 999px;
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-secondary, #63636a);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
 }
 
@@ -1065,13 +1065,13 @@ useRealtimeRefresh(
   border-radius: 999px;
   background: color-mix(in srgb, currentColor 12%, transparent);
   color: var(--status-warning, #966a12);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
 }
 
 .request-time {
   color: var(--text-secondary, #63636a);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1079,7 +1079,7 @@ useRealtimeRefresh(
 .client-request-status p {
   margin: 6px 0 0;
   color: var(--text-secondary, #63636a);
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   line-height: 1.45;
 }
 
@@ -1109,7 +1109,7 @@ useRealtimeRefresh(
   color: var(--text-primary, #252525);
   padding: 0 12px;
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1124,7 +1124,7 @@ useRealtimeRefresh(
   border-radius: var(--radius-control, 12px);
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-secondary, #63636a);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -1161,7 +1161,7 @@ useRealtimeRefresh(
   border-radius: 12px;
   background: color-mix(in srgb, var(--poliland-green, #355a2c) 11%, transparent);
   color: var(--poliland-green, #355a2c);
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .eyebrow,
@@ -1169,7 +1169,7 @@ useRealtimeRefresh(
   display: block;
   margin-bottom: 2px;
   color: var(--poliland-gold-text, #966a12);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -1178,7 +1178,7 @@ useRealtimeRefresh(
 .contact-panel p {
   margin: 0;
   color: var(--text-secondary, #63636a);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -1204,7 +1204,7 @@ useRealtimeRefresh(
   align-items: center;
   gap: 8px;
   color: var(--text-primary, #252525);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -1217,7 +1217,7 @@ useRealtimeRefresh(
   border-radius: 50%;
   background: var(--poliland-green, #355a2c);
   color: #ffffff;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-style: normal;
   font-weight: 800;
 }
@@ -1241,7 +1241,7 @@ useRealtimeRefresh(
   border-radius: var(--radius-control, 12px);
   background: var(--surface-primary, #ffffff);
   color: var(--text-primary, #252525);
-  font-size: 18px;
+  font-size: 1.125rem;
   cursor: pointer;
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
@@ -1298,7 +1298,7 @@ useRealtimeRefresh(
 }
 
 .quick-date-sub {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
   color: var(--text-secondary, #63636a);
   white-space: nowrap;
@@ -1309,7 +1309,7 @@ useRealtimeRefresh(
 }
 
 .quick-date-main {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1335,7 +1335,7 @@ useRealtimeRefresh(
   background: transparent;
   color: var(--text-primary, #252525);
   font: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
   outline: none;
@@ -1345,7 +1345,7 @@ useRealtimeRefresh(
   flex: 1 1 150px;
   min-width: 0;
   color: var(--text-primary, #252525);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-align: right;
   line-height: 1.35;
@@ -1360,12 +1360,12 @@ useRealtimeRefresh(
   border-radius: 10px;
   background: var(--surface-primary, #ffffff);
   color: var(--text-secondary, #63636a);
-  font-size: 11.5px;
+  font-size: 0.7188rem;
 }
 
 .operating-hours-hint ion-icon {
   flex: 0 0 16px;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--poliland-green, #355a2c);
 }
 
@@ -1386,7 +1386,7 @@ useRealtimeRefresh(
   border-radius: 99px;
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-secondary, #63636a);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -1411,7 +1411,7 @@ useRealtimeRefresh(
   font-variant-numeric: tabular-nums;
   color: var(--text-primary, #252525);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 0.7813rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -1432,7 +1432,7 @@ useRealtimeRefresh(
 }
 
 .time-slot .slot-text {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 
@@ -1453,7 +1453,7 @@ useRealtimeRefresh(
 
 .time-slot small {
   color: var(--text-secondary, #63636a);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 600;
 }
 
@@ -1480,7 +1480,7 @@ useRealtimeRefresh(
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-primary, #252525);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   outline: none;
 }
 
@@ -1508,7 +1508,7 @@ textarea.form-control {
   border-radius: var(--radius-control, 12px);
   background: var(--status-success-bg, #eef5ec);
   color: var(--poliland-green, #355a2c);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .booking-summary-strip strong {
@@ -1526,7 +1526,7 @@ textarea.form-control {
 .survey-note {
   margin: 10px 0 0;
   color: var(--text-secondary, #63636a);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.45;
 }
 
@@ -1551,14 +1551,14 @@ textarea.form-control {
   border-radius: var(--radius-control, 12px);
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-secondary, #63636a);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
 .survey-unavailable ion-icon {
   flex: 0 0 18px;
   margin-top: 1px;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .hero-image-wrap--sold {
@@ -1596,7 +1596,7 @@ textarea.form-control {
 }
 
 .panorama-empty strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--text-primary, #252525);
 }
 
@@ -1616,7 +1616,7 @@ textarea.form-control {
 
 .client-lot-title h1 {
   margin: 0 0 3px;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 800;
   line-height: 1.25;
 }
@@ -1624,7 +1624,7 @@ textarea.form-control {
 .client-lot-title p {
   margin: 0;
   color: var(--text-secondary, #63636a);
-  font-size: 12.5px;
+  font-size: 0.7813rem;
 }
 
 .status-pill {
@@ -1634,7 +1634,7 @@ textarea.form-control {
   border-radius: 99px;
   background: var(--status-success-bg, #eef5ec);
   color: var(--poliland-green, #355a2c);
-  font-size: 11px !important;
+  font-size: 0.6875rem !important;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1671,7 +1671,7 @@ textarea.form-control {
 
 .price-summary s {
   color: var(--text-secondary, #63636a);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .promo-price {
@@ -1680,7 +1680,7 @@ textarea.form-control {
 
 .promo-price strong {
   color: var(--poliland-gold-text, #966a12);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 800;
 }
 
@@ -1690,7 +1690,7 @@ textarea.form-control {
   border-radius: 5px;
   background: var(--poliland-gold-soft, #f4d69a);
   color: var(--poliland-gold-text-soft, #805708);
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1704,13 +1704,13 @@ textarea.form-control {
   border-radius: var(--radius-control, 12px);
   background: var(--surface-muted, #f5f3ee);
   color: var(--text-secondary, #63636a);
-  font-size: 11.5px;
+  font-size: 0.7188rem;
   line-height: 1.45;
 }
 
 .sold-price-notice ion-icon {
   flex: 0 0 17px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 
 /* Berdampingan bila kedua label muat, bertumpuk selebar card bila tidak. */
@@ -1727,12 +1727,12 @@ textarea.form-control {
   margin-inline: 0;
 }
 
-.order-hold-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--poliland-gold) 14%, white); color: var(--poliland-gold-text-soft); font-size: 12px; font-weight: 700; line-height: 1.5; }
+.order-hold-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--poliland-gold) 14%, white); color: var(--poliland-gold-text-soft); font-size: 0.75rem; font-weight: 700; line-height: 1.5; }
 .contact-caption {
   margin: 0;
   padding: 0 8px 4px;
   color: var(--text-secondary, #63636a);
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.5;
   text-align: center;
 }
@@ -1745,7 +1745,7 @@ textarea.form-control {
 
 .contact-panel h2 {
   margin: 0 0 5px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .contact-panel p {
@@ -1788,7 +1788,7 @@ textarea.form-control {
 }
 
 .state-card ion-icon {
-  font-size: 32px;
+  font-size: 2rem;
 }
 
 .state-card strong {
@@ -1835,14 +1835,14 @@ ion-content { --padding-bottom: 0px; }
 .survey-card { padding: 0; }
 .status-pill.sold { background: color-mix(in srgb, var(--status-danger) 11%, white); color: color-mix(in srgb, var(--status-danger) 70%, black); }
 
-.price-summary span { color: var(--text-secondary); font-size: 12px; }
+.price-summary span { color: var(--text-secondary); font-size: 0.75rem; }
 .client-price-summary { align-items: center; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-card); box-shadow: var(--shadow-sm); }
-.client-price-summary .promo-price strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.client-lot-title h1 { font-size: 26px; }
+.client-price-summary .promo-price strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.client-lot-title h1 { font-size: 1.625rem; }
 
 /* Ajakan bertanya tetap satu kotak, tanpa garis emas judul section. */
 .contact-panel { padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); }
-.contact-panel h2 { margin: 0 0 5px; font-size: 17px; }
+.contact-panel h2 { margin: 0 0 5px; font-size: 1.0625rem; }
 .contact-panel h2::after { content: none; }
 
 @media (max-width: 340px) { .detail-page { padding-inline: 16px; } .detail-tabs { margin-inline: -16px; } }

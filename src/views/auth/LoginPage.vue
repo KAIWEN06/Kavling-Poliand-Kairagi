@@ -428,7 +428,7 @@ async function loginWithGoogle() {
                   v-model="password"
                   input-id="login-password"
                   label="Kata sandi"
-                  placeholder="Masukkan kata sandi"
+                  placeholder="Kata sandi"
                   type="password"
                   autocomplete="current-password"
                   :icon="lockClosedOutline"
@@ -487,6 +487,12 @@ async function loginWithGoogle() {
               <ion-icon :icon="personAddOutline" aria-hidden="true" />
               <span>Daftar akun baru</span>
             </RouterLink>
+                      <p class="legal-note">
+              Dengan melanjutkan, Anda menyetujui
+              <RouterLink to="/syarat-ketentuan">Syarat dan Ketentuan</RouterLink>
+              serta
+              <RouterLink to="/kebijakan-privasi">Kebijakan Privasi</RouterLink>.
+            </p>
           </ion-card-content>
         </ion-card>
 
@@ -668,7 +674,7 @@ async function loginWithGoogle() {
   background: transparent;
   color: #5f6858;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -704,7 +710,7 @@ async function loginWithGoogle() {
 }
 
 .back-home-button ion-icon {
-  font-size: 16px;
+  font-size: 1rem;
   flex-shrink: 0;
 }
 
@@ -807,7 +813,7 @@ ion-card-content {
   color: #805708;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: underline;
   white-space: nowrap;
@@ -832,12 +838,12 @@ ion-card-content {
 }
 
 .auth-form :deep(.app-field__label) {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.3;
 }
 
 .auth-form :deep(input) {
-  font-size: 16px; /* cegah iOS zoom saat fokus */
+  font-size: 1rem; /* cegah iOS zoom saat fokus */
 }
 
 .password-tools {
@@ -856,7 +862,7 @@ ion-card-content {
   min-height: 44px;
   padding-right: 4px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -921,7 +927,7 @@ ion-card-content {
   min-height: 36px;
   padding: 0 2px;
   color: #7d5e1a;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -948,7 +954,7 @@ ion-card-content {
   --box-shadow: 0 4px 12px rgb(138 106 36 / 24%);
   margin: 0;
   min-height: 48px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: .02em;
   white-space: nowrap;
@@ -961,7 +967,7 @@ ion-card-content {
   gap: 12px;
   margin: 10px 0;
   color: #6b6b66;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1;
 }
 
@@ -982,9 +988,11 @@ ion-card-content {
   --background-activated: #f8f4eb;
   margin: 0;
   min-height: 48px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 650;
   white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .google-label {
@@ -1017,7 +1025,7 @@ ion-card-content {
   border-radius: 12px;
   background: #fbf1d9;
   color: #4d3b0f;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 750;
   white-space: nowrap;
   text-decoration: none;
@@ -1031,7 +1039,7 @@ ion-card-content {
 }
 
 .register-link ion-icon {
-  font-size: 20px;
+  font-size: 1.25rem;
   flex-shrink: 0;
 }
 
@@ -1067,14 +1075,14 @@ ion-card-content {
 
 .auth-footer strong {
   color: #2f3b2b;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.3;
   font-weight: 700;
 }
 
 .auth-footer span {
   color: #3f4a3a;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.3;
 }
 
@@ -1241,5 +1249,22 @@ ion-card-content {
   .login-skeleton-visual {
     display: none;
   }
+}
+
+.legal-note {
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.legal-note a {
+  display: inline-block;
+  padding: 10px 2px;
+  color: var(--poliland-green);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>

@@ -44,13 +44,13 @@ const visible = computed(() => fromCms.value && isAdmin.value)
   background: var(--surface-forest, #243d1e);
   color: var(--on-forest, #f4f1e8);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   box-shadow: 0 8px 24px rgb(37 37 37 / 28%);
   cursor: pointer;
 }
 
-.cms-back__btn ion-icon { font-size: 18px; }
+.cms-back__btn ion-icon { font-size: 1.125rem; }
 .cms-back__btn:active { transform: scale(.97); }
 .cms-back__btn:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 2px; }
 

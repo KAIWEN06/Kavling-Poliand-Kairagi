@@ -284,7 +284,7 @@ input[type='text']:focus, textarea:focus {
   transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
 
-.dropzone ion-icon { font-size: 36px; color: var(--text-tertiary); }
+.dropzone ion-icon { font-size: 2.25rem; color: var(--text-tertiary); }
 .dropzone--over {
   border-color: var(--poliland-green);
   background: var(--green-50);

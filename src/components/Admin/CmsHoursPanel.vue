@@ -1,11 +1,10 @@
 <template>
-  <section class="cms-panel" aria-labelledby="hours-title">
-    <header class="panel-head">
+  <section class="cms-panel" :class="{ embedded }" aria-labelledby="hours-title">
+    <header v-if="!embedded" class="panel-head">
       <div>
         <h2 id="hours-title">Jam Operasional</h2>
         <p>Atur hari dan rentang waktu yang bisa dipilih klien untuk meminta survei lokasi. Zona waktu WITA (Asia/Makassar).</p>
       </div>
-      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">{{ saving ? 'Menyimpan…' : 'Simpan jam' }}</button>
     </header>
 
     <p v-if="loading" class="state" role="status">Memuat jam operasional…</p>
@@ -33,6 +32,9 @@
       </ul>
       <p class="hint note">Klien hanya melihat sesi pada hari yang dibuka. Sesi dibuat setiap 1 jam dan tetap perlu dikonfirmasi Admin.</p>
     </template>
+    <div v-if="!embedded" class="save-bar">
+      <button class="btn btn-primary" type="button" :disabled="saving || loading" @click="save">{{ saving ? 'Menyimpan…' : 'Simpan jam' }}</button>
+    </div>
   </section>
 </template>
 
@@ -40,7 +42,8 @@
 import { onMounted, ref } from 'vue'
 import { contactsService, DAY_OPTIONS, createDefaultOperatingHours, type OperatingHoursConfig } from '@/services/contactService'
 
-const emit = defineEmits<{ notify: [message: string, type?: 'success' | 'error'] }>()
+defineProps<{ embedded?: boolean }>()
+const emit = defineEmits<{ notify: [message: string, type?: 'success' | 'error']; saved: [] }>()
 
 const hours = ref<OperatingHoursConfig>(createDefaultOperatingHours())
 const loading = ref(true)
@@ -56,35 +59,42 @@ async function load() {
   }
 }
 
-async function save() {
+async function save(): Promise<boolean> {
   for (const day of DAY_OPTIONS) {
     const item = hours.value.days[day.key]
     if (!item.closed && (!item.open || !item.close || item.open >= item.close)) {
-      return emit('notify', `Jam ${day.label} tidak valid. Jam mulai harus lebih awal dari jam selesai.`, 'error')
+      emit('notify', `Jam ${day.label} tidak valid. Jam mulai harus lebih awal dari jam selesai.`, 'error')
+      return false
     }
   }
   saving.value = true
   try {
     await contactsService.saveOperatingHours(hours.value)
     emit('notify', 'Jam operasional tersimpan.', 'success')
+    emit('saved')
+    return true
   } catch (error) {
     emit('notify', error instanceof Error ? error.message : 'Jam operasional gagal disimpan.', 'error')
+    return false
   } finally {
     saving.value = false
   }
 }
+
+defineExpose({ save, saving, loading })
 
 onMounted(load)
 </script>
 
 <style scoped src="./cmsPanel.css"></style>
 <style scoped>
+.embedded { padding: 0; border: 0; background: transparent; }
 .hours-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .hours-row { display: grid; grid-template-columns: 110px 90px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
 .hours-row.closed { background: var(--surface-muted); }
 .hours-day { display: grid; gap: 2px; }
-.hours-day strong { font-size: 14px; }
-.hours-day span { font-size: 11px; font-weight: 700; color: var(--poliland-green); }
+.hours-day strong { font-size: 0.875rem; }
+.hours-day span { font-size: 0.6875rem; font-weight: 700; color: var(--poliland-green); }
 .hours-row.closed .hours-day span { color: var(--text-secondary); }
 .hours-time { display: flex; align-items: flex-end; gap: 10px; }
 .hours-time .field { flex: 1; min-width: 0; }

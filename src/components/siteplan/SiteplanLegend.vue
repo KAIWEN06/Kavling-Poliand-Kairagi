@@ -231,7 +231,7 @@ defineEmits<{
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-base, 200ms) var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
 }
-.legend-toggle ion-icon { font-size: 22px; }
+.legend-toggle ion-icon { font-size: 1.375rem; }
 .legend-toggle:active { transform: scale(0.94); }
 .legend-toggle:focus-visible,
 .legend-close:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 2px; }
@@ -282,16 +282,16 @@ defineEmits<{
   background: var(--green-100, #e8eee4);
   color: var(--poliland-green, #355a2c);
 }
-.legend-heading-icon ion-icon { font-size: 21px; }
+.legend-heading-icon ion-icon { font-size: 1.3125rem; }
 .legend-title {
   color: var(--text-primary, #252525);
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
-.legend-subtitle { margin-top: 2px; color: var(--text-secondary, #5f5f66); font-size: 13px; line-height: 1.35; }
+.legend-subtitle { margin-top: 2px; color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; line-height: 1.35; }
 
 .legend-close {
   display: flex;
@@ -311,7 +311,7 @@ defineEmits<{
   -webkit-tap-highlight-color: transparent;
   transition: background 160ms ease;
 }
-.legend-close ion-icon { font-size: 22px; }
+.legend-close ion-icon { font-size: 1.375rem; }
 .legend-close:active { background: var(--surface-sunken, #f0ede5); }
 
 /* Bagian */
@@ -331,8 +331,8 @@ defineEmits<{
 .status-sold { background: #d32f2f; }
 
 .legend-item-content { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.legend-item-title { color: var(--text-primary, #252525); font-size: 15px; font-weight: 700; line-height: 1.3; }
-.legend-item-description { color: var(--text-secondary, #5f5f66); font-size: 13px; line-height: 1.35; }
+.legend-item-title { color: var(--text-primary, #252525); font-size: 0.9375rem; font-weight: 700; line-height: 1.3; }
+.legend-item-description { color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; line-height: 1.35; }
 
 .legend-divider { width: 100%; height: 1px; margin: 12px 0; background: var(--border-default, #eae7e0); }
 

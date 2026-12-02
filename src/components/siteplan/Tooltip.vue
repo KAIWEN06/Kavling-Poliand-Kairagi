@@ -79,11 +79,11 @@ function getStatusClass(status: string) {
   align-items: center;
   gap: 10px;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .tooltip-header strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -93,7 +93,7 @@ function getStatusClass(status: string) {
   justify-content: space-between;
   gap: 12px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .tooltip-row span,
@@ -102,7 +102,7 @@ function getStatusClass(status: string) {
 }
 
 .tooltip-price strong {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .status-available {

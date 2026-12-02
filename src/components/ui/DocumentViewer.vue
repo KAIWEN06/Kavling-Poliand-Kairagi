@@ -412,7 +412,7 @@ watch(
 }
 
 .doc-viewer__title strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -420,7 +420,7 @@ watch(
 }
 
 .doc-viewer__title span {
-  font-size: 12px;
+  font-size: 0.75rem;
   opacity: 0.88;
 }
 
@@ -465,16 +465,16 @@ watch(
   gap: 10px;
   padding: 24px;
   text-align: center;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .doc-viewer__state ion-icon {
-  font-size: 44px;
+  font-size: 2.75rem;
   color: var(--poliland-gold-soft, #F4D69A);
 }
 
 .doc-viewer__state strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 
 .doc-viewer__state span {
@@ -505,7 +505,7 @@ watch(
 }
 
 .doc-viewer__hint {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--text-secondary, #5F5F66);
 }
@@ -534,7 +534,7 @@ watch(
 }
 
 .doc-viewer__icon-btn ion-icon {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .doc-viewer__icon-btn--on-dark {
@@ -543,14 +543,14 @@ watch(
 
 .doc-viewer__percent {
   min-width: 64px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
   color: var(--dv-toolbar-fg);
 }
 
 .doc-viewer__btn {
   padding: 0 18px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   background: var(--dv-line);
 }
 
@@ -566,7 +566,7 @@ watch(
 }
 
 .doc-viewer__btn ion-icon {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .doc-viewer__btn ion-spinner {

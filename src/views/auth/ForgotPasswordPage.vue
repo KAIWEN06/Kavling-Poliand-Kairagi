@@ -288,7 +288,7 @@ ion-card-title {
 .subtitle {
   margin: 6px 0 0;
   color: #5f6561;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
@@ -308,11 +308,11 @@ ion-card-content {
 }
 
 .auth-form :deep(.app-field__label) {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .auth-form :deep(input) {
-  font-size: 16px; /* cegah iOS zoom saat fokus */
+  font-size: 1rem; /* cegah iOS zoom saat fokus */
 }
 
 .submit-button {
@@ -324,7 +324,7 @@ ion-card-content {
   --box-shadow: 0 4px 12px rgb(46 106 80 / 16%);
   margin: 2px 0 0;
   min-height: 48px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: .01em;
   white-space: nowrap;
@@ -344,7 +344,7 @@ ion-card-content {
   background: transparent;
   color: #4d5647;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -376,7 +376,7 @@ ion-card-content {
 }
 
 .back-home-button ion-icon {
-  font-size: 18px;
+  font-size: 1.125rem;
   flex-shrink: 0;
 }
 
