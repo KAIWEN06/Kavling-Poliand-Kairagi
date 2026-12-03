@@ -47,6 +47,14 @@
               <div class="personal-info-item"><dt>Asal data klien</dt><dd>{{ customer.registrationSource || 'Belum tercatat' }}</dd></div>
               <div v-if="customer.marketingName" class="personal-info-item"><dt>Pemasar</dt><dd>{{ customer.marketingName }}</dd></div>
             </dl>
+            <LinkMarketing
+              v-if="customer.registration_source === 'Client' && !customer.marketing_id"
+              :key="customer.id"
+              :customer-id="Number(customer.id)"
+              :customer-name="customer.full_name"
+              @linked="loadCustomer({ silent: true })"
+            />
+            <SpkAddressSync :customer-id="Number(customer.id)" :address="customer.address || ''" />
             <IdentityInfo :customer-id="Number(customer.id)" editable />
           </section>
 
@@ -420,6 +428,8 @@ import IdentityInfo from '@/components/identity/IdentityInfo.vue'
 import AddressFields from '@/components/marketing/shared/AddressFields.vue'
 import { addressColumns, addressFromRecord, emptyAddress, missingBasicAddressFields } from '@/utils/address'
 import CustomerNotes from '@/components/Admin/CustomerNotes.vue'
+import SpkAddressSync from '@/components/Admin/SpkAddressSync.vue'
+import LinkMarketing from '@/components/Admin/LinkMarketing.vue'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import { customerService } from '@/services/marketing/customerService'
 import { formatProgressLine, formatRupiah, summarizeInstallmentProgress } from '@/utils/installmentFormat'

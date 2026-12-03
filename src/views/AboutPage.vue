@@ -458,7 +458,7 @@ useRealtimeRefresh(['contacts', 'videos'], load)
 .empty-hint.soft { text-align: center; border-style: solid; border-color: var(--border-default, #eae7e0); background: var(--surface-primary, #fff); }
 
 @media (min-width: 768px) {
-  .about-page { max-width: 720px; margin: 0 auto; }
+  .about-page { max-width: var(--tablet-max); margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

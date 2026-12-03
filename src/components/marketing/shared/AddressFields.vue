@@ -23,14 +23,14 @@
         </select>
       </label>
       <label class="mk-field">
-        <span>Kecamatan <em>(opsional)</em></span>
+        <span>Kecamatan <b v-if="complete" aria-hidden="true">*</b><em v-else>(opsional)</em></span>
         <select class="mk-input" :value="modelValue.district_code" :disabled="!modelValue.city_code || loading" @change="onRegion(3, inputValue($event))">
           <option value="">Pilih kecamatan</option>
           <option v-for="r in districts" :key="r.code" :value="r.code">{{ r.name }}</option>
         </select>
       </label>
       <label class="mk-field">
-        <span>Desa/Kelurahan <em>(opsional)</em></span>
+        <span>Desa/Kelurahan <b v-if="complete" aria-hidden="true">*</b><em v-else>(opsional)</em></span>
         <select class="mk-input" :value="modelValue.village_code" :disabled="!modelValue.district_code || loading" @change="onRegion(4, inputValue($event))">
           <option value="">Pilih desa/kelurahan</option>
           <option v-for="r in villages" :key="r.code" :value="r.code">{{ r.name }}</option>
@@ -60,7 +60,7 @@
     </AppNotice>
 
     <label class="mk-field">
-      <span>Detail alamat <em>(opsional)</em></span>
+      <span>Detail alamat <b v-if="complete" aria-hidden="true">*</b><em v-else>(opsional)</em></span>
       <textarea
         class="mk-input"
         rows="3"
@@ -75,12 +75,14 @@
 
 <script setup lang="ts">
 import AppNotice from '@/components/ui/AppNotice.vue'
+import '@/styles/marketing-module.css'
 import { computed, ref, watch } from 'vue'
 import { getRegions } from '@/services/address/addressService'
 import type { Region } from '@/types/address'
 import { COUNTRIES, type AddressValue } from '@/utils/address'
 
-const props = defineProps<{ modelValue: AddressValue }>()
+/* complete: semua tingkat wajib (alamat Client untuk SPK). */
+const props = defineProps<{ modelValue: AddressValue; complete?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: AddressValue] }>()
 
 const isIndonesia = computed(() => props.modelValue.country_code === 'ID')

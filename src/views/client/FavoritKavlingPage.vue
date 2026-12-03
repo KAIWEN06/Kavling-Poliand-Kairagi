@@ -263,7 +263,7 @@ function openLot(id: number) {
   display: grid;
   align-content: start;
   gap: var(--space-4, 16px);
-  width: min(100%, 720px);
+  width: min(100%, var(--tablet-max));
   margin-inline: auto;
   padding: 16px 20px calc(104px + var(--safe-bottom));
   color: var(--text-primary);

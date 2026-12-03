@@ -19,6 +19,7 @@ import {
 
 import { authService } from '@/services/auth/authService'
 import SurveyAgendaCard from '@/components/common/SurveyAgendaCard.vue'
+import MyMarketingCard from '@/components/client/MyMarketingCard.vue'
 import { getClientSpks, type ClientSpkRecord } from '@/services/clientSpkService'
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -259,10 +260,12 @@ onMounted(() => {
 
 const recommendations = ref<InstanceType<typeof RecommendedLots> | null>(null)
 const checklist = ref<InstanceType<typeof GettingStartedChecklist> | null>(null)
+const myMarketing = ref<InstanceType<typeof MyMarketingCard> | null>(null)
 
 onIonViewWillEnter(() => {
   void recommendations.value?.refresh()
   void checklist.value?.refresh()
+  void myMarketing.value?.refresh()
   // Data yang sudah tampil diperbarui senyap agar skeleton dan animasi masuk tidak terulang.
   void loadClientDocuments({ silent: documentsLoaded.value && !documentsFailed.value })
   void loadPurchase({ silent: !initialLoading.value && !purchaseError.value })
@@ -279,11 +282,12 @@ function goTo(path: string) {
 }
 
 useRealtimeRefresh(
-  ['spk_requests', 'lot_transactions', 'payments', 'installment_schedules', 'lots', 'bank_accounts'],
+  ['customers', 'spk_requests', 'lot_transactions', 'payments', 'installment_schedules', 'lots', 'bank_accounts'],
   () => Promise.all([
     loadClientDocuments({ silent: true }),
     loadPurchase({ silent: true }),
     loadBankAccounts({ silent: true }),
+    myMarketing.value?.refresh(),
   ]),
 )
 
@@ -497,6 +501,8 @@ useRealtimeRefresh(
                 <span class="sr-only" aria-live="polite">{{ copiedAccountId ? 'Nomor rekening tersalin' : '' }}</span>
               </section>
             </Reveal>
+
+            <MyMarketingCard ref="myMarketing" />
 
             <SurveyAgendaCard variant="client" />
 

@@ -96,7 +96,7 @@
 
 .progress-page {
   width: 100%;
-  max-width: 680px;
+  max-width: var(--tablet-max);
   margin: 0 auto;
   padding: 20px 16px calc(90px + var(--safe-bottom));
 }

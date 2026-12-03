@@ -10,7 +10,7 @@ import { NOTARY_FEE, estimateInstallment } from '@/services/payment/paymentCalcu
 import IdentityFields from '@/components/identity/IdentityFields.vue'
 import { useMyIdentityForm } from '@/composables/useMyIdentityForm'
 import IdentityInfo from '@/components/identity/IdentityInfo.vue'
-import { useBookingAddressGate } from '@/composables/useBookingAddressGate'
+import BookingAddress from '@/components/client/BookingAddress.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'
 import Reveal from '@/components/ui/Reveal.vue'
@@ -282,14 +282,12 @@ const installmentEstimate = computed(() => {
 })
 const termsAccepted = ref(false)
 const identityForm = useMyIdentityForm()
-const addressGate = useBookingAddressGate()
-const { gaps: addressGaps } = addressGate
+const addressRef = ref<InstanceType<typeof BookingAddress> | null>(null)
 const { identity, available: identityAvailable, loading: identityLoading, loadError: identityLoadError, problem: identityProblem } = identityForm
 const canSubmitCreate = computed(() => Boolean(
   createBuyer.email.trim() &&
   termsAccepted.value &&
   !identityProblem.value &&
-  !addressGaps.value.length &&
   !reuseFeesLoading.value &&
   !reuseFeesError.value &&
   selectedCreateLot.value &&
@@ -393,7 +391,7 @@ async function openCreateForm(preferredLotId: number | null = null) {
   downPaymentInput.value = ''
   useDownPayment.value = false
   paymentPlans.value = []
-  Object.assign(createBuyer, { fullName: '', phone: '', whatsappPhone: '', email: '', address: '' })
+  Object.assign(createBuyer, { fullName: '', phone: '', whatsappPhone: '', email: '' })
   Object.keys(createDocuments).forEach(key => {
     createDocuments[key as keyof typeof createDocuments] = null
   })
@@ -413,7 +411,6 @@ async function openCreateForm(preferredLotId: number | null = null) {
     reuseFeesLoading.value = false
   }
 
-  await addressGate.refresh()
 
   try {
     const user = await authService.getCurrentUser()
@@ -428,11 +425,10 @@ async function openCreateForm(preferredLotId: number | null = null) {
       createBuyer.whatsappPhone = firstText(metadata.whatsapp_phone, metadata.whatsapp)
       accountEmail.value = firstText(user.email)
       createBuyer.email = accountEmail.value
-      createBuyer.address = firstText(metadata.address)
 
       const { data: customer, error: customerError } = await supabase
         .from('customers')
-        .select('full_name, phone, whatsapp_phone, email, address')
+        .select('full_name, phone, whatsapp_phone, email')
         .eq('user_id', user.id)
         .maybeSingle()
       if (customerError) throw customerError
@@ -441,7 +437,6 @@ async function openCreateForm(preferredLotId: number | null = null) {
         createBuyer.phone = customer.phone || customer.whatsapp_phone || createBuyer.phone
         createBuyer.whatsappPhone = customer.whatsapp_phone || customer.phone || ''
         createBuyer.email = user.email || customer.email || ''
-        createBuyer.address = customer.address || ''
       }
     }
   } catch (error) {
@@ -624,18 +619,15 @@ function openAddressCompletion() {
 }
 
 async function submitCreateSPK() {
-  if (addressGaps.value.length) {
-    createError.value = `Lengkapi alamat di halaman Akun sebelum memesan: ${addressGaps.value.join(', ')}.`
-    return
-  }
   if (!canSubmitCreate.value || !selectedCreateLot.value || !selectedCreateLotPrice.value) {
-    createError.value = 'Lengkapi data pembeli termasuk email, pilih kaveling, isi rencana pembayaran, serta unggah KTP, KK, dan bukti transfer tanda jadi. Centang juga bahwa Anda sudah membaca ketentuan pemesanan.'
+    createError.value = 'Lengkapi data pembeli termasuk email dan alamat, pilih kaveling, isi rencana pembayaran, serta unggah KTP, KK, dan bukti transfer tanda jadi. Centang juga bahwa Anda sudah membaca ketentuan pemesanan.'
     return
   }
   creating.value = true
   createError.value = ''
   try {
     await identityForm.save()
+    await addressRef.value?.save()
     await createClientSpk({
       lot: { id: selectedCreateLot.value.id, price: selectedCreateLotPrice.value },
       buyer: {
@@ -968,15 +960,7 @@ useRealtimeRefresh(
           <label>Nomor kontak <b>*</b><input v-model.trim="createBuyer.phone" inputmode="tel" required placeholder="Nomor telepon" /></label>
           <label>Nomor WhatsApp<input v-model.trim="createBuyer.whatsappPhone" inputmode="tel" placeholder="Nomor WhatsApp" /></label>
           <label>Email<input v-model.trim="createBuyer.email" type="email" placeholder="email@contoh.com" :readonly="Boolean(accountEmail)" required /></label>
-          <label>Alamat <b>*</b><textarea v-model.trim="createBuyer.address" rows="2" required placeholder="Alamat lengkap" /></label>
-          <AppNotice
-            v-if="addressGaps.length"
-            tone="warning"
-            title="Lengkapi alamat untuk memesan"
-            :message="`Belum diisi: ${addressGaps.join(', ')}.`"
-            action-label="Lengkapi di Akun"
-            @action="openAddressCompletion"
-          />
+          <BookingAddress ref="addressRef" v-model="createBuyer.address" @open-account="openAddressCompletion" />
           <template v-if="identityAvailable">
             <p v-if="identityLoading" class="spk-lot-empty" role="status">Memuat data identitas...</p>
             <div v-else-if="identityLoadError" class="spk-reuse-error" role="alert">
@@ -1388,10 +1372,14 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-bank-main strong { font-size:0.6875rem; }
 .spk-bank-main span,.spk-bank-main small { color:var(--text-secondary,#7c867b); font-size:0.5625rem; }
 .spk-bank-main b { color:var(--poliland-green,#355a2c); font-size:0.875rem; letter-spacing:.04em; }
-.spk-bank-account button { display:inline-flex; align-items:center; gap:5px; min-width:68px; min-height:44px; border:1px solid var(--border-default,#dfe5dc); border-radius:9px; background:var(--surface-primary,#fff); color:var(--poliland-green,#355a2c); font:inherit; font-size:0.625rem; font-weight:800; cursor:pointer; }
-.spk-instruction-list p,.spk-instruction-list li { color:var(--text-secondary,#687365); font-size:0.625rem; line-height:1.55; }
+.spk-bank-account button { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; gap:6px; min-width:96px; min-height:44px; padding:0 14px; border:1px solid var(--border-default,#dfe5dc); border-radius:9px; background:var(--surface-primary,#fff); color:var(--poliland-green,#355a2c); font:inherit; font-size:0.75rem; font-weight:700; line-height:1; white-space:nowrap; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform var(--dur-fast,120ms) var(--ease-out,ease-out); }
+.spk-bank-account button:active { transform:scale(.96); }
+.spk-instruction-list h4 { font-size:1rem; line-height:1.35; }
+.spk-instruction-list p,.spk-instruction-list li { color:var(--text-secondary,#687365); font-size:0.875rem; line-height:1.6; }
 .spk-instruction-list p { margin:0; }
-.spk-instruction-list ol,.spk-instruction-list ul { margin:0; padding-left:18px; }
+.spk-instruction-list ol,.spk-instruction-list ul { display:grid; gap:6px; margin:0; padding-left:20px; }
+.spk-instruction-list ol { list-style:decimal; }
+.spk-instruction-list ul { list-style:disc; }
 .spk-doc-view { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:44px; flex:0 0 auto; border:1px solid var(--border-default,#dfe5dc); border-radius:9px; background:var(--surface-primary,#fff); color:var(--poliland-green,#355a2c); padding:0 10px; font:inherit; font-size:0.625rem; font-weight:800; cursor:pointer; }
 .spk-doc-view:disabled { cursor:not-allowed; opacity:.55; }
 .spk-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-bottom:20px; }

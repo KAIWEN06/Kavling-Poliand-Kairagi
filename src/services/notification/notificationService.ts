@@ -145,6 +145,7 @@ export function resolveNotificationRoute(role: UserRole | null, n: AppNotificati
       }
       return null
     case 'client':
+      if (n.type === 'marketing_linked') return '/beranda-client'
       if (n.type.startsWith('favorite_') || n.type.startsWith('match_')) return lotId ? `/client/kavling/${lotId}` : '/client/favorit'
       if (n.category === 'survey') return lotId ? `/client/kavling/${lotId}?survei=1` : '/client/kavling'
       // Tanda jadi diunggah dan dipantau dari detail SPK, bukan halaman pembayaran.

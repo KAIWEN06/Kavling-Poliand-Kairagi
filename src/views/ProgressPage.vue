@@ -638,7 +638,7 @@ useRealtimeRefresh(['progress'], () => loadProjects({ silent: true }))
 @keyframes card-in { from { opacity: 0; translate: 0 22px; scale: 0.97; } }
 
 @media (min-width: 768px) {
-  .progress-page { max-width: 720px; margin: 0 auto; }
+  .progress-page { max-width: var(--tablet-max); margin: 0 auto; }
 }
 
 @media (max-width: 380px) {

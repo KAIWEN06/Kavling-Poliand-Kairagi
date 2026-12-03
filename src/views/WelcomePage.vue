@@ -582,10 +582,37 @@ const explore = () => {
   outline-offset: 3px;
 }
 
-@media (min-width: 768px) {
-  .welcome {
-    max-width: 520px;
-    margin: 0 auto;
+/* Tablet: latar dan bukit selebar layar, isi terpusat dan diperbesar. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .scene {
+    height: clamp(300px, 42dvh, 560px);
+  }
+
+  .bubble {
+    right: max(24px, calc(50% - 280px));
+    max-width: 240px;
+    font-size: 15px;
+  }
+
+  .copy {
+    padding-top: 24px;
+    text-align: center;
+  }
+
+  .headline {
+    font-size: clamp(44px, 6vw, 56px);
+  }
+
+  .lead {
+    max-width: 48ch;
+    margin-inline: auto;
+    font-size: 1.0625rem;
+  }
+
+  .actions {
+    box-sizing: border-box;
+    width: min(100%, 528px);
+    margin-inline: auto;
   }
 }
 

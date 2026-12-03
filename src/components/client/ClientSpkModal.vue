@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import FileInput from '@/components/ui/FileInput.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
+import BookingAddress from '@/components/client/BookingAddress.vue'
+import { useRouter } from 'vue-router'
 import { modalEnterAnimation, modalLeaveAnimation } from '@/utils/modalAnimation'
 import { computed, reactive, ref, watch } from 'vue'
 import { IonIcon, IonModal, IonSpinner } from '@ionic/vue'
@@ -12,6 +14,8 @@ import { createClientSpk, getAvailableClientSpkBookingFees, getClientSpkErrorMes
 
 const props = defineProps<{ isOpen: boolean; lot: LotRecord | null }>()
 const emit = defineEmits<{ close: []; submitted: [] }>()
+const router = useRouter()
+const addressRef = ref<InstanceType<typeof BookingAddress> | null>(null)
 const loading = ref(false)
 const submitting = ref(false)
 const error = ref('')
@@ -41,6 +45,7 @@ const estimate = computed(() => {
 const canSubmit = computed(() => Boolean(props.lot && price.value && buyer.fullName.trim() && buyer.phone.trim() && buyer.email.trim() && buyer.address.trim() && files.ktp && files.kk && (reusePaymentId.value !== null || files.paymentProof) && (paymentScheme.value === 'Cash' || (selectedPlanId.value && estimate.value))))
 
 function currency(value: number | null) { return value ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value) : 'Belum tersedia' }
+function openAccount() { emit('close'); void router.push('/akun?lengkapi=1') }
 function onFile(key: keyof typeof files, event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0] ?? null
   if (file && file.size > 5 * 1024 * 1024) { error.value = 'Ukuran file maksimal 5 MB.'; files[key] = null; return }
@@ -57,19 +62,19 @@ async function open() {
     buyer.whatsappPhone = String(metadata.whatsapp_phone || '')
     accountEmail.value = String(user?.email || '')
     buyer.email = accountEmail.value
-    buyer.address = String(metadata.address || '')
     if (user) {
-      const { data } = await supabase.from('customers').select('full_name, phone, whatsapp_phone, email, address').eq('user_id', user.id).maybeSingle()
-      if (data) Object.assign(buyer, { fullName: data.full_name || buyer.fullName, phone: data.phone || data.whatsapp_phone || buyer.phone, whatsappPhone: data.whatsapp_phone || buyer.whatsappPhone, email: buyer.email || data.email || '', address: data.address || buyer.address })
+      const { data } = await supabase.from('customers').select('full_name, phone, whatsapp_phone, email').eq('user_id', user.id).maybeSingle()
+      if (data) Object.assign(buyer, { fullName: data.full_name || buyer.fullName, phone: data.phone || data.whatsapp_phone || buyer.phone, whatsappPhone: data.whatsapp_phone || buyer.whatsappPhone, email: buyer.email || data.email || '' })
     }
     fees.value = await getAvailableClientSpkBookingFees()
   } catch (cause) { error.value = getClientSpkErrorMessage(cause, 'Profil atau tanda jadi belum dapat dimuat.') } finally { loading.value = false }
 }
 watch(() => props.isOpen, value => { if (value) void open() })
 async function submit() {
-  if (!canSubmit.value || !props.lot || !price.value) { error.value = 'Lengkapi profil, dokumen KTP/KK, dan bukti tanda jadi.'; return }
+  if (!canSubmit.value || !props.lot || !price.value) { error.value = 'Lengkapi profil, alamat, dokumen KTP/KK, dan bukti tanda jadi.'; return }
   submitting.value = true; error.value = ''
   try {
+    await addressRef.value?.save()
     await createClientSpk({ lot: { id: props.lot.id, price: price.value }, buyer: { ...buyer }, payment: { scheme: paymentScheme.value, method: 'Transfer Bank', planId: paymentScheme.value === 'Installment' ? selectedPlanId.value : null, tenorMonths: selectedPlan.value?.months ?? null, monthlyPayment: estimate.value, downPaymentAmount: paymentScheme.value === 'Installment' ? dpAmount.value : 0 }, documents: files, reuseBookingPaymentId: reusePaymentId.value })
     emit('submitted'); emit('close')
   } catch (cause) { error.value = getClientSpkErrorMessage(cause, 'Pengajuan SPK gagal disimpan.') } finally { submitting.value = false }
@@ -83,7 +88,7 @@ async function submit() {
       <p v-if="lot" class="selected-lot">Kaveling {{ lot.lot_number }} · {{ currency(price) }}</p>
       <div v-if="loading" class="form-state"><IonSpinner name="crescent" /> Memuat profil pembeli...</div>
       <form v-else @submit.prevent="submit">
-        <fieldset><legend>Data pembeli</legend><label>Nama lengkap<input v-model="buyer.fullName" data-input="name" required /></label><label>Nomor HP<input v-model="buyer.phone" required inputmode="tel" /></label><label>Email<input v-model="buyer.email" type="email" :readonly="Boolean(accountEmail)" required /></label><label>Alamat<input v-model="buyer.address" required /></label></fieldset>
+        <fieldset><legend>Data pembeli</legend><label>Nama lengkap<input v-model="buyer.fullName" data-input="name" required /></label><label>Nomor HP<input v-model="buyer.phone" required inputmode="tel" /></label><label>Email<input v-model="buyer.email" type="email" :readonly="Boolean(accountEmail)" required /></label><BookingAddress ref="addressRef" v-model="buyer.address" @open-account="openAccount" /></fieldset>
         <fieldset><legend>Pembayaran</legend><div class="scheme"><button type="button" :class="{active: paymentScheme === 'Cash'}" @click="paymentScheme = 'Cash'">Tunai</button><button type="button" :class="{active: paymentScheme === 'Installment'}" @click="paymentScheme = 'Installment'; void loadPlans()">Cicilan</button></div><template v-if="paymentScheme === 'Installment'"><label>Skema cicilan<select v-model.number="selectedPlanId"><option :value="null">Pilih tenor</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.plan_name }} · {{ plan.months }} bulan</option></select></label><label>Uang muka<input v-model="downPayment" inputmode="numeric" placeholder="Rp" /></label><p v-if="estimate">Estimasi cicilan: <strong>{{ currency(estimate) }}/bulan</strong></p></template></fieldset>
         <fieldset><legend>Dokumen wajib</legend><label>KTP *<FileInput :selected="!!files.ktp" accept="image/*,.pdf" required @change="onFile('ktp', $event)" /><small>{{ files.ktp?.name || 'Maksimal 5 MB' }}</small></label><label>KK *<FileInput :selected="!!files.kk" accept="image/*,.pdf" required @change="onFile('kk', $event)" /><small>{{ files.kk?.name || 'Maksimal 5 MB' }}</small></label><label v-if="reusePaymentId === null">Bukti tanda jadi *<FileInput :selected="!!files.paymentProof" accept="image/*,.pdf" required @change="onFile('paymentProof', $event)" /><small>{{ files.paymentProof?.name || 'Maksimal 5 MB' }}</small></label><label v-else>Tanda jadi<input disabled value="Menggunakan pembayaran terverifikasi sebelumnya" /></label><label>NPWP (opsional)<FileInput :selected="!!files.npwp" accept="image/*,.pdf" @change="onFile('npwp', $event)" /><small>{{ files.npwp?.name || 'Opsional' }}</small></label><label v-if="fees.length">Tanda jadi tersedia<select v-model.number="reusePaymentId"><option :value="null">Bayar tanda jadi baru</option><option v-for="fee in fees" :key="fee.paymentId" :value="fee.paymentId">{{ fee.sourceSpkNumber }} · {{ currency(fee.amount) }}</option></select></label></fieldset>
         <AppNotice v-if="error" tone="error">

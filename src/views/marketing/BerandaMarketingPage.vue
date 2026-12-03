@@ -338,6 +338,7 @@ const KIND_LABEL: Record<string, { status: string; type: string }> = {
   followup: { status: 'Follow-up', type: 'followup' },
   note: { status: 'Catatan', type: 'prospect' },
   spk: { status: 'SPK', type: 'booking' },
+  link: { status: 'Terhubung', type: 'prospect' },
 }
 
 function activityTone(type: string): BadgeTone {
@@ -427,7 +428,7 @@ useRealtimeRefresh(
 .marketing-content::part(scroll) { overflow-x: hidden; }
 
 .dash {
-  width: min(100%, 720px);
+  width: min(100%, var(--tablet-max));
   margin-inline: auto;
   padding: 0 20px 8px;
   color: var(--text-primary);

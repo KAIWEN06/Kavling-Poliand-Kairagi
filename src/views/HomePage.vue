@@ -238,10 +238,10 @@ useRealtimeRefresh(['contacts'], () => loadContactSettings({ silent: true }))
   height: 100%;
 }
 
-/* Tablet, lipat, landscape: isi tetap selebar HP di tengah, latar putih penuh. */
+/* Tablet, lipat, landscape: isi selebar --tablet-max di tengah, latar putih penuh. */
 @media (min-width: 720px) {
   .home-content::part(scroll) {
-    padding-inline: max(0px, calc((100% - 680px) / 2));
+    padding-inline: max(0px, calc((100% - var(--tablet-max)) / 2));
   }
 }
 

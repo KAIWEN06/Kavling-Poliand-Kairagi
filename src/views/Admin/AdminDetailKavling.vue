@@ -1181,5 +1181,5 @@ textarea.form-control{min-height:88px;resize:vertical}
 .helper-note{font-size:0.75rem;line-height:1.5;color:var(--text-secondary);margin:10px 0 0}
 
 @media(max-width:340px){.detail-page{padding-inline:16px}.detail-tabs{margin-inline:-16px}.hero-actions{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:700px){.detail-page{max-width:760px;margin:0 auto;padding-top:20px}}
+@media(min-width:700px){.detail-page{max-width:var(--tablet-max);margin:0 auto;padding-top:20px}}
 </style>

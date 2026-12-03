@@ -232,7 +232,7 @@ useRealtimeRefresh(['progress'], () => load({ silent: true }))
 
 <style scoped>
 .detail-content { --background: var(--app-background, #faf9f6); --padding-bottom: calc(110px + var(--safe-bottom)); }
-.detail-page { width: 100%; max-width: 680px; margin: 0 auto; padding: 14px 16px 24px; }
+.detail-page { width: 100%; max-width: var(--tablet-max); margin: 0 auto; padding: 14px 16px 24px; }
 
 .detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .icon-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1px solid var(--border-default, #eae7e0); border-radius: 12px; background: var(--surface-primary, #fff); color: var(--text-primary, #252525); font-size: 1.25rem; cursor: pointer; }

@@ -531,7 +531,7 @@ useRealtimeRefresh(['contacts'], () => loadContacts(true))
 @keyframes card-in { from { opacity: 0; translate: 0 22px; scale: 0.97; } }
 
 @media (min-width: 700px) {
-  .contact-page { max-width: 760px; margin: 0 auto; }
+  .contact-page { max-width: var(--tablet-max); margin: 0 auto; }
   .contact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-card.is-primary { grid-column: 1 / -1; }
 }

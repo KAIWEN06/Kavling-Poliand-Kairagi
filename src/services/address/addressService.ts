@@ -1,5 +1,15 @@
 import { supabase } from '@/services/config/supabase'
 import type { Region } from '@/types/address'
+import { isAddressComplete } from '@/utils/address'
+
+/** Alamat Client terkunci bila sudah lengkap dan ada SPK yang masih berjalan. */
+export async function isMyAddressLocked(record: object): Promise<boolean> {
+  if (!isAddressComplete(record)) return false
+  const { data, error } = await supabase.rpc('client_address_locked')
+  // Gagal cek tidak mengunci isian; database tetap menolak perubahan yang terlarang.
+  if (error) console.error('Gagal memeriksa kunci alamat:', error)
+  return data === true
+}
 
 /**
  * Mengambil wilayah berdasarkan tingkat dan parent.

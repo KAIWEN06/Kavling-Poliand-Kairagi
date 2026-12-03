@@ -1811,7 +1811,7 @@ textarea.form-control {
 
 @media (min-width: 700px) {
   .detail-page {
-    max-width: 760px;
+    max-width: var(--tablet-max);
     margin: 0 auto;
     padding-top: 20px;
   }

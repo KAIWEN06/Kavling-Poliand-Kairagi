@@ -199,7 +199,7 @@ useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 <style scoped>
 .ow-start { margin: 12px 12px 0; }
 .ow-content { --background: var(--surface-primary); --padding-bottom: 0px; }
-.ow-dash { width: min(100%, 720px); margin-inline: auto; color: var(--text-primary); font-family: var(--font-ui); }
+.ow-dash { width: min(100%, var(--tablet-max)); margin-inline: auto; color: var(--text-primary); font-family: var(--font-ui); }
 .ow-pad { margin: 0; padding: 10px 12px 0; }
 .ow-block { padding: 24px 20px 0; }
 

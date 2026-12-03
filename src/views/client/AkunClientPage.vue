@@ -41,9 +41,13 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 import { useClientProfileGate } from '@/composables/useClientProfileGate'
 import IdentityFields from '@/components/identity/IdentityFields.vue'
 import { useMyIdentityForm } from '@/composables/useMyIdentityForm'
-import { getRegions, getRegionByCode } from '@/services/address/addressService'
-import type { Region } from '@/types/address'
-import { COUNTRIES as countries, addressFromRecord, composeFullAddress, keepSavedAddress } from '@/utils/address'
+import AddressFields from '@/components/marketing/shared/AddressFields.vue'
+import LockedAddress from '@/components/client/LockedAddress.vue'
+import { isMyAddressLocked } from '@/services/address/addressService'
+import {
+  COUNTRIES as countries, addressColumns, addressFromRecord, keepSavedAddress,
+  missingAddressFields, type AddressValue,
+} from '@/utils/address'
 import { validateIdentity } from '@/services/customerIdentityService'
 
 const { confirm } = useConfirm()
@@ -97,28 +101,19 @@ const form = reactive({
   street_address: '',
 })
 
-const provinces = ref<Region[]>([])
-const cities = ref<Region[]>([])
-const districts = ref<Region[]>([])
-const villages = ref<Region[]>([])
-const regionsLoading = ref(false)
+const addressLocked = ref(false)
+/* reactive form menyimpan kolom alamat dengan nama yang sama seperti AddressValue. */
+const addressValue = computed<AddressValue>({
+  get: () => addressFromRecord(form),
+  set: (value) => Object.assign(form, value),
+})
 
-const isIndonesia = computed(() => form.country_code === 'ID')
 const missingFields = computed(() => {
   const missing: string[] = []
   if (!form.full_name.trim()) missing.push('Nama lengkap')
   if (!form.phone.trim()) missing.push('Nomor HP')
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) missing.push('Email')
-  if (!form.street_address.trim()) missing.push('Detail alamat')
-  if (isIndonesia.value) {
-    if (!form.province_code) missing.push('Provinsi')
-    if (!form.city_code) missing.push('Kabupaten/Kota')
-    if (!form.district_code) missing.push('Kecamatan')
-    if (!form.village_code) missing.push('Desa/Kelurahan')
-  } else {
-    if (!form.province_name.trim()) missing.push('Province/State')
-    if (!form.city_name.trim()) missing.push('City')
-  }
+  missing.push(...missingAddressFields(form))
   // Gagal memuat identitas tidak boleh menahan penyimpanan data diri lainnya.
   if (identityAvailable.value && !identityLoadError.value) {
     if (!/^\d{16}$/.test(identity.value.nik)) missing.push('NIK (16 digit)')
@@ -138,106 +133,6 @@ const identityTouched = computed(() => Object.values(identity.value).some((value
 
 function normalizePhone(value: string): string {
   return value.trim().replace(/[^\d+]/g, '')
-}
-
-async function loadRegions(level: 1 | 2 | 3 | 4, parentId?: number | null) {
-  regionsLoading.value = true
-  try {
-    return await getRegions(level, parentId)
-  } finally {
-    regionsLoading.value = false
-  }
-}
-
-function resetAddressFields() {
-  form.province_code = ''
-  form.province_name = ''
-  form.city_code = ''
-  form.city_name = ''
-  form.district_code = ''
-  form.district_name = ''
-  form.village_code = ''
-  form.village_name = ''
-
-  cities.value = []
-  districts.value = []
-  villages.value = []
-}
-
-async function selectProvince(code: string) {
-  const region = provinces.value.find((item) => item.code === code)
-  resetAddressFields()
-  form.province_code = region?.code ?? ''
-  form.province_name = region?.name ?? ''
-  if (!region) return
-
-  try {
-    cities.value = await loadRegions(2, region.id)
-  } catch (error: any) {
-    console.error('Gagal memuat kabupaten/kota:', error)
-    profileError.value = error?.message || 'Gagal memuat kabupaten/kota.'
-  }
-}
-
-async function selectCity(code: string) {
-  const region = cities.value.find((item) => item.code === code)
-  form.city_code = region?.code ?? ''
-  form.city_name = region?.name ?? ''
-  form.district_code = ''
-  form.district_name = ''
-  form.village_code = ''
-  form.village_name = ''
-  districts.value = []
-  villages.value = []
-  if (!region) return
-
-  try {
-    districts.value = await loadRegions(3, region.id)
-  } catch (error: any) {
-    console.error('Gagal memuat kecamatan:', error)
-    profileError.value = error?.message || 'Gagal memuat kecamatan.'
-  }
-}
-
-async function selectDistrict(code: string) {
-  const region = districts.value.find((item) => item.code === code)
-  form.district_code = region?.code ?? ''
-  form.district_name = region?.name ?? ''
-  form.village_code = ''
-  form.village_name = ''
-  villages.value = []
-  if (!region) return
-
-  try {
-    villages.value = await loadRegions(4, region.id)
-  } catch (error: any) {
-    console.error('Gagal memuat desa/kelurahan:', error)
-    profileError.value = error?.message || 'Gagal memuat desa/kelurahan.'
-  }
-}
-
-function selectVillage(code: string) {
-  const region = villages.value.find((item) => item.code === code)
-  form.village_code = region?.code ?? ''
-  form.village_name = region?.name ?? ''
-}
-
-async function selectCountry(code: string) {
-  const selectedCountry = countries.find((country) => country.code === code)
-  form.country_code = code
-  form.country_name = selectedCountry?.name ?? ''
-  resetAddressFields()
-  provinces.value = []
-  profileError.value = ''
-
-  if (code === 'ID') {
-    try {
-      provinces.value = await loadRegions(1)
-    } catch (error: any) {
-      console.error('Gagal memuat provinsi:', error)
-      profileError.value = error?.message || 'Gagal memuat daftar provinsi.'
-    }
-  }
 }
 
 async function loadCustomerProfile() {
@@ -307,18 +202,10 @@ async function loadCustomerProfile() {
       form.village_code = customer.village_code ?? ''
       form.village_name = customer.village_name ?? ''
       form.street_address = addressFromRecord(customer).street_address
-
-      if (form.country_code === 'ID') {
-        provinces.value = await loadRegions(1)
-        const province = form.province_code ? await getRegionByCode(form.province_code) : null
-        if (province) cities.value = await loadRegions(2, province.id)
-        const city = form.city_code ? await getRegionByCode(form.city_code) : null
-        if (city) districts.value = await loadRegions(3, city.id)
-        const district = form.district_code ? await getRegionByCode(form.district_code) : null
-        if (district) villages.value = await loadRegions(4, district.id)
-      }
+      addressLocked.value = await isMyAddressLocked(customer)
     } else {
       customerId.value = null
+      addressLocked.value = false
     }
 
     const { data: profileData, error: profileErrorResult } = await supabase
@@ -328,10 +215,6 @@ async function loadCustomerProfile() {
       .maybeSingle()
     if (profileErrorResult) throw profileErrorResult
     avatarUrl.value = profileData?.avatar_url ?? ''
-
-    if (form.country_code === 'ID' && provinces.value.length === 0) {
-      provinces.value = await loadRegions(1)
-    }
   } catch (error: any) {
     console.error('Gagal memuat data customer.', error)
     profileError.value = error?.message || 'Data diri gagal dimuat. Periksa koneksi lalu coba lagi.'
@@ -354,25 +237,14 @@ async function saveCustomerProfile() {
   profileError.value = ''
 
   try {
-    const fullAddress = composeFullAddress(form)
     const payload = {
       user_id: userId.value,
       full_name: form.full_name.trim(),
       phone: normalizePhone(form.phone),
       whatsapp_phone: normalizePhone(form.whatsapp_phone) || normalizePhone(form.phone),
       email: authEmail.value || form.email.trim(),
-      country_code: form.country_code,
-      country_name: form.country_name,
-      province_code: form.province_code || null,
-      province_name: form.province_name.trim() || null,
-      city_code: form.city_code || null,
-      city_name: form.city_name.trim() || null,
-      district_code: form.district_code || null,
-      district_name: form.district_name.trim() || null,
-      village_code: form.village_code || null,
-      village_name: form.village_name.trim() || null,
-      street_address: form.street_address.trim() || null,
-      address: fullAddress || null,
+      // Alamat terkunci tidak ikut dikirim.
+      ...(addressLocked.value ? {} : addressColumns(form)),
     }
 
     // Update baris customer yang sudah ada (termasuk ID lama seperti 36),
@@ -453,7 +325,8 @@ async function onPhoneVerified(linkedCustomerId: number | null) {
     profileError.value = 'Nomor sudah terverifikasi, tetapi data lama gagal dimuat. Periksa isian lalu simpan lagi.'
     return
   }
-  Object.assign(form, keepSavedAddress(form, saved))
+  addressLocked.value = await isMyAddressLocked(saved)
+  Object.assign(form, addressLocked.value ? addressFromRecord(saved) : keepSavedAddress(form, saved))
   form.whatsapp_phone ||= saved.whatsapp_phone ?? ''
 
   // Lanjutkan penyimpanan: baris yang tertaut diperbarui dengan data yang baru diisi.
@@ -529,7 +402,9 @@ const MISSING_FIELD_TARGETS: Record<string, string> = {
   'Nomor HP': '#client-phone',
   'Nomor WhatsApp': '#client-whatsapp',
   Email: '#client-email',
-  'Detail alamat': '#client-address',
+  Provinsi: '.address-fields .address-grid select',
+  'Province/State': '.address-fields .address-grid input',
+  'Detail alamat': '.address-fields textarea',
   'NIK (16 digit)': '.idf [data-input="nik"]',
   'Tempat lahir': '.idf input[maxlength="100"]',
   'Tanggal lahir': '.idf .date-field__trigger',
@@ -740,35 +615,8 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
                 <IdentityFields v-else v-model="identity" optional />
               </template>
 
-              <div class="form-field">
-                <ion-label for="client-country" class="field-label">Negara</ion-label>
-                <ion-item lines="none" class="input-item">
-                  <ion-select id="client-country" v-model="form.country_code" interface="action-sheet" aria-label="Negara" @ion-change="selectCountry($event.detail.value)">
-                    <ion-select-option v-for="country in countries" :key="country.code" :value="country.code">{{ country.name }}</ion-select-option>
-                  </ion-select>
-                </ion-item>
-              </div>
-
-              <div v-if="isIndonesia" class="form-grid address-region-grid">
-                <div class="form-field"><ion-label class="field-label">Provinsi</ion-label><ion-item lines="none" class="input-item"><ion-select v-model="form.province_code" placeholder="Pilih provinsi" @ion-change="selectProvince($event.detail.value)"><ion-select-option v-for="region in provinces" :key="region.code" :value="region.code">{{ region.name }}</ion-select-option></ion-select></ion-item></div>
-                <div class="form-field"><ion-label class="field-label">Kabupaten/Kota</ion-label><ion-item lines="none" class="input-item"><ion-select v-model="form.city_code" placeholder="Pilih kabupaten/kota" :disabled="!form.province_code || regionsLoading" @ion-change="selectCity($event.detail.value)"><ion-select-option v-for="region in cities" :key="region.code" :value="region.code">{{ region.name }}</ion-select-option></ion-select></ion-item></div>
-                <div class="form-field"><ion-label class="field-label">Kecamatan</ion-label><ion-item lines="none" class="input-item"><ion-select v-model="form.district_code" placeholder="Pilih kecamatan" :disabled="!form.city_code || regionsLoading" @ion-change="selectDistrict($event.detail.value)"><ion-select-option v-for="region in districts" :key="region.code" :value="region.code">{{ region.name }}</ion-select-option></ion-select></ion-item></div>
-                <div class="form-field"><ion-label class="field-label">Desa/Kelurahan</ion-label><ion-item lines="none" class="input-item"><ion-select v-model="form.village_code" placeholder="Pilih desa/kelurahan" :disabled="!form.district_code || regionsLoading" @ion-change="selectVillage($event.detail.value)"><ion-select-option v-for="region in villages" :key="region.code" :value="region.code">{{ region.name }}</ion-select-option></ion-select></ion-item></div>
-              </div>
-
-              <div v-else class="form-grid">
-                <div class="form-field"><ion-label class="field-label">Province/State</ion-label><ion-item lines="none" class="input-item"><ion-input v-model="form.province_name" placeholder="Province / State" /></ion-item></div>
-                <div class="form-field"><ion-label class="field-label">City</ion-label><ion-item lines="none" class="input-item"><ion-input v-model="form.city_name" placeholder="City" /></ion-item></div>
-                <div class="form-field"><ion-label class="field-label">District/Area</ion-label><ion-item lines="none" class="input-item"><ion-input v-model="form.district_name" placeholder="District / Area" /></ion-item></div>
-              </div>
-              <small v-if="regionsLoading" class="field-hint" role="status">
-                Memuat data wilayah...
-              </small>
-
-              <div class="form-field">
-                <ion-label for="client-address" class="field-label">Detail alamat</ion-label>
-                <ion-item lines="none" class="input-item textarea-item"><ion-textarea id="client-address" v-model="form.street_address" placeholder="Nama jalan, nomor rumah, gedung, dan detail lainnya" :auto-grow="true" :rows="3" /></ion-item>
-              </div>
+              <LockedAddress v-if="addressLocked" :value="addressValue" />
+              <AddressFields v-else v-model="addressValue" complete />
 
               <AppNotice v-if="profileError" tone="error">
                 {{ profileError }}
@@ -836,7 +684,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   display: flex;
   flex-direction: column;
   gap: 28px;
-  width: min(100%, 680px);
+  width: min(100%, var(--tablet-max));
   margin: 0 auto;
   padding: 16px 20px calc(104px + var(--safe-bottom));
   color: var(--text-primary);

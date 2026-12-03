@@ -222,8 +222,13 @@ type Plant = {
 }
 const vegetation: Plant[] = []
 
+/* Di luar lingkaran ini lanskap tertutup warna dasar penuh: menggambarnya sia-sia. */
+const VISIBLE_RADIUS = RADIUS * 0.96 + 90
+
 function plant(href: string, x: number, y: number, w: number, h: number, s: number, c: string) {
-  vegetation.push({ id: `v${vegetation.length}`, href, x, y, w, h, s: +s.toFixed(2), c, r: Math.round(wildRand() * 360) })
+  const r = Math.round(wildRand() * 360)
+  if (Math.hypot(x - 626, y - 628) > VISIBLE_RADIUS) return
+  vegetation.push({ id: `v${vegetation.length}`, href, x, y, w, h, s: +s.toFixed(2), c, r })
 }
 
 jitterGrid(175, (x, y) => {

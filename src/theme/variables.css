@@ -147,6 +147,8 @@
 
   /* Layout */
   --container-max: 1180px;
+  /* Lebar isi halaman satu kolom: penuh di tablet tegak, terpusat saat mendatar. */
+  --tablet-max: 960px;
   --sidebar-w: 248px;
   --bottom-nav-h: 64px;
   --page-gutter: 16px;

@@ -21,7 +21,7 @@
     >
       <div
         ref="world"
-        :class="['map-world', { 'is-moving': isFlying || isDragging }]"
+        :class="['map-world', { 'is-moving': isFlying || isDragging || isMoving }]"
       >
         <img
           :src="background"
@@ -30,12 +30,6 @@
         />
 
         <SiteplanScenery />
-
-        <SiteplanTraffic
-          :width="mapWidth"
-          :height="mapHeight"
-          :paused="isFlying || isDragging || !!dragState"
-        />
 
         <div
           ref="lineLayer"
@@ -69,6 +63,14 @@
           @leave="$emit('leave')"
         />
       </div>
+
+      <!-- Di luar .map-world: canvas menghitung transform kameranya sendiri. -->
+      <SiteplanTraffic
+        ref="traffic"
+        :width="mapWidth"
+        :height="mapHeight"
+        :dimmed="!!activeBlock"
+      />
     </div>
 
 <!-- =================================================
@@ -404,8 +406,13 @@ const lineLayer = ref<HTMLElement | null>(null)
  * Satu-satunya penulis transform peta. Sengaja tanpa :style di template: render
  * ulang Vue di tengah animasi akan menimpa posisi dengan posisi awal.
  */
+const traffic = ref<InstanceType<typeof SiteplanTraffic> | null>(null)
+let renderedTransform = ''
+
 function renderTransform(next: Camera) {
-  if (world.value) world.value.style.transform = toTransform(next)
+  renderedTransform = toTransform(next)
+  if (world.value) world.value.style.transform = renderedTransform
+  traffic.value?.sync(next)
 }
 
 /* Dipakai tebal garis agar tidak ikut membesar saat di-zoom. Mahal: jangan per frame. */
@@ -418,14 +425,38 @@ function renderCamera(next: Camera) {
   renderLineScale(next.scale)
 }
 
+/*
+ * Selama cubit, geser, atau roda mouse hanya transform yang ditulis. Menulis
+ * --cam-scale tiap frame menggambar ulang seluruh SVG, dan di HP warna status
+ * sempat hilang (putih). Tebal garis disesuaikan sekali setelah peta diam.
+ */
+const SETTLE_DELAY = 160
+const isMoving = ref(false)
+let settleTimer = 0
+
+function scheduleSettle() {
+  window.clearTimeout(settleTimer)
+  settleTimer = window.setTimeout(() => {
+    /* Jari masih menempel: tunggu, agar lapisan tidak dibongkar-pasang. */
+    if (activePointers.size) return scheduleSettle()
+    isMoving.value = false
+    if (!flightFrame) renderLineScale(currentScale.value)
+  }, SETTLE_DELAY)
+}
+
 /* Untuk gestur dan perubahan langsung; selama penerbangan, loop animasi yang menulis. */
 watch(
   camera,
   (next) => {
-    if (!flightFrame) renderCamera(next)
+    if (flightFrame || toTransform(next) === renderedTransform) return
+    isMoving.value = true
+    renderTransform(next)
+    scheduleSettle()
   },
   { flush: 'post' }
 )
+
+onBeforeUnmount(() => window.clearTimeout(settleTimer))
 
 function commitCamera(next: Camera) {
   pan.value = { x: next.panX, y: next.panY }
@@ -438,7 +469,10 @@ function stopFlight() {
   if (!flightFrame) return
   cancelAnimationFrame(flightFrame)
   flightFrame = 0
-  if (flightCamera) commitCamera(flightCamera)
+  if (flightCamera) {
+    commitCamera(flightCamera)
+    renderLineScale(flightCamera.scale)
+  }
   flightCamera = null
   flightTarget = null
   isFlying.value = false

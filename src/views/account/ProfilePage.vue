@@ -353,7 +353,7 @@ async function saveAvatar(file: File) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: min(100%, 680px);
+  width: min(100%, var(--tablet-max));
   margin: 0 auto;
   padding: 16px 16px calc(120px + var(--safe-bottom));
   color: var(--text-primary, #252525);

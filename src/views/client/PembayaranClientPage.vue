@@ -1490,7 +1490,7 @@ useRealtimeRefresh(
 .payment-content {
   --background: var(--app-background, #faf9f6);
 }
-.payment-shell { display: grid; gap: 18px; width: min(100%, 760px); margin: 0 auto; padding: 12px 20px calc(96px + var(--safe-bottom)); }
+.payment-shell { display: grid; gap: 18px; width: min(100%, var(--tablet-max)); margin: 0 auto; padding: 12px 20px calc(96px + var(--safe-bottom)); }
 
 .transaction-card {
   border: 1px solid var(--border-default);

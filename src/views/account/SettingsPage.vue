@@ -204,7 +204,7 @@ async function confirmLogout() {
   display: grid;
   align-content: start;
   gap: 24px;
-  max-width: 640px;
+  max-width: var(--tablet-max);
   margin: 0 auto;
 }
 

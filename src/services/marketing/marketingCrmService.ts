@@ -603,7 +603,7 @@ export async function getMarketingReport(from: string, to: string, marketingId?:
 }
 
 export interface ActivityItem {
-  kind: 'crm' | 'followup' | 'note' | 'spk'
+  kind: 'crm' | 'followup' | 'note' | 'spk' | 'link'
   occurred_at: string
   customer_id: number | null
   customer_name: string | null

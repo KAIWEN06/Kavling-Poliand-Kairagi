@@ -84,7 +84,7 @@ export const SOUTH_RIVER = extension({
    ========================================================= */
 
 /* Pintu barat menuju simpang selatan. */
-const WEST_TO_HUB: Pt[] = [
+export const WEST_TO_HUB: Pt[] = [
   [7, 614], [100, 677], [150, 711], [196, 740], [226, 751], [270, 761],
   [234, 877], [265, 924], [330, 944], [398, 958]
 ]
@@ -96,12 +96,12 @@ const HUB_TO_SOUTH: Pt[] = [
 ]
 
 /* Simpang selatan, naik jalan utama, lalu ke ujung timur laut. */
-const HUB_TO_NORTH: Pt[] = [
+export const HUB_TO_NORTH: Pt[] = [
   [398, 958], [414, 929], [466, 783], [518, 636], [556, 523], [566, 497],
   [592, 470], [700, 415], [861, 337], [992, 273]
 ]
 
-const reversed = (points: Pt[]): Pt[] => [...points].reverse()
+export const reversed = (points: Pt[]): Pt[] => [...points].reverse()
 
 /** Menggabungkan potongan rute tanpa titik ganda di sambungan. */
 function chain(...parts: Pt[][]): Pt[] {
@@ -111,6 +111,26 @@ function chain(...parts: Pt[][]): Pt[] {
       const last = out[out.length - 1]
       if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 1) continue
       out.push(p)
+    }
+  }
+  return withoutBacktracks(out)
+}
+
+/*
+ * Jalan luar sengaja menumpuk sedikit di dalam tepi gambar. Tanpa ini rute
+ * mundur beberapa satuan di sambungan, dan kendaraan berputar di tempat.
+ */
+function withoutBacktracks(points: Pt[]): Pt[] {
+  const out = [...points]
+  for (let i = 1; i < out.length - 1; i++) {
+    const [ax, ay] = out[i - 1]
+    const [bx, by] = out[i]
+    const [cx, cy] = out[i + 1]
+    const dot = (bx - ax) * (cx - bx) + (by - ay) * (cy - by)
+    /* Berbalik lebih dari 120 derajat tidak ada di jalan mana pun pada denah. */
+    if (dot < -0.5 * Math.hypot(bx - ax, by - ay) * Math.hypot(cx - bx, cy - by)) {
+      out.splice(i, 1)
+      i = Math.max(0, i - 2)
     }
   }
   return out

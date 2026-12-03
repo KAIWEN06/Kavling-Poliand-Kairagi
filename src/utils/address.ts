@@ -121,6 +121,11 @@ export function missingAddressFields(value: AddressValue): string[] {
   return missing
 }
 
+/** Hanya alamat lengkap yang bisa dikunci; sisanya masih harus dilengkapi. */
+export function isAddressComplete(record: object): boolean {
+  return missingAddressFields(addressFromRecord(record as Record<string, unknown>)).length === 0
+}
+
 /** Isian formulir -> kolom tabel customers. */
 export function addressColumns(value: AddressValue) {
   return {

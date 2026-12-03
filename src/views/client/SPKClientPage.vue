@@ -46,7 +46,7 @@ import { askNotificationPermission } from '@/composables/useNotificationPrompt'
 import { trackFunnel } from '@/services/funnelService'
 import { NOTARY_FEE, estimateInstallment } from '@/services/payment/paymentCalculator'
 import IdentityFields from '@/components/identity/IdentityFields.vue'
-import { useBookingAddressGate } from '@/composables/useBookingAddressGate'
+import BookingAddress from '@/components/client/BookingAddress.vue'
 import { useMyIdentityForm } from '@/composables/useMyIdentityForm'
 
 type DocumentKey = 'ktp' | 'kk' | 'npwp' | 'paymentProof'
@@ -78,8 +78,7 @@ const saving = ref(false)
 const submissionComplete = ref(false)
 const termsAccepted = ref(false)
 const identityForm = useMyIdentityForm()
-const addressGate = useBookingAddressGate()
-const { gaps: addressGaps } = addressGate
+const addressRef = ref<InstanceType<typeof BookingAddress> | null>(null)
 const { identity, available: identityAvailable, loading: identityLoading, loadError: identityLoadError, problem: identityProblem } = identityForm
 const availableBookingFees = ref<AvailableBookingFeeReuse[]>([])
 const bookingFeesLoading = ref(false)
@@ -294,11 +293,10 @@ async function loadBuyerProfile() {
     form.whatsappPhone ||= firstText(metadata.whatsapp_phone, metadata.whatsapp)
     accountEmail.value = firstText(user.email)
     form.email ||= accountEmail.value
-    form.address ||= firstText(metadata.address)
 
     const { data: customer, error: customerError } = await supabase
       .from('customers')
-      .select('full_name, phone, whatsapp_phone, email, address')
+      .select('full_name, phone, whatsapp_phone, email')
       .eq('user_id', user.id)
       .maybeSingle()
     if (customerError) throw customerError
@@ -307,7 +305,6 @@ async function loadBuyerProfile() {
       form.phone = customer.phone || customer.whatsapp_phone || form.phone
       form.whatsappPhone = customer.whatsapp_phone || customer.phone || ''
       form.email = user.email || customer.email || ''
-      form.address = customer.address || ''
     }
   } catch (error) {
     // Profile prefill is optional; missing metadata should leave fields editable and blank.
@@ -469,11 +466,6 @@ async function saveSpk() {
     return
   }
 
-  if (addressGaps.value.length) {
-    saveError.value = `Lengkapi alamat di halaman Akun sebelum memesan: ${addressGaps.value.join(', ')}.`
-    return
-  }
-
   if (method !== 'Transfer Bank') {
     saveError.value = 'Tanda jadi saat ini hanya dapat dibayar melalui Transfer Bank.'
     return
@@ -508,6 +500,7 @@ async function saveSpk() {
   saving.value = true
   try {
     await identityForm.save()
+    await addressRef.value?.save()
     await createClientSpk({
       lot: {
         id: lot.value.id,
@@ -550,16 +543,14 @@ onMounted(() => {
   void loadLot()
   void loadBuyerProfile()
   void identityForm.load()
-  void addressGate.refresh()
   void loadAvailableBookingFees()
   void loadBankAccounts()
 })
 
 /* Kembali dari halaman Akun: ambil lagi alamat dan identitas yang baru dilengkapi. */
-onIonViewWillEnter(async () => {
-  if (!addressGaps.value.length) return
-  await addressGate.refresh()
-  if (addressGate.savedAddress.value) form.address = addressGate.savedAddress.value
+onIonViewWillEnter(() => {
+  if (form.address) return
+  addressRef.value?.refreshIfOpen()
   void identityForm.load()
 })
 
@@ -694,31 +685,8 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
               </div>
 
               <div class="spk-field">
-                <div class="spk-label-row">
-                  <label for="spk-address">Alamat Lengkap <span>*</span></label>
-                  <small>{{ form.address.length }}/200</small>
-                </div>
-                <div class="spk-input-wrap spk-textarea-wrap">
-                  <ion-icon :icon="locationOutline" aria-hidden="true" />
-                  <textarea
-                    id="spk-address"
-                    v-model.trim="form.address"
-                    maxlength="200"
-                    rows="3"
-                    autocomplete="street-address"
-                    placeholder="Masukkan alamat lengkap"
-                  ></textarea>
-                </div>
+                <BookingAddress ref="addressRef" v-model="form.address" @open-account="ionRouter.push('/akun?lengkapi=1')" />
               </div>
-
-              <AppNotice
-                v-if="addressGaps.length"
-                tone="warning"
-                title="Lengkapi alamat untuk memesan"
-                :message="`Belum diisi: ${addressGaps.join(', ')}.`"
-                action-label="Lengkapi di Akun"
-                @action="ionRouter.push('/akun?lengkapi=1')"
-              />
 
               <template v-if="identityAvailable">
                 <p v-if="identityLoading" role="status">Memuat data identitas...</p>
@@ -1141,7 +1109,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-shell {
   display: grid;
-  width: min(100%, 760px);
+  width: min(100%, var(--tablet-max));
   gap: 28px;
   margin: 0 auto;
   padding: 12px 20px calc(106px + var(--safe-bottom));
@@ -1951,7 +1919,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
 .spk-save-button {
   display: flex;
-  width: min(100%, 760px);
+  width: min(100%, var(--tablet-max));
   min-height: 52px;
   align-items: center;
   justify-content: center;

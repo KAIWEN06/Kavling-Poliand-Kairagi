@@ -139,7 +139,7 @@ onIonViewWillEnter(() => void loadFunnel())
   display: grid;
   align-content: start;
   gap: var(--space-4, 16px);
-  width: min(100%, 720px);
+  width: min(100%, var(--tablet-max));
   margin-inline: auto;
   padding: 16px 16px calc(112px + var(--safe-bottom));
   color: var(--text-primary, #252525);
