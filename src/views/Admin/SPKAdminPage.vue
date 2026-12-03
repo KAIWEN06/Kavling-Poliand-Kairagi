@@ -4,6 +4,7 @@
     <ion-content :fullscreen="true">
       <AdminPageFill>
       <main class="spk-shell">
+        <PageBackButton fallback="/admin/lainnya" />
         <Reveal :order="1">
           <section class="spk-stats" aria-label="Ringkasan pengajuan SPK">
             <button v-for="item in statCards" :key="item.key" type="button"
@@ -106,6 +107,10 @@
         </section>
         <section class="spk-detail-section"><h3>Informasi kaveling & pembayaran</h3>
           <dl><div><dt>Nomor kaveling</dt><dd>{{ selectedRequest.lot_number }} · {{ selectedRequest.block_name }}</dd></div><div><dt>Harga tercatat</dt><dd>{{ formatCurrency(selectedRequest.lot_price_snapshot) }}</dd></div><div><dt>Metode pembayaran</dt><dd>{{ selectedRequest.payment_method === 'Cash' ? 'Tunai' : 'Cicilan' }}</dd></div><div v-if="selectedRequest.months"><dt>Tenor</dt><dd>{{ selectedRequest.months }} bulan</dd></div><div v-if="selectedRequest.monthly_payment"><dt>Cicilan per bulan</dt><dd>{{ formatCurrency(selectedRequest.monthly_payment) }}</dd></div><div><dt>Catatan pemasar</dt><dd>{{ selectedRequest.notes || '-' }}</dd></div></dl>
+        </section>
+        <section v-if="isPending(selectedRequest) && selectedRequest.commission_percent !== undefined" class="spk-detail-section"><h3>Komisi pemasar</h3>
+          <CommissionPercentField :spk-id="selectedRequest.id" :total="commissionBase(selectedRequest)" :percent="selectedRequest.commission_percent"
+            lock-hint="Nilai dikunci saat SPK disetujui." @saved="selectedRequest.commission_percent = $event" />
         </section>
         <section class="spk-detail-section"><h3>Tanda jadi</h3>
           <div class="spk-booking-summary">
@@ -278,7 +283,7 @@
 
     <AppModal v-model="approveOpen" title="Setujui pengajuan SPK?" variant="dialog"
       :loading="saving" :confirm-disabled="!actionRequest || !canApproveSPK(actionRequest)" confirm-text="Ya, setujui" cancel-text="Batal" slide-confirm slide-label="Geser untuk menyetujui" confirm-variant="success" @confirm="confirmApprove">
-      <div class="spk-confirm-copy"><p>SPK <strong>{{ actionRequest?.spk_number }}</strong> akan disetujui.</p><p>Status kaveling <strong>{{ actionRequest?.lot_number }}</strong> akan berubah menjadi <strong>Dipesan</strong>.</p><p>Pastikan data dan dokumen telah diperiksa. Persetujuan tidak dapat dilakukan jika kaveling sudah tidak tersedia.</p></div>
+      <div class="spk-confirm-copy"><p>SPK <strong>{{ actionRequest?.spk_number }}</strong> akan disetujui.</p><p>Status kaveling <strong>{{ actionRequest?.lot_number }}</strong> akan berubah menjadi <strong>Dipesan</strong>.</p><p v-if="actionRequest?.commission_percent">Komisi pemasar <strong>{{ actionRequest.commission_percent }}% ({{ formatCurrency(Math.round(commissionBase(actionRequest) * actionRequest.commission_percent / 100)) }})</strong> akan dikunci.</p><p>Pastikan data dan dokumen telah diperiksa. Persetujuan tidak dapat dilakukan jika kaveling sudah tidak tersedia.</p></div>
     </AppModal>
 
     <AppModal guard-unsaved v-model="rejectOpen" title="Tolak pengajuan SPK" variant="dialog"
@@ -482,6 +487,7 @@ import {
   closeOutline, documentTextOutline, downloadOutline, eyeOutline, searchOutline,
 } from 'ionicons/icons'
 import AppHeader from '@/components/common/AppHeader.vue'
+import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -492,6 +498,7 @@ import { clientDraftColumns, emptyClientDraft, validateClientDraft, type ClientD
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
 import OrderRevisionNotice from '@/components/spk/OrderRevisionNotice.vue'
+import CommissionPercentField from '@/components/spk/CommissionPercentField.vue'
 import SpkRevisionModal from '@/components/spk/SpkRevisionModal.vue'
 import { spkRevisionService } from '@/services/spkRevisionService'
 import { currentMakassarDateTimeLocal, makassarDateTimeLocalToIso } from '@/utils/financialCashflow'
@@ -747,6 +754,7 @@ function approvalBlockReason(row: AdminSPKRequest) {
     const status = bookingPaymentStatusLabel(row)
     return `SPK belum dapat disetujui. ${status}.`
   }
+  if (commissionMissing(row)) return 'Isi dan simpan persen komisi pemasar sebelum menyetujui.'
   return ''
 }
 function bookingPaymentActionLabel(row: AdminSPKRequest) {
@@ -767,8 +775,10 @@ async function goToBookingPayment(row: AdminSPKRequest) {
   })
 }
 function canApproveSPK(row: AdminSPKRequest) {
-  return isPending(row) && row.lot_status === 'Available' && row.booking_payment.isSatisfied
+  return isPending(row) && row.lot_status === 'Available' && row.booking_payment.isSatisfied && !commissionMissing(row)
 }
+function commissionMissing(row: AdminSPKRequest) { return Boolean(row.marketing_id) && row.commission_percent === null }
+function commissionBase(row: AdminSPKRequest) { return Number(row.total_payment_snapshot ?? row.lot_price_snapshot) }
 function statusLabel(status: SPKStatus) {
   return ({ Submitted: 'Menunggu', 'Under Review': 'Sedang ditinjau', Approved: 'Disetujui', Rejected: 'Ditolak', Cancelled: 'Dibatalkan' })[status]
 }

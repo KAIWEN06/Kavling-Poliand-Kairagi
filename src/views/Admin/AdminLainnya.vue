@@ -64,6 +64,10 @@ const groups: { title: string; items: MenuAction[] }[] = [
       { id: 'gabung', label: 'Data ganda', gold: true, route: '/admin/gabung-data' },
     ],
   },
+  {
+    title: 'Akun',
+    items: [{ id: 'akun', label: 'Profil saya', route: '/akun' }],
+  },
 ]
 
 const router = useRouter()

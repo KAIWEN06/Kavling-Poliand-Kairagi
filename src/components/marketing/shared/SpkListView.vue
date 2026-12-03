@@ -37,7 +37,7 @@
         <thead>
           <tr>
             <th>Klien</th><th v-if="isHead">Pemasar</th><th>Kaveling</th><th>Diajukan</th>
-            <th class="num">Nominal SPK</th><th>Status SPK</th><th>Tahapan proses</th><th>Pembayaran SPK</th><th>Catatan Admin</th>
+            <th class="num">Nominal SPK</th><th>Status SPK</th><th>Tahapan proses</th><th>Tanda jadi</th><th>Pembayaran klien</th><th>Catatan Admin</th>
           </tr>
         </thead>
         <tbody>
@@ -56,9 +56,17 @@
               <StatusBadge v-if="spkStage(row.status, row.notary_status)" :label="SPK_STAGE_LABEL[spkStage(row.status, row.notary_status)!]" :tone="SPK_STAGE_TONE[spkStage(row.status, row.notary_status)!]" />
               <span v-else class="mk-muted">-</span>
             </td>
-            <td data-label="Pembayaran SPK">
+            <td data-label="Tanda jadi">
               <StatusBadge v-if="row.booking_payment_status" :label="paymentStatusLabel(row.booking_payment_status)" :tone="paymentStatusTone(row.booking_payment_status)" />
               <span v-else class="mk-muted">Belum ada</span>
+            </td>
+            <td data-label="Pembayaran klien">
+              <span v-if="row.progress" class="spk-progress">
+                <strong>{{ row.progress.percent }}%</strong>
+                <progress :value="row.progress.percent" max="100" :aria-label="`Terbayar ${row.progress.percent}%`" />
+                <span class="mk-muted">{{ formatRupiah(row.progress.paid) }} dari {{ formatRupiah(row.progress.due) }}</span>
+              </span>
+              <span v-else class="mk-muted">-</span>
             </td>
             <td data-label="Catatan Admin">
               <template v-if="row.status === 'Rejected'"><span class="mk-danger-text">{{ row.rejection_reason || 'Ditolak tanpa alasan' }}</span></template>
@@ -158,7 +166,7 @@ watch(() => props.focusStamp, () => void load().then(applyFocus))
 defineExpose({ reload: load })
 
 useRealtimeRefresh(
-  ['spk_requests', 'spk_process_steps', 'customers', 'profiles'],
+  ['spk_requests', 'spk_process_steps', 'payments', 'customers', 'profiles'],
   () => load({ silent: true }),
 )
 
@@ -166,6 +174,11 @@ useRealtimeRefresh(
 
 <style scoped>
 .mk-block { display: block; margin-top: 2px; }
+.spk-progress { display: inline-grid; gap: 4px; min-width: 140px; font-variant-numeric: tabular-nums; }
+.spk-progress progress { width: 100%; height: 6px; overflow: hidden; border: 0; border-radius: 999px; background: var(--green-50); appearance: none; }
+.spk-progress progress::-webkit-progress-bar { background: var(--green-50); }
+.spk-progress progress::-webkit-progress-value { background: var(--poliland-green); }
+.spk-progress progress::-moz-progress-bar { background: var(--poliland-green); }
 
 /* Marketing: bar angka seperti beranda, nilai di atas label. */
 .spk-bar { gap: 0; padding: 4px; border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-sm); }

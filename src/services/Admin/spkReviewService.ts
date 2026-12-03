@@ -4,7 +4,7 @@ export interface SPKReviewData {
   request: any
   transaction: any
   schedules: any[]
-  commission: any | null
+  commissions: any[]
   history: any[]
 }
 
@@ -16,7 +16,7 @@ export async function getSPKReview(
   spkId: number,
   transactionId: number,
 ): Promise<SPKReviewData> {
-  const [request, transaction, schedules, commission, history] =
+  const [request, transaction, schedules, commissions, history] =
     await Promise.all([
       supabase
         .from('spk_requests')
@@ -40,7 +40,7 @@ export async function getSPKReview(
         .from('marketing_commissions')
         .select('*, profiles:marketing_id(full_name)')
         .eq('transaction_id', transactionId)
-        .maybeSingle(),
+        .order('commission_type'),
 
       // Diisi otomatis oleh trigger setiap status SPK berubah.
       supabase
@@ -51,7 +51,7 @@ export async function getSPKReview(
         .order('id', { ascending: false }),
     ])
 
-  ;[request, transaction, schedules, commission, history].forEach(result =>
+  ;[request, transaction, schedules, commissions, history].forEach(result =>
     fail(result.error),
   )
 
@@ -63,7 +63,7 @@ export async function getSPKReview(
     request: request.data,
     transaction: transaction.data,
     schedules: schedules.data || [],
-    commission: commission.data,
+    commissions: commissions.data || [],
     history: history.data || [],
   }
 }
@@ -109,6 +109,8 @@ export async function updateInstallmentSchedule(
   fail(error)
 }
 
+export const todayWita = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10)
+
 const PROOF_BUCKET = 'payment-proofs'
 const PROOF_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
 
@@ -122,7 +124,7 @@ export function validateCommissionProof(file: File): string {
 export async function payMarketingCommission(
   commissionId: number,
   proof: File,
-  bankReference: string,
+  details: { paidDate: string; bankReference: string; note: string },
 ) {
   const problem = validateCommissionProof(proof)
   if (problem) throw new Error(problem)
@@ -139,8 +141,12 @@ export async function payMarketingCommission(
   const { error } = await supabase.rpc('admin_pay_marketing_commission', {
     p_commission_id: commissionId,
     p_proof_path: path,
-    p_bank_reference: bankReference.trim() || null,
-    p_paid_at: new Date().toISOString(),
+    p_bank_reference: details.bankReference.trim() || null,
+    // Hari ini memakai jam sekarang; tanggal lampau dicatat pukul 12.00 WITA.
+    p_paid_at: details.paidDate === todayWita()
+      ? new Date().toISOString()
+      : new Date(`${details.paidDate}T12:00:00+08:00`).toISOString(),
+    p_note: details.note.trim() || null,
   })
   if (error) {
     await supabase.storage.from(PROOF_BUCKET).remove([path])

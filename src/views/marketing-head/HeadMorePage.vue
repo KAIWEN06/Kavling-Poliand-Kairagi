@@ -12,13 +12,13 @@
         </nav>
       </section>
     </Reveal>
-
-    <Reveal :order="groups.length + 1">
-      <section class="mk-card mk-scope">
-        <strong>Akun ini untuk memantau</strong>
-        <p>Data klien dicatat pemasar atau Admin, dan Anda bisa memberi arahan dari detail klien. SPK, pembayaran, jadwal, dan pengembalian dana ditangani Admin.</p>
-      </section>
-    </Reveal>
+    
+    <button type="button" class="mk-btn mk-btn--ghost mk-logout" :disabled="loggingOut" @click="logout">
+      {{ loggingOut ? 'Keluar…' : 'Keluar' }}
+    </button>
+    <AppNotice v-if="logoutError" tone="error">
+      {{ logoutError }}
+    </AppNotice>
   </MarketingPageLayout>
 </template>
 
@@ -30,9 +30,11 @@ import { IonIcon, useIonRouter } from '@ionic/vue'
 import { chevronForwardOutline } from 'ionicons/icons'
 import MenuIllustration from '@/components/home/MenuIllustration.vue'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
+import { useConfirm } from '@/composables/useConfirm'
 import { authService } from '@/services/auth/authService'
 
 const router = useIonRouter()
+const { confirm } = useConfirm()
 const loggingOut = ref(false)
 const logoutError = ref('')
 
@@ -53,9 +55,16 @@ const groups = [
       { path: '/kepala-marketing/siteplan', label: 'Denah', hint: 'Status kaveling', icon: 'denah' as const, gold: false },
     ],
   },
+  {
+    title: 'Akun',
+    items: [
+      { path: '/akun', label: 'Profil saya', hint: 'Foto, nama, dan kontak', icon: 'akun' as const, gold: true },
+    ],
+  },
 ]
 
 async function logout() {
+  if (!(await confirm({ title: 'Keluar dari akun?', message: 'Anda perlu masuk lagi untuk membuka panel kepala marketing.', confirmText: 'Keluar' }))) return
   loggingOut.value = true
   logoutError.value = ''
   try {

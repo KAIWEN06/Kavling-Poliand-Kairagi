@@ -33,29 +33,32 @@
 
       <h2 v-if="isHead" class="mk-subhead">Riwayat</h2>
       <SectionHeader v-else title="Riwayat" />
-      <StatusIllustration v-if="!rows.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui: Rp500.000, separuh tanda jadi." />
+      <StatusIllustration v-if="!rows.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui." />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack">
-          <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th class="num">Dasar hitung</th><th class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Tanggal cair</th><th>Bukti</th></tr></thead>
+          <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th class="num">Dasar hitung</th><th class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Jadwal cair</th><th>Dibayar</th><th>Bukti</th></tr></thead>
           <tbody>
             <tr v-for="r in rows" :id="`notif-commission-${r.id}`" :key="r.id" :class="{ 'notif-target': focusedId === r.id }">
               <td class="mk-cell-main">{{ r.customer_name }}<span class="mk-muted mk-block">{{ r.lot?.lot_number || '-' }}</span></td>
               <td v-if="isHead" data-label="Pemasar">{{ memberName(r.marketing_id) }}</td>
-              <td data-label="Jenis">{{ r.commission_type === 'Booking Fee' ? (isHead ? 'Komisi SPK' : 'SPK') : (isHead ? 'Komisi penjualan' : 'Penjualan') }}</td>
+              <td data-label="Jenis">{{ r.commission_type === 'Booking Fee' ? 'Tanda jadi' : 'Penjualan' }}</td>
               <td data-label="Dasar hitung" class="num">{{ formatRupiah(r.base_amount) }}</td>
               <td data-label="Tarif" class="num">{{ r.commission_rate != null ? `${Number(r.commission_rate)}%` : 'Nominal tetap' }}</td>
               <td data-label="Komisi" class="num">{{ formatRupiah(r.commission_amount) }}</td>
               <td data-label="Status"><StatusBadge :label="commissionStatusLabel(r.status)" :tone="commissionStatusTone(r.status)" /></td>
-              <td data-label="Tanggal cair">{{ r.paid_at ? formatDate(r.paid_at) : '-' }}</td>
+              <td data-label="Jadwal cair">{{ releaseLabel(r) }}</td>
+              <td data-label="Dibayar">{{ r.paid_at ? formatDate(r.paid_at) : '-' }}</td>
               <td data-label="Bukti">
                 <button v-if="r.proof_path" type="button" class="mk-proof" :disabled="openingId === r.id" @click="openProof(r)">Lihat bukti</button>
                 <span v-else>-</span>
+                <span v-if="r.bank_reference" class="mk-muted mk-block">Ref. {{ r.bank_reference }}</span>
+                <span v-if="r.payout_note" class="mk-muted mk-block">{{ r.payout_note }}</span>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="mk-muted">Klien cash: komisi bisa cair setelah pembayaran pertama. Klien cicilan: setelah pembayaran mencapai 50% dari total tagihan, di luar tanda jadi. Admin mencatat pencairan dan mengunggah bukti transfer.</p>
+      <p class="mk-muted">Komisi tanda jadi bisa cair setelah SPK disetujui. Komisi penjualan klien cash: cair 7 hari setelah tanda tangan AJB. Klien cicilan: 7 hari setelah pembayaran mencapai 50% dari total harga, di luar tanda jadi.</p>
       <p v-if="proofError" class="mk-muted" role="alert">{{ proofError }}</p>
     </template>
   </section>
@@ -113,6 +116,13 @@ async function openProof(row: any) {
   } finally {
     openingId.value = null
   }
+}
+
+function releaseLabel(row: any) {
+  if (row.release_date) return formatDate(row.release_date)
+  if (row.status !== 'Pending') return '-'
+  if (row.commission_type === 'Booking Fee') return 'Menunggu tanda jadi'
+  return row.transaction?.payment_type === 'Cash' ? 'Menunggu AJB' : 'Menunggu 50%'
 }
 
 function memberName(id: string) {

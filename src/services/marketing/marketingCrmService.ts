@@ -486,7 +486,7 @@ function ownerOf(row: { customers?: any; submission_source?: string; marketing_i
 export async function listSpkRequests() {
   const { data, error } = await supabase
     .from('spk_requests')
-    .select(`id, spk_number, status, submitted_at, reviewed_at, approved_at, booking_fee_snapshot, payment_method, months, notary_status,
+    .select(`id, spk_number, status, submitted_at, reviewed_at, approved_at, booking_fee_snapshot, payment_method, months, notary_status, transaction_id,
       admin_note, rejection_reason, rejection_category, submission_source, marketing_id, customer_id, customer_full_name,
       customers (id, full_name, marketing_id),
       lots (lot_number, blocks (name)),
@@ -494,11 +494,30 @@ export async function listSpkRequests() {
       spk_request_status_history (id, old_status, new_status, note, created_at)`)
     .order('submitted_at', { ascending: false })
   if (error) fail(error)
+
+  // Progres pembayaran klien per transaksi (di luar tanda jadi).
+  const transactionIds = (data ?? []).map((row: any) => row.transaction_id).filter(Boolean)
+  const progress = new Map<number, { paid: number; due: number; percent: number }>()
+  if (transactionIds.length) {
+    const summary = await supabase
+      .from('v_transaction_payment_summary')
+      .select('transaction_id, total_paid, total_due')
+      .in('transaction_id', transactionIds)
+    if (summary.error) fail(summary.error)
+    for (const item of summary.data ?? []) {
+      const paid = Number(item.total_paid)
+      const due = Number(item.total_due)
+      // Dibulatkan ke bawah agar 49,9% tidak tampil sebagai 50%.
+      progress.set(Number(item.transaction_id), { paid, due, percent: due > 0 ? Math.min(100, Math.floor(paid * 100 / due)) : 0 })
+    }
+  }
+
   return (data ?? []).map((row: any) => {
     const booking = (row.payments ?? []).filter((p: any) => p.payment_category === 'Booking')
     return {
       ...row,
       owner_id: ownerOf(row),
+      progress: row.status === 'Approved' ? progress.get(Number(row.transaction_id)) ?? null : null,
       customer_name: (one(row.customers) as any)?.full_name ?? row.customer_full_name,
       lot: one(row.lots),
       booking_payment_status: booking.find((p: any) => p.status === 'Confirmed')?.status ?? booking[0]?.status ?? null,
@@ -559,8 +578,7 @@ export async function listInstallmentSchedules() {
 export async function listCommissions() {
   const { data, error } = await supabase
     .from('marketing_commissions')
-    .select(`id, transaction_id, marketing_id, commission_type, base_amount, commission_rate, commission_amount,
-      release_threshold_percent, status, paid_at, proof_path, notes, created_at,
+    .select(`*,
       lot_transactions (id, final_price, payment_type, customers (full_name), lots (lot_number))`)
     .order('created_at', { ascending: false })
   if (error) fail(error)

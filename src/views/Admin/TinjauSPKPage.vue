@@ -96,21 +96,14 @@
               </AppNotice>
             </div>
 </section>
-          <section v-if="data.commission" class="review-panel"><h2>Komisi pemasar</h2><dl class="info-grid"><div><dt>Nama pemasar</dt><dd>{{ data.commission.profiles?.full_name || '-' }}</dd></div><div><dt>Nomor SPK</dt><dd>{{ data.request.spk_number }}</dd></div><div><dt>Nilai transaksi</dt><dd>{{ money(data.commission.base_amount) }}</dd></div><div><dt>Jenis komisi</dt><dd>{{ data.commission.commission_type }}</dd></div><div><dt>Persentase / nominal</dt><dd>{{ data.commission.commission_rate != null ? `${data.commission.commission_rate}%` : money(data.commission.commission_amount) }}</dd></div><div><dt>Total komisi</dt><dd>{{ money(data.commission.commission_amount) }}</dd></div><div><dt>Status pencairan</dt><dd>{{ data.commission.status }}</dd></div></dl>
-            <p v-if="data.transaction?.payment_type === 'Cash'" class="review-note">Klien membayar tunai, komisi bisa cair setelah pembayaran pertama terkonfirmasi.</p>
-            <p v-else class="review-note">Komisi cair saat pembayaran (di luar tanda jadi) mencapai {{ data.commission.release_threshold_percent ?? 50 }}% dari total tagihan.</p>
-            <div v-if="data.commission.status === 'Eligible' || data.commission.status === 'Processing'" class="commission-pay">
-              <label class="commission-proof">
-                <span>{{ commissionProof ? commissionProof.name : 'Pilih bukti transfer (JPG, PNG, PDF, maks. 5 MB)' }}</span>
-                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bukti transfer komisi" @change="onCommissionProof" />
-              </label>
-              <textarea v-model="commissionReference" maxlength="60" placeholder="Referensi transfer bank (opsional)" aria-label="Referensi transfer bank" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
-              <AppButton size="small" :loading="payingCommission" :disabled="!commissionProof" @click="payCommission">Cairkan komisi</AppButton>
-            </div>
-            <AppButton v-else-if="data.commission.status === 'Paid' && data.commission.proof_path" size="small" variant="secondary" @click="openCommissionProof">Lihat bukti transfer</AppButton>
-            <AppNotice v-if="commissionError" tone="error">
-              {{ commissionError }}
-            </AppNotice>
+          <section v-if="data.commissions.length" class="review-panel"><h2>Komisi pemasar</h2>
+            <CommissionCard v-for="item in data.commissions" :key="item.id" :commission="item"
+              :cash="data.transaction?.payment_type === 'Cash'" @paid="load({ silent: true })" @dirty="dirtyCommissions[item.id] = $event" />
+          </section>
+          <section v-if="needsSalesCommission" class="review-panel"><h2>Komisi penjualan</h2>
+            <CommissionPercentField :spk-id="Number(data.request.id)" :percent="null"
+              :total="Number(data.request.total_payment_snapshot ?? data.request.lot_price_snapshot)"
+              lock-hint="Sekali disimpan, nilai langsung terkunci." @saved="load({ silent: true })" />
           </section>
         </template>
       </main>
@@ -134,12 +127,11 @@ import AppButton from '@/components/ui/AppButton.vue'
 import SpkProcessTimeline from '@/components/spk/SpkProcessTimeline.vue'
 import IdentityInfo from '@/components/identity/IdentityInfo.vue'
 import {
-  getCommissionProofUrl,
   getSPKReview,
-  payMarketingCommission,
-  validateCommissionProof,
   updateInstallmentSchedule,
 } from '@/services/Admin/spkReviewService'
+import CommissionCard from '@/components/spk/CommissionCard.vue'
+import CommissionPercentField from '@/components/spk/CommissionPercentField.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -150,10 +142,11 @@ const errorMessage = ref('')
 const scheduleError = ref('')
 const toast = useToast()
 const data = ref<any>(null)
-const commissionReference = ref('')
-const commissionProof = ref<File | null>(null)
-const payingCommission = ref(false)
-const commissionError = ref('')
+const dirtyCommissions = ref<Record<number, boolean>>({})
+const needsSalesCommission = computed(() =>
+  Boolean(data.value?.request.marketing_id) && data.value.transaction.status !== 'Cancelled' &&
+  !data.value.commissions.some((item: any) => item.commission_type === 'Sales'),
+)
 const activeCalendarId = ref<number | null>(null)
 const scheduleDayOverrides = ref<Record<number, number>>({})
 const weekDays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
@@ -301,42 +294,6 @@ async function load({ silent = false }: LoadOptions = {}) {
   }
 }
 
-function onCommissionProof(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0] ?? null
-  commissionError.value = file ? validateCommissionProof(file) : ''
-  commissionProof.value = commissionError.value ? null : file
-  if (!commissionProof.value) input.value = ''
-}
-
-async function openCommissionProof() {
-  try {
-    window.open(await getCommissionProofUrl(data.value.commission.proof_path), '_blank', 'noopener')
-  } catch (error) {
-    commissionError.value = error instanceof Error ? error.message : 'Bukti transfer tidak dapat dibuka.'
-  }
-}
-
-async function payCommission() {
-  if (!data.value?.commission || payingCommission.value) return
-  if (!commissionProof.value) {
-    commissionError.value = 'Unggah bukti transfer komisi terlebih dahulu.'
-    return
-  }
-  payingCommission.value = true
-  commissionError.value = ''
-  try {
-    await payMarketingCommission(Number(data.value.commission.id), commissionProof.value, commissionReference.value)
-    commissionReference.value = ''
-    commissionProof.value = null
-    await load()
-  } catch (error) {
-    commissionError.value = error instanceof Error ? error.message : 'Komisi gagal dicairkan.'
-  } finally {
-    payingCommission.value = false
-  }
-}
-
 async function saveIndividualSchedules() {
   if (!data.value?.schedules?.length) return
   savingSchedule.value = true
@@ -389,8 +346,8 @@ useRealtimeRefresh(
   () => load({ silent: true }),
   {
     pauseWhen: () =>
-      loading.value || savingSchedule.value || payingCommission.value ||
-      activeCalendarId.value !== null || commissionReference.value || commissionProof.value || hasUnsavedSchedule.value,
+      loading.value || savingSchedule.value || 
+      activeCalendarId.value !== null || Object.values(dirtyCommissions.value).some(Boolean) || hasUnsavedSchedule.value,
   },
 )
 
@@ -449,11 +406,4 @@ useRealtimeRefresh(
 .paid-label { color:var(--status-success); font-weight:700; }
 
 .review-note { margin: 10px 0 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
-.commission-pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.commission-proof { display: flex; align-items: center; flex: 1 1 100%; min-height: 44px; padding: 0 12px; border: 1px dashed var(--border-default); border-radius: var(--radius-control); color: var(--text-secondary); font-size: 0.8125rem; cursor: pointer; overflow: hidden; touch-action: manipulation; }
-.commission-proof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.commission-proof input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.commission-proof:focus-within { outline: 2px solid var(--poliland-green); outline-offset: 2px; }
-.commission-pay textarea.wrap-text { flex: 1 1 200px; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); font: inherit; line-height: 1.5; resize: vertical; overflow-wrap: anywhere; }
-.commission-pay input:not([type='file']) { flex: 1 1 200px; min-height: 40px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); font: inherit; }
 </style>

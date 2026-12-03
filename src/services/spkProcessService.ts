@@ -53,7 +53,7 @@ const SPK_STEP_INFO: Record<SpkStepKey, SpkStepInfo> = {
   },
   ppjb: {
     title: 'Tanda tangan PPJB di notaris',
-    summary: 'Perjanjian jual beli dibuat di notaris.',
+    summary: 'Perjanjian perikatan jual beli dibuat di notaris.',
     requirement: null,
   },
   cicilan: {
@@ -189,6 +189,16 @@ export async function adminMarkStepReady(stepId: number, note: string): Promise<
 export async function adminCompleteStep(stepId: number, note: string): Promise<void> {
   const { error } = await supabase.rpc('admin_complete_spk_step', {
     p_step_id: stepId,
+    p_note: note.trim() || null,
+  })
+  if (error) throw new Error(error.message)
+}
+
+/** AJB selesai bersama tanggal tanda tangan; tanggal ini memulai hitungan komisi klien tunai. */
+export async function adminCompleteAjb(stepId: number, signedDate: string, note: string): Promise<void> {
+  const { error } = await supabase.rpc('admin_complete_spk_ajb', {
+    p_step_id: stepId,
+    p_signed_date: signedDate,
     p_note: note.trim() || null,
   })
   if (error) throw new Error(error.message)

@@ -5,6 +5,7 @@
     <ion-content class="account-content" :fullscreen="true">
       <div :class="{ 'account-wrap': hasFooterScene }">
       <main class="account-page">
+        <PageBackButton :fallback="backFallback" class="account-back" />
         <section v-if="loading && !profile" class="account-card" aria-label="Memuat profil akun">
           <div class="skeleton-profile">
             <ion-skeleton-text :animated="true" class="skeleton-avatar" />
@@ -201,6 +202,7 @@ import {
 } from 'ionicons/icons'
 
 import AppHeader from '@/components/common/AppHeader.vue'
+import PageBackButton from '@/components/ui/PageBackButton.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AvatarCropModal from '@/components/account/AvatarCropModal.vue'
 import AvatarViewer from '@/components/account/AvatarViewer.vue'
@@ -214,6 +216,14 @@ const { profile, loading, displayName, roleLabel, refresh, patch } = useCurrentU
 
 const ionRouter = useIonRouter()
 const loggingOut = ref(false)
+
+/* Dipakai bila halaman dibuka tanpa riwayat: kembali ke Lainnya milik role. */
+const backFallback = computed(() => ({
+  admin: '/admin/lainnya',
+  owner: '/owner/lainnya',
+  marketing: '/marketing/more',
+  marketing_head: '/kepala-marketing/lainnya',
+} as Record<string, string>)[profile.value?.role ?? ''])
 
 const tabVariant = computed(() => {
   switch (profile.value?.role) {
@@ -348,6 +358,8 @@ async function saveAvatar(file: File) {
   --background: var(--app-background, #faf9f6);
   --padding-bottom: calc(104px + var(--safe-bottom));
 }
+
+.account-back { align-self: flex-start; }
 
 .account-page {
   display: flex;

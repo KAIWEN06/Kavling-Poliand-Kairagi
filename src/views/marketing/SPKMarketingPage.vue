@@ -188,15 +188,15 @@
             <label v-if="form.useDownPayment" class="spk-field">
               <span>Nominal uang muka (Rp) <b aria-hidden="true">*</b></span>
               <input
-                v-model="form.downPayment"
+                :value="downPaymentText"
                 class="spk-input t-num"
                 type="text"
                 inputmode="numeric"
                 autocomplete="off"
                 enterkeyhint="done"
-                placeholder="Contoh: 20000000"
+                placeholder="Contoh: 20.000.000"
                 :aria-invalid="downPaymentInvalid || undefined"
-                @input="form.downPayment = form.downPayment.replace(/\D/g, '')"
+                @input="onDownPaymentInput"
               />
               <small v-if="downPaymentInvalid" class="spk-error-text" role="alert">
                 {{ Number(form.downPayment) > 0 ? 'Uang muka harus lebih kecil dari harga kaveling.' : 'Isi nominal uang muka, atau pilih Langsung cicil.' }}
@@ -237,11 +237,12 @@
                     <strong>{{ formatMonths(plan.months) }}</strong>
                     <small>{{ formatPaymentPlanName(plan.plan_name, plan.months) }}</small>
                   </span>
-                  <span class="spk-tenor-price t-num" :class="{ 'is-empty': !getInstallmentForPlan(plan.id) }">
-                    <template v-if="getInstallmentForPlan(plan.id)">
-                      {{ formatCurrency(getInstallmentForPlan(plan.id)?.monthly_payment) }}<small>/bln</small>
+                  <span class="spk-tenor-price t-num" :class="{ 'is-empty': monthlyForPlan(plan) === null }">
+                    <template v-if="!getInstallmentForPlan(plan.id)">Belum dibuka</template>
+                    <template v-else-if="monthlyForPlan(plan) !== null">
+                      {{ formatCurrency(monthlyForPlan(plan)) }}<small>/bln</small>
                     </template>
-                    <template v-else>Belum dibuka</template>
+                    <template v-else>-</template>
                   </span>
                 </button>
               </div>
@@ -414,6 +415,7 @@ import Reveal from '@/components/ui/Reveal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import SlideToConfirm from '@/components/ui/SlideToConfirm.vue'
 import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
+import { estimateInstallment } from '@/services/payment/paymentCalculator'
 import IdentityInfo from '@/components/identity/IdentityInfo.vue'
 import { useCelebration } from '@/composables/useCelebration'
 import { formatPaymentPlanName } from '@/utils/paymentPlan'
@@ -570,14 +572,33 @@ const downPaymentInvalid = computed(() =>
   && (downPaymentAmount.value <= 0 || downPaymentAmount.value >= effectiveLotPrice.value),
 )
 
-// Rumus sama dengan create_marketing_spk_request: (harga - DP) + margin, dibagi tenor.
-const monthlyEstimate = computed(() => {
-  const plan = selectedPlan.value
-  if (!plan || plan.months <= 0 || downPaymentInvalid.value || effectiveLotPrice.value <= 0) return null
-  const principal = effectiveLotPrice.value - downPaymentAmount.value
-  const margin = Number(plan.margin_percent ?? 0)
-  return Math.floor((principal + Math.round(principal * margin / 100)) / plan.months)
-})
+const downPaymentText = computed(() =>
+  form.downPayment ? Number(form.downPayment).toLocaleString('id-ID') : '',
+)
+
+function onDownPaymentInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  const amount = Number(input.value.replace(/\D/g, ''))
+  form.downPayment = amount ? String(amount) : ''
+  input.value = downPaymentText.value
+}
+
+// Rumus sama dengan RPC SPK: (harga - DP) + margin, dibagi tenor.
+// DP yang belum diisi dihitung 0; DP yang melebihi harga tidak punya hasil.
+function monthlyForPlan(plan: { id: number; months: number; margin_percent?: number | null }) {
+  const installment = getInstallmentForPlan(plan.id)
+  const price = effectiveLotPrice.value
+  const dp = downPaymentAmount.value
+  if (!installment || plan.months <= 0 || price <= 0 || dp >= price) return null
+  if (installment.is_custom && installment.monthly_payment != null) {
+    return Number(installment.monthly_payment)
+  }
+  return estimateInstallment(price, dp, plan.months, Number(plan.margin_percent ?? 0)).monthly
+}
+
+const monthlyEstimate = computed(() =>
+  selectedPlan.value && !downPaymentInvalid.value ? monthlyForPlan(selectedPlan.value) : null,
+)
 
 const selectedInstallment = computed(() => {
   if (!form.paymentPlanId) {

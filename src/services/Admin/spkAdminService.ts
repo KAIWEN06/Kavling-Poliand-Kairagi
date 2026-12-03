@@ -90,6 +90,8 @@ export interface AdminSPKRequest {
   documents: SPKDocument[]
   booking_payment: SPKBookingPaymentSummary
   booking_fee_refund: SPKBookingFeeRefund | null
+  /** null: belum diisi. undefined: tabel komisi belum ada di database. */
+  commission_percent?: number | null
 }
 
 export interface SPKAdminStats {
@@ -181,6 +183,20 @@ function normalizeSource(row: any): SPKSource {
   return row.submitted_by ? 'Admin' : 'Client'
 }
 
+// Pengajuan Client/Pemasar menyimpan satu file bukti di spk_request_documents dan
+// payments.proof_path menunjuk path yang sama. Bukti dari payments hanya
+// ditambahkan bila filenya belum ada di dokumen SPK.
+function mergeSPKDocuments(documents: SPKDocument[] = [], paymentProofs: SPKDocument[] = []): SPKDocument[] {
+  const seenPaths = new Set(documents.map(document => document.file_path))
+  const merged = [...documents]
+  for (const proof of paymentProofs) {
+    if (seenPaths.has(proof.file_path)) continue
+    seenPaths.add(proof.file_path)
+    merged.push(proof)
+  }
+  return merged
+}
+
 export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
   const { data: rows, error } = await supabase
     .from('spk_requests')
@@ -193,7 +209,7 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
   const lotIds = [...new Set(rows.map((row: any) => Number(row.lot_id)).filter(Number.isFinite))] as number[]
   const requestIds = rows.map((row: any) => Number(row.id))
 
-  const [profilesResult, lotsResult, documentsResult, bookingPaymentsResult, refundsResult] = await Promise.all([
+  const [profilesResult, lotsResult, documentsResult, bookingPaymentsResult, refundsResult, commissionResult] = await Promise.all([
     marketingIds.length
       ? supabase.from('profiles').select('id, full_name').in('id', marketingIds)
       : Promise.resolve({ data: [], error: null } as any),
@@ -210,6 +226,7 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
       .from('booking_fee_refunds')
       .select('spk_request_id, status, amount, proof_path, refund_method, refund_note, bank_reference, refunded_at')
       .in('spk_request_id', requestIds),
+    supabase.from('spk_commission_drafts').select('spk_request_id, percent').in('spk_request_id', requestIds),
   ])
 
   throwIfError(profilesResult.error)
@@ -223,6 +240,11 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
   ) {
     throwIfError(refundsResult.error)
   }
+  const commissionMissing = ['42P01', 'PGRST205'].includes(commissionResult.error?.code ?? '')
+  if (!commissionMissing) throwIfError(commissionResult.error)
+  const commissionMap = new Map<number, number>(
+    (commissionResult.data || []).map((row: any) => [Number(row.spk_request_id), Number(row.percent)]),
+  )
 
   const profileMap = new Map<string, string | null>(
     (profilesResult.data || []).map((profile: any) => [profile.id, profile.full_name ?? null]),
@@ -326,10 +348,11 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
       lot_number: lot?.lot_number || `ID ${row.lot_id}`,
       block_name: lot?.block_name || 'Blok tidak tersedia',
       lot_status: lot?.status ?? null,
-      documents: [
-        ...(documentsMap.get(requestId) || []),
-        ...(paymentProofDocuments.get(requestId) || []),
-      ],
+      commission_percent: commissionMissing ? undefined : commissionMap.get(requestId) ?? null,
+      documents: mergeSPKDocuments(
+        documentsMap.get(requestId),
+        paymentProofDocuments.get(requestId),
+      ),
       booking_payment: {
         ...(bookingPaymentMap.get(requestId) || {
           totalAmount: 0,
@@ -690,6 +713,12 @@ export async function createAdminSPKRequest(
 
 export async function approveSPKRequest(requestId: number): Promise<void> {
   const { error } = await supabase.rpc('admin_approve_spk_request', { p_request_id: requestId })
+  throwIfError(error)
+}
+
+/** Persen komisi pemasar. Setelah SPK disetujui nilainya terkunci di database. */
+export async function setSPKCommission(requestId: number, percent: number): Promise<void> {
+  const { error } = await supabase.rpc('admin_set_spk_commission', { p_spk_id: requestId, p_percent: percent })
   throwIfError(error)
 }
 

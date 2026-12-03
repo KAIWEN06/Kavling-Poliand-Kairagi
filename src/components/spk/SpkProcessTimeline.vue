@@ -120,6 +120,10 @@
         <span>Tanggal perkiraan</span>
         <DateField v-model="dateValue" :min="today" aria-label="Tanggal perkiraan" @change="actionError = ''" />
       </div>
+      <div v-if="needsSignedDate" class="spt-field">
+        <span>Tanggal tanda tangan AJB</span>
+        <DateField v-model="signedDate" :max="today" aria-label="Tanggal tanda tangan AJB" @change="actionError = ''" />
+      </div>
       <label v-if="needsProof" class="spt-field spt-upload">
         <span>Bukti serah terima{{ target?.proofPath ? ' (boleh diganti)' : '' }}</span>
         <FileInput :selected="!!proofFile" :accept="PROOF_ACCEPT" :disabled="saving" @change="onProofSelected" />
@@ -156,6 +160,7 @@ import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import { useCelebration } from '@/composables/useCelebration'
 import {
   SPK_STEP_STATUS_LABEL,
+  adminCompleteAjb,
   adminCompleteStep,
   adminMarkStepReady,
   adminSetStepSchedule,
@@ -241,6 +246,8 @@ const modalConfirm = computed(() =>
       : 'Sudah selesai',
 )
 const needsProof = computed(() => action.value === 'complete' && target.value?.key === 'serah_terima')
+const needsSignedDate = computed(() => action.value === 'complete' && target.value?.key === 'ajb')
+const signedDate = ref('')
 const proofFile = ref<File | null>(null)
 const proofOpening = ref<number | null>(null)
 const proofError = ref('')
@@ -294,6 +301,7 @@ function open(a: Action, step: SpkProcessStep) {
   dateValue.value = step.estimatedDate?.slice(0, 10) || ''
   noteValue.value = a === 'schedule' ? step.estimateNote || '' : ''
   proofFile.value = null
+  signedDate.value = today
   actionError.value = ''
   modalOpen.value = true
 }
@@ -302,6 +310,10 @@ async function submit() {
   if (!target.value || saving.value) return
   if (action.value === 'schedule' && !dateValue.value) {
     actionError.value = 'Pilih tanggal terlebih dahulu.'
+    return
+  }
+  if (needsSignedDate.value && !signedDate.value) {
+    actionError.value = 'Isi tanggal tanda tangan AJB.'
     return
   }
   saving.value = true
@@ -315,7 +327,8 @@ async function submit() {
         if (!proofFile.value && !target.value.proofPath) throw new Error('Lampirkan bukti serah terima terlebih dahulu.')
         if (proofFile.value) await adminUploadHandoverProof(target.value, proofFile.value)
       }
-      await adminCompleteStep(target.value.id, noteValue.value)
+      if (needsSignedDate.value) await adminCompleteAjb(target.value.id, signedDate.value, noteValue.value)
+      else await adminCompleteStep(target.value.id, noteValue.value)
       committed = true
     }
     const finished = action.value === 'complete' ? target.value : null

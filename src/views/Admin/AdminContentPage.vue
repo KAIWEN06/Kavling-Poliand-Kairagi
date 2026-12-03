@@ -4,6 +4,7 @@
     <ion-content :fullscreen="true">
       <AdminPageFill>
       <main class="cms-shell">
+        <PageBackButton v-if="!shownTab" fallback="/admin/lainnya" />
         <Reveal :order="1">
           <header class="cms-intro">
             <h1>Kelola konten halaman publik</h1>
@@ -67,6 +68,7 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import Reveal from '@/components/ui/Reveal.vue'
 import AppHeader from '@/components/common/AppHeader.vue'
+import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import CmsCrudPanel from '@/components/Admin/CmsCrudPanel.vue'

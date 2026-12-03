@@ -4,6 +4,7 @@
     <ion-content :fullscreen="true">
       <AdminPageFill>
       <main class="survey-shell">
+        <PageBackButton fallback="/admin/lainnya" />
         <div v-if="!surveysLoading && !surveysError && surveyRequests.length" class="survey-filters" role="group" aria-label="Filter status survei">
           <button v-for="f in surveyFilters" :key="f.key" type="button" class="survey-filter" :class="{ active: surveyFilter === f.key }" :aria-pressed="surveyFilter === f.key" @click="surveyFilter = f.key">
             {{ f.label }} <span>{{ f.count }}</span>
@@ -113,6 +114,7 @@ import { IonContent, IonIcon, IonPage, onIonViewWillEnter, useIonRouter } from '
 import { calendarOutline, chevronForwardOutline, closeOutline, searchOutline } from 'ionicons/icons'
 import { useRoute } from 'vue-router'
 import AppHeader from '@/components/common/AppHeader.vue'
+import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppModal from '@/components/ui/AppModal.vue'

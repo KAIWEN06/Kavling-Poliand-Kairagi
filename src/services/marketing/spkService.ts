@@ -183,7 +183,8 @@ export async function getMyCustomersForSpk(): Promise<MarketingSpkCustomer[]> {
     phone: row.phone,
     email: row.email,
     address: row.address,
-    address_gaps: spkAddressGaps(row),
+    // Detail alamat (jalan/nomor rumah) tidak menahan pengajuan Marketing.
+    address_gaps: spkAddressGaps(row).filter((gap) => gap !== 'Detail alamat'),
   }))
 }
 
