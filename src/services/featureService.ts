@@ -64,7 +64,7 @@ export const featureService = {
   // =====================================================
   async uploadVideo(file: File): Promise<{ url: string; path: string }> {
     if (!file) {
-      throw new Error('File video belum dipilih.')
+      throw new Error('Video belum dipilih.')
     }
 
     const allowedTypes = [
@@ -158,7 +158,7 @@ export const featureService = {
   // =====================================================
   async uploadThumbnail(file: File): Promise<{ url: string; path: string }> {
     if (!file) {
-      throw new Error('File gambar mini belum dipilih.')
+      throw new Error('Gambar mini belum dipilih.')
     }
 
     const allowedTypes = [

@@ -496,7 +496,7 @@ async function loadPaymentData({ silent = false }: LoadOptions = {}) {
     const { data: authData, error: authError } = await supabase.auth.getUser()
     if (authError) throw authError
     const user = authData.user
-    if (!user) throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.')
+    if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
     const { data: customer, error: customerError } = await supabase
       .from('customers')
@@ -700,7 +700,7 @@ async function submitPayment() {
     const { data: authData, error: authError } = await supabase.auth.getUser()
     if (authError) throw authError
     const user = authData.user
-    if (!user) throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.')
+    if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
     const transaction = selectedTransaction.value
     const file = selectedProof.value
@@ -716,7 +716,7 @@ async function submitPayment() {
         upsert: false,
       })
     if (uploadError) {
-      throw new Error(`Bukti pembayaran gagal diunggah. Pastikan bucket "${PAYMENT_PROOF_BUCKET}" tersedia dan izinnya benar. ${uploadError.message}`)
+      throw new Error(`Bukti pembayaran gagal diunggah. Coba unggah lagi. ${uploadError.message}`)
     }
 
     const { data: paymentId, error: rpcError } = await supabase.rpc('submit_client_payment', {
@@ -729,7 +729,7 @@ async function submitPayment() {
       p_installment_schedule_ids: paymentCategory.value === 'Installment' ? selectedScheduleIds.value : [],
     })
     if (rpcError) throw new Error(`Pembayaran belum tercatat. ${rpcError.message}`)
-    if (!paymentId) throw new Error('Server tidak mengembalikan ID pembayaran.')
+    if (!paymentId) throw new Error('Pembayaran belum dikonfirmasi. Periksa riwayat sebelum mengirim lagi.')
 
     committed = true
     uploadedPath = null

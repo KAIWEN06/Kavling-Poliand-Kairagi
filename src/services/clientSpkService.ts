@@ -233,11 +233,11 @@ export async function getClientSpkDocumentUrl(
 
 function validateInput(input: CreateClientSpkInput) {
   if (!Number.isInteger(input.lot.id) || input.lot.id <= 0) {
-    throw new Error('ID kaveling tidak valid.')
+    throw new Error('Data kaveling tidak ditemukan. Muat ulang halaman.')
   }
 
   if (!['Cash', 'Installment'].includes(input.payment.scheme)) {
-    throw new Error('Skema pembayaran tidak valid.')
+    throw new Error('Skema pembayaran belum benar.')
   }
 
   // RPC create_client_spk_initial_payment saat ini mencatat metode Booking sebagai Transfer Bank.
@@ -265,7 +265,7 @@ function validateInput(input: CreateClientSpkInput) {
       && (!Number.isInteger(input.payment.tenorMonths)
         || input.payment.tenorMonths <= 0)
     ) {
-      throw new Error('Tenor cicilan tidak valid.')
+      throw new Error('Tenor cicilan belum benar.')
     }
 
     if (
@@ -273,7 +273,7 @@ function validateInput(input: CreateClientSpkInput) {
       && (!Number.isSafeInteger(input.payment.monthlyPayment)
         || input.payment.monthlyPayment <= 0)
     ) {
-      throw new Error('Nominal cicilan tidak valid.')
+      throw new Error('Nominal cicilan belum benar.')
     }
   }
 
@@ -930,7 +930,7 @@ export async function deleteClientSpk(id: number): Promise<void> {
       )
 
       throw new Error(
-        'Data SPK berhasil dihapus, tetapi beberapa file dokumen gagal dibersihkan dari Storage.',
+        'Data SPK berhasil dihapus, tetapi beberapa berkas dokumen belum ikut terhapus.',
         { cause: storageError },
       )
     }

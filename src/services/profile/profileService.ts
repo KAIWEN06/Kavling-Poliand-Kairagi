@@ -105,7 +105,7 @@ export const profileService = {
 
   async updateClientPhone(userId: string, phone: string): Promise<void> {
     const value = phone.trim()
-    if (value && !/^[0-9+\-\s()]{8,20}$/.test(value)) throw new Error('Format nomor telepon tidak valid.')
+    if (value && !/^[0-9+\-\s()]{8,20}$/.test(value)) throw new Error('Nomor telepon belum benar.')
     const { error } = await supabase.from('customers').update({ phone: value || null }).eq('user_id', userId)
     if (error) throw error
   },
@@ -114,14 +114,14 @@ export const profileService = {
   validateAvatarSource(file: File): string | null {
     if (!AVATAR_TYPES[file.type]) return 'Format foto harus JPG, JPEG, PNG, atau WEBP.'
     if (file.size > AVATAR_SOURCE_MAX_BYTES) return 'Ukuran foto maksimal 10 MB.'
-    if (file.size === 0) return 'File foto kosong.'
+    if (file.size === 0) return 'Berkas foto kosong.'
     return null
   },
 
   validateAvatar(file: File): string | null {
     if (!AVATAR_TYPES[file.type]) return 'Format foto harus JPG, JPEG, PNG, atau WEBP.'
     if (file.size > AVATAR_MAX_BYTES) return 'Ukuran foto maksimal 2 MB.'
-    if (file.size === 0) return 'File foto kosong.'
+    if (file.size === 0) return 'Berkas foto kosong.'
     return null
   },
 

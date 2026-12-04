@@ -37,11 +37,11 @@ export function currentMakassarDateTimeLocal(now = new Date()): string {
 
 export function makassarDateTimeLocalToIso(value: string): string {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
-    throw new Error('Tanggal dan waktu transfer harus diisi dengan format yang valid.')
+    throw new Error('Tanggal dan waktu transfer harus diisi dengan benar.')
   }
   const date = new Date(`${value}:00+08:00`)
   if (!Number.isFinite(date.getTime()) || isoToMakassarDateTimeLocal(date.toISOString()) !== value) {
-    throw new Error('Tanggal dan waktu transfer tidak valid.')
+    throw new Error('Tanggal dan waktu transfer belum benar.')
   }
   return date.toISOString()
 }
@@ -60,7 +60,7 @@ export function isoToMakassarDateTimeLocal(value: string): string {
 export function monthlyTrendRange(selectedMonth: string, monthCount: number): { startDate: string; endDate: string } {
   const [year, month] = selectedMonth.split('-').map(Number)
   if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12 || !Number.isInteger(monthCount) || monthCount < 1) {
-    throw new Error('Periode laporan tidak valid.')
+    throw new Error('Periode laporan belum benar.')
   }
   const start = new Date(year, month - monthCount, 1)
   const end = new Date(year, month, 0)
@@ -161,7 +161,7 @@ const DAY_MS = 86_400_000
 
 // Seluruh perhitungan tanggal memakai UTC pada string YYYY-MM-DD agar tidak bergeser oleh zona waktu perangkat.
 function parseDay(value: string): Date {
-  if (!ISO_DAY.test(value)) throw new Error('Periode laporan tidak valid.')
+  if (!ISO_DAY.test(value)) throw new Error('Periode laporan belum benar.')
   const [y, m, d] = value.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d))
 }

@@ -9,7 +9,7 @@ export function useShareLot() {
   async function share(content: ShareContent) {
     const result = await shareContent(content)
     if (result === 'copied') {
-      toast.success(content.url ? 'Info dan link disalin.' : 'Info kaveling disalin.')
+      toast.success(content.url ? 'Info dan tautan disalin.' : 'Info kaveling disalin.')
     } else if (result === 'failed') {
       failed()
     }
@@ -18,7 +18,7 @@ export function useShareLot() {
   /** Yang disalin sama dengan isi bagikan: info kavling, lalu tautannya bila ada. */
   async function copy(content: ShareContent) {
     if (await copyText(shareAsPlainText(content))) {
-      toast.success(content.url ? 'Info dan link disalin.' : 'Info kaveling disalin.')
+      toast.success(content.url ? 'Info dan tautan disalin.' : 'Info kaveling disalin.')
     } else {
       failed()
     }

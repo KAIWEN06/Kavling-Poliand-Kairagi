@@ -123,7 +123,7 @@ export function paymentStatusTone(status?: string | null): BadgeTone {
 export function paymentCategoryLabel(category?: string | null): string {
   switch (category) {
     case 'Booking':
-      return 'SPK (Booking Fee)'
+      return 'SPK (tanda jadi)'
     case 'Down Payment':
       return 'Uang Muka'
     case 'Installment':

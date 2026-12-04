@@ -246,10 +246,10 @@
                 <span class="spk-refund-file-picker">
                   <span class="spk-refund-upload-icon"><ion-icon :icon="downloadOutline" /></span>
                   <span class="spk-refund-file-copy">
-                    <strong>{{ refundFile?.name || 'Pilih file bukti pengembalian' }}</strong>
-                    <small>{{ refundFile ? 'File siap diunggah' : 'JPG, PNG, WEBP, atau PDF · Maksimal 5 MB' }}</small>
+                    <strong>{{ refundFile?.name || 'Pilih berkas bukti pengembalian' }}</strong>
+                    <small>{{ refundFile ? 'Berkas siap diunggah' : 'JPG, PNG, WEBP, atau PDF · Maksimal 5 MB' }}</small>
                   </span>
-                  <span class="spk-refund-choose">{{ refundFile ? 'Ganti' : 'Pilih file' }}</span>
+                  <span class="spk-refund-choose">{{ refundFile ? 'Ganti' : 'Pilih berkas' }}</span>
                 </span>
                 <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" @change="onRefundFileChange" />
               </label>

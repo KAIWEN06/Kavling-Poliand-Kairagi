@@ -96,7 +96,7 @@ async function savePassword() {
               </form>
             </template>
             <ion-text v-else color="danger"><AppNotice tone="error">
-  {{ errorMessage || 'Tautan atur ulang tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.' }}
+  {{ errorMessage || 'Tautan atur ulang tidak bisa dipakai atau sudah kedaluwarsa. Silakan minta tautan baru.' }}
 </AppNotice></ion-text>
             <RouterLink v-if="success" class="back-link" to="/login">Masuk ke akun</RouterLink>
             <RouterLink v-else-if="!checking && !recoveryAuthorized" class="back-link" to="/forgot-password">Minta tautan baru</RouterLink>

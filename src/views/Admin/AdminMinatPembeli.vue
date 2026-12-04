@@ -11,7 +11,7 @@ import PageHeader from '@/components/ui/PageHeader.vue'
 import Reveal from '@/components/ui/Reveal.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import { useOwnerData } from '@/composables/useOwnerData'
-import { FUNNEL_STAGES, getFunnelSummary } from '@/services/funnelService'
+import { FUNNEL_STAGES, getFunnelSummary, getSpkIntake } from '@/services/funnelService'
 import { currentMakassarDay } from '@/utils/financialCashflow'
 import { availableYears, buyersOfSales, inRange, MONTH_NAMES, periodName, periodOfYear } from '@/utils/ownerReport'
 
@@ -50,12 +50,39 @@ async function loadFunnel() {
   }
 }
 
-watch(days, loadFunnel)
+/* ---------- SPK masuk, dari data SPK ---------- */
+
+const spk = ref<{ client: number; marketing: number } | null>(null)
+const spkFailed = ref(false)
+let spkRequest = 0
+
+async function loadSpk() {
+  const request = ++spkRequest
+  spkFailed.value = false
+  try {
+    const result = await getSpkIntake(days.value)
+    if (request === spkRequest) spk.value = result
+  } catch (error) {
+    console.error('[Minat] Gagal memuat SPK masuk:', error)
+    if (request !== spkRequest) return
+    spk.value = null
+    spkFailed.value = true
+  }
+}
+
+watch(days, () => {
+  spk.value = null
+  void loadFunnel()
+  void loadSpk()
+})
 
 const maxCount = computed(() => Math.max(1, ...FUNNEL_STAGES.map((s) => counts.value[s.key] ?? 0)))
 const hasEvents = computed(() => FUNNEL_STAGES.some((s) => counts.value[s.key]))
 
-onIonViewWillEnter(() => void loadFunnel())
+onIonViewWillEnter(() => {
+  void loadFunnel()
+  void loadSpk()
+})
 </script>
 
 <template>
@@ -82,7 +109,7 @@ onIonViewWillEnter(() => void loadFunnel())
 
             <p v-if="funnelState === 'loading'" class="mnt__help" role="status">Memuat ringkasan...</p>
             <AppNotice v-else-if="funnelState === 'unavailable'" tone="info">
-              Jalankan migrasi 202611300016 untuk mulai mencatat.
+              Pencatatan belum diaktifkan.
             </AppNotice>
             <div v-else-if="funnelState === 'error'">
               <AppNotice tone="error">Ringkasan belum bisa dimuat.</AppNotice>
@@ -100,6 +127,25 @@ onIonViewWillEnter(() => void loadFunnel())
                 </span>
               </li>
             </ol>
+
+            <h3 id="spk-title">SPK masuk</h3>
+            <div v-if="spkFailed">
+              <AppNotice tone="error">Jumlah SPK belum bisa dimuat.</AppNotice>
+              <AppButton size="small" @click="loadSpk">Coba lagi</AppButton>
+            </div>
+            <template v-else>
+              <dl class="mnt__spk" aria-labelledby="spk-title">
+                <div>
+                  <dt>Dari pembeli</dt>
+                  <dd>{{ spk ? spk.client.toLocaleString('id-ID') : '…' }}</dd>
+                </div>
+                <div>
+                  <dt>Dari pemasar</dt>
+                  <dd>{{ spk ? spk.marketing.toLocaleString('id-ID') : '…' }}</dd>
+                </div>
+              </dl>
+              <p class="mnt__help">Semua status, termasuk yang ditolak.</p>
+            </template>
           </section>
         </Reveal>
 
@@ -160,6 +206,48 @@ onIonViewWillEnter(() => void loadFunnel())
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
   font-size: 1.125rem;
   font-weight: 700;
+}
+
+.mnt h3 {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default, #eae7e0);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.mnt__spk {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--border-default, #eae7e0);
+  border-radius: var(--radius-control, 12px);
+}
+
+.mnt__spk > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+}
+
+.mnt__spk > div + div {
+  border-left: 1px solid var(--border-default, #eae7e0);
+}
+
+.mnt__spk dt {
+  color: var(--text-secondary, #5f5f66);
+  font-size: 0.75rem;
+}
+
+.mnt__spk dd {
+  margin: 0;
+  color: var(--poliland-green, #355a2c);
+  font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .mnt__help {

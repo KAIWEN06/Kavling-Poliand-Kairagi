@@ -73,7 +73,7 @@ export const financialLedgerService = {
 
   async listBetween(startDate: string, endDate: string): Promise<FinancialLedgerEntry[]> {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate) || startDate > endDate) {
-      throw new Error('Periode laporan tidak valid.')
+      throw new Error('Periode laporan belum benar.')
     }
     // PostgREST membatasi 1000 baris per permintaan; ambil per halaman agar laporan tahunan tidak terpotong.
     const pageSize = 1000
@@ -122,7 +122,7 @@ async function fetchLedgerRows(
       `)
       .eq('status', 'posted'))
 
-    if (error) throw new Error(`Buku kas gagal dimuat. Jalankan migrasi SQL lalu coba lagi. ${error.message}`)
+    if (error) throw new Error(`Buku kas gagal dimuat. Coba lagi. ${error.message}`)
 
     return (data ?? []).map((row: any) => {
       const journal = Array.isArray(row.financial_journals)

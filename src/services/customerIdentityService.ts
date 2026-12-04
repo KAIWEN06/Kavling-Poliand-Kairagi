@@ -37,7 +37,7 @@ export function validateIdentity(value: CustomerIdentity): string | null {
   if (!place) return 'Tempat lahir wajib diisi.'
   if (place.length < 2 || place.length > 100) return 'Tempat lahir harus 2-100 karakter.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value.birthDate)) return 'Tanggal lahir wajib diisi.'
-  if (value.birthDate < '1900-01-01' || value.birthDate > todayIsoDate()) return 'Tanggal lahir tidak valid.'
+  if (value.birthDate < '1900-01-01' || value.birthDate > todayIsoDate()) return 'Tanggal lahir belum benar.'
   return null
 }
 

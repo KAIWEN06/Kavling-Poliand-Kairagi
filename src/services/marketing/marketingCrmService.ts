@@ -60,7 +60,7 @@ function fail(error: unknown): never {
 export async function getStaffProfile(): Promise<StaffProfile> {
   const { data: auth, error: authError } = await supabase.auth.getUser()
   if (authError) fail(authError)
-  if (!auth.user) throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.')
+  if (!auth.user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
   const { data, error } = await supabase
     .from('profiles')
@@ -69,7 +69,7 @@ export async function getStaffProfile(): Promise<StaffProfile> {
     .maybeSingle()
   if (error) fail(error)
   if (!data || !['marketing', 'marketing_head', 'admin', 'owner'].includes(data.role)) {
-    throw new Error('Akun ini tidak memiliki akses ke modul pemasar.')
+    throw new Error('Akun ini tidak punya akses ke menu pemasar.')
   }
   return { id: data.id, full_name: data.full_name || 'Pengguna', role: data.role as StaffRole }
 }
@@ -369,7 +369,7 @@ export async function addFollowup(input: {
   next_followup_date: string | null
 }) {
   const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) throw new Error('Sesi masuk tidak ditemukan.')
+  if (!auth.user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
   const row = { ...input, user_id: auth.user.id }
   await assertFollowupNotDuplicate(row)
   const { error } = await supabase.from('customer_followups').insert(row)
@@ -380,7 +380,7 @@ export const NOTE_CATEGORIES = ['Follow Up', 'Preferensi Kavling', 'Hasil Pertem
 
 export async function addNote(customerId: number, payload: { title: string; content: string; category: string }) {
   const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) throw new Error('Sesi masuk tidak ditemukan.')
+  if (!auth.user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
   const { error } = await supabase.from('customer_notes').insert({
     customer_id: customerId,
     title: payload.title.trim(),
@@ -667,7 +667,7 @@ export interface MarketingStartProgress {
 export async function getMarketingStartProgress(): Promise<MarketingStartProgress> {
   const { data: auth } = await supabase.auth.getUser()
   const uid = auth.user?.id
-  if (!uid) throw new Error('Sesi masuk tidak ditemukan.')
+  if (!uid) throw new Error('Anda belum masuk. Silakan masuk lagi.')
   const exists = (table: string, column: string) =>
     supabase.from(table).select('id', { count: 'exact', head: true }).eq(column, uid).limit(1)
   const [clients, followups, spks] = await Promise.all([

@@ -189,7 +189,7 @@ async function save() {
             <div><dt>Sudah dibayar, ikut dipindahkan</dt><dd>{{ formatRupiah(quote.carried_amount) }}</dd></div>
             <div v-if="quote.credit_to_installments > 0"><dt>Mengurangi cicilan awal</dt><dd>{{ formatRupiah(quote.credit_to_installments) }}</dd></div>
             <div class="rev__strong"><dt>Sisa tagihan</dt><dd>{{ formatRupiah(quote.remaining) }}</dd></div>
-            <div><dt>Booking Fee dipindahkan</dt><dd>{{ formatRupiah(quote.booking_fee_paid) }}</dd></div>
+            <div><dt>Tanda jadi dipindahkan</dt><dd>{{ formatRupiah(quote.booking_fee_paid) }}</dd></div>
           </dl>
         </template>
       </div>

@@ -55,7 +55,7 @@ export interface LotSurveyInfo {
 
 export function formatSurveyWhen(iso: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Jadwal tidak valid";
+  if (Number.isNaN(d.getTime())) return "Jadwal belum benar";
   const date = d.toLocaleDateString("id-ID", {
     weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Makassar",
   });
@@ -164,13 +164,13 @@ export const surveyService = {
    */
   async getClientRequests(lotId?: number): Promise<ClientSurveyRequest[]> {
     if (lotId !== undefined && (!Number.isInteger(lotId) || lotId <= 0)) {
-      throw new Error("ID kaveling tidak valid saat mengambil status survei.");
+      throw new Error("Data kaveling tidak ditemukan. Muat ulang halaman.");
     }
 
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError) throw normalizeError(authError);
     const userId = authData.user?.id;
-    if (!userId) throw new Error("Sesi masuk berakhir. Silakan masuk kembali.");
+    if (!userId) throw new Error("Anda sudah keluar. Silakan masuk lagi.");
 
     let query = supabase
       .from("survey_requests")
@@ -209,7 +209,7 @@ export const surveyService = {
     status: SurveyStatus,
     rejectionReason: string | null = null,
   ): Promise<void> {
-    if (!id) throw new Error("ID pengajuan survei tidak valid.");
+    if (!id) throw new Error("Data pengajuan survei tidak ditemukan. Muat ulang halaman.");
     if (status === "rejected" && !rejectionReason?.trim()) {
       throw new Error("Alasan penolakan wajib diisi.");
     }
@@ -229,10 +229,10 @@ export const surveyService = {
    */
   async requestSurvey(input: SurveyRequestInput): Promise<string> {
     if (!Number.isInteger(input.lotId) || input.lotId <= 0) {
-      throw new Error("ID kaveling tidak valid.");
+      throw new Error("Data kaveling tidak ditemukan. Muat ulang halaman.");
     }
     if (!input.scheduledAt || Number.isNaN(Date.parse(input.scheduledAt))) {
-      throw new Error("Tanggal dan jam survei tidak valid.");
+      throw new Error("Tanggal dan jam survei belum benar.");
     }
 
     const { data, error } = await supabase.rpc("request_lot_survey", {

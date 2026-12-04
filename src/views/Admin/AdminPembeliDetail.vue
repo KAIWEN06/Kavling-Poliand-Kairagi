@@ -388,7 +388,7 @@
           <div class="customer-delete-usage-alert">
             <img :src="worriedMascot" alt="Maskot khawatir karena data masih terhubung" />
             <div>
-              <strong>Data pembeli masih memiliki relasi atau riwayat sehingga tidak dapat dihapus.</strong>
+              <strong>Data pembeli masih punya riwayat sehingga tidak dapat dihapus.</strong>
               <ul>
                 <li v-for="usage in deleteUsages" :key="usage.label">
                   {{ usage.label }} ({{ usage.count }})
@@ -616,7 +616,7 @@ async function saveCustomer() {
   } catch (error) {
     editError.value = error instanceof Error
       ? `Data belum berhasil disimpan: ${error.message}`
-      : 'Data belum berhasil disimpan. Periksa policy UPDATE Supabase.'
+      : 'Data belum berhasil disimpan. Pastikan akun Anda berhak mengubahnya.'
   } finally {
     saving.value = false
   }

@@ -47,7 +47,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   REVIEW_ALREADY_PENDING: 'Ulasan Anda sebelumnya masih menunggu pemeriksaan Admin. Mohon tunggu hingga selesai diperiksa.',
   REVIEW_RATE_LIMIT: 'Terlalu banyak permintaan dalam waktu singkat. Silakan coba lagi nanti.',
   REVIEW_DUPLICATE: 'Isi ulasan ini sudah pernah Anda kirim.',
-  REVIEW_INVALID_PHOTO: 'Foto tidak valid. Silakan unggah ulang.',
+  REVIEW_INVALID_PHOTO: 'Foto belum benar. Silakan unggah ulang.',
   REVIEW_LOGIN_REQUIRED: 'Silakan masuk terlebih dahulu untuk memberi penilaian Membantu.',
   REVIEW_NOT_EDITABLE: 'Ulasan ini sudah diperiksa Admin sehingga tidak dapat diubah lagi.',
   REVIEW_NOT_FOUND: 'Ulasan tidak ditemukan atau sudah tidak ditampilkan.',

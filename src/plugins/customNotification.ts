@@ -77,7 +77,7 @@ class CustomNotificationWeb extends WebPlugin implements Omit<CustomNotification
 
   async showCustomNotification(options: CustomNotificationOptions) {
     const id = String(options.id)
-    if (!this.role || !this.userId) throw this.unavailable('Tidak ada user aktif.')
+    if (!this.role || !this.userId) throw this.unavailable('Silakan masuk dulu.')
     if (options.targetRole && options.targetRole !== this.role) throw this.unavailable('Peran tidak sesuai.')
     if (options.recipientId && options.recipientId !== this.userId) throw this.unavailable('Penerima tidak sesuai.')
     if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {

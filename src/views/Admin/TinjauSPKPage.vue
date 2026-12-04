@@ -276,7 +276,7 @@ async function load({ silent = false }: LoadOptions = {}) {
 
     if (!Number.isInteger(spkId) || spkId <= 0 ||
         !Number.isInteger(transactionId) || transactionId <= 0) {
-      throw new Error('ID SPK atau transaksi tidak valid.')
+      throw new Error('SPK atau transaksi tidak ditemukan. Muat ulang halaman.')
     }
 
     data.value = await getSPKReview(spkId, transactionId)

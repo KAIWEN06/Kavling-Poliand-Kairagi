@@ -77,11 +77,11 @@ export async function updateInstallmentSchedule(
   dueDate: string,
 ): Promise<void> {
   if (!Number.isInteger(id) || id <= 0) {
-    throw new Error('ID jadwal cicilan tidak valid.')
+    throw new Error('Data jadwal cicilan tidak ditemukan. Muat ulang halaman.')
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-    throw new Error('Format tanggal jatuh tempo tidak valid.')
+    throw new Error('Tanggal jatuh tempo belum benar.')
   }
 
   const { data: row, error: readError } = await supabase

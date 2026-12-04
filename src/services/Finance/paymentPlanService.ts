@@ -120,7 +120,7 @@ export const paymentPlanService = {
 
     if (error) throw error
     if (!data) {
-      const error = new Error('Skema tidak terhapus. Periksa izin DELETE dan pastikan skema masih tersedia.')
+      const error = new Error('Skema tidak terhapus. Pastikan skema masih ada dan Anda berhak menghapusnya.')
       error.name = 'PaymentPlanDeleteNotAppliedError'
       throw error
     }

@@ -30,7 +30,7 @@ export async function getCurrentMarketingUser() {
   }
 
   if (!user) {
-    throw new Error('Sesi masuk tidak ditemukan.')
+    throw new Error('Anda belum masuk. Silakan masuk lagi.')
   }
 
   const { data: profile, error: profileError } = await supabase

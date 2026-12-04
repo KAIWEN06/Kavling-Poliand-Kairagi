@@ -59,7 +59,7 @@ async function refresh() {
   try {
     const { data: sessionData } = await supabase.auth.getSession()
     const userId = sessionData.session?.user.id
-    if (!userId) throw new Error('Sesi berakhir.')
+    if (!userId) throw new Error('Anda sudah keluar. Silakan masuk lagi.')
     const { data, error } = await supabase
       .from('customers')
       .select('id, address, country_code, country_name, province_code, province_name, city_code, city_name, district_code, district_name, village_code, village_name, street_address')

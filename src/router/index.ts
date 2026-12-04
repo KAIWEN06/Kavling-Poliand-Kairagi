@@ -218,6 +218,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, role: 'admin' },
   },
   {
+    path: '/admin/data-lama',
+    name: 'AdminDataLama',
+    component: () => import('@/views/Admin/AdminDataLamaPage.vue'),
+    meta: { requiresAuth: true, role: 'admin' },
+  },
+  {
     path: '/admin/lainnya',
     name: 'AdminLainnya',
     component: AdminLainnyaPage,

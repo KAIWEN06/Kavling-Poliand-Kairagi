@@ -527,7 +527,7 @@ const canOrder = computed(() => !isSold.value && !isBooked.value && !isHeldBySpk
 const orderLabel = computed(() => {
   if (isBooked.value) return 'Sudah Dipesan'
   if (isHeldBySpk.value) return 'Sedang Diproses'
-  return 'Ajukan Booking'
+  return 'Pesan kaveling'
 })
 const effectivePrice = computed(() => Number(
   (hasPromo.value ? lot.value?.promo_price : lot.value?.cash_price) || 0,

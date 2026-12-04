@@ -121,7 +121,7 @@ export function useClientPurchaseOverview() {
       const { data: authData, error: authError } = await supabase.auth.getUser()
       if (authError) throw authError
       const user = authData.user
-      if (!user) throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.')
+      if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
       const { data: customer, error: customerError } = await supabase
         .from('customers')

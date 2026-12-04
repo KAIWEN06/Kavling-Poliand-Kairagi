@@ -272,7 +272,7 @@
               <ion-icon :icon="shieldCheckmarkOutline" aria-hidden="true" />
               <div>
                 <strong>Rekening Transaksi</strong>
-                <p>Hanya rekening aktif yang ditampilkan pada instruksi pembayaran dan invoice digital klien.</p>
+                <p>Hanya rekening aktif yang ditampilkan pada instruksi pembayaran dan tagihan digital klien.</p>
               </div>
             </div>
 
@@ -1075,7 +1075,7 @@
         >
           <div class="payment-review-dialog">
             <p><strong>{{ formatCurrency(Number(selectedProofPayment?.payment.amount ?? 0)) }}</strong> tidak lagi dihitung sebagai terbayar. Transaksi yang jadi belum lunas kembali berstatus Dipesan. Tindakan ini permanen.</p>
-            <AppNotice tone="warning" message="Bila uang sudah masuk dan akan dikirim balik, jangan batalkan di sini. Gunakan pengembalian Booking Fee atau pembatalan pembelian agar bukti transfernya sampai ke pembeli." />
+            <AppNotice tone="warning" message="Bila uang sudah masuk dan akan dikirim balik, jangan batalkan di sini. Gunakan pengembalian tanda jadi atau pembatalan pembelian agar bukti transfernya sampai ke pembeli." />
             <label for="payment-reversal-reason">Alasan pembatalan (wajib)</label>
             <textarea id="payment-reversal-reason" v-model="reversalDraft" rows="3" maxlength="500" required enterkeyhint="done" placeholder="Contoh: transfer tidak masuk ke rekening" />
             <label class="reversal-ack">
@@ -1173,7 +1173,7 @@
                 @update:model-value="planDraft.margin_percent = Number($event)"
               />
               <small class="payment-plan-input-note">Masukkan persentase, contoh 5 untuk margin 5%.</small>
-              <small>Gunakan nilai persentase, bukan nominal rupiah. Perubahan margin akan memicu trigger sinkronisasi cicilan yang sudah terhubung.</small>
+              <small>Gunakan nilai persentase, bukan nominal rupiah. Jika margin diubah, cicilan yang memakai skema ini ikut dihitung ulang.</small>
             </div>
             <AppNotice v-if="planFormError" tone="error">
               {{ planFormError }}
@@ -1862,9 +1862,9 @@ const peakMonthLabel = computed(() => peakMonth.value.grossIncome > 0 ? peakMont
 const monthlyChartDescription = computed(() => monthlyReport.value.map((month) => `${month.label}: pemasukan bruto ${formatCurrency(month.grossIncome)}, pengeluaran ${formatCurrency(month.totalExpenses)}, pengembalian dana ${formatCurrency(month.refundExpenses)}, arus kas bersih ${formatCurrency(month.netCashFlow)}`).join('. '))
 const recentReportPayments = computed(() => selectedMonthCashflowEntries.value.map((entry) => ({
   id: String(entry.id),
-  customerName: entry.source_table === 'booking_fee_refunds' ? 'Refund Booking Fee' : ledgerEntryTitle(entry),
+  customerName: entry.source_table === 'booking_fee_refunds' ? 'Pengembalian tanda jadi' : ledgerEntryTitle(entry),
   lotCode: `${ledgerSourceLabel(entry)} · #${entry.source_id}`,
-  categoryLabel: entry.category,
+  categoryLabel: paymentCategoryLabel(entry.category),
   method: entry.bank_reference || 'Referensi bank belum dicantumkan',
   date: entry.occurred_on,
   amount: entry.amount,
@@ -2032,7 +2032,7 @@ async function loadFinancialLedger({ silent = false }: LoadOptions = {}) {
   try {
     ledgerEntries.value = await financialLedgerService.listRecent()
   } catch (error: any) {
-    if (!silent) ledgerError.value = error?.message || 'Buku kas tidak dapat dimuat. Periksa koneksi atau jalankan migrasi SQL.'
+    if (!silent) ledgerError.value = error?.message || 'Buku kas tidak dapat dimuat. Periksa koneksi lalu coba lagi.'
   } finally {
     ledgerLoading.value = false
   }
@@ -2153,9 +2153,9 @@ function ledgerEntryTitle(entry: Pick<FinancialLedgerEntry, 'category' | 'instal
 }
 function ledgerSourceLabel(entry: Pick<FinancialLedgerEntry, 'source_table' | 'source_id'>) {
   if (entry.source_table === 'payments') return `Pembayaran #${entry.source_id}`
-  if (entry.source_table === 'booking_fee_refunds') return `Refund Booking Fee #${entry.source_id}`
-  if (entry.source_table === 'purchase_refunds') return `Refund pembelian #${entry.source_id}`
-  if (entry.source_table === 'financial_reversal') return `Reversal #${entry.source_id}`
+  if (entry.source_table === 'booking_fee_refunds') return `Pengembalian tanda jadi #${entry.source_id}`
+  if (entry.source_table === 'purchase_refunds') return `Pengembalian pembelian #${entry.source_id}`
+  if (entry.source_table === 'financial_reversal') return `Pembalikan #${entry.source_id}`
   return `${entry.source_table} #${entry.source_id}`
 }
 function formatDate(value: string) { return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' }).format(new Date(value)) }
@@ -2400,7 +2400,7 @@ async function loadSelectedPaymentProof(paymentId?: number) {
 
     if (!proofPath) {
       proofSignedUrl.value = ''
-      throw new Error('Path bukti pembayaran tidak ditemukan pada data pembayaran maupun dokumen SPK.')
+      throw new Error('Bukti pembayaran tidak ditemukan, baik di data pembayaran maupun di dokumen SPK.')
     }
 
     // Buat signed URL dari bucket yang sesuai dengan lokasi upload file.
@@ -2430,7 +2430,7 @@ async function loadSelectedPaymentProof(paymentId?: number) {
     }
 
     if (!proofSignedUrl.value) {
-      throw new Error(`Bukti pembayaran ditemukan (${proofBucket}), tetapi URL akses tidak berhasil dibuat. Periksa Storage policy Admin.`)
+      throw new Error(`Bukti pembayaran ditemukan, tetapi belum bisa dibuka. Pastikan akun Admin punya akses.`)
     }
   } catch (error) {
     proofError.value = error instanceof Error ? error.message : 'Gagal mengambil data bukti pembayaran.'
@@ -2524,9 +2524,9 @@ async function submitPaymentReview() {
     await loadSelectedPaymentProof()
     await loadTransactions()
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Tindakan review gagal.'
+    const message = error instanceof Error ? error.message : 'Pemeriksaan gagal disimpan.'
     if (committed) showMessage(message, 'error')
-    else celebrate({ tone: 'failed', title: 'Review gagal disimpan', message })
+    else celebrate({ tone: 'failed', title: 'Pemeriksaan gagal disimpan', message })
   } finally {
     reviewSaving.value = false
   }
@@ -2609,7 +2609,7 @@ async function submitRefundProof() {
     if (uploadError) {
       if (/520|timeout|timed out|network/i.test(uploadError.message)) {
         throw new Error(
-          'Server Storage tidak merespons (HTTP 520). Bukti belum disimpan. Tunggu beberapa saat lalu coba lagi.',
+          'Berkas belum bisa dikirim. Bukti belum disimpan. Tunggu beberapa saat lalu coba lagi.',
         )
       }
       throw uploadError
@@ -2704,12 +2704,12 @@ function onPaymentProofSelected(event: Event) {
   if (!file) return
   const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
   if (!allowed.includes(file.type)) {
-    paymentCreateError.value = 'Format file harus JPG, PNG, WEBP, atau PDF.'
+    paymentCreateError.value = 'Format berkas harus JPG, PNG, WEBP, atau PDF.'
     input.value = ''
     return
   }
   if (file.size > 5 * 1024 * 1024) {
-    paymentCreateError.value = 'Ukuran file tidak boleh melebihi 5 MB.'
+    paymentCreateError.value = 'Ukuran berkas tidak boleh melebihi 5 MB.'
     input.value = ''
     return
   }
@@ -2813,7 +2813,7 @@ async function loadPaymentInstruction() {
       instructionDraft.value.steps = [{ key: createInstructionStepKey(), text: '' }]
     }
   } catch (error) {
-    instructionError.value = error instanceof Error ? error.message : 'Periksa koneksi dan izin akses database.'
+    instructionError.value = error instanceof Error ? error.message : 'Periksa koneksi lalu coba lagi.'
   } finally {
     instructionLoading.value = false
   }
@@ -2890,7 +2890,7 @@ async function loadBankAccounts({ silent = false }: LoadOptions = {}) {
   try {
     bankAccounts.value = await bankAccountService.getAdminBankAccounts()
   } catch (error) {
-    if (!silent) bankError.value = error instanceof Error ? error.message : 'Periksa koneksi dan izin akses database.'
+    if (!silent) bankError.value = error instanceof Error ? error.message : 'Periksa koneksi lalu coba lagi.'
   } finally {
     bankLoading.value = false
   }
@@ -3022,7 +3022,7 @@ async function savePaymentPlan() {
     planFormError.value = message.includes('payment_plans_plan_name_key') || message.includes('duplicate key')
       ? `Kombinasi tenor dan margin tersebut sudah digunakan oleh skema lain.`
       : message.includes('row-level security') || message.includes('permission denied')
-        ? 'Akun ini tidak memiliki izin untuk menambah skema cicilan. Periksa policy INSERT pada tabel payment_plans.'
+        ? 'Akun ini tidak memiliki izin untuk menambah skema cicilan. Hubungi pengelola aplikasi.'
         : message
   } finally {
     planSaving.value = false
@@ -3050,9 +3050,9 @@ async function deletePaymentPlan() {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Skema cicilan gagal dihapus.'
     planDeleteError.value = message.includes('foreign key') || message.includes('violates')
-      ? 'Skema ini masih digunakan oleh transaksi. Ubah atau lepaskan referensi transaksi terlebih dahulu.'
+      ? 'Skema ini masih digunakan oleh transaksi. Ganti skema di transaksi itu terlebih dahulu.'
       : error instanceof Error && error.name === 'PaymentPlanDeleteNotAppliedError'
-        ? 'Skema tidak terhapus. Pastikan policy DELETE payment_plans mengizinkan Admin dan skema masih ada di database.'
+        ? 'Skema tidak terhapus. Pastikan skema masih ada dan Admin berhak menghapusnya.'
       : message
     if (!committed) celebrate({ tone: 'failed', title: 'Skema gagal dihapus', message: planDeleteError.value })
   } finally {
@@ -3101,7 +3101,7 @@ async function loadTransactions(silent = false, background = false) {
       const status: FinanceStatus = payment.status === 'Confirmed' ? 'verified' : payment.status === 'Rejected' || payment.status === 'Reversed' ? 'overdue' : 'pending'
       const lotCode = lot?.lot_number || `Kaveling #${payment.lot_id ?? '-'}`
       const paymentType = payment.spk_request_id && !payment.transaction_id
-        ? `Booking Fee SPK${spk?.spk_number ? ` · ${spk.spk_number}` : ''}`
+        ? `Tanda jadi SPK${spk?.spk_number ? ` · ${spk.spk_number}` : ''}`
         : paymentRecordLabel(payment)
       return {
         id: String(payment.id),

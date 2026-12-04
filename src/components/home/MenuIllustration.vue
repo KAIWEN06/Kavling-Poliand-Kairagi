@@ -147,6 +147,15 @@
       <path d="M10 36 H18 M15 33 L18 36 L15 39" fill="none" stroke="#FFF7E4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
     </template>
 
+    <!-- Data lama: kotak arsip berisi catatan -->
+    <template v-else-if="name === 'arsip'">
+      <rect x="12" y="6" width="24" height="20" rx="3" fill="#E3EEDB" />
+      <path d="M17 13 H31 M17 19 H27" stroke="#355A2C" stroke-width="2.4" stroke-linecap="round" />
+      <rect x="5" y="20" width="38" height="9" rx="3" fill="#CBA044" />
+      <path d="M8 29 H40 V39 C40 41.2 38.2 43 36 43 H12 C9.8 43 8 41.2 8 39 Z" fill="#355A2C" />
+      <rect x="18" y="33" width="12" height="4" rx="2" fill="#F4D69A" />
+    </template>
+
     <!-- Pembeli: orang di depan rumah -->
     <template v-else-if="name === 'pembeli'">
       <path d="M18 21 L31 9 L44 21 V42 H18 Z" fill="#E3EEDB" />
@@ -188,7 +197,7 @@
 <script setup lang="ts">
 export type MenuIllustrationName =
   | 'denah' | 'lokasi' | 'progres' | 'galeri' | 'ulasan' | 'tentang' | 'kontak' | 'whatsapp'
-  | 'klien' | 'pembayaran' | 'spk' | 'survei' | 'konten' | 'tim' | 'minat' | 'gabung' | 'favorit' | 'akun' | 'pembeli' | 'pengaturan' | 'komisi'
+  | 'klien' | 'pembayaran' | 'spk' | 'survei' | 'konten' | 'tim' | 'minat' | 'gabung' | 'favorit' | 'akun' | 'pembeli' | 'pengaturan' | 'komisi' | 'arsip'
 
 defineProps<{ name: MenuIllustrationName }>()
 </script>

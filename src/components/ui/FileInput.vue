@@ -17,7 +17,7 @@ defineExpose({
 <template>
   <span class="file-input">
     <input ref="input" v-bind="$attrs" type="file" />
-    <span class="file-input__button" aria-hidden="true">{{ selected ? 'Ganti file' : 'Pilih file' }}</span>
+    <span class="file-input__button" aria-hidden="true">{{ selected ? 'Ganti berkas' : 'Pilih berkas' }}</span>
   </span>
 </template>
 

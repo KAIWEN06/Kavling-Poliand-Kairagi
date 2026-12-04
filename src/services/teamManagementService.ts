@@ -119,7 +119,7 @@ async function invoke<T>(
     throw new Error(error.message || 'Gagal menghubungi server.')
   }
 
-  if (!data) throw new Error('Server tidak memberikan respons.')
+  if (!data) throw new Error('Belum ada balasan. Coba lagi.')
   if (data.error) throw new Error(String(data.error))
   return data as T
 }

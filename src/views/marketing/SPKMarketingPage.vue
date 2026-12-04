@@ -267,7 +267,7 @@
             <span class="spk-card-num t-num" aria-hidden="true">3</span>
             <div>
               <h2 id="spk-doc-title">Dokumen</h2>
-              <p>JPG, PNG, atau PDF, maksimal 5 MB per file.</p>
+              <p>JPG, PNG, atau PDF, maksimal 5 MB per berkas.</p>
             </div>
           </header>
 
@@ -949,7 +949,7 @@ async function submitSPK() {
     selectedPrice.value === null ||
     selectedPrice.value === undefined
   ) {
-    submitError.value = 'Data kaveling atau harga tidak valid.'
+    submitError.value = 'Data kaveling atau harga belum benar.'
     return
   }
 
@@ -1008,10 +1008,10 @@ async function submitSPK() {
     )
 
     successMessage.value =
-      `Pengajuan ${result.spk_number} berhasil dikirim dan menunggu validasi Admin.`
+      `Pengajuan ${result.spk_number} berhasil dikirim dan menunggu pemeriksaan Admin.`
     celebrate({
       title: 'SPK terkirim',
-      message: `${result.spk_number} menunggu validasi Admin.`,
+      message: `${result.spk_number} menunggu pemeriksaan Admin.`,
     })
 
     console.info('SPK berhasil disimpan:', result)
@@ -1293,7 +1293,7 @@ export default defineComponent({
                       h('input', {
                         type: 'file',
                         accept: props.accept,
-                        'aria-label': `Pilih file ${props.label}`,
+                        'aria-label': `Pilih berkas ${props.label}`,
                         onChange:
                           handleChange,
                       }),
@@ -1310,7 +1310,7 @@ export default defineComponent({
                       h(
                         'span',
                         null,
-                        'Pilih file',
+                        'Pilih berkas',
                       ),
                     ],
                   ),

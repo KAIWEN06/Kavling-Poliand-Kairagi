@@ -24,7 +24,7 @@ describe('calculateLatePenalty', () => {
   })
 
   test('menolak tanggal kalender tidak valid', () => {
-    expect(() => calculateLatePenalty('2026-02-30', '2026-03-01')).toThrow('Tanggal jatuh tempo tidak valid.')
+    expect(() => calculateLatePenalty('2026-02-30', '2026-03-01')).toThrow('Tanggal jatuh tempo belum benar.')
     expect(() => calculateLatePenalty('2026-02-28', '01-03-2026')).toThrow('Tanggal transfer harus berformat YYYY-MM-DD.')
   })
 })

@@ -48,7 +48,7 @@ function currency(value: number | null) { return value ? new Intl.NumberFormat('
 function openAccount() { emit('close'); void router.push('/akun?lengkapi=1') }
 function onFile(key: keyof typeof files, event: Event) {
   const file = (event.target as HTMLInputElement).files?.[0] ?? null
-  if (file && file.size > 5 * 1024 * 1024) { error.value = 'Ukuran file maksimal 5 MB.'; files[key] = null; return }
+  if (file && file.size > 5 * 1024 * 1024) { error.value = 'Ukuran berkas maksimal 5 MB.'; files[key] = null; return }
   files[key] = file; error.value = ''
 }
 async function loadPlans() { if (!props.lot) return; plans.value = await lotService.getLotInstallments(props.lot.id) }

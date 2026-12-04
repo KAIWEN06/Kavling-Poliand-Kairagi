@@ -107,7 +107,7 @@ export const authService = {
 
     if (isNative) {
       if (!data.url) {
-        throw new Error('URL autentikasi Google tidak tersedia.')
+        throw new Error('Masuk dengan Google belum bisa dipakai. Coba lagi.')
       }
 
       await Browser.open({

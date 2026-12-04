@@ -64,7 +64,7 @@ describe('financial cashflow reports', () => {
     expect(local).toBe('2026-11-21T08:00')
     expect(makassarDateTimeLocalToIso(local)).toBe(now.toISOString())
     expect(isoToMakassarDateTimeLocal('2026-11-20T16:00:00.000Z')).toBe('2026-11-21T00:00')
-    expect(() => makassarDateTimeLocalToIso('2026-02-30T09:00')).toThrow('Tanggal dan waktu transfer tidak valid.')
+    expect(() => makassarDateTimeLocalToIso('2026-02-30T09:00')).toThrow('Tanggal dan waktu transfer belum benar.')
     expect(monthlyTrendRange('2026-11', 7)).toEqual({ startDate: '2026-05-01', endDate: '2026-11-30' })
   })
 

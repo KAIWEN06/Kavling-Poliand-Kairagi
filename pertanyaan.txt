@@ -1,1 +1,4 @@
-modal untuk membuat SPK di clinet bagian mengisi alamat beda strukturnya dengan di profil seperi mengisi negara, provinsi sampai dengan desa juga alamat lengkap, kemudian di profil jika data alamat sudah tersimpan tidak bisa diganti lagi pastikan pengisianya tidak ngebug di clinet soal isi data stukturnya harus sama, kemudain saat pilih provinsi opsinya tidak keluar
+sekarang kondisinya sudah ada beberapa kavling yang sudah terjual dan masih dalam status dipesan karena masih dalam tahap cicilan, 
+bagaimana caranya agar pembayaran atau transaksi juga bukti pembayaran di waktu belum ada sistem baru itu tetap tercatat sesuai dengan waktu pembayaranya.
+dengan pertimbangan admin dapat mudah memasukan data tersebut. cara apa yang paling mudah. jangan sampe user harus akses database untuk
+menambahkan.

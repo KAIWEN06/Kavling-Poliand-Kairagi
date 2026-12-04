@@ -62,6 +62,7 @@ const groups: { title: string; items: MenuAction[] }[] = [
     items: [
       { id: 'tim', label: 'Akses tim', route: '/admin/akses-tim' },
       { id: 'gabung', label: 'Data ganda', gold: true, route: '/admin/gabung-data' },
+      { id: 'arsip', label: 'Data lama', route: '/admin/data-lama' },
     ],
   },
   {

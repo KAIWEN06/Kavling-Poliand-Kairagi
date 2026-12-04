@@ -389,7 +389,7 @@ export const customerService = {
     } = await supabase.auth.getUser()
 
     if (userError) throw userError
-    if (!user) throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.')
+    if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
@@ -541,7 +541,7 @@ export const customerService = {
 
     if (error) throw error
     if (!data) {
-      throw new Error('Data pembeli tidak terhapus. Periksa izin DELETE dan pastikan data masih tersedia.')
+      throw new Error('Data pembeli tidak terhapus. Pastikan data masih ada dan Anda berhak menghapusnya.')
     }
   },
 
@@ -694,7 +694,7 @@ export async function getCurrentMarketingProfile() {
   }
 
   if (!user) {
-    throw new Error('Sesi masuk tidak ditemukan.')
+    throw new Error('Anda belum masuk. Silakan masuk lagi.')
   }
 
   const { data: profile, error: profileError } = await supabase

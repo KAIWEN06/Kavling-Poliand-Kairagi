@@ -43,7 +43,7 @@ const fromPurchase = (item: PurchaseRefundRow): RefundCard => ({
 
 const fromBookingFee = (item: BookingFeeRefundRow): RefundCard => ({
   key: `booking-${item.id}`,
-  title: 'Booking Fee',
+  title: 'Tanda jadi',
   amount: item.amount,
   statusText: item.status !== 'Refunded'
     ? 'Menunggu transfer pengembalian.'

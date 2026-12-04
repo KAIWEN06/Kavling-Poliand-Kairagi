@@ -459,7 +459,7 @@ export async function createCustomerForAdminSPK(input: {
     .select('id')
     .single()
   throwIfError(error)
-  if (!data?.id) throw new Error('Pelanggan berhasil dikirim tetapi ID tidak diterima.')
+  if (!data?.id) throw new Error('Data pembeli terkirim, tetapi belum ada konfirmasi. Periksa daftar pembeli sebelum mengulang.')
   return Number(data.id)
 }
 
@@ -539,7 +539,7 @@ function validateAdminSPKInput(input: CreateAdminSPKInput, documents: SPKDocumen
     throw new Error('Kaveling belum dipilih dengan benar.')
   }
   if (!Number.isFinite(input.lot_price_snapshot) || input.lot_price_snapshot <= 0) {
-    throw new Error('Harga kaveling tidak valid.')
+    throw new Error('Harga kaveling belum benar.')
   }
   if (!input.customer_full_name.trim()) {
     throw new Error('Nama pembeli wajib tersedia.')
@@ -562,7 +562,7 @@ function validateAdminSPKInput(input: CreateAdminSPKInput, documents: SPKDocumen
     }
   }
   if (!Number.isFinite(input.total_payment_snapshot) || input.total_payment_snapshot <= 0) {
-    throw new Error('Total pembayaran tidak valid.')
+    throw new Error('Total pembayaran belum benar.')
   }
 
   const required: SPKDocumentType[] = ['KTP', 'KK', 'Payment Proof']
@@ -590,7 +590,7 @@ export async function createAdminSPKRequest(
   const { data: authData, error: authError } = await supabase.auth.getUser()
   throwIfError(authError)
   const user = authData.user
-  if (!user) throw new Error('Sesi masuk tidak ditemukan.')
+  if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
   const uploadedSPKPaths: string[] = []
   const uploadedPaymentPaths: string[] = []
@@ -622,7 +622,7 @@ export async function createAdminSPKRequest(
       })
       .select('id, spk_number, booking_fee_snapshot')
       .single()
-    if (insertError) throw new Error(`SPK database gagal disimpan: ${insertError.message}`)
+    if (insertError) throw new Error(`SPK gagal disimpan: ${insertError.message}`)
     if (!request) throw new Error('Gagal membuat pengajuan SPK.')
     requestId = Number(request.id)
 
@@ -636,7 +636,7 @@ export async function createAdminSPKRequest(
         try {
           proofPath = await paymentService.uploadSPKBookingProof(document.file, requestId)
         } catch (error) {
-          throw new Error(`Unggah bukti pembayaran gagal: ${error instanceof Error ? error.message : 'Kesalahan Storage'}`)
+          throw new Error(`Unggah bukti pembayaran gagal: ${error instanceof Error ? error.message : 'berkas tidak terkirim'}`)
         }
         uploadedPaymentPaths.push(proofPath)
         try {
@@ -649,7 +649,7 @@ export async function createAdminSPKRequest(
             note: `Tanda jadi untuk ${request.spk_number}`,
           })
         } catch (error) {
-          throw new Error(`Tanda jadi gagal disimpan: ${error instanceof Error ? error.message : 'Kesalahan database'}`)
+          throw new Error(`Tanda jadi gagal disimpan: ${error instanceof Error ? error.message : 'coba lagi'}`)
         }
         continue
       }
@@ -744,7 +744,7 @@ export async function uploadBookingFeeRefundProof(
   file: File,
 ): Promise<string> {
   if (!Number.isInteger(spkRequestId) || spkRequestId <= 0) {
-    throw new Error('ID SPK tidak valid.')
+    throw new Error('Data SPK tidak ditemukan. Muat ulang halaman.')
   }
   if (file.size > 5 * 1024 * 1024) {
     throw new Error('Ukuran bukti pengembalian maksimal 5 MB.')

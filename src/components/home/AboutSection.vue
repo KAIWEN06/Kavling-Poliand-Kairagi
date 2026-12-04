@@ -317,7 +317,7 @@
             v-if="videoSource === 'upload'"
             class="form-group"
           >
-            <label>File Video</label>
+            <label>Berkas video</label>
 
             <label
               for="mobile-about-video"
@@ -980,7 +980,7 @@ const handleSubmit = async () => {
       ) {
 
         throw new Error(
-          'Masukkan URL YouTube yang valid.'
+          'Masukkan tautan video YouTube yang benar.'
         )
 
       }
@@ -1024,7 +1024,7 @@ const handleSubmit = async () => {
       ) {
 
         throw new Error(
-          'Silakan pilih file video terlebih dahulu.'
+          'Silakan pilih video terlebih dahulu.'
         )
 
       }

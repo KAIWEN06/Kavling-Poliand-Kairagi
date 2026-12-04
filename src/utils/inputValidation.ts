@@ -75,7 +75,7 @@ export function validateName(value: string, label = 'Nama', required = true): st
 export function validateEmail(value: string, required = true): string | null {
   const v = value.trim()
   if (!v) return required ? 'Email wajib diisi.' : null
-  if (v.length > INPUT_LIMITS.email || !EMAIL_PATTERN.test(v)) return 'Format email tidak valid.'
+  if (v.length > INPUT_LIMITS.email || !EMAIL_PATTERN.test(v)) return 'Email belum benar. Contoh: nama@email.com'
   return null
 }
 

@@ -357,7 +357,7 @@ export const lotService = {
 
   async getLotPayments(transactionId: number): Promise<LotPaymentRecord[]> {
     if (!Number.isInteger(transactionId) || transactionId <= 0) {
-      throw new Error("ID transaksi tidak valid untuk mengambil pembayaran.");
+      throw new Error("Data transaksi tidak ditemukan. Muat ulang halaman.");
     }
 
     const { data, error } = await supabase
@@ -400,7 +400,7 @@ export const lotService = {
     const { transactionId, amount, paymentCategory, paymentMethod, paymentDate, note } = input;
 
     if (!Number.isInteger(transactionId) || transactionId <= 0) {
-      throw new Error("ID transaksi tidak valid.");
+      throw new Error("Data transaksi tidak ditemukan. Muat ulang halaman.");
     }
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       throw new Error("Nominal pembayaran harus berupa bilangan rupiah bulat lebih dari 0.");
@@ -478,7 +478,7 @@ export const lotService = {
    */
   async confirmPayment(paymentId: number): Promise<LotPaymentRecord> {
     if (!Number.isInteger(paymentId) || paymentId <= 0) {
-      throw new Error("ID pembayaran tidak valid.");
+      throw new Error("Data pembayaran tidak ditemukan. Muat ulang halaman.");
     }
 
     const { data, error } = await supabase
@@ -498,7 +498,7 @@ export const lotService = {
 
   async rejectPayment(paymentId: number, note?: string): Promise<LotPaymentRecord> {
     if (!Number.isInteger(paymentId) || paymentId <= 0) {
-      throw new Error("ID pembayaran tidak valid.");
+      throw new Error("Data pembayaran tidak ditemukan. Muat ulang halaman.");
     }
 
     const { data, error } = await supabase
@@ -525,7 +525,7 @@ export const lotService = {
    */
   async getTransactionPaymentSummary(transactionId: number) {
     if (!Number.isInteger(transactionId) || transactionId <= 0) {
-      throw new Error("ID transaksi tidak valid.");
+      throw new Error("Data transaksi tidak ditemukan. Muat ulang halaman.");
     }
 
     const [payments, transactionResult] = await Promise.all([

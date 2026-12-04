@@ -57,13 +57,13 @@ export async function saveBlobAsFile(blob: Blob, filename: string): Promise<stri
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 4000)
-  return 'File diunduh.'
+  return 'Berkas diunduh.'
 }
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onerror = () => reject(reader.error ?? new Error('Gagal membaca file.'))
+    reader.onerror = () => reject(reader.error ?? new Error('Gagal membaca berkas.'))
     reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '')
     reader.readAsDataURL(blob)
   })

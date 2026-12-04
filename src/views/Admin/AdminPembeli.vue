@@ -118,7 +118,7 @@
           <div class="customer-delete-usage-alert">
             <img :src="worriedMascot" alt="Maskot khawatir karena data pembeli masih terhubung" />
             <div>
-              <strong>Data pembeli masih memiliki relasi atau riwayat sehingga tidak dapat dihapus.</strong>
+              <strong>Data pembeli masih punya riwayat sehingga tidak dapat dihapus.</strong>
               <ul>
                 <li v-for="usage in deleteUsages" :key="usage.label">
                   {{ usage.label }} ({{ usage.count }})

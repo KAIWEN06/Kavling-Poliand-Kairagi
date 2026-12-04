@@ -63,7 +63,7 @@ async function save(): Promise<boolean> {
   for (const day of DAY_OPTIONS) {
     const item = hours.value.days[day.key]
     if (!item.closed && (!item.open || !item.close || item.open >= item.close)) {
-      emit('notify', `Jam ${day.label} tidak valid. Jam mulai harus lebih awal dari jam selesai.`, 'error')
+      emit('notify', `Jam ${day.label} belum benar. Jam mulai harus lebih awal dari jam selesai.`, 'error')
       return false
     }
   }

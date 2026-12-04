@@ -278,7 +278,7 @@ export const paymentService = {
     storageBucket?: string,
   ): Promise<string> {
     if (!path?.trim()) {
-      throw new Error('Path bukti pembayaran tidak tersedia.')
+      throw new Error('Berkas bukti pembayaran tidak tersedia.')
     }
 
     // Bukti SPK dari Admin disimpan di payment-proofs, sedangkan bukti
@@ -303,7 +303,7 @@ export const paymentService = {
     }
 
     if (lastError instanceof Error) throw lastError
-    throw new Error('Tautan bukti pembayaran tidak tersedia pada bucket penyimpanan.')
+    throw new Error('Berkas bukti pembayaran tidak ditemukan.')
   },
 
   // =========================================================
@@ -350,11 +350,11 @@ export const paymentService = {
     spkRequestId: number,
   ): Promise<string> {
     if (!Number.isInteger(spkRequestId) || spkRequestId <= 0) {
-      throw new Error('ID pengajuan SPK tidak valid.')
+      throw new Error('Data pengajuan SPK tidak ditemukan. Muat ulang halaman.')
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      throw new Error('Ukuran file tidak boleh melebihi 5 MB.')
+      throw new Error('Ukuran berkas tidak boleh melebihi 5 MB.')
     }
 
     if (![
@@ -363,7 +363,7 @@ export const paymentService = {
       'image/webp',
       'application/pdf',
     ].includes(file.type)) {
-      throw new Error('Format file harus JPG, PNG, WEBP, atau PDF.')
+      throw new Error('Format berkas harus JPG, PNG, WEBP, atau PDF.')
     }
 
     const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
@@ -396,11 +396,11 @@ export const paymentService = {
     file: File,
   ): Promise<void> {
     if (!Number.isInteger(paymentId) || paymentId <= 0) {
-      throw new Error('ID pembayaran tidak valid.')
+      throw new Error('Data pembayaran tidak ditemukan. Muat ulang halaman.')
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      throw new Error('Ukuran file tidak boleh melebihi 5 MB.')
+      throw new Error('Ukuran berkas tidak boleh melebihi 5 MB.')
     }
 
     if (![
@@ -409,7 +409,7 @@ export const paymentService = {
       'image/webp',
       'application/pdf',
     ].includes(file.type)) {
-      throw new Error('Format file harus JPG, PNG, WEBP, atau PDF.')
+      throw new Error('Format berkas harus JPG, PNG, WEBP, atau PDF.')
     }
 
     const { data: payment, error: paymentError } = await supabase
@@ -448,7 +448,7 @@ export const paymentService = {
     const userId = authData.user?.id
 
     if (!userId) {
-      throw new Error('Sesi masuk tidak ditemukan.')
+      throw new Error('Anda belum masuk. Silakan masuk lagi.')
     }
 
     const targetBucket = isClientSpkPayment
@@ -517,7 +517,7 @@ export const paymentService = {
       !Number.isInteger(input.spk_request_id)
       || input.spk_request_id <= 0
     ) {
-      throw new Error('ID pengajuan SPK tidak valid.')
+      throw new Error('Data pengajuan SPK tidak ditemukan. Muat ulang halaman.')
     }
 
     if (!input.proof_path.trim()) {
@@ -527,7 +527,7 @@ export const paymentService = {
     }
 
     if (!Number.isInteger(input.amount) || input.amount <= 0) {
-      throw new Error('Nominal tanda jadi tidak valid.')
+      throw new Error('Nominal tanda jadi belum benar.')
     }
 
     // Cegah pembayaran Booking ganda.

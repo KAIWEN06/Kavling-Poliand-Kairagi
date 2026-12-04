@@ -424,7 +424,7 @@ async function load({ silent = false }: LoadOptions = {}) {
   if (!silent) pageError.value = ''
   try {
     const user = await authService.getCurrentUser()
-    if (!user) throw new Error('Sesi masuk tidak ditemukan. Silakan masuk kembali.')
+    if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
     currentRole.value = await authService.getUserRole(user.id)
     if (currentRole.value !== 'owner' && currentRole.value !== 'admin') throw new Error('Anda tidak memiliki akses ke halaman ini.')
     members.value = await teamManagementService.list()
@@ -547,10 +547,10 @@ function openCreate() {
 function validateForm() {
   if (!form.fullName.trim()) return 'Nama lengkap wajib diisi.'
   if (!form.email.trim()) return 'Email wajib diisi.'
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Format email tidak valid.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Email belum benar. Contoh: nama@email.com'
   if (form.password.length < 8 || form.password.length > 128) return 'Kata sandi harus berisi 8 sampai 128 karakter.'
   if (form.password !== form.confirmPassword) return 'Kata sandi dan konfirmasi kata sandi tidak sama.'
-  if (!availableCreateRoles.value.includes(form.role)) return 'Anda tidak memiliki izin membuat role tersebut.'
+  if (!availableCreateRoles.value.includes(form.role)) return 'Anda tidak boleh membuat akun dengan peran itu.'
   return ''
 }
 async function createMember() {

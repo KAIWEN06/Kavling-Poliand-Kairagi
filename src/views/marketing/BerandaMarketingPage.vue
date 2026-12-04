@@ -30,7 +30,7 @@
         </button>
 
         <!-- 3. Menu -->
-        <HomeMenu class="dash__menu" :play="menuPlay" :items="menuItems" label="Menu Marketing" @select="openMenu" />
+        <HomeMenu class="dash__menu" :play="menuPlay" :items="menuItems" label="Menu pemasar" @select="openMenu" />
 
         <MarketingStartChecklist ref="startChecklist" class="dash__start" />
 

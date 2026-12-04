@@ -133,7 +133,7 @@ export async function buildReportPdf(input: PdfReportInput): Promise<Blob> {
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(8)
     doc.setTextColor(140)
-    doc.text('Dokumen dibuat otomatis dari sistem PoliLand Kairagi.', margin, pageHeight - 18)
+    doc.text('Dokumen ini dibuat otomatis oleh PoliLand Kairagi.', margin, pageHeight - 18)
     doc.text(`Halaman ${i} / ${pages}`, pageWidth - margin, pageHeight - 18, { align: 'right' })
   }
   return doc.output('blob')

@@ -1,0 +1,103 @@
+import { supabase } from '@/services/config/supabase'
+import { getAvailableLotsForAdmin } from '@/services/Admin/spkAdminService'
+import type { LegacySaleDraft } from '@/utils/legacySale'
+
+const BUCKET = 'payment-proofs'
+
+export async function loadLegacyOptions() {
+  const [lots, customers, marketers, plans] = await Promise.all([
+    getAvailableLotsForAdmin(),
+    supabase.from('customers').select('id, full_name, phone').order('full_name'),
+    supabase.from('profiles').select('id, full_name').in('role', ['marketing', 'marketing_head']).order('full_name'),
+    supabase.from('payment_plans').select('id, plan_name, months').order('months'),
+  ])
+  const failed = customers.error ?? marketers.error ?? plans.error
+  if (failed) throw new Error(failed.message)
+  return {
+    lots,
+    customers: (customers.data ?? []) as Array<{ id: number; full_name: string; phone: string | null }>,
+    marketers: (marketers.data ?? []) as Array<{ id: string; full_name: string | null }>,
+    plans: (plans.data ?? []) as Array<{ id: number; plan_name: string; months: number }>,
+  }
+}
+
+/** Unggah semua bukti, simpan lewat satu RPC. Bila gagal, berkas yang terunggah dihapus lagi. */
+export async function saveLegacySale(
+  draft: LegacySaleDraft,
+  paymentProofs: Array<File | null>,
+  commissionProofs: Array<File | null>,
+): Promise<number> {
+  const uploaded: string[] = []
+  async function upload(folder: string, file: File | null): Promise<string | null> {
+    if (!file) return null
+    const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+    const path = `${folder}/${crypto.randomUUID()}.${extension}`
+    const { error } = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type })
+    if (error) throw new Error(`Bukti gagal diunggah. ${error.message}`)
+    uploaded.push(path)
+    return path
+  }
+
+  try {
+    const payments = []
+    for (const [index, payment] of draft.payments.entries()) {
+      payments.push({ ...payment, proof_path: await upload(`legacy/${draft.lot_id}`, paymentProofs[index] ?? null) })
+    }
+    const commissions = []
+    for (const [index, commission] of draft.commissions.entries()) {
+      commissions.push({ ...commission, proof_path: await upload(`commission/legacy-${draft.lot_id}`, commissionProofs[index] ?? null) })
+    }
+    const installment = draft.payment_method === 'Installment'
+    const { data, error } = await supabase.rpc('admin_import_legacy_sale', {
+      // Isian kosong dikirim sebagai null supaya database tidak membaca '' sebagai tanggal atau uuid.
+      p_data: {
+        ...draft,
+        marketing_id: draft.marketing_id || null,
+        down_payment: installment ? draft.down_payment || 0 : 0,
+        ppjb_date: (installment && draft.ppjb_date) || null,
+        first_due_date: (installment && draft.first_due_date) || null,
+        ajb_date: draft.ajb_date || null,
+        sold_date: draft.sold_date || null,
+        payments,
+        commissions,
+      },
+    })
+    if (error) throw new Error(error.message)
+    return Number(data)
+  } catch (error) {
+    if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded)
+    throw error
+  }
+}
+
+export interface UnlinkedLegacySale {
+  transaction_id: number
+  marketing_name: string
+  lot_number: string
+  customer_name: string
+}
+
+/** Penjualan lama atas nama pemasar yang belum punya akun. */
+export async function listUnlinkedLegacySales(): Promise<UnlinkedLegacySale[]> {
+  const { data, error } = await supabase
+    .from('legacy_sales')
+    .select('transaction_id, marketing_name, lot_transactions(lots(lot_number), customers(full_name))')
+    .not('marketing_name', 'is', null)
+    .is('linked_at', null)
+    .order('marketing_name')
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((row: any) => ({
+    transaction_id: Number(row.transaction_id),
+    marketing_name: row.marketing_name,
+    lot_number: row.lot_transactions?.lots?.lot_number ?? '-',
+    customer_name: row.lot_transactions?.customers?.full_name ?? '-',
+  }))
+}
+
+export async function linkLegacyMarketing(marketingId: string, transactionIds: number[]): Promise<void> {
+  const { error } = await supabase.rpc('admin_link_legacy_marketing', {
+    p_marketing_id: marketingId,
+    p_transaction_ids: transactionIds,
+  })
+  if (error) throw new Error(error.message)
+}

@@ -147,7 +147,7 @@
           </label>
           <div v-else class="image-actions">
             <label class="btn btn-secondary file-btn">
-              {{ selectedVideo ? 'Ganti file video' : 'Pilih file video' }}
+              {{ selectedVideo ? 'Ganti video' : 'Pilih video' }}
               <input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" @change="selectVideo">
             </label>
             <span class="hint">{{ selectedVideo ? selectedVideo.name : (videoUrl && !isYouTubeUrl(videoUrl) ? 'Video sudah terpasang.' : 'MP4, WEBM, OGG, atau MOV. Maksimal 50 MB.') }}</span>
@@ -414,7 +414,7 @@ function validate(): string | null {
     const incomplete = features.value.findIndex((feature) => !feature.title.trim() || !feature.description.trim())
     if (incomplete !== -1) return `Keunggulan nomor ${incomplete + 1} belum lengkap. Isi judul dan deskripsi, atau hapus.`
   }
-  if (shows('about') && videoSource.value === 'youtube' && videoUrl.value.trim() && !isYouTubeUrl(videoUrl.value)) return 'Tautan video harus berupa tautan YouTube yang valid.'
+  if (shows('about') && videoSource.value === 'youtube' && videoUrl.value.trim() && !isYouTubeUrl(videoUrl.value)) return 'Tautan video harus dari YouTube.'
   if (shows('highlights') && highlights.value.some((item) => !item.value.trim() || !item.label.trim())) return 'Setiap sorotan harus punya isi dan keterangan, atau hapus yang kosong.'
   return null
 }

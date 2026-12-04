@@ -79,7 +79,7 @@ function parseCalendarDate(value: string, label: string): number {
 
   const timestamp = Date.parse(`${value}T00:00:00.000Z`);
   if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) {
-    throw new Error(`${label} tidak valid.`);
+    throw new Error(`${label} belum benar.`);
   }
 
   return timestamp;
@@ -87,7 +87,7 @@ function parseCalendarDate(value: string, label: string): number {
 
 function toNonNegativeInteger(value: number, label: string): number {
   if (!Number.isFinite(value) || value < 0) {
-    throw new Error(`${label} harus berupa angka valid dan tidak boleh negatif.`);
+    throw new Error(`${label} harus berupa angka, tidak boleh minus.`);
   }
 
   return Math.round(value);

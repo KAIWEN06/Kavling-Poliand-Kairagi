@@ -64,7 +64,7 @@ const groups = [
 ]
 
 async function logout() {
-  if (!(await confirm({ title: 'Keluar dari akun?', message: 'Anda perlu masuk lagi untuk membuka panel kepala marketing.', confirmText: 'Keluar' }))) return
+  if (!(await confirm({ title: 'Keluar dari akun?', message: 'Anda perlu masuk lagi untuk membuka panel kepala pemasaran.', confirmText: 'Keluar' }))) return
   loggingOut.value = true
   logoutError.value = ''
   try {

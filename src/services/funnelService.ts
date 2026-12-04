@@ -1,4 +1,5 @@
 import { supabase } from '@/services/config/supabase'
+import { currentMakassarDay } from '@/utils/financialCashflow'
 
 export type FunnelStage = 'lot_view' | 'simulation_used' | 'survey_submitted' | 'spk_form_open' | 'spk_submitted'
 
@@ -56,4 +57,26 @@ export async function getFunnelSummary(days: number): Promise<Record<string, num
   if (error) throw error
   return Object.fromEntries(((data ?? []) as Array<{ stage: string; sessions: number }>)
     .map((row) => [row.stage, Number(row.sessions)]))
+}
+
+/**
+ * SPK yang masuk dalam rentang yang sama dengan ringkasan tahap, langsung dari tabel SPK.
+ * Semua status dihitung. Revisi pesanan dan impor data lama (sumber Admin) tidak.
+ */
+export async function getSpkIntake(days: number): Promise<{ client: number; marketing: number }> {
+  // Awal hari WITA, hari ini termasuk (sama dengan get_funnel_summary).
+  const today = Date.parse(`${currentMakassarDay()}T00:00:00+08:00`)
+  const since = new Date(today - (days - 1) * 86_400_000).toISOString()
+  const count = async (source: 'Client' | 'Marketing') => {
+    const { count: total, error } = await supabase
+      .from('spk_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('submission_source', source)
+      .gte('submitted_at', since)
+      .or('admin_note.is.null,admin_note.not.like."Revisi dari*"')
+    if (error) throw error
+    return total ?? 0
+  }
+  const [client, marketing] = await Promise.all([count('Client'), count('Marketing')])
+  return { client, marketing }
 }

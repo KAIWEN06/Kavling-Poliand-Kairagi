@@ -30,8 +30,8 @@ export async function removePublicFile(bucket: string, url?: string | null): Pro
 export function uploadErrorMessage(error: unknown, fallback: string): string {
   const message = String((error as { message?: unknown } | null)?.message ?? '')
   if (/bucket not found/i.test(message)) return 'Tempat penyimpanan file belum disiapkan. Hubungi pengelola sistem.'
-  if (/mime type/i.test(message)) return 'Format file ini ditolak penyimpanan. Pilih file dengan format lain.'
-  if (/exceeded the maximum allowed size|payload too large/i.test(message)) return 'File terlalu besar. Pilih file yang lebih kecil.'
+  if (/mime type/i.test(message)) return 'Format berkas ini ditolak penyimpanan. Pilih file dengan format lain.'
+  if (/exceeded the maximum allowed size|payload too large/i.test(message)) return 'Berkas terlalu besar. Pilih berkas yang lebih kecil.'
   if (/row-level security|unauthorized|permission denied/i.test(message)) return 'Akun ini tidak punya izin untuk mengubah data tersebut.'
   if (/failed to fetch|network|load failed/i.test(message)) return 'Koneksi terputus. Periksa internet lalu coba lagi.'
   return message || fallback

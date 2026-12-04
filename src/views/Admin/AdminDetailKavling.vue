@@ -226,11 +226,11 @@
                     </div>
 
                     <div v-else-if="log.action === 'INSERT'" class="audit-detail">
-                      Kaveling baru ditambahkan ke sistem.
+                      Kaveling baru ditambahkan.
                     </div>
 
                     <div v-else-if="log.action === 'DELETE'" class="audit-detail">
-                      Data kaveling dihapus. Salinan data sebelum penghapusan tersimpan pada log audit.
+                      Data kaveling dihapus. Salinan sebelum dihapus tersimpan di riwayat perubahan.
                     </div>
 
                     <span class="audit-date">{{ formatAuditDateTime(log.created_at) }}</span>
@@ -342,7 +342,7 @@
       confirm-text="Simpan"
       @confirm="savePanorama"
     >
-      <label class="field-label" for="panorama-file">File Panorama 360°</label>
+      <label class="field-label" for="panorama-file">Foto panorama 360°</label>
       <FileInput :selected="!!panoramaSelectedFile"
         id="panorama-file"
         ref="panoramaFileInput"
@@ -351,7 +351,7 @@
       />
       <p class="helper-note">
         Pilih gambar panorama equirectangular dengan rasio 2:1.
-        File akan diunggah ke Supabase Storage bucket lot-media dan URL-nya disimpan otomatis.
+        Foto diunggah dan tautannya tersimpan otomatis.
       </p>
       <div v-if="panoramaSelectedFile" class="selected-file">
         <ion-icon :icon="imageOutline" aria-hidden="true" />
@@ -587,7 +587,7 @@ function formatDate(value: string | null | undefined) {
 }
 function errorText(error: unknown) {
   if (error && typeof error === 'object' && 'message' in error) return String((error as { message: unknown }).message)
-  return 'Terjadi kesalahan. Periksa koneksi dan izin database.'
+  return 'Terjadi kesalahan. Periksa koneksi lalu coba lagi.'
 }
 function fillStatusDraft() {
   statusDraft.value = effectiveStatus.value || 'Available'
@@ -610,7 +610,7 @@ watch(editModalOpen, (open) => { if (open) fillEditDraft() })
 watch(panoramaModalOpen, (open) => { if (open) clearPanoramaDraft() })
 async function loadDetail({ silent = false }: LoadOptions = {}) {
   if (!Number.isInteger(lotId.value) || lotId.value <= 0) {
-    loadError.value = true; errorMessage.value = 'ID kaveling tidak valid.'; loading.value = false; return
+    loadError.value = true; errorMessage.value = 'Data kaveling tidak ditemukan. Muat ulang halaman.'; loading.value = false; return
   }
   if (!silent) { loading.value = true; loadError.value = false; errorMessage.value = '' }
   try {
@@ -790,7 +790,7 @@ function auditTitle(log: ActivityLogRow) {
 function auditFieldLabel(field: string | null) {
   const labels: Record<string, string> = {
     lot_number: 'Nomor kaveling',
-    polygon_id: 'ID polygon',
+    polygon_id: 'Bentuk di denah',
     block_id: 'Blok',
     dimension: 'Dimensi',
     area: 'Luas tanah',
@@ -866,7 +866,7 @@ function formatAuditValue(field: string | null, value: unknown) {
     return 'Batas panorama diperbarui'
   }
 
-  if (field === 'customer_id') return `ID pembeli: ${String(normalized)}`
+  if (field === 'customer_id') return `Pembeli nomor ${String(normalized)}`
   if (field === 'block_id') return `Blok ${String(normalized)}`
   if (typeof normalized === 'object') return 'Data diperbarui'
 
@@ -998,7 +998,7 @@ function formatFileSize(bytes: number) {
 async function validatePanoramaFile(file: File) {
   const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
   if (!allowedTypes.includes(file.type)) throw new Error('Format panorama harus JPG, PNG, atau WebP.')
-  if (file.size > 30 * 1024 * 1024) throw new Error('Ukuran file panorama maksimal 30 MB.')
+  if (file.size > 30 * 1024 * 1024) throw new Error('Ukuran berkas panorama maksimal 30 MB.')
 
   const objectUrl = URL.createObjectURL(file)
   try {
@@ -1006,11 +1006,11 @@ async function validatePanoramaFile(file: File) {
     image.src = objectUrl
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve()
-      image.onerror = () => reject(new Error('File gambar tidak dapat dibaca.'))
+      image.onerror = () => reject(new Error('Gambar tidak dapat dibaca.'))
     })
     const ratio = image.naturalWidth / image.naturalHeight
     if (Math.abs(ratio - 2) > 0.02) {
-      throw new Error(`Rasio panorama harus 2:1. File ini memiliki rasio ${image.naturalWidth}:${image.naturalHeight}.`)
+      throw new Error(`Rasio panorama harus 2:1. Foto ini berasio ${image.naturalWidth}:${image.naturalHeight}.`)
     }
   } finally {
     URL.revokeObjectURL(objectUrl)
@@ -1021,7 +1021,7 @@ async function savePanorama() {
   if (!lot.value) return
   const file = panoramaSelectedFile.value
   if (!file) {
-    notify('Pilih file panorama terlebih dahulu.', 'warning')
+    notify('Pilih foto panorama terlebih dahulu.', 'warning')
     return
   }
 
@@ -1049,7 +1049,7 @@ async function savePanorama() {
     const publicUrl = publicUrlData.publicUrl
     if (!publicUrl) {
       await supabase.storage.from('lot-media').remove([storagePath])
-      throw new Error('URL publik gagal dibuat. Periksa konfigurasi bucket lot-media.')
+      throw new Error('Tautan foto gagal dibuat. Coba unggah lagi.')
     }
 
     const { data, error: updateError } = await supabase
@@ -1062,7 +1062,7 @@ async function savePanorama() {
     if (updateError || !data) {
       await supabase.storage.from('lot-media').remove([storagePath])
       if (updateError) throw updateError
-      throw new Error('URL panorama gagal disimpan ke data kaveling.')
+      throw new Error('Foto panorama gagal disimpan ke data kaveling.')
     }
 
     panoramaModalOpen.value = false

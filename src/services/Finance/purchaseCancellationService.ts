@@ -125,7 +125,7 @@ export const purchaseCancellationService = {
       p_recipient_account_name: recipient.accountName || null,
     })
     if (error) throw new Error(`Pengajuan pembatalan gagal dikirim. ${error.message}`)
-    if (!data) throw new Error('Server tidak mengembalikan nomor pengajuan pembatalan.')
+    if (!data) throw new Error('Nomor pengajuan pembatalan belum diterima. Periksa daftar sebelum mengulang.')
     return Number(data)
   },
 
@@ -154,7 +154,7 @@ export const purchaseCancellationService = {
       .eq('status', 'Pending')
       .order('created_at', { ascending: true })
 
-    if (error) throw new Error(`Daftar pembatalan gagal dimuat. Jalankan migrasi SQL lalu coba lagi. ${error.message}`)
+    if (error) throw new Error(`Daftar pembatalan gagal dimuat. Coba lagi. ${error.message}`)
 
     return (data ?? []).map((row: any) => {
       const lot = one(one(row.lot_transactions)?.lots)

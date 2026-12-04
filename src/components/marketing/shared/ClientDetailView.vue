@@ -723,7 +723,7 @@ async function saveEdit() {
     return
   }
   if (editForm.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email.trim())) {
-    formError.value = 'Format email tidak valid.'
+    formError.value = 'Email belum benar. Contoh: nama@email.com'
     return
   }
   /* Data lama boleh belum lengkap. Alamat divalidasi dan ditulis ulang hanya bila diubah. */

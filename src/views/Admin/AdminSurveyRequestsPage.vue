@@ -248,7 +248,7 @@ async function changeSurveyStatus(request: AdminSurveyRequest, status: AdminSurv
   } catch (error) {
     const err = error as { message?: string; details?: string; hint?: string }
     const detail = [err.message, err.details, err.hint].filter(Boolean).join(' — ')
-    showNotice(detail || 'Gagal memperbarui status survei. Periksa izin Admin dan fungsi RPC database.', 'error')
+    showNotice(detail || 'Gagal memperbarui status survei. Periksa koneksi lalu coba lagi.', 'error')
   } finally {
     updatingSurveyId.value = null
   }

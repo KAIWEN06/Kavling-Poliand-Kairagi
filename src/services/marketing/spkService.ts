@@ -168,7 +168,7 @@ export interface MarketingSpkCustomer {
 // Klien milik Marketing yang login (RLS + filter marketing_id; klien mandiri tidak muncul).
 export async function getMyCustomersForSpk(): Promise<MarketingSpkCustomer[]> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Sesi masuk tidak ditemukan.')
+  if (!user) throw new Error('Anda belum masuk. Silakan masuk lagi.')
 
   const { data, error } = await supabase
     .from('customers')
@@ -200,7 +200,7 @@ export async function submitSPKRequest(
   } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    throw new Error('Sesi masuk tidak ditemukan.')
+    throw new Error('Anda belum masuk. Silakan masuk lagi.')
   }
 
   if (!input.customer_id) {

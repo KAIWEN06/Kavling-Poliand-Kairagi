@@ -255,7 +255,7 @@ async function loadPaymentPlans(lotId: number) {
 async function loadLot() {
   const lotId = getRouteLotId()
   if (!lotId) {
-    lotError.value = 'Nomor kaveling tidak valid. Silakan pilih kaveling kembali.'
+    lotError.value = 'Nomor kaveling belum benar. Silakan pilih kaveling kembali.'
     lotLoading.value = false
     return
   }
@@ -401,7 +401,7 @@ async function loadBookingFeesWithTimeout() {
       getAvailableClientSpkBookingFees(),
       new Promise<never>((_, reject) => {
         timeoutId = window.setTimeout(
-          () => reject(new Error('Pemeriksaan Booking Fee melewati batas waktu. Periksa koneksi lalu muat ulang halaman.')),
+          () => reject(new Error('Pemeriksaan tanda jadi melewati batas waktu. Periksa koneksi lalu muat ulang halaman.')),
           15000,
         )
       }),
@@ -1020,7 +1020,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
             <div class="spk-card-body">
               <p class="spk-upload-note">
-                Format JPG, PNG, atau PDF. Ukuran maksimal 5 MB per file.
+                Format JPG, PNG, atau PDF. Ukuran maksimal 5 MB per berkas.
                 Berkas asli akan diunggah ke penyimpanan privat Supabase.
               </p>
               <div class="spk-document-grid">
@@ -1048,7 +1048,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                       @change="updateDocument(field.key, $event)"
                     />
                     <ion-icon :icon="cloudUploadOutline" aria-hidden="true" />
-                    {{ documents[field.key] ? 'Ganti file' : 'Pilih file' }}
+                    {{ documents[field.key] ? 'Ganti berkas' : 'Pilih berkas' }}
                   </label>
                   <span v-if="documents[field.key]" class="spk-file-name">
                     {{ documents[field.key]?.name }}

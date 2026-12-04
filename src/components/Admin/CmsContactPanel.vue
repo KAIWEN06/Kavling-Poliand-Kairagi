@@ -104,8 +104,8 @@ async function load() {
 
 async function save(): Promise<boolean> {
   const invalid = SOCIALS.find((social) => socialProblem(social.key))
-  if (invalid) { emit('notify', `Tautan ${invalid.label} tidak valid.`, 'error'); return false }
-  if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) { emit('notify', 'Format email tidak valid.', 'error'); return false }
+  if (invalid) { emit('notify', `Tautan ${invalid.label} belum benar.`, 'error'); return false }
+  if (form.email.trim() && !/^\S+@\S+\.\S+$/.test(form.email.trim())) { emit('notify', 'Email belum benar. Contoh: nama@email.com', 'error'); return false }
   saving.value = true
   try {
     await contactsService.saveMany((Object.keys(FIELD_LABELS) as FieldKey[]).map((key) => ({

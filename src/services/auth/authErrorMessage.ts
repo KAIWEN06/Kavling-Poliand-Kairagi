@@ -16,7 +16,7 @@ export const AUTH_MESSAGES = {
   alreadyRegistered: 'Email ini sudah terdaftar. Silakan masuk.',
   weakPassword: 'Kata sandi terlalu mudah ditebak. Gabungkan huruf, angka, dan simbol.',
   samePassword: 'Kata sandi baru harus berbeda dari kata sandi lama.',
-  invalidEmail: 'Penulisan email belum benar. Contoh: nama@email.com.',
+  invalidEmail: 'Penulisan email belum benar. Contoh: nama@email.com',
   signupClosed: 'Pendaftaran akun baru sedang ditutup. Hubungi admin PoliLand.',
   emailNotSent: 'Email belum bisa dikirim. Coba lagi nanti atau hubungi admin PoliLand.',
   expired: 'Tautan atau waktu masuk sudah habis. Silakan ulangi dari awal.',

@@ -41,7 +41,7 @@ export const customerNotesService = {
     if (error) throw error
 
     if (!data.user) {
-      throw new Error('Sesi masuk Supabase tidak ditemukan. Silakan masuk kembali.')
+      throw new Error('Anda belum masuk. Silakan masuk lagi.')
     }
 
     return data.user
@@ -189,7 +189,7 @@ export const customerNotesService = {
 
   async history(noteId: string): Promise<CustomerNoteHistory[]> {
     if (!noteId) {
-      throw new Error('ID catatan tidak valid.')
+      throw new Error('Data catatan tidak ditemukan. Muat ulang halaman.')
     }
 
     const { data, error } = await supabase

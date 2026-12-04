@@ -58,7 +58,7 @@
           </tbody>
         </table>
       </div>
-      <p class="mk-muted">Komisi tanda jadi bisa cair setelah SPK disetujui. Komisi penjualan klien cash: cair 7 hari setelah tanda tangan AJB. Klien cicilan: 7 hari setelah pembayaran mencapai 50% dari total harga, di luar tanda jadi.</p>
+      <p class="mk-muted">Komisi tanda jadi bisa cair setelah SPK disetujui. Komisi penjualan klien tunai: cair 7 hari setelah tanda tangan AJB. Klien cicilan: 7 hari setelah pembayaran mencapai 50% dari total harga, di luar tanda jadi.</p>
       <p v-if="proofError" class="mk-muted" role="alert">{{ proofError }}</p>
     </template>
   </section>
