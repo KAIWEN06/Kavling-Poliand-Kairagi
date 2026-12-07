@@ -178,15 +178,6 @@ export const customerNotesService = {
     } as CustomerNote
   },
 
-  async remove(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('customer_notes')
-      .delete()
-      .eq('id', id)
-
-    if (error) throw error
-  },
-
   async history(noteId: string): Promise<CustomerNoteHistory[]> {
     if (!noteId) {
       throw new Error('Data catatan tidak ditemukan. Muat ulang halaman.')

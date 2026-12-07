@@ -26,7 +26,7 @@
             <a :href="customer.phone ? `tel:${customer.phone}` : undefined" class="detail-action"><ion-icon :icon="callOutline" /><span>Telepon</span></a>
             <a :href="whatsappPhone ? `https://wa.me/${whatsappPhone.replace(/\D/g, '')}` : undefined" class="detail-action"><ion-icon :icon="logoWhatsapp" /><span>WhatsApp</span></a>
             <button type="button" class="detail-action" @click="editCustomer"><ion-icon :icon="createOutline" /><span>Ubah</span></button>
-            <button type="button" class="detail-action detail-action--danger" :aria-label="`Hapus data pembeli ${customer.full_name}`" @click="openDeleteConfirmation">
+            <button v-if="canDelete" type="button" class="detail-action detail-action--danger" :disabled="deleting" :aria-label="`Hapus data pembeli ${customer.full_name}`" @click="deleteCustomer">
               <ion-icon :icon="trashOutline" aria-hidden="true" /><span>Hapus</span>
             </button>
           </div>
@@ -361,54 +361,11 @@
       </div>
     </ion-content>
     <MobileTabBar variant="admin" />
-    <AppModal
-      v-model="deleteModalOpen"
-      title="Hapus data pembeli"
-      variant="dialog"
-      :loading="deleteChecking || deleteSaving"
-      :confirm-disabled="!deleteChecked || deleteUsages.length > 0 || deleteChecking || deleteSaving || Boolean(deleteError)"
-      confirm-text="Hapus data"
-      confirm-variant="danger"
-      slide-confirm
-      slide-label="Geser untuk menghapus"
-      cancel-text="Batal"
-      @confirm="confirmDeleteCustomer"
-      @cancel="closeDeleteConfirmation"
-      @close="closeDeleteConfirmation"
-    >
-      <div class="customer-delete-check">
-        <p v-if="deleteChecking" role="status" aria-live="polite">
-          Memeriksa...
-        </p>
-        <AppNotice v-else-if="deleteError" tone="error">
-          <p>Data belum dihapus. Pemeriksaan atau penghapusan gagal: {{ deleteError }}</p>
-          <AppButton size="small" @click="checkDeleteEligibility">Periksa lagi</AppButton>
-        </AppNotice>
-        <div v-else-if="deleteUsages.length" role="alert">
-          <div class="customer-delete-usage-alert">
-            <img :src="worriedMascot" alt="Maskot khawatir karena data masih terhubung" />
-            <div>
-              <strong>Data pembeli masih punya riwayat sehingga tidak dapat dihapus.</strong>
-              <ul>
-                <li v-for="usage in deleteUsages" :key="usage.label">
-                  {{ usage.label }} ({{ usage.count }})
-                </li>
-              </ul>
-              <p>Data minat, catatan, tindak lanjut, transaksi, pembayaran, dan hubungan kaveling yang sudah tercatat tidak akan dihapus.</p>
-            </div>
-          </div>
-        </div>
-        <div v-else-if="deleteChecked" class="customer-delete-ready">
-          <img :src="panickedMascot" alt="Maskot panik di samping tempat sampah" />
-          <p>Pembeli ini belum memiliki data atau riwayat yang terhubung. Penghapusan data pembeli tidak dapat dibatalkan.</p>
-        </div>
-      </div>
-    </AppModal>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -437,8 +394,6 @@ import { useCelebration } from '@/composables/useCelebration'
 
 const { celebrate } = useCelebration()
 
-const worriedMascot = MASCOT_ART.actionBlocked
-const panickedMascot = MASCOT_ART.confirmDelete
 
 const { confirm } = useConfirm()
 
@@ -450,15 +405,10 @@ const errorMessage = ref('')
 const activeTab = ref<'summary' | 'lots' | 'notes'>('summary')
 const whatsappPhone = computed(() => customer.value?.whatsapp_phone || customer.value?.phone || '')
 const editing = ref(false)
+const canDelete = ref(false)
+const deleting = ref(false)
 const saving = ref(false)
 const editError = ref('')
-const deleteModalOpen = ref(false)
-const deleteChecking = ref(false)
-const deleteSaving = ref(false)
-const deleteChecked = ref(false)
-const deleteError = ref('')
-const deleteUsages = ref<Array<{ label: string; count: number }>>([])
-let deleteCheckSequence = 0
 const editForm = reactive({ full_name: '', phone: '', whatsapp_phone: '', email: '', address: '', notes: '' })
 const editAddress = ref(emptyAddress())
 let originalAddress = ''
@@ -591,6 +541,23 @@ async function removeCustomerInterest(id: number) {
   }
 }
 
+async function deleteCustomer() {
+  const target = customer.value
+  if (!target || deleting.value) return
+  if (!(await confirm({ title: 'Hapus data pembeli?', message: `${target.full_name} akan dihapus permanen.`, confirmText: 'Hapus', tone: 'error' }))) return
+  deleting.value = true
+  try {
+    await customerService.deleteCustomer(target.id)
+    celebrate({ title: 'Pembeli dihapus' })
+    await router.replace('/admin/pembeli')
+  } catch (error) {
+    celebrate({ tone: 'failed', title: 'Gagal menghapus', message: error instanceof Error ? error.message : 'Periksa koneksi dan coba lagi.' })
+    await loadCustomer({ silent: true })
+  } finally {
+    deleting.value = false
+  }
+}
+
 async function saveCustomer() {
   if (!customer.value) return
   editError.value = ''
@@ -622,65 +589,6 @@ async function saveCustomer() {
   }
 }
 
-function openDeleteConfirmation() {
-  if (!customer.value) return
-  deleteModalOpen.value = true
-  void checkDeleteEligibility()
-}
-
-async function checkDeleteEligibility() {
-  const target = customer.value
-  if (!target) return
-
-  const sequence = ++deleteCheckSequence
-  deleteChecking.value = true
-  deleteChecked.value = false
-  deleteError.value = ''
-  deleteUsages.value = []
-
-  try {
-    const usages = await customerService.getCustomerUsage(target.id)
-    if (sequence !== deleteCheckSequence || customer.value?.id !== target.id) return
-    deleteUsages.value = usages
-    deleteChecked.value = true
-  } catch (error) {
-    if (sequence !== deleteCheckSequence || customer.value?.id !== target.id) return
-    deleteError.value = error instanceof Error ? error.message : 'Periksa koneksi dan coba lagi.'
-  } finally {
-    if (sequence === deleteCheckSequence) deleteChecking.value = false
-  }
-}
-
-function closeDeleteConfirmation() {
-  deleteCheckSequence += 1
-  deleteChecking.value = false
-  deleteChecked.value = false
-  deleteError.value = ''
-  deleteUsages.value = []
-}
-
-async function confirmDeleteCustomer() {
-  const target = customer.value
-  if (!target || !deleteChecked.value || deleteUsages.value.length || deleteError.value || deleteSaving.value) return
-
-  deleteSaving.value = true
-  deleteError.value = ''
-
-  try {
-    await customerService.deleteCustomer(target.id)
-  } catch (error) {
-    deleteError.value = error instanceof Error ? error.message : 'Data pembeli gagal dihapus. Periksa koneksi dan coba lagi.'
-    celebrate({ tone: 'failed', title: 'Gagal menghapus', message: deleteError.value })
-    deleteSaving.value = false
-    return
-  }
-
-  deleteSaving.value = false
-  deleteModalOpen.value = false
-  celebrate({ title: 'Pembeli dihapus', message: 'Daftar pembeli sudah diperbarui.' })
-  await router.replace('/admin/pembeli')
-}
-
 async function loadCustomer({ silent = false }: LoadOptions = {}) {
   if (!silent) loading.value = true
   if (!silent) errorMessage.value = ''
@@ -688,6 +596,9 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
     const rows = await customerService.getAdminCustomers()
     const row = rows.find((item: any) => String(item.id) === String(route.params.id)) as any
     if (!row) { customer.value = null; return }
+    // Tidak ditunggu agar halaman tidak tertahan.
+    if (customer.value?.id !== row.id) canDelete.value = false
+    void customerService.canDeleteCustomer(row.id).then((allowed) => { canDelete.value = allowed })
     const marketingRelation = Array.isArray(row.marketing)
       ? row.marketing[0]
       : row.marketing
@@ -822,7 +733,7 @@ useRealtimeRefresh(
   () => loadCustomer({ silent: true }),
   {
     pauseWhen: () =>
-      editing.value || saving.value || deleteModalOpen.value || deleteSaving.value ||
+      editing.value || saving.value ||
       interestFormOpen.value || interestSaving.value,
   },
 )
@@ -842,23 +753,10 @@ useRealtimeRefresh(
 .detail-hero h1 { margin: 0 0 3px; font-size: 1.125rem; font-weight: var(--font-weight-extrabold); }
 .detail-hero p, .muted { margin: 1px 0 0; color: var(--text-secondary); font-size: 0.75rem; }
 .detail-status { align-self: flex-start; padding: 5px 9px; border: 1px solid var(--poliland-green); border-radius: 999px; color: var(--poliland-green); font-size: 0.6875rem; font-weight: var(--font-weight-bold); white-space: nowrap; }
-.detail-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 16px; }
+.detail-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 9px; margin-bottom: 16px; }
 .detail-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.6875rem; text-decoration: none; }
 .detail-action ion-icon { color: var(--poliland-green); font-size: 1.25rem; }
-.detail-action--danger { color: var(--status-danger); cursor: pointer; }
-.detail-action--danger ion-icon { color: var(--status-danger); }
-.detail-action--danger:active {
-  border-color: var(--status-danger);
-  background: color-mix(in srgb, var(--status-danger) 9%, white);
-}
 
-@media (hover: hover) and (pointer: fine) {
-  .detail-action--danger:hover {
-    border-color: var(--status-danger);
-    background: color-mix(in srgb, var(--status-danger) 9%, white);
-  }
-}
-.detail-action--danger:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .detail-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 -16px; border-bottom: 1px solid var(--border-default); }
 .detail-tabs button { min-height: 44px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); }
 .detail-tabs button.active { border-bottom-color: var(--poliland-gold); color: var(--poliland-gold-text); }
@@ -988,17 +886,7 @@ useRealtimeRefresh(
 .edit-modal-form textarea { resize: vertical; }
 .edit-address { margin-top: 14px; }
 
-.customer-delete-check { display: grid; gap: 10px; color: var(--text-primary); font-size: 0.8125rem; line-height: 1.55; }
-.customer-delete-check p { margin: 0; }
-.customer-delete-check ul { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
-.customer-delete-usage-alert { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; }
-.customer-delete-usage-alert img { display: block; width: 84px; height: 84px; object-fit: contain; }
-.customer-delete-usage-alert > div { display: grid; gap: 8px; min-width: 0; }
-.customer-delete-usage-alert ul { margin: 0; }
-.customer-delete-usage-alert p { margin: 0; }
 
-.customer-delete-ready { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.customer-delete-ready img { display: block; width: 100px; height: 100px; object-fit: contain; }
 .interest-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }.interest-section-head h2 { margin: 0; }.add-interest-button, .remove-interest-button { min-height: 36px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--poliland-green); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); cursor: pointer; }.interest-empty { display: flex; align-items: center; gap: 14px; min-height: 92px; padding: 8px 10px; border-radius: var(--radius-control); background: var(--app-background); }.interest-list { display: grid; gap: 8px; margin-top: 12px; padding: 0; list-style: none; }.interest-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-muted); }.interest-list li span { color: var(--text-secondary); font-size: 0.6875rem; }.remove-interest-button { color: var(--status-danger); }.interest-form { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-muted); }.interest-form label { display: grid; gap: 6px; color: var(--text-primary); font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }.interest-form select { min-height: 44px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.75rem; }.interest-form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }.interest-form-actions button { min-height: 44px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }.interest-form-actions button[type='submit'] { border-color: var(--poliland-green); background: var(--poliland-green); color: #fff; }.add-interest-button:focus-visible, .remove-interest-button:focus-visible, .interest-form button:focus-visible, .interest-form select:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .lot-picker-head { display: grid; gap: 6px; }
 .lot-picker-head label { color: var(--text-primary); font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }
@@ -1148,8 +1036,11 @@ ion-content { --padding-bottom: 0px; }
 /* Ionic memaksa content-box: ukuran kotak = ikon 22px + padding 13px = 48px. */
 .detail-action ion-icon { flex: none; width: 22px; height: 22px; padding: 13px; border-radius: 16px; background: var(--green-50, #eef3ea); font-size: 1.375rem; }
 .detail-action:active { transform: scale(0.95); background: transparent; }
+
+.detail-action--danger, .detail-action--danger ion-icon { color: var(--status-danger); }
 .detail-action--danger ion-icon { background: color-mix(in srgb, var(--status-danger) 10%, white); }
-@media (hover: hover) and (pointer: fine) { .detail-action--danger:hover { background: transparent; } }
+.detail-action--danger:disabled { opacity: 0.5; }
+.detail-action--danger:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 
 .detail-tabs { position: sticky; top: 0; z-index: 5; margin: 0 -20px 20px; padding: 0 12px; background: var(--surface-primary); }
 .detail-tabs button { min-height: 48px; border-bottom-width: 3px; font-size: 0.8125rem; cursor: pointer; }

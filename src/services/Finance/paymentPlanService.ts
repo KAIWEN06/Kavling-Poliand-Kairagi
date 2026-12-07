@@ -9,6 +9,7 @@ export type PaymentPlanRecord = {
     lotInstallments: number
     lotTransactions: number
     customerInterests: number
+    spkRequests: number
   }
 }
 
@@ -24,30 +25,32 @@ export type PaymentPlanDependencies = {
   lotInstallments: number
   lotTransactions: number
   customerInterests: number
+  spkRequests: number
 }
 
 function toCount(value: number | null): number {
   return Math.max(0, Number(value ?? 0))
 }
 
-async function getCount(table: string, planId: number): Promise<number> {
+async function getCount(table: string, planId: number, column = 'plan_id'): Promise<number> {
   const { count, error } = await supabase
     .from(table)
     .select('id', { count: 'exact', head: true })
-    .eq('plan_id', planId)
+    .eq(column, planId)
 
   if (error) throw error
   return toCount(count)
 }
 
 async function getDependencies(planId: number): Promise<PaymentPlanDependencies> {
-  const [lotInstallments, lotTransactions, customerInterests] = await Promise.all([
+  const [lotInstallments, lotTransactions, customerInterests, spkRequests] = await Promise.all([
     getCount('lot_installments', planId),
     getCount('lot_transactions', planId),
     getCount('customer_interests', planId),
+    getCount('spk_requests', planId, 'payment_plan_id'),
   ])
 
-  return { lotInstallments, lotTransactions, customerInterests }
+  return { lotInstallments, lotTransactions, customerInterests, spkRequests }
 }
 
 export const paymentPlanService = {
@@ -105,8 +108,8 @@ export const paymentPlanService = {
 
   async remove(id: number): Promise<void> {
     const dependencies = await getDependencies(id)
-    if (dependencies.lotTransactions > 0) {
-      const error = new Error('Skema cicilan masih digunakan oleh transaksi.')
+    if (dependencies.lotTransactions > 0 || dependencies.spkRequests > 0) {
+      const error = new Error('Skema cicilan masih digunakan oleh transaksi atau SPK.')
       error.name = 'PaymentPlanInUseError'
       throw error
     }

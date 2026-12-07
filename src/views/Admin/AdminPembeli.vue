@@ -92,50 +92,6 @@
     <MobileTabBar variant="admin" />
 
     <AppModal
-      v-model="deleteModalOpen"
-      title="Hapus data pembeli"
-      variant="dialog"
-      :loading="deleteChecking || deleteSaving"
-      :confirm-disabled="!deleteChecked || deleteUsages.length > 0 || deleteChecking || deleteSaving || Boolean(deleteError)"
-      confirm-text="Hapus data"
-      confirm-variant="danger"
-      slide-confirm
-      slide-label="Geser untuk menghapus"
-      cancel-text="Batal"
-      @confirm="confirmDeleteCustomer"
-      @cancel="closeDeleteConfirmation"
-      @close="closeDeleteConfirmation"
-    >
-      <div class="customer-delete-check">
-        <p v-if="deleteChecking" role="status" aria-live="polite">
-          Memeriksa...
-        </p>
-        <AppNotice v-else-if="deleteError" tone="error">
-          <p>Data belum dihapus. Pemeriksaan atau penghapusan gagal: {{ deleteError }}</p>
-          <AppButton size="small" @click="checkDeleteEligibility">Periksa lagi</AppButton>
-        </AppNotice>
-        <div v-else-if="deleteUsages.length" role="alert">
-          <div class="customer-delete-usage-alert">
-            <img :src="worriedMascot" alt="Maskot khawatir karena data pembeli masih terhubung" />
-            <div>
-              <strong>Data pembeli masih punya riwayat sehingga tidak dapat dihapus.</strong>
-              <ul>
-                <li v-for="usage in deleteUsages" :key="usage.label">
-                  {{ usage.label }} ({{ usage.count }})
-                </li>
-              </ul>
-              <p>Minat kaveling, catatan, tindak lanjut, transaksi, pembayaran, riwayat catatan, dan hubungan kaveling harus tetap dipertahankan.</p>
-            </div>
-          </div>
-        </div>
-        <div v-else-if="deleteChecked" class="customer-delete-ready">
-          <img :src="panickedMascot" alt="Maskot memperingatkan penghapusan data pembeli" />
-          <p>Penghapusan data ini tidak dapat dibatalkan.</p>
-        </div>
-      </div>
-    </AppModal>
-
-    <AppModal
       guard-unsaved
       v-model="addModalOpen"
       title="Tambah klien"
@@ -169,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
+import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -210,8 +166,6 @@ import { useCelebration } from '@/composables/useCelebration'
 
 const { celebrate } = useCelebration()
 
-const worriedMascot = MASCOT_ART.actionBlocked
-const panickedMascot = MASCOT_ART.confirmDelete
 
 type FilterValue = 'all' | 'prospect' | 'follow-up' | 'reviewed' | 'buyer'
 type Customer = {
@@ -241,14 +195,6 @@ const selectedFilter = ref<FilterValue>('all')
 const loading = ref(true)
 const refreshing = ref(false)
 const errorMessage = ref('')
-const deleteTarget = ref<Customer | null>(null)
-const deleteModalOpen = ref(false)
-const deleteChecking = ref(false)
-const deleteSaving = ref(false)
-const deleteChecked = ref(false)
-const deleteError = ref('')
-const deleteUsages = ref<Array<{ label: string; count: number }>>([])
-let deleteCheckSequence = 0
 const filters: { value: FilterValue; label: string }[] = [
   { value: 'all', label: 'Semua' },
   { value: 'prospect', label: 'Calon Pembeli' },
@@ -367,67 +313,6 @@ async function loadCustomers(silent = false, background = false) {
     if (!background || !customers.value.length) errorMessage.value = error instanceof Error ? error.message : 'Periksa koneksi internet, lalu coba lagi.'
   } finally {
     loading.value = false
-  }
-}
-
-function openDeleteConfirmation(customer: Customer) {
-  deleteTarget.value = customer
-  deleteModalOpen.value = true
-  void checkDeleteEligibility()
-}
-
-async function checkDeleteEligibility() {
-  const target = deleteTarget.value
-  if (!target) return
-
-  const sequence = ++deleteCheckSequence
-  deleteChecking.value = true
-  deleteChecked.value = false
-  deleteError.value = ''
-  deleteUsages.value = []
-
-  try {
-    const usages = await customerService.getCustomerUsage(target.id)
-    if (sequence !== deleteCheckSequence || deleteTarget.value?.id !== target.id) return
-    deleteUsages.value = usages
-    deleteChecked.value = true
-  } catch (error) {
-    if (sequence !== deleteCheckSequence || deleteTarget.value?.id !== target.id) return
-    deleteError.value = error instanceof Error ? error.message : 'Periksa koneksi dan coba lagi.'
-  } finally {
-    if (sequence === deleteCheckSequence) deleteChecking.value = false
-  }
-}
-
-function closeDeleteConfirmation() {
-  deleteCheckSequence += 1
-  deleteTarget.value = null
-  deleteChecking.value = false
-  deleteChecked.value = false
-  deleteError.value = ''
-  deleteUsages.value = []
-}
-
-async function confirmDeleteCustomer() {
-  const target = deleteTarget.value
-  if (!target || !deleteChecked.value || deleteUsages.value.length || deleteError.value || deleteSaving.value) return
-
-  deleteSaving.value = true
-  deleteError.value = ''
-
-  try {
-    await customerService.deleteCustomer(target.id)
-    customers.value = customers.value.filter((customer) => customer.id !== target.id)
-    deleteModalOpen.value = false
-    deleteTarget.value = null
-    deleteChecked.value = false
-    deleteUsages.value = []
-    celebrate({ title: 'Pembeli dihapus', message: 'Daftar pembeli sudah diperbarui.' })
-  } catch (error) {
-    deleteError.value = error instanceof Error ? error.message : 'Data pembeli gagal dihapus. Periksa koneksi dan coba lagi.'
-    celebrate({ tone: 'failed', title: 'Gagal menghapus', message: deleteError.value })
-  } finally {
-    deleteSaving.value = false
   }
 }
 
@@ -555,7 +440,7 @@ watch(
 useRealtimeRefresh(
   ['customers', 'customer_interests', 'customer_notes', 'lot_transactions', 'payments', 'lots'],
   () => loadCustomers(true, true),
-  { pauseWhen: () => addSaving.value || deleteSaving.value || deleteModalOpen.value },
+  { pauseWhen: () => addSaving.value },
 )
 
 </script>
@@ -609,15 +494,6 @@ ion-content { --padding-bottom: 0px; }
 .buyers-empty-mascot { display: block; width: min(180px, 70%); height: 140px; object-fit: contain; }
 .buyers-state p { margin: 0; color: var(--text-secondary); font-size: 0.8125rem; }
 
-.customer-delete-check { display: grid; gap: 10px; color: var(--text-primary); font-size: 0.8125rem; line-height: 1.55; }
-.customer-delete-check p { margin: 0; }
-.customer-delete-check ul { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
-.customer-delete-usage-alert { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; }
-.customer-delete-usage-alert img { display: block; width: 84px; height: 84px; object-fit: contain; }
-.customer-delete-usage-alert > div { display: grid; gap: 8px; min-width: 0; }
-.customer-delete-usage-alert ul { margin: 0; }
-.customer-delete-ready { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.customer-delete-ready img { display: block; width: 100px; height: 100px; object-fit: contain; }
 
 @media (prefers-reduced-motion: reduce) { .buyer-card:active { transform: none; } }
 </style>

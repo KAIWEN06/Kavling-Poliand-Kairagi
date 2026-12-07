@@ -49,56 +49,10 @@ export interface CreateCustomerPayload {
   }>
 }
 
-export interface CustomerUsage {
-  label: string
-  count: number
-}
-
 /**
  * Semua relasi dan riwayat menjadi penghalang penghapusan pembeli.
  * Data terkait tidak dihapus otomatis agar histori tetap utuh.
  */
-async function getCustomerUsage(customerId: number): Promise<CustomerUsage[]> {
-  const [
-    { count: interestCount, error: interestsError },
-    { count: transactionCount, error: transactionsError },
-    { count: paymentCount, error: paymentsError },
-    { count: noteCount, error: notesError },
-    { count: followupCount, error: followupsError },
-    { count: lotCount, error: lotsError },
-    { count: noteHistoryCount, error: noteHistoriesError },
-  ] = await Promise.all([
-    supabase.from('customer_interests').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-    supabase.from('lot_transactions').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-    supabase.from('payments').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-    supabase.from('customer_notes').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-    supabase.from('customer_followups').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-    supabase.from('lots').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-    supabase.from('customer_note_histories').select('id', { count: 'exact', head: true }).eq('customer_id', customerId),
-  ])
-
-  const error = [
-    interestsError,
-    transactionsError,
-    paymentsError,
-    notesError,
-    followupsError,
-    lotsError,
-    noteHistoriesError,
-  ].find(Boolean)
-  if (error) throw error
-
-  return [
-    { label: 'Minat kaveling', count: interestCount ?? 0 },
-    { label: 'Transaksi', count: transactionCount ?? 0 },
-    { label: 'Pembayaran', count: paymentCount ?? 0 },
-    { label: 'Catatan', count: noteCount ?? 0 },
-    { label: 'Riwayat catatan', count: noteHistoryCount ?? 0 },
-    { label: 'Riwayat tindak lanjut', count: followupCount ?? 0 },
-    { label: 'Kaveling yang terhubung', count: lotCount ?? 0 },
-  ].filter((usage) => usage.count > 0)
-}
-
 export const customerService = {
   async getAdminPaymentVerificationRecords(): Promise<FinanceAdminPaymentRecord[]> {
     const { data, error } = await supabase
@@ -516,33 +470,17 @@ export const customerService = {
     return data
   },
 
-  async getCustomerUsage(id: number) {
-    return getCustomerUsage(id)
+  /** Aturannya ada di database. Gagal memeriksa dianggap tidak bisa dihapus. */
+  async canDeleteCustomer(id: number): Promise<boolean> {
+    const { data, error } = await supabase.rpc('can_delete_customer', { p_customer_id: id })
+    return !error && data === true
   },
 
   async deleteCustomer(id: number) {
-    // Periksa ulang tepat sebelum DELETE agar tidak hanya bergantung pada modal UI.
-    const usage = await getCustomerUsage(id)
-    if (usage.length > 0) {
-      const usageSummary = usage.map(({ label, count }) => `${label} (${count})`).join(', ')
-      throw new Error(
-        `Pembeli tidak dapat dihapus karena masih memiliki data atau riwayat terkait: ${usageSummary}. Data tersebut harus tetap dipertahankan.`,
-      )
-    }
-
-    // Tidak ada relasi yang dibersihkan otomatis. Jika ada relasi yang belum
-    // tercakup pemeriksaan ini, foreign key database tetap menjadi perlindungan.
-    const { data, error } = await supabase
-      .from('customers')
-      .delete()
-      .eq('id', id)
-      .select('id')
-      .maybeSingle()
+    const { data, error } = await supabase.from('customers').delete().eq('id', id).select('id').maybeSingle()
 
     if (error) throw error
-    if (!data) {
-      throw new Error('Data pembeli tidak terhapus. Pastikan data masih ada dan Anda berhak menghapusnya.')
-    }
+    if (!data) throw new Error('Data pembeli ini sudah punya riwayat atau sudah tidak ada.')
   },
 
   async getAvailableLots() {

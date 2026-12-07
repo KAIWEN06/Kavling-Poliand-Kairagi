@@ -916,7 +916,7 @@
                       <AppButton class="payment-plan-action" variant="neutral" fill="solid" size="small" :aria-label="`Ubah skema ${formatPaymentPlanName(plan.plan_name, plan.months)}`" @click="openPlanEditor(plan)">
                         <ion-icon :icon="createOutline" aria-hidden="true" />
                       </AppButton>
-                      <AppButton class="payment-plan-action payment-plan-action--delete" variant="danger" fill="outline" size="small" :aria-label="`Hapus skema ${formatPaymentPlanName(plan.plan_name, plan.months)}`" @click="openPlanDeleteConfirmation(plan)">
+                      <AppButton v-if="plan.usage && !plan.usage.lotTransactions && !plan.usage.spkRequests" class="payment-plan-action payment-plan-action--delete" variant="danger" fill="outline" size="small" :aria-label="`Hapus skema ${formatPaymentPlanName(plan.plan_name, plan.months)}`" @click="openPlanDeleteConfirmation(plan)">
                         <ion-icon :icon="trashOutline" aria-hidden="true" />
                       </AppButton>
                     </div>
@@ -1197,8 +1197,7 @@
             <div class="payment-plan-delete-icon"><ion-icon :icon="trashOutline" aria-hidden="true" /></div>
             <p v-if="planToDelete">Yakin ingin menghapus skema <strong>{{ formatPaymentPlanName(planToDelete.plan_name, planToDelete.months) }}</strong>?</p>
             <small v-if="planToDelete?.usage">
-              Digunakan {{ planToDelete.usage.lotInstallments }} kaveling, {{ planToDelete.usage.lotTransactions }} transaksi, dan {{ planToDelete.usage.customerInterests }} minat pembeli.
-              Skema yang sudah dipakai transaksi tidak dapat dihapus.
+              Digunakan {{ planToDelete.usage.lotInstallments }} kaveling dan {{ planToDelete.usage.customerInterests }} minat pembeli.
             </small>
             <AppNotice v-if="planDeleteError" tone="error">
               {{ planDeleteError }}
@@ -3050,7 +3049,7 @@ async function deletePaymentPlan() {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Skema cicilan gagal dihapus.'
     planDeleteError.value = message.includes('foreign key') || message.includes('violates')
-      ? 'Skema ini masih digunakan oleh transaksi. Ganti skema di transaksi itu terlebih dahulu.'
+      ? 'Skema ini masih digunakan oleh transaksi atau SPK.'
       : error instanceof Error && error.name === 'PaymentPlanDeleteNotAppliedError'
         ? 'Skema tidak terhapus. Pastikan skema masih ada dan Admin berhak menghapusnya.'
       : message

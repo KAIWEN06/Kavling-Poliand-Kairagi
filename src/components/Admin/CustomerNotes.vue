@@ -210,10 +210,6 @@
           <ion-icon :icon="timeOutline" aria-hidden="true" />
           Lihat riwayat
         </button>
-        <button type="button" role="menuitem" class="danger-action" @click="deleteNote(menuNote)">
-          <ion-icon :icon="trashOutline" aria-hidden="true" />
-          Hapus catatan
-        </button>
       </div>
     </div>
 
@@ -275,7 +271,6 @@
 <script setup lang="ts">
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
-import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useBackToClose } from '@/composables/useBackStack'
@@ -288,7 +283,6 @@ import {
   pinOutline,
   searchOutline,
   timeOutline,
-  trashOutline,
 } from 'ionicons/icons'
 import AppButton from '@/components/ui/AppButton.vue'
 import { followupLabel } from '@/utils/marketingStatus'
@@ -315,10 +309,8 @@ const categories: NoteCategory[] = [
 const notes = ref<CustomerNote[]>([])
 const loading = ref(true)
 const saving = ref(false)
-const deleting = ref(false)
 const errorMessage = ref('')
 const toast = useToast()
-const { confirm } = useConfirm()
 const formError = ref('')
 const search = ref('')
 const categoryFilter = ref('all')
@@ -504,31 +496,6 @@ async function togglePin(note: CustomerNote) {
   } catch (error) {
     console.error('[CustomerNotes] Gagal mengubah pin:', error)
     toast.error(error instanceof Error ? error.message : 'Status pin gagal diperbarui.')
-  }
-}
-
-async function deleteNote(note: CustomerNote) {
-  menuNote.value = null
-
-  const confirmed = await confirm({
-    title: 'Hapus catatan?',
-    message: note.title,
-    confirmText: 'Hapus',
-    tone: 'error',
-  })
-  if (!confirmed || deleting.value) return
-
-  deleting.value = true
-
-  try {
-    await customerNotesService.remove(note.id)
-    notes.value = notes.value.filter((item) => item.id !== note.id)
-    toast.success('Catatan berhasil dihapus.')
-  } catch (error) {
-    console.error('[CustomerNotes] Gagal menghapus catatan:', error)
-    toast.error(error instanceof Error ? error.message : 'Catatan gagal dihapus.')
-  } finally {
-    deleting.value = false
   }
 }
 
@@ -1155,11 +1122,6 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 .note-popover ion-icon {
   font-size: 1rem;
   color: var(--text-secondary);
-}
-
-.note-popover .danger-action,
-.note-popover .danger-action ion-icon {
-  color: var(--status-danger);
 }
 
 .history-panel {

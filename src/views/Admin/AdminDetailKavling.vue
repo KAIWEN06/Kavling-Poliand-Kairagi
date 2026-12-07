@@ -719,7 +719,8 @@ async function loadActivityLogs({ silent = false }: LoadOptions = {}) {
 
     if (error) throw error
 
-    const rows = (data ?? []) as ActivityLogRow[]
+    // Perubahan warna mengikuti status, jadi tidak ditampilkan di riwayat.
+    const rows = ((data ?? []) as ActivityLogRow[]).filter((row) => row.field_name !== 'color')
     const userIds = [...new Set(rows.map((row) => row.user_id).filter((id): id is string => Boolean(id)))]
 
     let profileMap = new Map<string, string>()
@@ -801,7 +802,6 @@ function auditFieldLabel(field: string | null) {
     customer_id: 'Pembeli',
     booking_date: 'Tanggal pemesanan',
     sold_date: 'Tanggal terjual',
-    color: 'Warna kaveling',
     description: 'Keterangan',
     panorama_url: 'Panorama 360°',
     panorama_boundary: 'Batas panorama',
