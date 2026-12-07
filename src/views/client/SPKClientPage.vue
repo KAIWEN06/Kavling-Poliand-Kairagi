@@ -39,12 +39,12 @@ import {
 import { lotService, type LotRecord } from '@/services/lotService'
 import { supabase } from '@/services/config/supabase'
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
-import { DEFAULT_SPK_BOOKING_FEE } from '@/services/Finance/paymentService'
 import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
 import SpkOrderTerms from '@/components/spk/SpkOrderTerms.vue'
 import { askNotificationPermission } from '@/composables/useNotificationPrompt'
 import { trackFunnel } from '@/services/funnelService'
-import { NOTARY_FEE, estimateInstallment } from '@/services/payment/paymentCalculator'
+import SpkFeeSummary from '@/components/spk/SpkFeeSummary.vue'
+import { estimateInstallment } from '@/services/payment/paymentCalculator'
 import IdentityFields from '@/components/identity/IdentityFields.vue'
 import BookingAddress from '@/components/client/BookingAddress.vue'
 import { useMyIdentityForm } from '@/composables/useMyIdentityForm'
@@ -166,9 +166,6 @@ const installmentEstimate = computed(() => {
     lastPayment: installmentTotal - monthlyPayment * (plan.months - 1),
   }
 })
-
-// Pembayaran saat pengajuan selalu Booking Fee, bukan harga penuh atau DP.
-const transferAmount = computed(() => DEFAULT_SPK_BOOKING_FEE)
 
 const showTransferAccount = computed(() =>
   paymentScheme.value !== ''
@@ -738,7 +735,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
             <div class="spk-card-heading spk-payment-heading">
               <div>
                 <h2 id="payment-confirmation-title">Pembayaran</h2>
-                <p>Pilih skema pembelian. Pembayaran saat pengajuan adalah tanda jadi.</p>
+                <p>Pilih skema pembelian.</p>
               </div>
             </div>
 
@@ -897,6 +894,8 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                 </div>
               </div>
 
+              <SpkFeeSummary />
+
               <section v-if="showTransferAccount" class="spk-transfer-card" aria-labelledby="transfer-account-title">
                 <div class="spk-transfer-heading">
                   <h3 id="transfer-account-title">Rekening tujuan transfer</h3>
@@ -937,18 +936,6 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                     </div>
                   </div>
                 </template>
-
-                <div class="spk-transfer-breakdown">
-                  <div>
-                    <span>Tanda jadi (wajib saat pengajuan SPK)</span>
-                    <strong>{{ formatCurrency(transferAmount) }}</strong>
-                  </div>
-                  <div class="spk-transfer-total">
-                    <span>Total transfer sekarang</span>
-                    <strong>{{ formatCurrency(transferAmount) }}</strong>
-                  </div>
-                  <small>Tanda jadi terpisah dari uang muka. Uang muka atau pelunasan dilakukan setelah SPK disetujui.</small>
-                </div>
               </section>
             </div>
           </section>
@@ -1060,13 +1047,6 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
               </AppNotice>
             </div>
           </section>
-
-          <p
-            v-if="lot && lotAvailable && !lotLoading && !lotError && !submissionComplete"
-            class="spk-notary-note"
-          >
-            Biaya notaris {{ formatCurrency(NOTARY_FEE) }} ditanggung pembeli, di luar harga kaveling dan tanda jadi.
-          </p>
 
           <SpkOrderTerms
             v-if="lot && lotAvailable && !lotLoading && !lotError && !submissionComplete"
@@ -1627,42 +1607,6 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   font-size: 1rem;
 }
 
-.spk-transfer-breakdown {
-  display: grid;
-  gap: 12px;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-}
-
-.spk-transfer-breakdown > div {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.spk-transfer-breakdown strong {
-  color: var(--text-primary);
-  text-align: right;
-}
-
-.spk-transfer-total {
-  align-items: center !important;
-  margin-top: 2px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-default, #eae7e0);
-  font-size: 0.875rem;
-  font-weight: var(--font-weight-semibold, 600);
-}
-
-.spk-transfer-total strong {
-  color: var(--poliland-green);
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
 .spk-tenor-options {
   display: flex;
   flex-wrap: wrap;
@@ -1717,8 +1661,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   font-size: 0.6875rem;
 }
 
-.spk-plan-message,
-.spk-notary-note {
+.spk-plan-message {
   margin: 0;
   color: var(--text-secondary, #5f5f66);
   font-size: 0.8125rem;
@@ -1968,10 +1911,6 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   .spk-account-number-row button {
     gap: 4px;
     padding: 0 9px;
-  }
-
-  .spk-transfer-total strong {
-    font-size: 1.0625rem;
   }
 
   .spk-document-grid {

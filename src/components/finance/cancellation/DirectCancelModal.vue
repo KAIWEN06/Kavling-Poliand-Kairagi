@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
 import { computed, ref, watch } from 'vue'
@@ -146,12 +147,12 @@ async function submit() {
       <p v-if="preset"><strong>{{ preset.customer_name }}</strong>, kaveling {{ preset.lot_number }}</p>
       <label v-else class="pc-field">
         Pembeli dan kaveling
-        <select v-model="transactionId" :disabled="saving" @change="selectTransaction">
+        <AppSelect v-model="transactionId" :disabled="saving" @change="selectTransaction">
           <option :value="null" disabled>Pilih transaksi</option>
           <option v-for="item in transactions" :key="item.id" :value="item.id">
             {{ item.customer_name }}, {{ item.lot_number }}
           </option>
-        </select>
+        </AppSelect>
       </label>
 
       <p v-if="quoteLoading" class="pc-muted" role="status">Menghitung pengembalian...</p>
@@ -160,9 +161,9 @@ async function submit() {
       <template v-if="source === 'Admin'">
         <label class="pc-field">
           Disampaikan lewat
-          <select v-model="channel">
+          <AppSelect v-model="channel">
             <option v-for="option in CHANNELS" :key="option">{{ option }}</option>
-          </select>
+          </AppSelect>
         </label>
         <label class="pc-field">
           Tanggal disampaikan

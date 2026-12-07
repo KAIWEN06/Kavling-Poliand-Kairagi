@@ -76,10 +76,10 @@ describe('financial cashflow reports', () => {
     ], '2026-11')
     expect(rows.slice(0, 5)).toEqual([
       ['Ringkasan', 'Nominal'],
-      ['Pemasukan bruto', '1000000'],
-      ['Pengembalian dana', '1000000'],
-      ['Total pengeluaran', '1000000'],
-      ['Arus kas bersih', '0'],
+      ['Uang masuk', '1000000'],
+      ['Dikembalikan ke pembeli', '1000000'],
+      ['Uang keluar', '1000000'],
+      ['Selisih', '0'],
     ])
     const sourceIdColumn = rows[6].indexOf('ID sumber')
     expect(rows.slice(7).map((row) => row[sourceIdColumn])).toEqual(['1', '1'])

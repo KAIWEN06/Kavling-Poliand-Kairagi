@@ -323,9 +323,9 @@
       <div class="mk-form">
         <label class="mk-field">
           <span>Status</span>
-          <select v-model="statusForm.status" class="mk-input">
+          <AppSelect v-model="statusForm.status" class="mk-input">
             <option v-for="s in CRM_STATUSES" :key="s" :value="s">{{ crmStatusLabel(s) }}</option>
-          </select>
+          </AppSelect>
           <small>Tidak mengubah status SPK atau pembayaran.</small>
         </label>
         <label class="mk-field">
@@ -345,11 +345,11 @@
           <label class="mk-field"><span>Tanggal</span><DateField v-model="followupForm.followup_date" /></label>
           <label class="mk-field">
             <span>Metode</span>
-            <select v-model="followupForm.method" class="mk-input"><option v-for="m in FOLLOWUP_METHODS" :key="m" :value="m">{{ followupLabel(m) }}</option></select>
+            <AppSelect v-model="followupForm.method" class="mk-input"><option v-for="m in FOLLOWUP_METHODS" :key="m" :value="m">{{ followupLabel(m) }}</option></AppSelect>
           </label>
           <label class="mk-field">
             <span>Hasil</span>
-            <select v-model="followupForm.status" class="mk-input"><option v-for="r in FOLLOWUP_RESULTS" :key="r" :value="r">{{ followupLabel(r) }}</option></select>
+            <AppSelect v-model="followupForm.status" class="mk-input"><option v-for="r in FOLLOWUP_RESULTS" :key="r" :value="r">{{ followupLabel(r) }}</option></AppSelect>
           </label>
           <label class="mk-field"><span>Tindak lanjut berikutnya</span><DateField clearable v-model="followupForm.next_followup_date" /></label>
         </div>
@@ -369,7 +369,7 @@
         <label class="mk-field"><span>Judul</span><textarea v-model="noteForm.title" class="wrap-text mk-input" maxlength="120" rows="2" @keydown.enter.prevent></textarea></label>
         <label class="mk-field">
           <span>Kategori</span>
-          <select v-model="noteForm.category" class="mk-input"><option v-for="cat in NOTE_CATEGORIES" :key="cat" :value="cat">{{ followupLabel(cat) }}</option></select>
+          <AppSelect v-model="noteForm.category" class="mk-input"><option v-for="cat in NOTE_CATEGORIES" :key="cat" :value="cat">{{ followupLabel(cat) }}</option></AppSelect>
         </label>
         <label class="mk-field"><span>Isi</span><textarea v-model="noteForm.content" class="mk-input" maxlength="4000" /></label>
         <AppNotice v-if="formError" tone="error">
@@ -398,6 +398,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'

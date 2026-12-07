@@ -83,7 +83,7 @@ export function summarizeCashflow(entries: CashflowEntry[]): CashflowTotals {
     .filter((entry) => entry.flow_direction === 'outflow')
     .reduce((sum, entry) => sum + entry.amount, 0)
   const refundExpenses = posted
-    .filter((entry) => entry.flow_direction === 'outflow' && entry.source_table === 'booking_fee_refunds')
+    .filter((entry) => entry.flow_direction === 'outflow' && (entry.source_table === 'booking_fee_refunds' || entry.source_table === 'purchase_refunds'))
     .reduce((sum, entry) => sum + entry.amount, 0)
 
   return { grossIncome, refundExpenses, totalExpenses, netCashFlow: grossIncome - totalExpenses }
@@ -110,15 +110,15 @@ export function cashflowCsvRows(entries: CashflowEntry[], month: string): string
   const totals = summarizeCashflow(periodEntries)
   return [
     ['Ringkasan', 'Nominal'],
-    ['Pemasukan bruto', String(totals.grossIncome)],
-    ['Pengembalian dana', String(totals.refundExpenses)],
-    ['Total pengeluaran', String(totals.totalExpenses)],
-    ['Arus kas bersih', String(totals.netCashFlow)],
+    ['Uang masuk', String(totals.grossIncome)],
+    ['Dikembalikan ke pembeli', String(totals.refundExpenses)],
+    ['Uang keluar', String(totals.totalExpenses)],
+    ['Selisih', String(totals.netCashFlow)],
     [],
-    ['Tanggal transaksi', 'Arah kas', 'Kategori', 'Cicilan', 'Sumber', 'ID sumber', 'Referensi bank', 'Nominal'],
+    ['Tanggal transaksi', 'Masuk/Keluar', 'Kategori', 'Cicilan', 'Sumber', 'ID sumber', 'Referensi bank', 'Nominal'],
     ...periodEntries.map((entry) => [
       entry.occurred_on,
-      entry.flow_direction === 'inflow' ? 'Pemasukan' : 'Pengeluaran',
+      entry.flow_direction === 'inflow' ? 'Masuk' : 'Keluar',
       entry.category,
       formatInstallmentRange(entry.installment_numbers ?? [], entry.installment_total),
       entry.source_table,

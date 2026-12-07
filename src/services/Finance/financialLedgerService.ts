@@ -32,7 +32,7 @@ async function findPaymentLedgerId(paymentId: number): Promise<number | null> {
     .eq('source_table', 'payments')
     .eq('source_id', paymentId)
     .maybeSingle()
-  if (error) throw new Error(`Catatan buku kas tidak dapat dibaca. ${error.message}`)
+  if (error) throw new Error(`Catatan keuangan tidak dapat dibaca. ${error.message}`)
   return data ? Number(data.id) : null
 }
 
@@ -42,7 +42,7 @@ export const financialLedgerService = {
     const trimmed = reason.trim()
     if (!trimmed) throw new Error('Alasan pembatalan wajib diisi.')
     const ledgerId = await findPaymentLedgerId(paymentId)
-    if (ledgerId == null) throw new Error('Pembayaran ini belum tercatat di buku kas, jadi belum bisa dibatalkan.')
+    if (ledgerId == null) throw new Error('Pembayaran ini belum tercatat di Riwayat Uang, jadi belum bisa dibatalkan.')
     const { error } = await supabase.rpc('reverse_financial_transaction', {
       p_transaction_id: ledgerId,
       p_reason: trimmed,
@@ -122,7 +122,7 @@ async function fetchLedgerRows(
       `)
       .eq('status', 'posted'))
 
-    if (error) throw new Error(`Buku kas gagal dimuat. Coba lagi. ${error.message}`)
+    if (error) throw new Error(`Riwayat uang gagal dimuat. Coba lagi. ${error.message}`)
 
     return (data ?? []).map((row: any) => {
       const journal = Array.isArray(row.financial_journals)

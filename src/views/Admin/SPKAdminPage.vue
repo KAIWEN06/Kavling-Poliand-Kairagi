@@ -182,7 +182,7 @@
                 <span>Waktu transfer (WITA)</span>
                 <strong>{{ formatMakassarDateTime(selectedRequest.booking_fee_refund.refundedAt) }}</strong>
               </div>
-              <div><span>Referensi bank</span><strong>{{ selectedRequest.booking_fee_refund.bankReference || 'Belum dicatat; perlu rekonsiliasi bank' }}</strong></div>
+              <div><span>Referensi bank</span><strong>{{ selectedRequest.booking_fee_refund.bankReference || 'Belum dicatat' }}</strong></div>
               <div v-if="selectedRequest.booking_fee_refund.refundMethod">
                 <span>Metode pengembalian</span>
                 <strong>{{ selectedRequest.booking_fee_refund.refundMethod }}</strong>
@@ -228,7 +228,7 @@
               </label>
 
               <label>
-                <span>Referensi bank <small>(opsional, untuk rekonsiliasi)</small></span>
+                <span>Referensi bank <small>(opsional)</small></span>
                 <input v-model.trim="refundBankReference" type="text" placeholder="Nomor referensi transfer" autocomplete="off" />
               </label>
 
@@ -291,11 +291,11 @@
       cancel-text="Batal" @confirm="confirmReject">
       <div class="spk-reject-form"><p>Pilih kategori yang sesuai. Tanda jadi hanya dapat digunakan ulang jika penolakan terjadi karena kesalahan administratif.</p>
         <label>Kategori penolakan <b>*</b>
-          <select v-model="rejectionCategory">
+          <AppSelect v-model="rejectionCategory">
             <option value="Administrative Error">Kesalahan administratif / salah kaveling</option>
             <option value="Buyer Cancellation">Pembatalan oleh pembeli</option>
             <option value="Other">Alasan lainnya</option>
-          </select>
+          </AppSelect>
         </label>
         <p v-if="rejectionCategory === 'Administrative Error'" class="spk-reuse-warning">Jika tanda jadi sudah dikonfirmasi bagian Keuangan, pembayaran akan tersedia untuk digunakan pada pengajuan SPK pengganti.</p>
         <label>Alasan penolakan <b>*</b><textarea v-model="rejectionReason" rows="4" maxlength="1000" placeholder="Tuliskan alasan penolakan..." /></label>
@@ -415,10 +415,10 @@
                   </p>
                 </template>
                 <label>Tenor cicilan
-                  <select v-model="lotPlanIds[lot.id]" :disabled="loadingLotPlanIds.includes(lot.id)">
+                  <AppSelect v-model="lotPlanIds[lot.id]" :disabled="loadingLotPlanIds.includes(lot.id)">
                     <option value="">{{ loadingLotPlanIds.includes(lot.id) ? 'Memuat skema...' : 'Pilih tenor' }}</option>
                     <option v-for="plan in lotPlans[lot.id] || []" :key="plan.id" :value="String(plan.plan_id)">{{ plan.plan_name }} · {{ plan.months }} bulan</option>
-                  </select>
+                  </AppSelect>
                 </label>
                 <div v-if="lotPaymentSummary(lot.id)" class="spk-payment-result">
                   <div><span>Uang muka</span><strong>{{ lotDp(lot.id) ? formatCurrency(lotDp(lot.id)) : 'Tanpa uang muka' }}</strong></div>
@@ -468,6 +468,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

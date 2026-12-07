@@ -7,10 +7,10 @@
 
     <label v-if="isHead" class="mk-field mk-narrow">
       <span>Pemasar</span>
-      <select v-model="marketingId" class="mk-input">
+      <AppSelect v-model="marketingId" class="mk-input">
         <option value="">Semua</option>
         <option v-for="m in members" :key="m.id" :value="m.id">{{ m.full_name }}</option>
-      </select>
+      </AppSelect>
     </label>
 
     <SkeletonRowList v-if="loading" :rows="5" :fields="3" :badges="[3]" label="Memuat data pembayaran" />
@@ -80,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

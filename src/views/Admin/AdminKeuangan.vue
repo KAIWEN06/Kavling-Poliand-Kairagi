@@ -112,7 +112,7 @@
                     <div><dt>Nominal</dt><dd>{{ formatCurrency(refundAmount || Number(selectedProofPayment.payment.amount || 0)) }}</dd></div>
                     <div v-if="refundTransferAt"><dt>Waktu transfer (WITA)</dt><dd>{{ formatMakassarDateTime(refundTransferAt) }}</dd></div>
                     <div v-if="refundMethod"><dt>Metode</dt><dd>{{ refundMethod }}</dd></div>
-                    <div><dt>Referensi bank</dt><dd>{{ refundBankReference || 'Belum dicatat; perlu rekonsiliasi bank' }}</dd></div>
+                    <div><dt>Referensi bank</dt><dd>{{ refundBankReference || 'Belum dicatat' }}</dd></div>
                     <div v-if="refundNote"><dt>Catatan</dt><dd>{{ refundNote }}</dd></div>
                   </dl>
                   <button v-if="refundProofSignedUrl" type="button" class="proof-download" @click="openProofViewer('refund')">
@@ -134,7 +134,7 @@
                     <DateField with-time v-model="refundTransferAt" />
                   </label>
                   <label class="refund-field">
-                    Referensi bank <span>(opsional, untuk rekonsiliasi)</span>
+                    Referensi bank <span>(opsional)</span>
                     <input v-model.trim="refundBankReference" type="text" placeholder="Nomor referensi transfer" />
                   </label>
                   <label class="refund-field">
@@ -170,7 +170,7 @@
               </div>
               <div v-else-if="selectedProofPayment.payment.review_note || selectedProofPayment.payment.note" class="proof-review-note"><strong>Catatan Admin</strong><p>{{ selectedProofPayment.payment.review_note || selectedProofPayment.payment.note }}</p></div>
               <AppNotice v-if="selectedProofPayment.payment.status === 'Reversed'" tone="warning" title="Pembayaran dibatalkan">
-                {{ reversalReason || 'Alasan tersimpan di jurnal buku kas.' }}
+                {{ reversalReason || 'Alasan tersimpan di Riwayat Uang.' }}
               </AppNotice>
               <div v-if="selectedProofPayment.payment.status === 'Confirmed' && !refundStatus" class="proof-reversal">
                 <button type="button" class="proof-reject-button" :disabled="reversalSaving" @click="openReversalDialog"><ion-icon :icon="closeCircleOutline" aria-hidden="true" /> Batalkan pembayaran</button>
@@ -233,7 +233,7 @@
               <section class="payment-step-card">
                 <header><span>3</span><div><strong>Bukti dan Rincian Pembayaran</strong><small>JPG, PNG, WEBP, atau PDF · Maksimal 5 MB</small></div></header>
                 <div class="payment-step-body">
-                  <div class="instruction-field" :class="{ 'instruction-field--error': fieldError('method') }"><label for="new-payment-method">Metode dan Bank</label><select id="new-payment-method" v-model="newPaymentMethod" :aria-invalid="Boolean(fieldError('method'))"><option value="">Pilih metode pembayaran</option><option v-for="bank in bankAccounts.filter((item) => item.is_active)" :key="bank.id" :value="`Transfer ${bank.bank_name}`">Transfer {{ bank.bank_name }}</option><option value="Tunai">Tunai</option></select><div v-if="selectedPaymentBank" class="payment-bank-target" role="status"><span>Rekening tujuan</span><strong>{{ selectedPaymentBank.account_number }}</strong><small>a.n. {{ selectedPaymentBank.account_holder }}</small></div><small v-if="fieldError('method')" class="field-error" role="alert" data-field-error>{{ fieldError('method') }}</small></div>
+                  <div class="instruction-field" :class="{ 'instruction-field--error': fieldError('method') }"><label for="new-payment-method">Metode dan Bank</label><AppSelect id="new-payment-method" v-model="newPaymentMethod" :aria-invalid="Boolean(fieldError('method'))"><option value="">Pilih metode pembayaran</option><option v-for="bank in bankAccounts.filter((item) => item.is_active)" :key="bank.id" :value="`Transfer ${bank.bank_name}`">Transfer {{ bank.bank_name }}</option><option value="Tunai">Tunai</option></AppSelect><div v-if="selectedPaymentBank" class="payment-bank-target" role="status"><span>Rekening tujuan</span><strong>{{ selectedPaymentBank.account_number }}</strong><small>a.n. {{ selectedPaymentBank.account_holder }}</small></div><small v-if="fieldError('method')" class="field-error" role="alert" data-field-error>{{ fieldError('method') }}</small></div>
                   <div class="instruction-field" :class="{ 'instruction-field--error': fieldError('date') }"><label for="new-payment-date">Tanggal Pembayaran</label><DateField id="new-payment-date" v-model="newPaymentDate" :max="todayDate" :aria-invalid="Boolean(fieldError('date'))" /><small v-if="fieldError('date')" class="field-error" role="alert" data-field-error>{{ fieldError('date') }}</small></div>
                   <div class="instruction-field"><label for="new-payment-reference">Nomor Referensi Transfer <span>(Opsional)</span></label><textarea id="new-payment-reference" v-model.trim="newPaymentReference" maxlength="100" placeholder="Masukkan nomor referensi bank" class="wrap-text" rows="2" @keydown.enter.prevent></textarea></div>
                   <div class="payment-proof-field">
@@ -433,7 +433,7 @@
 
             <section class="report-detail-heading">
               <div>
-                <h1>Detail Keuangan</h1>
+                <h1>Detail Pembayaran</h1>
                 <p>{{ selectedReportLot.lotCode }}</p>
               </div>
               <span class="report-lot-status" :class="`report-lot-status--${selectedReportLot.statusTone}`">
@@ -468,7 +468,7 @@
 
             <section class="report-detail-card">
               <div class="report-detail-section-title">
-                <h2>Ringkasan Keuangan</h2>
+                <h2>Tagihan</h2>
                 <span>{{ selectedReportLot.paymentTypeLabel }}</span>
               </div>
               <div class="report-balance-box">
@@ -483,7 +483,6 @@
               </div>
               <div class="report-detail-stats">
                 <div><span>Total dibayar</span><strong>{{ formatCurrency(selectedReportLot.paid) }}</strong></div>
-                <div><span>Kemajuan pembayaran</span><strong>{{ selectedReportLot.progress.toFixed(1) }}%</strong></div>
               </div>
               <FinanceAmountBreakdown
                 :booking-fee="selectedReportLot.bookingFee"
@@ -565,9 +564,9 @@
             </section>
 
             <section class="report-detail-card" aria-labelledby="buyer-obligation-heading">
-              <div class="report-detail-section-title"><h2 id="buyer-obligation-heading">Ringkasan kewajiban</h2></div>
+              <div class="report-detail-section-title"><h2 id="buyer-obligation-heading">Ringkasan tagihan</h2></div>
               <dl class="finance-figures">
-                <div><dt>Total kewajiban</dt><dd>{{ formatCurrency(buyerTotals.obligation) }}</dd></div>
+                <div><dt>Total tagihan</dt><dd>{{ formatCurrency(buyerTotals.obligation) }}</dd></div>
                 <div><dt>Sudah dibayar</dt><dd class="amount--in">{{ formatCurrency(buyerTotals.paid) }}</dd></div>
                 <div v-if="buyerTotals.pending > 0"><dt>Menunggu verifikasi</dt><dd>{{ formatCurrency(buyerTotals.pending) }}</dd></div>
                 <div class="finance-figures__total"><dt>Sisa tagihan</dt><dd :class="{ 'amount--out': buyerTotals.remaining > 0 }">{{ formatCurrency(buyerTotals.remaining) }}</dd></div>
@@ -617,12 +616,13 @@
                 </div>
                 <div class="report-stepper">
                   <button type="button" aria-label="Periode sebelumnya" @click="stepReportPeriod(-1)"><ion-icon :icon="chevronBackOutline" aria-hidden="true" /></button>
-                  <button type="button" class="report-stepper__label" :disabled="isCurrentPeriod" :title="isCurrentPeriod ? 'Periode saat ini' : 'Kembali ke periode saat ini'" @click="resetReportPeriod">
-                    <ion-icon :icon="calendarOutline" aria-hidden="true" />
-                    <span>{{ selectedMonthLabel }}</span>
-                  </button>
+                  <p class="report-stepper__label" aria-live="polite">
+                    <strong>{{ selectedMonthLabel }}</strong>
+                    <small>{{ periodHint }}</small>
+                  </p>
                   <button type="button" aria-label="Periode berikutnya" :disabled="isCurrentPeriod" @click="stepReportPeriod(1)"><ion-icon :icon="chevronForwardOutline" aria-hidden="true" /></button>
                 </div>
+                <button v-if="!isCurrentPeriod" type="button" class="report-period-reset" @click="resetReportPeriod">Kembali ke {{ periodNoun }} ini</button>
               </div>
               <button type="button" class="export-button" :disabled="pdfExporting" @click="exportReport">
                 <ion-spinner v-if="pdfExporting" name="crescent" />
@@ -635,83 +635,69 @@
             </AppNotice>
 
             <div v-if="loading || (activeReportTab === 'summary' && reportLedgerLoading)" class="finance-skeleton">
-              <SkeletonStatGrid :count="4" :label="reportLedgerLoading ? 'Memuat arus kas' : 'Memuat laporan keuangan'" />
+              <SkeletonStatGrid :count="4" :label="reportLedgerLoading ? 'Memuat laporan' : 'Memuat laporan pembayaran'" />
               <SkeletonRowList :rows="4" :fields="2" :badges="[]" />
             </div>
             <StatusIllustration
               v-else-if="errorMessage || (activeReportTab === 'summary' && reportLedgerError)"
               :variant="resolveErrorVariant(reportLedgerError || errorMessage)"
               size="sm"
-              title="Laporan keuangan gagal dimuat"
+              title="Laporan pembayaran gagal dimuat"
               :on-action="retryFinanceReport"
             />
 
             <template v-else>
               <template v-if="activeReportTab === 'summary'">
-                <section class="report-total-card report-total-card--monthly">
-                  <div class="report-total-top">
-                    <span><ion-icon :icon="walletOutline" aria-hidden="true" /> Pemasukan bruto · {{ selectedMonthLabel }}</span>
-                    <span v-if="monthComparison !== null" class="report-growth" :class="{ 'report-growth--down': monthComparison < 0 }">
-                      {{ monthComparison >= 0 ? '↑' : '↓' }} {{ Math.abs(monthComparison).toFixed(1) }}% vs {{ previousPeriodNounLabel }}
-                    </span>
-                  </div>
-                  <strong>{{ formatCurrency(monthlyIncome) }}</strong>
-                  <p>Belum dikurangi pengembalian dana.</p>
-                  <div class="report-income-sources">
-                    <div>
-                      <span><i class="report-dot report-dot--gold" /> Tanda jadi masuk</span>
-                      <strong>{{ formatCurrency(monthlyBookingIncome) }}</strong>
-                      <small>{{ monthlyBookingCount }} transaksi</small>
-                    </div>
-                    <div>
-                      <span><i class="report-dot report-dot--green" /> Pembayaran Lain</span>
-                      <strong>{{ formatCurrency(monthlyOtherIncome) }}</strong>
-                      <small>{{ monthlyOtherCount }} transaksi kas masuk</small>
-                    </div>
-                  </div>
-                </section>
-
-                <section class="report-summary report-cashflow-metrics" aria-label="Metrik arus kas">
-                  <article class="report-metric-card"><span>Pengeluaran</span><strong>{{ formatCurrency(monthlyTotalExpenses) }}</strong></article>
-                  <article class="report-metric-card"><span>Pengembalian dana</span><strong>{{ formatCurrency(monthlyRefundExpenses) }}</strong></article>
-                  <article class="report-metric-card"><span>Arus kas bersih</span><strong>{{ formatCurrency(monthlyNetCashFlow) }}</strong><small>Bukan laba</small></article>
+                <section class="money-card" aria-label="Ringkasan uang">
+                  <dl class="money-flow">
+                    <div class="money-flow__row"><dt>Uang masuk</dt><dd class="amount--in">{{ formatCurrency(monthlyIncome) }}</dd></div>
+                    <div class="money-flow__sub"><dt>Tanda jadi ({{ monthlyBookingCount }})</dt><dd>{{ formatCurrency(monthlyBookingIncome) }}</dd></div>
+                    <div class="money-flow__sub"><dt>Pembayaran lainnya ({{ monthlyOtherCount }})</dt><dd>{{ formatCurrency(monthlyOtherIncome) }}</dd></div>
+                    <div class="money-flow__row"><dt>Uang keluar</dt><dd class="amount--out">{{ formatCurrency(monthlyTotalExpenses) }}</dd></div>
+                    <div v-if="monthlyRefundExpenses > 0" class="money-flow__sub"><dt>Dikembalikan ke pembeli</dt><dd>{{ formatCurrency(monthlyRefundExpenses) }}</dd></div>
+                    <div class="money-flow__row money-flow__total"><dt>Selisih</dt><dd>{{ formatCurrency(monthlyNetCashFlow) }}</dd></div>
+                  </dl>
+                  <p>Uang masuk {{ previousRange.label }}: <strong>{{ formatCurrency(previousMonthIncome) }}</strong></p>
+                  <p>Hanya pembayaran yang sudah diverifikasi.</p>
                 </section>
 
                 <section class="report-panel report-trend-panel">
                   <div class="panel-heading">
-                    <div><h2>{{ trendTitle }}</h2><p>{{ trendSubtitle }}</p></div>
-                    <span class="panel-period">Pemasukan bruto tertinggi: {{ peakMonthLabel }}</span>
+                    <div><h2>Uang masuk dan keluar</h2><p>{{ trendSubtitle }}</p></div>
                   </div>
+                  <ul class="chart-legend">
+                    <li><i class="chart-bar--income" aria-hidden="true" />Masuk</li>
+                    <li><i class="chart-bar--expense" aria-hidden="true" />Keluar</li>
+                  </ul>
                   <div class="monthly-chart monthly-chart--trend" :class="{ 'monthly-chart--dense': monthlyReport.length > 6 }" :style="{ gridTemplateColumns: `repeat(${monthlyReport.length}, minmax(0, 1fr))` }" role="img" :aria-label="monthlyChartDescription">
                     <div v-for="month in monthlyReport" :key="month.key" class="chart-column">
-                      <strong class="chart-value">Masuk {{ formatCompactCurrency(month.grossIncome) }}</strong>
-                      <div class="chart-track"><span class="chart-bar chart-bar--income" :class="{ 'chart-bar--peak': month.key === peakMonthKey }" :style="{ height: `${Math.max((month.grossIncome / monthlyMax) * 100, month.grossIncome > 0 ? 5 : 0)}%` }" /><span class="chart-bar chart-bar--expense" :style="{ height: `${Math.max((month.totalExpenses / monthlyMax) * 100, month.totalExpenses > 0 ? 5 : 0)}%` }" /></div>
+                      <strong class="chart-value">{{ formatCompactCurrency(month.grossIncome) }}</strong>
+                      <div class="chart-track"><span class="chart-bar chart-bar--income" :style="{ height: `${Math.max((month.grossIncome / monthlyMax) * 100, month.grossIncome > 0 ? 5 : 0)}%` }" /><span class="chart-bar chart-bar--expense" :style="{ height: `${Math.max((month.totalExpenses / monthlyMax) * 100, month.totalExpenses > 0 ? 5 : 0)}%` }" /></div>
                       <span class="chart-label">{{ month.label }}</span>
                     </div>
                   </div>
                   <details class="report-breakdown">
-                    <summary>Lihat rincian per periode</summary>
+                    <summary>Lihat angka lengkap</summary>
                     <ul>
                       <li v-for="month in monthlyReport" :key="month.key">
                         <strong>{{ month.label }}</strong>
                         <span>Masuk {{ formatCompactCurrency(month.grossIncome) }}</span>
                         <span>Keluar {{ formatCompactCurrency(month.totalExpenses) }}</span>
-                        <span>Pengembalian dana {{ formatCompactCurrency(month.refundExpenses) }}</span>
-                        <span>Bersih {{ formatCompactCurrency(month.netCashFlow) }}</span>
+                        <span>Selisih {{ formatCompactCurrency(month.netCashFlow) }}</span>
                       </li>
                     </ul>
                   </details>
                 </section>
 
                 <section class="report-recent-section">
-                  <div class="report-section-heading"><h2>Transaksi kas</h2><span>{{ recentReportPayments.length }} transaksi</span></div>
+                  <div class="report-section-heading"><h2>Daftar transaksi</h2><span>{{ recentReportPayments.length }} transaksi</span></div>
                   <article v-for="payment in recentPager.items" :key="payment.id" class="report-recent-card">
                     <div class="report-recent-icon" :class="payment.flowDirection === 'inflow' ? 'is-confirmed' : 'is-outflow'">
                       <ion-icon :icon="payment.flowDirection === 'inflow' ? checkmarkCircleOutline : closeCircleOutline" aria-hidden="true" />
                     </div>
                     <div class="report-recent-main">
                       <strong>{{ payment.customerName }}</strong>
-                      <p>{{ payment.lotCode }} · {{ payment.method }}</p>
+                      <p>{{ payment.detail }}</p>
                       <small>{{ formatShortDate(payment.date) }}</small>
                     </div>
                     <div class="report-recent-amount">
@@ -719,7 +705,7 @@
                       <small :class="`report-text-${payment.statusTone}`">{{ payment.statusLabel }}</small>
                     </div>
                   </article>
-                  <AppPagination v-model:page="recentPager.page" :total-pages="recentPager.totalPages" :total="recentPager.total" :page-size="recentPager.pageSize" label="Halaman transaksi kas" />
+                  <AppPagination v-model:page="recentPager.page" :total-pages="recentPager.totalPages" :total="recentPager.total" :page-size="recentPager.pageSize" label="Halaman daftar transaksi" />
                   <StatusIllustration v-if="!recentReportPayments.length" variant="empty-transaction" size="sm" title="Belum ada transaksi" description="Belum ada transaksi pada periode ini." />
                 </section>
               </template>
@@ -727,7 +713,7 @@
               <template v-else-if="activeReportTab === 'lots'">
                 <section class="report-list-intro">
                   <h1 class="visually-hidden">Laporan per kaveling</h1>
-                  <span>{{ filteredReportLots.length }} kaveling</span>
+                  <span>{{ filteredReportLots.length }} kaveling · posisi hari ini, semua periode</span>
                 </section>
                 <label class="report-search report-search--full">
                   <ion-icon :icon="searchOutline" aria-hidden="true" />
@@ -738,7 +724,7 @@
                 <div v-if="filteredReportLots.length" class="report-lot-list">
                   <article v-for="lot in lotsPager.items" :key="lot.key" class="report-lot-card">
                     <div class="report-lot-card-heading">
-                      <div><h2>{{ lot.lotCode }} {{ lot.blockName }}</h2><p>Pemilik: <strong>{{ lot.customerName }}</strong></p></div>
+                      <div><h2>{{ lot.lotCode }} {{ lot.blockName }}</h2><p>Pembeli: <strong>{{ lot.customerName }}</strong></p></div>
                       <span class="report-lot-status" :class="`report-lot-status--${lot.statusTone}`">{{ lot.statusLabel }}</span>
                     </div>
                     <div class="report-lot-metrics">
@@ -746,7 +732,7 @@
                       <div><span>Sudah dibayar</span><strong class="amount--in">{{ formatCurrency(lot.paid) }}</strong></div>
                       <div><span>Sisa tagihan</span><strong :class="{ 'amount--out': lot.remaining > 0 }">{{ formatCurrency(lot.remaining) }}</strong></div>
                     </div>
-                    <div class="report-lot-progress-label"><span>Progres Pembayaran</span><strong>{{ lot.progress.toFixed(1) }}% <small>({{ lot.paidPaymentCount }} pembayaran terkonfirmasi)</small></strong></div>
+                    <div class="report-lot-progress-label"><span>Progres Pembayaran</span><strong>{{ lot.progress.toFixed(1) }}% <small>({{ lot.paidPaymentCount }} pembayaran terverifikasi)</small></strong></div>
                     <div class="report-progress-track"><span :style="{ width: `${lot.progress}%` }" /></div>
                     <button type="button" class="report-detail-button" @click="openReportLot(lot)">Lihat rincian <ion-icon :icon="chevronForwardOutline" aria-hidden="true" /></button>
                   </article>
@@ -758,7 +744,7 @@
               <template v-else>
                 <section class="report-list-intro">
                   <h1 class="visually-hidden">Laporan per pembeli</h1>
-                  <span>{{ filteredReportBuyers.length }} pembeli</span>
+                  <span>{{ filteredReportBuyers.length }} pembeli · posisi hari ini, semua periode</span>
                 </section>
                 <label class="report-search report-search--full">
                   <ion-icon :icon="searchOutline" aria-hidden="true" />
@@ -824,29 +810,21 @@
 
         <template v-else-if="activeView === 'ledger'">
           <section class="ledger-page" aria-labelledby="ledger-heading">
-            <h1 id="ledger-heading" class="visually-hidden">Buku kas dan jurnal</h1>
-            <div class="ledger-policy-note" role="note">
-              Jurnal sementara mengkredit akun penerimaan yang belum diklasifikasikan. Admin atau akuntan perlu memetakan akun sesuai kebijakan perusahaan.
-            </div>
+            <h1 id="ledger-heading" class="visually-hidden">Riwayat uang masuk dan keluar</h1>
 
             <div v-if="ledgerLoading" class="finance-skeleton">
-              <SkeletonStatGrid :count="4" label="Memuat buku kas" />
+              <SkeletonStatGrid :count="4" label="Memuat riwayat uang" />
               <SkeletonRowList :rows="4" :fields="2" />
             </div>
             <StatusIllustration
               v-else-if="ledgerError"
               :variant="resolveErrorVariant(ledgerError)"
               size="sm"
-              title="Buku kas belum tersedia"
+              title="Riwayat uang belum tersedia"
               :on-action="() => loadFinancialLedger()"
             />
             <template v-else>
-              <dl class="ledger-totals" aria-label="Ringkasan arus kas pada daftar">
-                <div><dt>Pemasukan</dt><dd class="amount--in">{{ formatCurrency(ledgerInflow) }}</dd></div>
-                <div><dt>Pengeluaran</dt><dd class="amount--out">{{ formatCurrency(ledgerOutflow) }}</dd></div>
-                <div class="ledger-totals__net"><dt>Arus kas bersih</dt><dd>{{ formatCurrency(ledgerInflow - ledgerOutflow) }}</dd></div>
-              </dl>
-              <p class="ledger-count">{{ ledgerEntries.length }} pembukuan terbaru (maksimal 200 entri)</p>
+              <p class="ledger-count">{{ ledgerEntries.length }} catatan terbaru. Total per periode ada di Ringkasan.</p>
 
               <ul v-if="ledgerEntries.length" class="ledger-list">
                 <li v-for="entry in ledgerPager.items" :key="entry.id" class="ledger-item">
@@ -858,20 +836,10 @@
                     <strong class="ledger-item__amount" :class="entry.flow_direction === 'inflow' ? 'amount--in' : 'amount--out'">{{ entry.flow_direction === 'inflow' ? '+' : '-' }}{{ formatCurrency(entry.amount) }}</strong>
                   </div>
                   <p class="ledger-item__ref"><span>Referensi bank</span>{{ entry.bank_reference || 'Belum dicantumkan' }}</p>
-                  <details v-if="entry.journal?.lines?.length" class="ledger-journal">
-                    <summary>Lihat jurnal</summary>
-                    <ul>
-                      <li v-for="line in entry.journal.lines" :key="`${entry.id}-${line.accountCode}`">
-                        <strong>{{ line.accountCode }} · {{ line.accountName }}</strong>
-                        <span>Debit {{ formatCurrency(line.debit) }}</span>
-                        <span>Kredit {{ formatCurrency(line.credit) }}</span>
-                      </li>
-                    </ul>
-                  </details>
                 </li>
               </ul>
-              <AppPagination v-model:page="ledgerPager.page" :total-pages="ledgerPager.totalPages" :total="ledgerPager.total" :page-size="ledgerPager.pageSize" label="Halaman buku kas" />
-              <StatusIllustration v-if="!ledgerEntries.length" variant="empty-transaction" size="sm" title="Belum ada pembukuan" description="Pembayaran baru akan muncul setelah Admin mengonfirmasinya." />
+              <AppPagination v-model:page="ledgerPager.page" :total-pages="ledgerPager.totalPages" :total="ledgerPager.total" :page-size="ledgerPager.pageSize" label="Halaman riwayat uang" />
+              <StatusIllustration v-if="!ledgerEntries.length" variant="empty-transaction" size="sm" title="Belum ada catatan" description="Pembayaran baru akan muncul setelah Admin mengonfirmasinya." />
             </template>
           </section>
         </template>
@@ -1242,6 +1210,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
@@ -1269,7 +1238,7 @@ import { paymentInstructionService } from '@/services/Finance/paymentInstruction
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import { paymentPlanService, type PaymentPlanRecord } from '@/services/Finance/paymentPlanService'
 import { financialLedgerService, type FinancialLedgerEntry } from '@/services/Finance/financialLedgerService'
-import { cashflowTrendForPeriod, currentMakassarDateTimeLocal, currentMakassarDay, isoToMakassarDateTimeLocal, makassarDateTimeLocalToIso, postedCashflowForRange, previousPeriodNoun, reportLoadRange, reportPeriod, shiftReportAnchor, summarizeCashflow, type ReportGranularity } from '@/utils/financialCashflow'
+import { cashflowTrendForPeriod, currentMakassarDateTimeLocal, currentMakassarDay, isoToMakassarDateTimeLocal, makassarDateTimeLocalToIso, postedCashflowForRange, reportLoadRange, reportPeriod, shiftReportAnchor, summarizeCashflow, type ReportGranularity } from '@/utils/financialCashflow'
 import { buildCashflowPdfInput, buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
 import { saveBlobAsFile } from '@/utils/fileDownload'
 import { purchaseCancellationService, type CancellationQuote, type PurchaseCancellationRequest } from '@/services/Finance/purchaseCancellationService'
@@ -1433,8 +1402,6 @@ const reportLedgerEntries = ref<FinancialLedgerEntry[]>([])
 const reportLedgerLoading = ref(false)
 const reportLedgerError = ref('')
 let reportLedgerRequestId = 0
-const ledgerInflow = computed(() => ledgerEntries.value.filter(item => item.flow_direction === 'inflow').reduce((sum, item) => sum + item.amount, 0))
-const ledgerOutflow = computed(() => ledgerEntries.value.filter(item => item.flow_direction === 'outflow').reduce((sum, item) => sum + item.amount, 0))
 const cancellationRequests = ref<PurchaseCancellationRequest[]>([])
 const cancellationLoading = ref(false)
 const cancellationError = ref('')
@@ -1519,9 +1486,9 @@ const activeReportTab = ref<ReportTab>('summary')
 const reportGranularity = ref<ReportGranularity>('month')
 const reportAnchor = ref(currentMakassarDay())
 const granularityOptions: Array<{ value: ReportGranularity; label: string }> = [
-  { value: 'week', label: 'Minggu' },
-  { value: 'month', label: 'Bulan' },
-  { value: 'year', label: 'Tahun' },
+  { value: 'week', label: 'Per minggu' },
+  { value: 'month', label: 'Per bulan' },
+  { value: 'year', label: 'Per tahun' },
 ]
 const pdfExporting = ref(false)
 const pdfError = ref('')
@@ -1672,7 +1639,7 @@ const subTabs = computed(() => {
         active: activeView.value === 'reports' && activeReportTab.value === tab.value,
         run: () => { selectedReportBuyer.value = null; selectedReportLot.value = null; activeReportTab.value = tab.value; activeView.value = 'reports' },
       })),
-      { key: 'ledger', label: 'Buku Kas', active: activeView.value === 'ledger', run: () => { selectedReportBuyer.value = null; openFinancialLedger() } },
+      { key: 'ledger', label: 'Riwayat Uang', active: activeView.value === 'ledger', run: () => { selectedReportBuyer.value = null; openFinancialLedger() } },
     ]
   }
   return [
@@ -1841,36 +1808,34 @@ const monthlyOtherIncome = computed(() => monthlyOtherPayments.value.reduce((sum
 const monthlyBookingCount = computed(() => monthlyBookingPayments.value.length)
 const monthlyOtherCount = computed(() => monthlyOtherPayments.value.length)
 const selectedMonthLabel = computed(() => reportRange.value.label)
-const previousPeriodNounLabel = computed(() => previousPeriodNoun(reportGranularity.value))
+const periodNoun = computed(() => ({ week: 'minggu', month: 'bulan', year: 'tahun' })[reportGranularity.value])
+const periodHint = computed(() => isCurrentPeriod.value ? `${periodNoun.value[0].toUpperCase()}${periodNoun.value.slice(1)} ini, masih berjalan` : 'Periode sudah selesai')
 const previousMonthIncome = computed(() => summarizeCashflow(postedCashflowForRange(reportLedgerEntries.value, previousRange.value.start, previousRange.value.end)).grossIncome)
-const monthComparison = computed<number | null>(() => {
-  if (previousMonthIncome.value === 0) return null
-  return ((monthlyIncome.value - previousMonthIncome.value) / previousMonthIncome.value) * 100
-})
 const monthlyReport = computed(() => cashflowTrendForPeriod(reportLedgerEntries.value, reportRange.value, reportAnchor.value))
-const trendTitle = computed(() => reportGranularity.value === 'week' ? 'Arus kas harian' : 'Tren arus kas')
 const trendSubtitle = computed(() => reportGranularity.value === 'week'
-  ? 'Pemasukan bruto dan pengeluaran per hari pada minggu ini'
+  ? 'Per hari'
   : reportGranularity.value === 'year'
-    ? 'Pemasukan bruto dan pengeluaran per bulan pada tahun ini'
-    : 'Pemasukan bruto dan pengeluaran 6 bulan terakhir')
+    ? 'Per bulan'
+    : `6 bulan sampai ${selectedMonthLabel.value}`)
 const monthlyMax = computed(() => Math.max(...monthlyReport.value.flatMap((month) => [month.grossIncome, month.totalExpenses]), 1))
-const peakMonth = computed(() => monthlyReport.value.reduce((peak, month) => month.grossIncome > peak.grossIncome ? month : peak, monthlyReport.value[0] || { key: '', label: '-', grossIncome: 0, totalExpenses: 0, refundExpenses: 0, netCashFlow: 0 }))
-const peakMonthKey = computed(() => peakMonth.value.grossIncome > 0 ? peakMonth.value.key : '')
-const peakMonthLabel = computed(() => peakMonth.value.grossIncome > 0 ? peakMonth.value.label : '-')
-const monthlyChartDescription = computed(() => monthlyReport.value.map((month) => `${month.label}: pemasukan bruto ${formatCurrency(month.grossIncome)}, pengeluaran ${formatCurrency(month.totalExpenses)}, pengembalian dana ${formatCurrency(month.refundExpenses)}, arus kas bersih ${formatCurrency(month.netCashFlow)}`).join('. '))
-const recentReportPayments = computed(() => selectedMonthCashflowEntries.value.map((entry) => ({
-  id: String(entry.id),
-  customerName: entry.source_table === 'booking_fee_refunds' ? 'Pengembalian tanda jadi' : ledgerEntryTitle(entry),
-  lotCode: `${ledgerSourceLabel(entry)} · #${entry.source_id}`,
-  categoryLabel: paymentCategoryLabel(entry.category),
-  method: entry.bank_reference || 'Referensi bank belum dicantumkan',
-  date: entry.occurred_on,
-  amount: entry.amount,
-  statusTone: entry.flow_direction === 'inflow' ? 'confirmed' : 'rejected',
-  statusLabel: entry.flow_direction === 'inflow' ? 'Pemasukan bruto' : entry.source_table === 'booking_fee_refunds' ? 'Pengembalian dana' : 'Pengeluaran',
-  flowDirection: entry.flow_direction,
-})))
+const monthlyChartDescription = computed(() => monthlyReport.value.map((month) => `${month.label}: uang masuk ${formatCurrency(month.grossIncome)}, uang keluar ${formatCurrency(month.totalExpenses)}, selisih ${formatCurrency(month.netCashFlow)}`).join('. '))
+const recentReportPayments = computed(() => selectedMonthCashflowEntries.value.map((entry) => {
+  const payment = entry.source_table === 'payments'
+    ? allReportPayments.value.find((item) => item.id === String(entry.source_id))
+    : undefined
+  const kind = entry.source_table === 'payments' ? ledgerEntryTitle(entry) : ledgerSourceName(entry.source_table)
+  const reference = entry.bank_reference ? `Ref. ${entry.bank_reference}` : ''
+  return {
+    id: String(entry.id),
+    customerName: payment?.customerName ?? kind,
+    detail: (payment ? [kind, payment.lotCode, reference] : [reference || ledgerSourceLabel(entry)]).filter(Boolean).join(' · '),
+    date: entry.occurred_on,
+    amount: entry.amount,
+    statusTone: entry.flow_direction === 'inflow' ? 'confirmed' : 'rejected',
+    statusLabel: entry.flow_direction === 'inflow' ? 'Masuk' : 'Keluar',
+    flowDirection: entry.flow_direction,
+  }
+}))
 const filteredReportLots = computed(() => {
   const term = reportQuery.value.trim().toLowerCase()
   return reportLots.value.filter((lot) => !term || `${lot.lotCode} ${lot.blockName} ${lot.customerName}`.toLowerCase().includes(term))
@@ -2011,7 +1976,7 @@ async function loadReportLedger({ silent = false }: LoadOptions = {}) {
     }
   } catch (error: any) {
     if (!silent && requestId === reportLedgerRequestId) {
-      reportLedgerError.value = error?.message || 'Data arus kas gagal dimuat. Periksa koneksi lalu coba lagi.'
+      reportLedgerError.value = error?.message || 'Laporan gagal dimuat. Periksa koneksi lalu coba lagi.'
     }
   } finally {
     if (requestId === reportLedgerRequestId) reportLedgerLoading.value = false
@@ -2031,7 +1996,7 @@ async function loadFinancialLedger({ silent = false }: LoadOptions = {}) {
   try {
     ledgerEntries.value = await financialLedgerService.listRecent()
   } catch (error: any) {
-    if (!silent) ledgerError.value = error?.message || 'Buku kas tidak dapat dimuat. Periksa koneksi lalu coba lagi.'
+    if (!silent) ledgerError.value = error?.message || 'Riwayat uang tidak dapat dimuat. Periksa koneksi lalu coba lagi.'
   } finally {
     ledgerLoading.value = false
   }
@@ -2150,12 +2115,15 @@ function ledgerEntryTitle(entry: Pick<FinancialLedgerEntry, 'category' | 'instal
     ? formatInstallmentRange(entry.installment_numbers, entry.installment_total)
     : paymentCategoryLabel(entry.category)
 }
+function ledgerSourceName(source: string) {
+  if (source === 'payments') return 'Pembayaran'
+  if (source === 'booking_fee_refunds') return 'Pengembalian tanda jadi'
+  if (source === 'purchase_refunds') return 'Pengembalian pembelian'
+  if (source === 'financial_reversal') return 'Pembayaran dibatalkan'
+  return 'Transaksi lain'
+}
 function ledgerSourceLabel(entry: Pick<FinancialLedgerEntry, 'source_table' | 'source_id'>) {
-  if (entry.source_table === 'payments') return `Pembayaran #${entry.source_id}`
-  if (entry.source_table === 'booking_fee_refunds') return `Pengembalian tanda jadi #${entry.source_id}`
-  if (entry.source_table === 'purchase_refunds') return `Pengembalian pembelian #${entry.source_id}`
-  if (entry.source_table === 'financial_reversal') return `Pembalikan #${entry.source_id}`
-  return `${entry.source_table} #${entry.source_id}`
+  return `${ledgerSourceName(entry.source_table)} #${entry.source_id}`
 }
 function formatDate(value: string) { return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' }).format(new Date(value)) }
 function formatMakassarDateTime(value: string) {
@@ -2182,17 +2150,17 @@ function buildPdfInput(): PdfReportInput {
   if (activeReportTab.value === 'lots') {
     const lots = filteredReportLots.value
     return {
-      title: 'Laporan Keuangan - Per Kaveling',
+      title: 'Laporan Pembayaran per Kaveling',
       subtitle: `Posisi pembayaran terkini (bukan per periode)  |  Dicetak: ${generatedAt}`,
       summary: [
         ['Jumlah kaveling', String(lots.length)],
         ['Total tagihan', formatPdfRupiah(lots.reduce((sum, lot) => sum + lot.finalPrice, 0))],
-        ['Total dibayar', formatPdfRupiah(lots.reduce((sum, lot) => sum + lot.paid, 0))],
+        ['Sudah dibayar', formatPdfRupiah(lots.reduce((sum, lot) => sum + lot.paid, 0))],
         ['Total sisa tagihan', formatPdfRupiah(lots.reduce((sum, lot) => sum + lot.remaining, 0))],
       ],
       sections: [{
         title: `Daftar kaveling (${lots.length})`,
-        head: ['Kaveling', 'Blok', 'Pembeli', 'Harga', 'Dibayar', 'Sisa', 'Status'],
+        head: ['Kaveling', 'Blok', 'Pembeli', 'Total tagihan', 'Sudah dibayar', 'Sisa', 'Status'],
         body: lots.map((lot) => [lot.lotCode, lot.blockName || '-', lot.customerName, formatPdfRupiah(lot.finalPrice), formatPdfRupiah(lot.paid), formatPdfRupiah(lot.remaining), lot.statusLabel]),
         rightAlign: [3, 4, 5],
       }],
@@ -2200,16 +2168,16 @@ function buildPdfInput(): PdfReportInput {
   }
   const buyers = filteredReportBuyers.value
   return {
-    title: 'Laporan Keuangan - Per Pembeli',
+    title: 'Laporan Pembayaran per Pembeli',
     subtitle: `Posisi pembayaran terkini (bukan per periode)  |  Dicetak: ${generatedAt}`,
     summary: [
       ['Jumlah pembeli', String(buyers.length)],
-      ['Total terbayar', formatPdfRupiah(buyers.reduce((sum, buyer) => sum + buyer.paid, 0))],
+      ['Sudah dibayar', formatPdfRupiah(buyers.reduce((sum, buyer) => sum + buyer.paid, 0))],
       ['Total sisa tagihan', formatPdfRupiah(buyers.reduce((sum, buyer) => sum + buyer.remaining, 0))],
     ],
     sections: [{
       title: `Daftar pembeli (${buyers.length})`,
-      head: ['Pembeli', 'Telepon', 'Kaveling', 'Terbayar', 'Sisa'],
+      head: ['Pembeli', 'Telepon', 'Kaveling', 'Sudah dibayar', 'Sisa'],
       body: buyers.map((buyer) => [buyer.name, buyer.phone || '-', buyer.lots.map((lot) => lot.lotCode).join(', ') || '-', formatPdfRupiah(buyer.paid), formatPdfRupiah(buyer.remaining)]),
       rightAlign: [3, 4],
     }],
@@ -3218,12 +3186,12 @@ useRealtimeRefresh(
 .ledger-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .ledger-heading h1 { margin: 0; color: var(--text-primary); font-size: 1.3125rem; }
 .ledger-heading p { margin: 6px 0 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
-.ledger-policy-note { padding: 12px; border-left: 3px solid var(--poliland-gold-text); border-radius: 4px var(--radius-control) var(--radius-control) 4px; background: var(--poliland-gold-soft); color: var(--text-primary); font-size: 0.6875rem; line-height: 1.55; }
-.ledger-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ledger-totals article { display: grid; gap: 7px; min-width: 0; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
+
+
+
 .ledger-count { grid-column: 1 / -1; margin: 0; color: var(--text-secondary); font-size: 0.6875rem; }
-.ledger-totals span { color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.4; }
-.ledger-totals strong { color: var(--text-primary); font-size: 1rem; overflow-wrap: anywhere; }
+
+
 .cancellation-review-page { display: grid; gap: 16px; }
 .cancellation-request-list { display: grid; gap: 12px; }
 .cancellation-review-card { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
@@ -3243,9 +3211,9 @@ useRealtimeRefresh(
 .cancellation-decision-form textarea:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 @media (max-width: 600px) {
   .ledger-heading { flex-direction: column; }
-  .ledger-totals { grid-template-columns: 1fr; }
-  .ledger-totals article { grid-template-columns: 1fr auto; align-items: center; }
-  .ledger-totals strong { text-align: right; font-size: 0.875rem; }
+  
+  
+  
   .cancellation-review-card__top { flex-direction: column; }
   .cancellation-review-card__top > strong { text-align: left; }
   .cancellation-review-actions { flex-direction: column-reverse; }
@@ -3255,20 +3223,19 @@ useRealtimeRefresh(
 .export-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 13px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .export-button ion-icon { color: var(--poliland-green); font-size: 1.0625rem; }
 .export-button:disabled { cursor: not-allowed; opacity: .5; }
-.report-summary { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr)); gap: 10px; }
-.report-total-card, .report-metric-card { min-width: 0; padding: 15px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
-.report-total-card { border-color: color-mix(in srgb, var(--poliland-gold) 58%, var(--border-default)); background: color-mix(in srgb, var(--poliland-gold-soft) 24%, var(--surface-primary)); }
-.report-total-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 0.6875rem; }
-.report-total-card > strong { display: block; margin-top: 13px; overflow-wrap: anywhere; color: var(--text-primary); font-size: clamp(19px, 4vw, 26px); letter-spacing: -.035em; }
-.report-total-card p { margin: 5px 0 0; color: var(--text-secondary); font-size: 0.6875rem; }
-.report-metric-card { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
-.report-metric-card > span, .report-metric-card small { color: var(--text-secondary); font-size: 0.6875rem; }
-.report-metric-card > strong { overflow-wrap: anywhere; color: var(--text-primary); font-size: clamp(17px, 3vw, 22px); letter-spacing: -.025em; }
+
+
+
+
+
+
+
+
 .report-panel { margin-top: 14px; padding: 17px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .panel-heading h2 { margin: 0; color: var(--text-primary); font-size: 0.875rem; font-weight: var(--font-weight-bold); }
 .panel-heading p { margin: 5px 0 0; color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.45; }
-.panel-period { flex: 0 0 auto; padding: 5px 8px; border-radius: 8px; background: var(--surface-muted); color: var(--text-secondary); font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }
+
 .monthly-chart { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 176px; margin-top: 18px; padding-top: 8px; }
 .chart-column { display: grid; grid-template-rows: 20px minmax(70px, 1fr) 16px auto; justify-items: center; gap: 6px; min-width: 0; }
 .chart-value { max-width: 100%; overflow: hidden; color: var(--text-secondary); font-size: 0.6875rem; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
@@ -3370,39 +3337,37 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .transaction-actions .primary-action, .transaction-actions .spk-link-action { flex: 1 1 0; min-width: 0; white-space: nowrap; }
 @media (max-width: 600px) {
   .export-button { width: 100%; }
-  .report-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .report-total-card { grid-column: 1 / -1; }
-  .report-metric-card { min-height: 104px; }
+  
+  
   .report-panel { padding: 14px; }
   .report-search { flex: 1 1 auto; width: 100%; }
 }
 @media (max-width: 360px) {
-  .report-summary { gap: 7px; }
-  .report-metric-card { padding: 11px; }
-  .report-metric-card > strong { font-size: 1rem; }
-  .report-total-card { padding: 13px; }
-  .report-total-card > strong { font-size: 1.1875rem; }
+  
+  
+  
+  
   .monthly-chart { gap: 6px; }
   .chart-value { font-size: 0.6875rem; }
 }
 @media (max-width: 360px) {.transaction-details { align-items: flex-start; flex-direction: column; }.transaction-details time { text-align: left; } }
 .report-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 10px 0 16px; }
 .report-toolbar .export-button { min-height: 42px; padding: 0 11px; }
-.report-total-card--monthly { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
-.report-total-card--monthly .report-total-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text-secondary); font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }
-.report-total-card--monthly .report-total-top > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
-.report-total-card--monthly .report-total-top ion-icon { padding: 7px; border-radius: 9px; background: var(--surface-muted); color: var(--poliland-gold-text); font-size: 1.0625rem; }
-.report-total-card--monthly > strong { color: var(--text-primary); font-size: clamp(23px, 6vw, 29px); letter-spacing: -.04em; }
-.report-growth { flex: 0 0 auto; padding: 5px 7px; border-radius: 7px; background: var(--status-success-bg); color: var(--poliland-green); font-size: 0.6875rem; }
-.report-growth--down { background: color-mix(in srgb, var(--status-danger) 10%, white); color: var(--status-danger); }
-.report-income-sources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.report-income-sources > div { min-width: 0; padding: 11px; border-radius: var(--radius-control); background: var(--surface-muted); }
-.report-income-sources span, .report-income-sources small { display: block; color: var(--text-secondary); font-size: 0.6875rem; }
-.report-income-sources span { display: flex; align-items: center; gap: 5px; }
-.report-income-sources strong { display: block; margin: 6px 0 3px; color: var(--text-primary); font-size: 0.875rem; overflow-wrap: anywhere; }
-.report-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
-.report-dot--gold { background: var(--poliland-gold); }
-.report-dot--green { background: var(--poliland-green); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .report-trend-panel { margin-top: 14px; padding: 16px; }
 .report-trend-panel .monthly-chart { min-height: 190px; }
 .monthly-chart--dense { gap: 4px; }
@@ -3418,14 +3383,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .report-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
 .report-stepper button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .report-stepper button:disabled { opacity: .45; cursor: default; }
-.report-stepper__label { min-width: 0; padding: 0 10px; }
-.report-stepper__label ion-icon { flex: 0 0 auto; color: var(--poliland-gold-text); font-size: 1rem; }
-.report-stepper__label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-stepper__label { min-width: 0; }
 .report-toolbar--period .export-button { width: 100%; }
 
 .export-button ion-spinner { width: 16px; height: 16px; }
-.chart-bar--peak { background: var(--poliland-gold); }
-.report-panel .panel-period { padding: 5px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--text-primary); font-size: 0.6875rem; }
+
+
 .report-recent-section { display: grid; gap: 10px; margin-top: 24px; }
 .report-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .report-section-heading h2 { margin: 0; font-size: 0.9375rem; }
@@ -3537,9 +3500,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
   .report-recent-amount strong { font-size: 0.6875rem; }
 }
 @media (max-width: 360px) {
-  .report-income-sources { gap: 6px; }
-  .report-income-sources > div { padding: 9px; }
-  .report-income-sources strong { font-size: 0.75rem; }
+  
+  
+  
   .report-lot-metrics { padding-inline: 5px; }
 }
 .payment-plans-page { padding-top: 30px; }
@@ -3751,9 +3714,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .finance-area--active { background: var(--surface-primary); color: var(--text-primary); box-shadow: 0 1px 4px rgb(35 35 35 / 12%); }
 .finance-area:focus-visible, .finance-subnav button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 .finance-area__badge { position: absolute; top: 4px; right: 6px; display: grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 999px; background: var(--poliland-gold); color: var(--text-primary); font-size: 0.6875rem; font-weight: var(--font-weight-bold); }
-.finance-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.finance-subnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 6px; margin: -5px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
 .finance-subnav::-webkit-scrollbar { display: none; }
-.finance-subnav button { min-width: 0; min-height: 44px; padding: 4px 6px; line-height: 1.2; text-align: center; border: 1px solid var(--border-default); border-radius: 999px; background: var(--surface-primary); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; transition: transform 120ms var(--ease-spring, ease); }
+.finance-subnav button { min-height: 44px; padding: 4px 10px; white-space: nowrap; line-height: 1.2; text-align: center; border: 1px solid var(--border-default); border-radius: 999px; background: var(--surface-primary); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; transition: transform 120ms var(--ease-spring, ease); }
 .finance-subnav button:active { transform: scale(0.97); }
 .finance-subnav button.is-active { border-color: var(--poliland-gold); background: var(--poliland-gold-soft); color: var(--text-primary); }
 .finance-attention { margin: 0; color: var(--text-primary); font-size: 0.75rem; line-height: 1.45; }
@@ -3819,12 +3782,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .buyer-lot-row small { color: var(--text-secondary); font-size: 0.6875rem; }
 .buyer-lot-row strong { font-size: 0.8125rem; }
 /* Buku kas */
-.ledger-totals { grid-template-columns: 1fr; gap: 0; margin: 0; padding: 4px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
-.ledger-totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-default); }
-.ledger-totals dt { color: var(--text-secondary); font-size: 0.75rem; }
-.ledger-totals dd { margin: 0; font-size: 0.9375rem; font-weight: var(--font-weight-semibold); text-align: right; }
-.ledger-totals__net { border-bottom: 0 !important; }
-.ledger-totals__net dt { color: var(--text-primary); font-weight: var(--font-weight-semibold); }
+
+
+
+
+
+
 .ledger-count { margin: 0; color: var(--text-secondary); font-size: 0.75rem; }
 .ledger-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .ledger-item { min-width: 0; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
@@ -3835,12 +3798,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .ledger-item__amount { flex: 0 0 auto; font-size: 0.875rem; white-space: nowrap; }
 .ledger-item__ref { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin: 10px 0 0; color: var(--text-primary); font-size: 0.75rem; overflow-wrap: anywhere; }
 .ledger-item__ref span { color: var(--text-secondary); }
-.ledger-journal { margin-top: 8px; border-top: 1px solid var(--border-default); }
-.ledger-journal summary { display: flex; min-height: 44px; align-items: center; color: var(--poliland-gold-text); font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
-.ledger-journal ul { display: grid; gap: 8px; margin: 0; padding: 0 0 4px; list-style: none; }
-.ledger-journal li { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 10px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: 0.75rem; }
-.ledger-journal li strong { grid-column: 1 / -1; overflow-wrap: anywhere; }
-.ledger-journal li span { color: var(--text-secondary); }
+
+
+
+
+
+
 
 /* ---------- Tampilan mengikuti beranda ---------- */
 ion-content { --padding-bottom: 0px; }
@@ -3875,19 +3838,19 @@ ion-content { --padding-bottom: 0px; }
 }
 
 /* Angka utama. */
-.report-total-card--monthly > strong, .report-metric-card > strong, .ledger-totals dd, .finance-figures__total dd, .transaction-details strong {
+.finance-figures__total dd, .transaction-details strong {
   font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-weight: 650; letter-spacing: -0.01em;
 }
-.report-total-card--monthly { box-shadow: var(--shadow-sm); }
-.report-total-card--monthly > strong { color: var(--poliland-green); font-size: clamp(28px, 8vw, 34px); }
-.report-total-card--monthly .report-total-top { flex-wrap: wrap; font-size: 0.75rem; }
-.report-total-card--monthly .report-total-top ion-icon { background: var(--gold-50, #fbf5e6); }
+
+
+
+
 /* Dua sumber pemasukan dalam satu bar. */
-.report-income-sources { gap: 0; border: 1px solid var(--border-default); border-radius: 12px; }
-.report-income-sources > div { padding: 11px 12px; border-radius: 0; background: transparent; }
-.report-income-sources > div + div { border-left: 1px solid var(--border-default); }
-.report-income-sources span, .report-income-sources small { font-size: 0.75rem; }
-.report-metric-card > strong { color: var(--poliland-green); }
+
+
+
+
+
 .transaction-details strong { font-size: 1.0625rem; }
 
 .report-panel { margin-top: 24px; padding: 0; border: 0; border-radius: 0; }
@@ -3896,4 +3859,28 @@ ion-content { --padding-bottom: 0px; }
 .report-granularity button { min-height: 44px; }
 .report-granularity button.is-active { color: var(--poliland-green); font-weight: var(--font-weight-bold); }
 .finance-shell button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Ringkasan uang: dibaca dari atas ke bawah seperti nota. */
+.money-card { padding: 4px 14px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); box-shadow: var(--shadow-sm); }
+.money-card p { margin: 6px 0 0; color: var(--text-secondary); font-size: 0.75rem; }
+.money-card p strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.money-flow { margin: 0 0 12px; }
+.money-flow > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.money-flow dt { color: var(--text-secondary); font-size: 0.75rem; }
+.money-flow dd { margin: 0 0 0 auto; font-variant-numeric: tabular-nums; }
+.money-flow__row { padding: 12px 0 4px; border-top: 1px solid var(--border-default); }
+.money-flow__row:first-child { border-top: 0; }
+.money-flow__row dt { color: var(--text-primary); font-size: 0.875rem; font-weight: var(--font-weight-semibold); }
+.money-flow__row dd { font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 1.25rem; font-weight: 650; }
+.money-flow__sub { padding: 2px 0 2px 12px; }
+.money-flow__sub dd { color: var(--text-primary); font-size: 0.8125rem; }
+.money-flow__total { margin-top: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border-default); }
+.money-flow__total dd { color: var(--text-primary); font-size: 1.5rem; }
+.report-stepper .report-stepper__label { display: grid; align-content: center; justify-items: center; margin: 0; text-align: center; }
+.report-stepper__label strong { color: var(--text-primary); font-size: 0.875rem; }
+.report-stepper__label small { color: var(--text-secondary); font-size: 0.6875rem; }
+.report-period-reset { min-height: 44px; border: 0; background: transparent; color: var(--poliland-green); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.chart-legend { display: flex; gap: 16px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--text-secondary); font-size: 0.75rem; }
+.chart-legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.chart-legend i { display: block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--poliland-green); }
+.chart-legend i.chart-bar--expense { background: var(--status-danger); }
 </style>

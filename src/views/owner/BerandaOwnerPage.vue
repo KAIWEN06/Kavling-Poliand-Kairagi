@@ -52,7 +52,7 @@
             <section class="ow-block" aria-label="Keuangan">
               <SectionHeader :title="`Keuangan ${year}`" />
               <div class="mk-grid">
-                <StatCard label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'di buku kas'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
+                <StatCard label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'sudah diverifikasi'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
                 <StatCard label="Nilai kontrak" :value="formatRupiahShort(yearSummary.contractValue)" clickable @open="go('/owner/penjualan')" />
                 <StatCard label="Sisa tagihan" :value="formatRupiahShort(outstanding)" hint="semua tahun" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
               </div>
@@ -174,7 +174,7 @@ async function loadCash() {
     cashIn.value = summarizeCashflow(entries).grossIncome
     cashError.value = ''
   } catch (cause) {
-    console.error('[Beranda Owner] Buku kas gagal dimuat:', cause)
+    console.error('[Beranda Owner] Riwayat uang gagal dimuat:', cause)
     if (cashIn.value === null) cashError.value = 'Belum dapat dimuat. Tarik layar untuk mencoba lagi.'
   }
 }

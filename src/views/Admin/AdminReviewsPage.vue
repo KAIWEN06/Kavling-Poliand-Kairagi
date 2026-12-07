@@ -135,9 +135,9 @@
           <AppInput v-model="newTerm" label="Kata atau frasa" placeholder="Contoh: kata kasar" />
           <label class="form-label">
             Kategori
-            <select v-model="newCategory">
+            <AppSelect v-model="newCategory">
               <option v-for="(label, key) in CATEGORY_LABEL" :key="key" :value="key">{{ label }}</option>
-            </select>
+            </AppSelect>
           </label>
           <AppButton class="terms-submit" type="submit" :loading="termsBusy" :disabled="!newTerm.trim() || termsBusy">Tambah kata</AppButton>
         </form>
@@ -200,6 +200,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'

@@ -71,7 +71,7 @@ Satu gagasan tidak muncul dua kali dalam satu blok (menu pintasan boleh mengulan
 
 ## Komponen (pakai ulang dulu)
 
-- `ui/`: `SectionHeader`, `ScrollReveal`, `Reveal`, `CountUp`, `SceneBackdrop`, `AppButton`, `AppInput`, `AppModal`, `AppPagination`, `PageHeader`, `StatusBadge`, `EmptyState`, `Skeleton` (`skeletons/`), `AppNotice`.
+- `ui/`: `SectionHeader`, `ScrollReveal`, `Reveal`, `CountUp`, `SceneBackdrop`, `AppButton`, `AppInput`, `AppSelect` (semua dropdown, isi `<option>`; jangan `<select>` mentah), `AppModal`, `AppPagination`, `PageHeader`, `StatusBadge`, `EmptyState`, `Skeleton` (`skeletons/`), `AppNotice`.
 - `common/`: `AppHeader`, `MobileTabBar`. Admin CMS: `Admin/AdminEditButton`, `CmsPanelModal`.
 - Notifikasi: `useToast`, `useConfirm`, `useCelebration`; jangan `window.alert/confirm` atau `ion-toast`.
 - `pl-surface` pada pembungkus halaman publik.

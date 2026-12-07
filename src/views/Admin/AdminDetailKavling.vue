@@ -261,11 +261,11 @@
       @confirm="saveStatus"
     >
       <label class="field-label" for="lot-status">Status</label>
-      <select id="lot-status" v-model="statusDraft" class="form-control">
+      <AppSelect id="lot-status" v-model="statusDraft" class="form-control">
         <option value="Available">Tersedia</option>
         <option value="Booking">Dipesan</option>
         <option value="Sold">Terjual</option>
-      </select>
+      </AppSelect>
       <p class="helper-note">Perubahan status langsung memperbarui data kaveling.</p>
     </AppModal>
 
@@ -288,12 +288,12 @@
         @focus="showAndroidKeyboard"
       />
       <label class="field-label" for="edit-lot-block">Blok</label>
-      <select id="edit-lot-block" v-model="editDraft.block_id" class="form-control" :disabled="blocksLoading">
+      <AppSelect id="edit-lot-block" v-model="editDraft.block_id" class="form-control" :disabled="blocksLoading">
         <option value="">{{ blocksLoading ? 'Memuat blok...' : 'Tanpa blok' }}</option>
         <option v-for="block in blockOptions" :key="block.id" :value="String(block.id)">
           {{ formatBlockOption(block) }}
         </option>
-      </select>
+      </AppSelect>
       <label class="field-label" for="edit-lot-dimension">Dimensi</label>
       <input
         id="edit-lot-dimension"
@@ -367,6 +367,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
 import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'

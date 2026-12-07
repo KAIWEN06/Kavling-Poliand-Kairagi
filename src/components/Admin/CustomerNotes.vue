@@ -24,18 +24,18 @@
       </label>
 
       <div class="toolbar-controls">
-        <select id="notes-category-filter" v-model="categoryFilter">
+        <AppSelect id="notes-category-filter" v-model="categoryFilter">
           <option value="all">Semua kategori</option>
           <option v-for="category in categories" :key="category" :value="category">
             {{ followupLabel(category) }}
           </option>
-        </select>
+        </AppSelect>
 
         <label class="visually-hidden" for="notes-sort">Urutkan catatan</label>
-        <select id="notes-sort" v-model="sortMode">
+        <AppSelect id="notes-sort" v-model="sortMode">
           <option value="updated">Terbaru</option>
           <option value="created">Terlama</option>
-        </select>
+        </AppSelect>
 
         <button
           type="button"
@@ -174,11 +174,11 @@
 
         <label class="form-field">
           <span>Kategori</span>
-          <select v-model="form.category">
+          <AppSelect v-model="form.category">
             <option v-for="category in categories" :key="category" :value="category">
               {{ followupLabel(category) }}
             </option>
-          </select>
+          </AppSelect>
         </label>
 
         <label class="pin-toggle">
@@ -269,6 +269,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useToast } from '@/composables/useToast'

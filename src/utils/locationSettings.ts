@@ -40,5 +40,17 @@ export function normalizeLocationSettings(raw: unknown): LocationSettings {
   }
 }
 
-export const mapEmbedUrl = (s: LocationSettings) => `https://maps.google.com/maps?q=${s.lat},${s.lng}&t=k&z=${s.zoom}&output=embed`
+export const mapEmbedUrl = (s: Pick<LocationSettings, 'lat' | 'lng' | 'zoom'>, satellite = true) =>
+  `https://maps.google.com/maps?q=${s.lat},${s.lng}&t=${satellite ? 'k' : 'm'}&z=${s.zoom}&hl=id&output=embed`
 export const mapOpenUrl = (s: LocationSettings) => `https://www.google.com/maps?q=${s.lat},${s.lng}`
+
+/** Koordinat pada jarak (dx, dy) piksel dari pusat peta, memakai proyeksi Web Mercator seperti Google Maps. */
+export function pointFromOffset(center: { lat: number; lng: number; zoom: number }, dx: number, dy: number) {
+  const world = 256 * 2 ** center.zoom
+  const x = ((center.lng + 180) / 360) * world + dx
+  const y = (0.5 - Math.asinh(Math.tan((center.lat * Math.PI) / 180)) / (2 * Math.PI)) * world + dy
+  return {
+    lat: Number(((Math.atan(Math.sinh((0.5 - y / world) * 2 * Math.PI)) * 180) / Math.PI).toFixed(7)),
+    lng: Number(((x / world) * 360 - 180).toFixed(7)),
+  }
+}

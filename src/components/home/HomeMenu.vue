@@ -1,5 +1,5 @@
 <template>
-  <nav class="home-menu" :class="{ 'is-in': play }" :aria-label="label">
+  <nav class="home-menu" :class="{ 'is-in': play, 'is-start': alignStart }" :aria-label="label">
     <ul>
       <li v-for="(item, i) in shownItems" :key="item.id" :style="{ '--i': i }">
         <button type="button" class="menu-item" :disabled="item.disabled" @click="$emit('select', item.id)">
@@ -22,8 +22,9 @@ type MenuItem = { id: MenuIllustrationName; label: string; gold?: boolean; disab
 /**
  * `play` ditahan sampai skeleton hilang agar animasi masuk benar-benar terlihat.
  * Tanpa `items`, yang tampil adalah menu Beranda publik.
+ * `alignStart`: di tablet ke atas, ikon rata kiri sejajar judul section.
  */
-const props = withDefaults(defineProps<{ play: boolean; items?: MenuItem[]; label?: string }>(), {
+const props = withDefaults(defineProps<{ play: boolean; items?: MenuItem[]; label?: string; alignStart?: boolean }>(), {
   items: undefined,
   label: 'Menu Beranda',
 })
@@ -107,6 +108,16 @@ li {
   color: var(--text-primary, #252525);
   font: 600 12px/1.3 var(--font-ui, 'Plus Jakarta Sans', sans-serif);
   text-align: center;
+}
+
+/* Kolom 88px dengan petak 56px: sisa 16px di kiri + 4px = jarak samping 20px. */
+@media (min-width: 600px) {
+  .is-start { padding-inline: 4px 20px; }
+  .is-start ul {
+    grid-template-columns: repeat(auto-fill, 88px);
+    max-width: none;
+    margin: 0;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

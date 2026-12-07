@@ -15,12 +15,12 @@
     <form v-else-if="customers.length" class="mk-card followup-form" aria-label="Catat tindak lanjut" novalidate @submit.prevent="saveFollowup">
       <label class="mk-field">
         <span>Klien</span>
-        <select v-model.number="selectedCustomerId" class="mk-input" @change="formError = ''">
+        <AppSelect v-model.number="selectedCustomerId" class="mk-input" @change="formError = ''">
           <option :value="null" disabled>Pilih klien</option>
           <option v-for="customer in customers" :key="customer.id" :value="customer.id">
             {{ customer.full_name }}{{ customer.phone ? ` · ${customer.phone}` : '' }}
           </option>
-        </select>
+        </AppSelect>
         <small v-if="interestSummary">{{ interestSummary }}</small>
       </label>
 
@@ -35,15 +35,15 @@
         </label>
         <label class="mk-field">
           <span>Metode</span>
-          <select v-model="form.method" class="mk-input">
+          <AppSelect v-model="form.method" class="mk-input">
             <option v-for="method in FOLLOWUP_METHODS" :key="method" :value="method">{{ followupLabel(method) }}</option>
-          </select>
+          </AppSelect>
         </label>
         <label class="mk-field">
           <span>Hasil</span>
-          <select v-model="form.status" class="mk-input">
+          <AppSelect v-model="form.status" class="mk-input">
             <option v-for="status in FOLLOWUP_STATUSES" :key="status" :value="status">{{ followupLabel(status) }}</option>
-          </select>
+          </AppSelect>
         </label>
       </div>
 
@@ -86,6 +86,7 @@
 </template>
 
 <script setup>
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'

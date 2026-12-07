@@ -221,12 +221,12 @@ const isLoading = ref(true)
 const isRefreshing = ref(false)
 const formOpen = ref(false)
 
-const STATUS_LABEL: Record<string, string> = { completed: 'Selesai', ongoing: 'Sedang berjalan', planned: 'Direncanakan' }
+const STATUS_LABEL: Record<string, string> = { completed: 'Selesai', ongoing: 'Berjalan', planned: 'Direncanakan' }
 
 const selectedCategory = ref('all')
 const categories = [
   { label: 'Semua', value: 'all' },
-  { label: 'Sedang berjalan', value: 'ongoing' },
+  { label: 'Berjalan', value: 'ongoing' },
   { label: 'Selesai', value: 'completed' },
   { label: 'Direncanakan', value: 'planned' },
 ]
@@ -245,7 +245,7 @@ const projects = computed(() => rows.value.map((row) => {
   return {
     id: row.id as string,
     name: row.title,
-    category: STATUS_LABEL[status] ?? 'Sedang berjalan',
+    category: STATUS_LABEL[status] ?? 'Berjalan',
     categoryValue: status,
     description: row.description || '',
     shortDescription: row.description || '',

@@ -5,10 +5,10 @@
     <p>Untuk pemasar yang dulu belum punya akun. Pembeli menjadi miliknya hanya bila belum punya pemasar lain.</p>
 
     <label class="mk-field"><span>Nama pada data lama</span>
-      <select v-model="name" class="mk-input" @change="picked = []">
+      <AppSelect v-model="name" class="mk-input" @change="picked = []">
         <option value="" disabled>Pilih nama</option>
         <option v-for="item in names" :key="item" :value="item">{{ item }}</option>
-      </select>
+      </AppSelect>
     </label>
 
     <template v-if="name">
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'

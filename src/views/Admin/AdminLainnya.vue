@@ -10,7 +10,7 @@
             <div class="group__head">
               <SectionHeader :title="group.title" />
             </div>
-            <HomeMenu :play="menuPlay" :items="group.items" :label="`Menu ${group.title.toLowerCase()}`" @select="open" />
+            <HomeMenu align-start :play="menuPlay" :items="group.items" :label="`Menu ${group.title.toLowerCase()}`" @select="open" />
           </section>
         </main>
 

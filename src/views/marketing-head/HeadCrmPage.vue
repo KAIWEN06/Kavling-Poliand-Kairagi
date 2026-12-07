@@ -3,10 +3,10 @@
     <Reveal :order="2">
       <label class="mk-field mk-narrow">
         <span>Pemasar</span>
-        <select v-model="marketingId" class="mk-input" @change="loadActivity()">
+        <AppSelect v-model="marketingId" class="mk-input" @change="loadActivity()">
           <option value="">Semua pemasar</option>
           <option v-for="m in members" :key="m.id" :value="m.id">{{ m.full_name }}</option>
-        </select>
+        </AppSelect>
       </label>
     </Reveal>
 
@@ -17,9 +17,9 @@
       <section class="mk-section">
         <div class="mk-section-head">
           <div><h2>Perlu tindak lanjut</h2><p>{{ stale.length }} klien aktif belum dihubungi</p></div>
-          <select v-model.number="staleDays" class="mk-input mk-small" aria-label="Lama tanpa kontak">
+          <AppSelect v-model.number="staleDays" class="mk-input mk-small" aria-label="Lama tanpa kontak">
             <option :value="3">3 hari</option><option :value="7">7 hari</option><option :value="14">14 hari</option><option :value="30">30 hari</option>
-          </select>
+          </AppSelect>
         </div>
         <StatusIllustration v-if="!stale.length" variant="success" size="sm" title="Tidak ada yang tertinggal" :description="`Semua klien aktif dihubungi dalam ${staleDays} hari terakhir.`" />
         <div v-else class="mk-table-wrap">
@@ -73,6 +73,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

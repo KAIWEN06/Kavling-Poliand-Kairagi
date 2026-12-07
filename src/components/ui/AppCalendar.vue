@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 // Satu-satunya tampilan kalender di aplikasi. Tanggal selalu berformat YYYY-MM-DD.
 import { computed, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
@@ -55,12 +56,12 @@ const selected = (event: Event) => Number((event.target as HTMLSelectElement).va
         <ion-icon :icon="chevronBack" aria-hidden="true" />
       </button>
       <div class="cal__period" data-discard-ignore>
-        <select aria-label="Bulan" :value="month" @change="view = clamp(year * 12 + selected($event))">
+        <AppSelect aria-label="Bulan" :model-value="month" @change="view = clamp(year * 12 + selected($event))">
           <option v-for="(name, i) in months" :key="name" :value="i">{{ name }}</option>
-        </select>
-        <select aria-label="Tahun" :value="year" @change="view = clamp(selected($event) * 12 + month)">
+        </AppSelect>
+        <AppSelect aria-label="Tahun" :model-value="year" @change="view = clamp(selected($event) * 12 + month)">
           <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
-        </select>
+        </AppSelect>
       </div>
       <button type="button" class="cal__nav" aria-label="Bulan berikutnya" :disabled="view >= maxMonth" @click="view = clamp(view + 1)">
         <ion-icon :icon="chevronForward" aria-hidden="true" />

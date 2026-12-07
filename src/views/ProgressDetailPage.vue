@@ -139,7 +139,7 @@ const toast = useToast()
 const { isAdmin } = useCmsAdmin()
 const { goBack } = useSmartBack(() => '/progress')
 
-const STATUS_LABEL: Record<string, string> = { completed: 'Selesai', ongoing: 'Sedang berjalan', planned: 'Direncanakan' }
+const STATUS_LABEL: Record<string, string> = { completed: 'Selesai', ongoing: 'Berjalan', planned: 'Direncanakan' }
 
 const item = ref<ProgressItem | null>(null)
 const isLoading = ref(true)

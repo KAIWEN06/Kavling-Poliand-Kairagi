@@ -9,10 +9,10 @@
       <label class="mk-field"><span>Cari</span><input v-model.trim="search" class="mk-input" type="search" placeholder="Klien, nomor SPK, kaveling" /></label>
       <label v-if="isHead" class="mk-field">
         <span>Pemasar</span>
-        <select v-model="marketingId" class="mk-input">
+        <AppSelect v-model="marketingId" class="mk-input">
           <option value="">Semua</option>
           <option v-for="m in members" :key="m.id" :value="m.id">{{ m.full_name }}</option>
-        </select>
+        </AppSelect>
       </label>
     </div>
 
@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'

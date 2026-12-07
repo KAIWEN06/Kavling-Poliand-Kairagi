@@ -26,16 +26,17 @@
       </template>
       <label v-if="members.length" class="mk-field">
         <span>Pemasar</span>
-        <select v-model="marketing" class="mk-input" @change="emitRange">
+        <AppSelect v-model="marketing" class="mk-input" @change="emitRange">
           <option value="">{{ allLabel }}</option>
           <option v-for="member in members" :key="member.id" :value="member.id">{{ member.full_name }}</option>
-        </select>
+        </AppSelect>
       </label>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { computed, onMounted, ref } from 'vue'
 import { PERIOD_OPTIONS, periodRange, todayIso, type PeriodPreset } from '@/utils/marketingStatus'

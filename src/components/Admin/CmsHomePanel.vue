@@ -32,9 +32,9 @@
             <input v-model="hero.cta_text" maxlength="28" placeholder="Hubungi Kami">
           </label>
           <label class="field">Tombol membuka
-            <select v-model="ctaPreset">
+            <AppSelect v-model="ctaPreset">
               <option v-for="option in CTA_PRESETS" :key="option.value" :value="option.value">{{ option.label }}</option>
-            </select>
+            </AppSelect>
           </label>
           <label v-if="ctaPreset === 'custom'" class="field wide">Alamat tujuan
             <input v-model="customCtaUrl" type="text" inputmode="url" placeholder="https://… atau /nama-halaman">
@@ -74,9 +74,9 @@
                 <input v-model="item.label" maxlength="24" placeholder="Legalitas">
               </label>
               <label class="field">Ikon
-                <select v-model="item.icon">
+                <AppSelect v-model="item.icon">
                   <option v-for="icon in CMS_ICON_OPTIONS" :key="icon.key" :value="icon.key">{{ icon.label }}</option>
-                </select>
+                </AppSelect>
               </label>
             </div>
             <button class="btn btn-danger" type="button" :aria-label="`Hapus sorotan ${item.label || index + 1}`" data-discard-change @click="highlights.splice(index, 1)">Hapus</button>
@@ -98,9 +98,9 @@
                 <input v-model="feature.title" maxlength="40" placeholder="Judul keunggulan">
               </label>
               <label class="field">Ikon
-                <select v-model="feature.icon">
+                <AppSelect v-model="feature.icon">
                   <option v-for="icon in CMS_ICON_OPTIONS" :key="icon.key" :value="icon.key">{{ icon.label }}</option>
-                </select>
+                </AppSelect>
               </label>
               <label class="field wide">Deskripsi
                 <textarea v-model="feature.description" maxlength="120" placeholder="Satu kalimat singkat" rows="2" @keydown.enter.prevent></textarea>
@@ -199,6 +199,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { cmsService, type CmsFeature, type CmsHero } from '@/services/cmsService'

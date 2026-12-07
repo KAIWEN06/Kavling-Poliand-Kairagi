@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { checkmarkOutline, chevronDownOutline, closeOutline } from 'ionicons/icons'
@@ -151,10 +152,10 @@ watch(() => props.error, async (message) => {
       <p v-if="assignee === 'self'" class="cf-note">Klien tercatat atas nama Anda.</p>
       <template v-else>
         <label class="mk-field">
-          <select class="mk-input" :value="modelValue.marketing_id" @change="patch({ marketing_id: text($event) })">
+          <AppSelect class="mk-input" :model-value="modelValue.marketing_id" @change="patch({ marketing_id: text($event) })">
             <option value="">{{ assignee === 'required' ? 'Pilih anggota tim' : 'Tanpa pemasar (datang langsung)' }}</option>
             <option v-for="member in members" :key="member.id" :value="member.id">{{ member.full_name || 'Tanpa nama' }}</option>
-          </select>
+          </AppSelect>
         </label>
         <AppNotice v-if="membersError" tone="error">{{ membersError }}</AppNotice>
       </template>

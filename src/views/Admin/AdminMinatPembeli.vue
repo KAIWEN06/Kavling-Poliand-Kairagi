@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, ref, watch } from 'vue'
 import BuyerRegions from '@/components/owner/BuyerRegions.vue'
 import { IonContent, IonPage, onIonViewWillEnter } from '@ionic/vue'
@@ -164,10 +165,10 @@ onIonViewWillEnter(() => {
               </div>
               <label class="mk-field">
                 <span>Bulan</span>
-                <select v-model.number="month" class="mk-input">
+                <AppSelect v-model.number="month" class="mk-input">
                   <option :value="0">Semua bulan</option>
                   <option v-for="(name, index) in MONTH_NAMES" :key="name" :value="index + 1">{{ name }}</option>
-                </select>
+                </AppSelect>
               </label>
             </template>
           </BuyerRegions>

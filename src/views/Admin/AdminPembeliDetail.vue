@@ -205,10 +205,10 @@
 
                 <label for="interest-payment" class="field-label-custom">
                   Jenis pembayaran
-                  <select id="interest-payment" v-model="interestForm.payment_type">
+                  <AppSelect id="interest-payment" v-model="interestForm.payment_type">
                     <option value="Cash">Tunai</option>
                     <option value="Installment">Cicilan</option>
-                  </select>
+                  </AppSelect>
                 </label>
 
                 <AppNotice v-if="interestError" tone="error">
@@ -365,6 +365,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

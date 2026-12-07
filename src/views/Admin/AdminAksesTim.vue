@@ -42,12 +42,12 @@
               <div>
                 <h2>Kinerja pemasar</h2>
               </div>
-              <select v-model="detailPeriod" aria-label="Periode performa" @change="loadMarketingDetail">
+              <AppSelect v-model="detailPeriod" aria-label="Periode performa" @change="loadMarketingDetail">
                 <option value="30d">30 hari</option>
                 <option value="90d">3 bulan</option>
                 <option value="180d">6 bulan</option>
                 <option value="all">Semua waktu</option>
-              </select>
+              </AppSelect>
             </div>
 
             <SkeletonStatGrid v-if="detailLoading" :count="4" label="Memuat data performa" />
@@ -144,8 +144,8 @@
 
           <section class="filters" aria-label="Pencarian dan filter anggota">
             <label class="search-field"><span>Pencarian</span><div><ion-icon :icon="searchOutline" /><input v-model="query" type="search" placeholder="Cari nama atau email..." /></div></label>
-            <label><span>Status</span><select v-model="statusFilter"><option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></label>
-            <label v-if="activeTab === 'marketing'"><span>Performa</span><select v-model="overviewPeriod" @change="loadOverview()"><option value="30d">30 hari</option><option value="90d">3 bulan</option><option value="180d">6 bulan</option><option value="all">Semua waktu</option></select></label>
+            <label><span>Status</span><AppSelect v-model="statusFilter"><option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></AppSelect></label>
+            <label v-if="activeTab === 'marketing'"><span>Performa</span><AppSelect v-model="overviewPeriod" @change="loadOverview()"><option value="30d">30 hari</option><option value="90d">3 bulan</option><option value="180d">6 bulan</option><option value="all">Semua waktu</option></AppSelect></label>
           </section>
 
           <SkeletonCardList v-if="loading" :count="5" :lines="3" label="Memuat anggota tim" />
@@ -221,7 +221,7 @@
     >
       <form class="create-form" @submit.prevent>
         <label class="form-label">Jenis akun
-          <select v-model="form.role" :disabled="saving"><option v-for="role in availableCreateRoles" :key="role" :value="role">{{ roleLabel(role) }}</option></select>
+          <AppSelect v-model="form.role" :disabled="saving"><option v-for="role in availableCreateRoles" :key="role" :value="role">{{ roleLabel(role) }}</option></AppSelect>
         </label>
         <div v-if="form.role === 'owner'" class="security-note"><strong>Perhatian: akun pemilik</strong><p>Pemilik memiliki hak akses tertinggi. Akun pemilik yang sudah ada tidak dapat diubah atau dinonaktifkan melalui halaman ini.</p></div>
         <div v-if="form.role === 'admin'" class="security-note"><strong>Perhatian: akun Admin</strong><p>Admin dapat membuat pemilik dan mengelola pemasar, tetapi tidak dapat mengelola akun Admin atau pemilik yang sudah ada.</p></div>
@@ -271,6 +271,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'

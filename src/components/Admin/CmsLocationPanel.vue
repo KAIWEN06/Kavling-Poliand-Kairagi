@@ -29,9 +29,9 @@
               <input v-model="place.time" maxlength="20" placeholder="± 5 menit">
             </label>
             <label class="field">Ikon
-              <select v-model="place.icon">
+              <AppSelect v-model="place.icon">
                 <option v-for="icon in PLACE_ICON_OPTIONS" :key="icon.key" :value="icon.key">{{ icon.label }}</option>
-              </select>
+              </AppSelect>
             </label>
           </div>
           <div class="place-controls">
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { onMounted, reactive, ref } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { contactsService } from '@/services/contactService'

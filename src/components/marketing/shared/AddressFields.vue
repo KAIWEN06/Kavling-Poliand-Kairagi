@@ -2,39 +2,39 @@
   <div class="address-fields">
     <label class="mk-field">
       <span>Negara <b aria-hidden="true">*</b></span>
-      <select class="mk-input" :value="modelValue.country_code" @change="onCountry(inputValue($event))">
+      <AppSelect class="mk-input" :model-value="modelValue.country_code" @change="onCountry(inputValue($event))">
         <option v-for="country in countryOptions" :key="country.code" :value="country.code">{{ country.name }}</option>
-      </select>
+      </AppSelect>
     </label>
 
     <div v-if="isIndonesia" class="address-grid">
       <label class="mk-field">
         <span>Provinsi <b aria-hidden="true">*</b></span>
-        <select class="mk-input" :value="modelValue.province_code" @change="onRegion(1, inputValue($event))">
+        <AppSelect class="mk-input" :model-value="modelValue.province_code" @change="onRegion(1, inputValue($event))">
           <option value="">Pilih provinsi</option>
           <option v-for="r in provinces" :key="r.code" :value="r.code">{{ r.name }}</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="mk-field">
         <span>Kabupaten/Kota <b aria-hidden="true">*</b></span>
-        <select class="mk-input" :value="modelValue.city_code" :disabled="!modelValue.province_code || loading" @change="onRegion(2, inputValue($event))">
+        <AppSelect class="mk-input" :model-value="modelValue.city_code" :disabled="!modelValue.province_code || loading" @change="onRegion(2, inputValue($event))">
           <option value="">Pilih kabupaten/kota</option>
           <option v-for="r in cities" :key="r.code" :value="r.code">{{ r.name }}</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="mk-field">
         <span>Kecamatan <b v-if="complete" aria-hidden="true">*</b><em v-else>(opsional)</em></span>
-        <select class="mk-input" :value="modelValue.district_code" :disabled="!modelValue.city_code || loading" @change="onRegion(3, inputValue($event))">
+        <AppSelect class="mk-input" :model-value="modelValue.district_code" :disabled="!modelValue.city_code || loading" @change="onRegion(3, inputValue($event))">
           <option value="">Pilih kecamatan</option>
           <option v-for="r in districts" :key="r.code" :value="r.code">{{ r.name }}</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="mk-field">
         <span>Desa/Kelurahan <b v-if="complete" aria-hidden="true">*</b><em v-else>(opsional)</em></span>
-        <select class="mk-input" :value="modelValue.village_code" :disabled="!modelValue.district_code || loading" @change="onRegion(4, inputValue($event))">
+        <AppSelect class="mk-input" :model-value="modelValue.village_code" :disabled="!modelValue.district_code || loading" @change="onRegion(4, inputValue($event))">
           <option value="">Pilih desa/kelurahan</option>
           <option v-for="r in villages" :key="r.code" :value="r.code">{{ r.name }}</option>
-        </select>
+        </AppSelect>
       </label>
     </div>
 
@@ -74,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import AppNotice from '@/components/ui/AppNotice.vue'
 import '@/styles/marketing-module.css'
 import { computed, ref, watch } from 'vue'

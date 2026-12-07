@@ -19,8 +19,25 @@
         <label class="field">Tanggal kabar *
           <DateField v-model="form.progress_date" />
         </label>
-        <label class="field">Persentase selesai (0–100)
-          <input v-model.number="form.percentage" type="number" min="0" max="100" inputmode="numeric">
+        <div class="field wide">
+          <span id="progress-status-label">Status</span>
+          <div class="status-options" role="group" aria-labelledby="progress-status-label">
+            <button
+              v-for="option in PROGRESS_STATUSES"
+              :key="option.value"
+              type="button"
+              class="btn status-option"
+              :class="{ 'btn-primary': form.status === option.value }"
+              :aria-pressed="form.status === option.value"
+              data-discard-change
+              @click="form.status = option.value"
+            >
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+        <label v-if="form.status === 'ongoing'" class="field">Persentase selesai (1–99) *
+          <input v-model.number="form.percentage" type="number" min="1" max="99" inputmode="numeric">
         </label>
       </template>
       <label class="field wide">{{ type === 'faq' ? 'Jawaban *' : 'Deskripsi' }}
@@ -58,6 +75,7 @@ import { galleryService } from '@/services/galleryService'
 import { progressService } from '@/services/progressService'
 import { faqService } from '@/services/faqService'
 import { GALLERY_BUCKET, removePublicFile, uploadErrorMessage } from '@/utils/storageFiles'
+import { PROGRESS_STATUSES, progressStatusFromPercentage, type ProgressStatus } from '@/utils/progressStatus'
 
 export type CmsItemType = 'gallery' | 'progress' | 'faq'
 
@@ -77,7 +95,7 @@ const noun = computed(() => NOUN[props.type])
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const today = () => new Date().toISOString().slice(0, 10)
-const blankForm = () => ({ title: '', description: '', category: 'Umum', image_url: '', progress_date: today(), percentage: 0, sort_order: 0, is_active: true })
+const blankForm = () => ({ title: '', description: '', category: 'Umum', image_url: '', progress_date: today(), status: 'ongoing' as ProgressStatus, percentage: '' as number | '', sort_order: 0, is_active: true })
 
 const saving = ref(false)
 const file = ref<File | null>(null)
@@ -106,7 +124,9 @@ function fill() {
     category: item.category || 'Umum',
     image_url: item.image_url || '',
     progress_date: item.progress_date || today(),
-    percentage: Number(item.percentage) || 0,
+    status: progressStatusFromPercentage(Number(item.percentage) || 0),
+    // Kolom persentase hanya terisi untuk pekerjaan yang sedang berjalan.
+    percentage: progressStatusFromPercentage(Number(item.percentage) || 0) === 'ongoing' ? Number(item.percentage) : '',
     sort_order: item.sort_order ?? 0,
     is_active: item.is_active !== false,
   })
@@ -131,7 +151,7 @@ function validate(): string {
   if (props.type === 'faq' && !form.description.trim()) return 'Jawaban wajib diisi.'
   if (props.type === 'gallery' && !file.value && !form.image_url) return 'Pilih foto untuk galeri.'
   if (props.type === 'progress' && !form.progress_date) return 'Tanggal kabar wajib diisi.'
-  if (props.type === 'progress' && (form.percentage < 0 || form.percentage > 100)) return 'Persentase harus antara 0 dan 100.'
+  if (props.type === 'progress' && form.status === 'ongoing' && !(Number(form.percentage) > 0 && Number(form.percentage) < 100)) return 'Isi persentase antara 1 dan 99.'
   return ''
 }
 
@@ -154,9 +174,8 @@ async function buildPayload(): Promise<Record<string, unknown>> {
     return { title: form.title.trim(), description: form.description.trim(), category: form.category.trim() || 'Umum', image_url: imageUrl, ...base }
   }
   const imageUrl = file.value ? await uploadPhoto(file.value) : form.image_url
-  const percentage = Math.min(100, Math.max(0, Number(form.percentage) || 0))
-  const status = percentage >= 100 ? 'completed' : percentage <= 0 ? 'planned' : 'ongoing'
-  return { title: form.title.trim(), description: form.description.trim(), progress_date: form.progress_date, percentage, status, image_url: imageUrl || null, ...base }
+  const percentage = form.status === 'completed' ? 100 : form.status === 'planned' ? 0 : Number(form.percentage)
+  return { title: form.title.trim(), description: form.description.trim(), progress_date: form.progress_date, percentage, status: form.status, image_url: imageUrl || null, ...base }
 }
 
 async function save() {
@@ -189,5 +208,7 @@ onBeforeUnmount(resetPreview)
 <style scoped src="./cmsPanel.css"></style>
 <style scoped>
 .preview { inline-size: 100%; max-block-size: 200px; object-fit: cover; border-radius: var(--radius-control); }
-
+.status-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.status-option { padding: 6px; line-height: 1.25; white-space: normal; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.status-option:active { transform: scale(0.97); }
 </style>

@@ -62,7 +62,7 @@ async function save() {
     await purchaseCancellationService.recordRefundPayment(target.value.id, transferDate.value, reference.value.trim(), proof.value)
     committed = true
     target.value = null
-    celebrate({ title: 'Transfer tercatat', message: 'Pengembalian dana sudah masuk buku kas.' })
+    celebrate({ title: 'Transfer tercatat', message: 'Pengembalian dana sudah tercatat di Riwayat Uang.' })
     await load()
   } catch (cause: any) {
     formError.value = cause?.message || 'Transfer belum tercatat.'
@@ -133,7 +133,7 @@ async function openProof(item: PurchaseRefundRow) {
       @confirm="save"
     >
       <div v-if="target" class="pc-stack">
-        <p><span class="pc-strong">{{ formatRupiah(target.amount) }}</span> untuk {{ target.customer_name }}. Catatan buku kas tidak bisa diubah.</p>
+        <p><span class="pc-strong">{{ formatRupiah(target.amount) }}</span> untuk {{ target.customer_name }}. Catatan ini tidak bisa diubah.</p>
         <label class="pc-field">Tanggal transfer<DateField v-model="transferDate" :max="currentMakassarDay()" /></label>
         <label class="pc-field">Nomor referensi bank<textarea v-model="reference" maxlength="100" autocomplete="off" class="wrap-text" rows="2" @keydown.enter.prevent></textarea></label>
         <label class="pc-field">

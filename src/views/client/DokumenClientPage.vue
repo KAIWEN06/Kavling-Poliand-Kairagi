@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
@@ -6,7 +7,8 @@ import AppNotice from '@/components/ui/AppNotice.vue'
 import SpkOrderTerms from '@/components/spk/SpkOrderTerms.vue'
 import { askNotificationPermission } from '@/composables/useNotificationPrompt'
 import { trackFunnel } from '@/services/funnelService'
-import { NOTARY_FEE, estimateInstallment } from '@/services/payment/paymentCalculator'
+import SpkFeeSummary from '@/components/spk/SpkFeeSummary.vue'
+import { estimateInstallment } from '@/services/payment/paymentCalculator'
 import IdentityFields from '@/components/identity/IdentityFields.vue'
 import { useMyIdentityForm } from '@/composables/useMyIdentityForm'
 import IdentityInfo from '@/components/identity/IdentityInfo.vue'
@@ -38,7 +40,7 @@ import { supabase } from '@/services/config/supabase'
 import { lotService, type LotRecord } from '@/services/lotService'
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import { paymentInstructionService, type PaymentInstructionRecord } from '@/services/Finance/paymentInstructionService'
-import { DEFAULT_SPK_BOOKING_FEE, paymentService } from '@/services/Finance/paymentService'
+import { paymentService } from '@/services/Finance/paymentService'
 import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
 import {
   createClientSpk,
@@ -1011,10 +1013,10 @@ useRealtimeRefresh(
               </div>
             </template>
             <label>Tenor cicilan
-              <select v-model="selectedPlanId" :disabled="paymentPlansLoading">
+              <AppSelect v-model="selectedPlanId" :disabled="paymentPlansLoading">
                 <option :value="null">{{ paymentPlansLoading ? 'Memuat skema...' : 'Pilih tenor' }}</option>
                 <option v-for="plan in paymentPlans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.plan_name }} · {{ plan.months }} bulan</option>
-              </select>
+              </AppSelect>
             </label>
             <div v-if="installmentEstimate" class="spk-payment-result">
               <div><span>Cicilan per bulan</span><strong>{{ formatCurrency(installmentEstimate.monthly) }}</strong></div>
@@ -1025,17 +1027,7 @@ useRealtimeRefresh(
             <div class="spk-total-row"><span>Harga kaveling (pelunasan setelah SPK disetujui)</span><strong>{{ formatCurrency(selectedCreateLotPrice) }}</strong></div>
           </div>
 
-          <div class="spk-payment-result spk-booking-fee-summary">
-            <div class="spk-total-row">
-              <span>Tanda jadi wajib saat pengajuan SPK</span>
-              <strong>{{ formatCurrency(DEFAULT_SPK_BOOKING_FEE) }}</strong>
-            </div>
-            <div>
-              <span>Biaya notaris (ditanggung pembeli)</span>
-              <strong>{{ formatCurrency(NOTARY_FEE) }}</strong>
-            </div>
-            <small>Tanda jadi terpisah dari uang muka. Uang muka atau pelunasan dilakukan setelah SPK disetujui. Biaya notaris tidak ikut dalam transfer tanda jadi.</small>
-          </div>
+          <SpkFeeSummary />
 
           <div v-if="paymentMethod === 'Transfer Bank'" class="spk-payment-guidance">
             <p v-if="paymentInfoLoading" class="spk-lot-empty">Memuat instruksi pembayaran...</p>
@@ -1081,12 +1073,12 @@ useRealtimeRefresh(
             <strong>Tanda jadi tersedia untuk digunakan ulang</strong>
             <label>
               <span>Pilih tanda jadi</span>
-              <select v-model.number="selectedReusePaymentId">
+              <AppSelect v-model.number="selectedReusePaymentId">
                 <option :value="null">Bayar tanda jadi baru</option>
                 <option v-for="fee in availableBookingFees" :key="fee.paymentId" :value="fee.paymentId">
                   {{ fee.sourceSpkNumber }} · {{ formatCurrency(fee.amount) }} · Kaveling {{ fee.sourceLotNumber }}
                 </option>
-              </select>
+              </AppSelect>
             </label>
             <p v-if="selectedReusePaymentId">Tanda jadi lama akan dipindahkan ke SPK pengganti. Bukti pembayaran lama tetap tersimpan.</p>
           </div>

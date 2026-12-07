@@ -51,7 +51,7 @@
               <StatusBadge size="sm" :tone="tx.status === 'Sold' ? 'danger' : 'gold'" :label="tx.status === 'Sold' ? 'Lunas' : 'Dipesan'" />
             </header>
             <dl class="ob-bar">
-              <div><dt>Terbayar</dt><dd>{{ formatRupiah(tx.balance.principalPaid) }}</dd></div>
+              <div><dt>Sudah dibayar</dt><dd>{{ formatRupiah(tx.balance.principalPaid) }}</dd></div>
               <div><dt>Sisa tagihan</dt><dd>{{ formatRupiah(tx.balance.remaining) }}</dd></div>
             </dl>
           </article>

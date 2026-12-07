@@ -195,12 +195,12 @@
             <SectionHeader title="Daftar kaveling">
               <div class="kv-sort">
                 <ion-icon :icon="swapVerticalOutline" class="kv-sort-lead" aria-hidden="true" />
-                <select v-model="sortModel" aria-label="Urutkan daftar kaveling" :disabled="proximityActive">
+                <AppSelect v-model="sortModel" aria-label="Urutkan daftar kaveling" :disabled="proximityActive">
                   <option v-if="proximityActive" value="nearest">Paling mendekati</option>
                   <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
                     {{ opt.label }}
                   </option>
-                </select>
+                </AppSelect>
                 <ion-icon :icon="chevronDownOutline" class="kv-sort-caret" aria-hidden="true" />
               </div>
             </SectionHeader>
@@ -306,6 +306,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import SkeletonLotList from '@/components/ui/skeletons/SkeletonLotList.vue'
 import { withRefreshSkeleton } from '@/utils/refreshSkeleton'

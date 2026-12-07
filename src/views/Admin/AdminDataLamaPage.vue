@@ -48,10 +48,10 @@
             <div v-if="isInstallment" class="grid">
               <label class="mk-field"><span>Uang muka</span><MoneyField v-model="draft.down_payment" /></label>
               <label class="mk-field"><span>Lama cicilan</span>
-                <select class="mk-input" v-model="draft.plan_id" @change="applyPlan">
+                <AppSelect class="mk-input" v-model="draft.plan_id" @change="applyPlan">
                   <option :value="null" disabled>Pilih lama cicilan</option>
                   <option v-for="plan in options.plans" :key="plan.id" :value="plan.id">{{ planLabel(plan) }}</option>
-                </select>
+                </AppSelect>
               </label>
               <label class="mk-field"><span>Angsuran per bulan</span><MoneyField v-model="draft.monthly_payment" /></label>
             </div>
@@ -96,14 +96,14 @@
               <div class="payment-body">
                 <div class="grid">
                   <label class="mk-field"><span>Jenis</span>
-                    <select class="mk-input" v-model="draft.payments[index].category" @change="sortPayments">
+                    <AppSelect class="mk-input" v-model="draft.payments[index].category" @change="sortPayments">
                       <option v-for="item in categories" :key="item.value" :value="item.value">{{ item.label }}</option>
-                    </select>
+                    </AppSelect>
                   </label>
                   <label class="mk-field"><span>Tanggal bayar</span><DateField v-model="draft.payments[index].date" :max="today" /></label>
                   <label class="mk-field"><span>Nominal</span><MoneyField v-model="draft.payments[index].amount" /></label>
                   <label class="mk-field"><span>Metode</span>
-                    <select class="mk-input" v-model="draft.payments[index].method"><option>Transfer Bank</option><option>Tunai</option></select>
+                    <AppSelect class="mk-input" v-model="draft.payments[index].method"><option>Transfer Bank</option><option>Tunai</option></AppSelect>
                   </label>
                 </div>
                 <div class="mk-field">
@@ -138,10 +138,10 @@
               <legend>Komisi {{ index + 1 }}</legend>
               <div class="grid">
                 <label class="mk-field"><span>Jenis</span>
-                  <select class="mk-input" v-model="draft.commissions[index].type">
+                  <AppSelect class="mk-input" v-model="draft.commissions[index].type">
                     <option value="Booking Fee">Tanda jadi</option>
                     <option value="Sales">Penjualan</option>
-                  </select>
+                  </AppSelect>
                 </label>
                 <label class="mk-field"><span>Tanggal bayar</span><DateField v-model="draft.commissions[index].paid_date" :max="today" /></label>
                 <label class="mk-field"><span>Nominal</span><MoneyField v-model="draft.commissions[index].amount" /></label>
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { IonContent, IonPage } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -418,7 +419,7 @@ async function submit() {
   const lot = options.value.lots.find((item) => item.id === draft.lot_id)
   const ok = await confirm({
     title: `Simpan penjualan kavling ${lot?.lot_number ?? ''}?`,
-    message: `Sudah dibayar ${rupiah(summary.value.paid)}, sisa ${rupiah(summary.value.remaining)}. Pembayaran langsung tercatat di buku kas dan tidak bisa dihapus.`,
+    message: `Sudah dibayar ${rupiah(summary.value.paid)}, sisa ${rupiah(summary.value.remaining)}. Pembayaran langsung tercatat di Riwayat Uang dan tidak bisa dihapus.`,
     confirmText: 'Simpan',
   })
   if (!ok) return

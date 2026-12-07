@@ -36,7 +36,7 @@ const steps = computed<StartStep[]>(() => {
     {
       key: 'sales',
       title: 'Lihat angka penjualan',
-      hint: 'Grafik dan pemasukan terbaru.',
+      hint: 'Grafik dan uang masuk terbaru.',
       done: seen(TRACKED[1]),
       run: () => void router.push(TRACKED[1]),
     },

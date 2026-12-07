@@ -12,10 +12,10 @@
     <p v-else-if="!people.length && !error">Belum ada akun pemasar. Tambahkan lewat menu Tim.</p>
     <template v-else-if="people.length">
       <label for="link-mk-select">Nama pemasar</label>
-      <select id="link-mk-select" v-model="selected" :disabled="saving">
+      <AppSelect id="link-mk-select" v-model="selected" :disabled="saving">
         <option value="" disabled>Pilih pemasar</option>
         <option v-for="person in people" :key="person.id" :value="person.id">{{ person.full_name || 'Tanpa nama' }}</option>
-      </select>
+      </AppSelect>
       <AppButton size="small" variant="primary" :disabled="!selected || saving" @click="submit">
         {{ saving ? 'Menghubungkan...' : 'Hubungkan' }}
       </AppButton>
@@ -24,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'

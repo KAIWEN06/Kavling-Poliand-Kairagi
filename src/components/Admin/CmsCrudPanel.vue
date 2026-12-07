@@ -8,12 +8,27 @@
       <button class="btn btn-primary" type="button" @click="openNew">{{ meta.addLabel }}</button>
     </header>
 
+    <div v-if="type === 'progress' && !loading && !loadError && items.length" class="filter-row" role="group" aria-label="Filter status">
+      <button
+        v-for="option in statusFilters"
+        :key="option.value"
+        type="button"
+        class="btn filter-chip"
+        :class="{ 'btn-primary': statusFilter === option.value }"
+        :aria-pressed="statusFilter === option.value"
+        @click="statusFilter = option.value"
+      >
+        {{ option.label }} <span class="filter-count">{{ option.count }}</span>
+      </button>
+    </div>
+
     <StatusIllustration v-if="loading" variant="processing" size="sm" title="Memuat data" description="Mohon tunggu sebentar." />
     <StatusIllustration v-else-if="loadError" :variant="resolveErrorVariant(loadError)" size="sm" :on-action="() => load()" />
     <StatusIllustration v-else-if="!items.length" variant="empty-data" size="sm" :title="`${meta.title} masih kosong`" :description="meta.empty" />
+    <StatusIllustration v-else-if="!visibleItems.length" variant="no-result" size="sm" title="Tidak ada kabar di status ini" description="Pilih status lain, atau ubah status sebuah kabar." />
 
     <ul v-else class="item-list">
-      <li v-for="item in items" :key="item.id" class="item" :class="{ off: item.is_active === false }">
+      <li v-for="item in visibleItems" :key="item.id" class="item" :class="{ off: item.is_active === false }">
         <img v-if="item.image_url" :src="item.image_url" :alt="`Foto ${itemTitle(item)}`" class="thumb" width="72" height="72" loading="lazy" decoding="async">
         <div v-else-if="type !== 'faq'" class="thumb thumb-empty" aria-hidden="true">Tanpa foto</div>
         <div class="item-body">
@@ -54,6 +69,7 @@ import CmsItemFormModal, { type CmsItemType } from '@/components/Admin/CmsItemFo
 import { galleryService } from '@/services/galleryService'
 import { progressService } from '@/services/progressService'
 import { faqService } from '@/services/faqService'
+import { PROGRESS_STATUSES, type ProgressStatus } from '@/utils/progressStatus'
 
 const props = defineProps<{ type: CmsItemType }>()
 const emit = defineEmits<{ notify: [message: string, type?: 'success' | 'error'] }>()
@@ -74,10 +90,25 @@ const confirmOpen = ref(false)
 const target = ref<any>(null)
 const removing = ref(false)
 
+const statusFilter = ref<'all' | ProgressStatus>('all')
+// Sama seperti halaman publik: baris tanpa status dianggap sedang berjalan.
+const statusOf = (item: any): ProgressStatus => item.status || 'ongoing'
+const statusFilters = computed(() => [
+  { value: 'all' as const, label: 'Semua', count: items.value.length },
+  ...PROGRESS_STATUSES.map((status) => ({ ...status, count: items.value.filter((item) => statusOf(item) === status.value).length })),
+])
+const visibleItems = computed(() => props.type !== 'progress' || statusFilter.value === 'all'
+  ? items.value
+  : items.value.filter((item) => statusOf(item) === statusFilter.value))
+
 const itemTitle = (item: any) => item.title || item.question || 'Tanpa judul'
 function itemSummary(item: any) {
   if (props.type === 'faq') return item.answer || ''
-  if (props.type === 'progress') return `${Math.round(Number(item.percentage) || 0)}% selesai${item.progress_date ? ` · ${item.progress_date}` : ''}`
+  if (props.type === 'progress') {
+    const label = PROGRESS_STATUSES.find((status) => status.value === statusOf(item))?.label
+    const percentage = statusOf(item) === 'ongoing' ? `${Math.round(Number(item.percentage) || 0)}%` : ''
+    return [label, percentage, item.progress_date].filter(Boolean).join(' · ')
+  }
   return [item.category, item.description].filter(Boolean).join(' · ')
 }
 
@@ -98,7 +129,8 @@ async function load({ silent = false }: LoadOptions = {}) {
 
 function openNew() { editing.value = null; open.value = true }
 function edit(item: any) { editing.value = item; open.value = true }
-async function onSaved(message: string) { emit('notify', message, 'success'); await load() }
+// Filter dikembalikan ke "Semua" agar kabar yang baru disimpan tidak tersembunyi.
+async function onSaved(message: string) { statusFilter.value = 'all'; emit('notify', message, 'success'); await load() }
 
 function askRemove(item: any) { target.value = item; confirmOpen.value = true }
 async function remove() {
@@ -130,6 +162,10 @@ useRealtimeRefresh(['gallery', 'progress', 'faqs'], () => load({ silent: true })
 
 <style scoped src="./cmsPanel.css"></style>
 <style scoped>
+.filter-row { display: flex; gap: 8px; margin-bottom: 12px; padding: 4px; overflow-x: auto; scrollbar-width: none; }
+.filter-chip { flex: none; border-radius: 999px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.filter-chip:active { transform: scale(0.97); }
+.filter-count { font-variant-numeric: tabular-nums; font-weight: 500; }
 .item-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .item { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
 .item.off { background: var(--surface-muted); }

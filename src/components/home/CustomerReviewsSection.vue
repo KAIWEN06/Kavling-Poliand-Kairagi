@@ -15,17 +15,17 @@
         </p>
         <div class="selects">
           <label class="sr-only" for="review-filter">Saring berdasarkan bintang</label>
-          <select id="review-filter" v-model="ratingFilter">
+          <AppSelect id="review-filter" v-model="ratingFilter">
             <option :value="null">Semua bintang</option>
             <option v-for="n in [5, 4, 3, 2, 1]" :key="n" :value="n">{{ n }} bintang</option>
-          </select>
+          </AppSelect>
           <label class="sr-only" for="review-sort">Urutkan</label>
-          <select id="review-sort" v-model="sort">
+          <AppSelect id="review-sort" v-model="sort">
             <option value="newest">Terbaru</option>
             <option value="oldest">Terlama</option>
             <option value="highest">Bintang terbanyak</option>
             <option value="lowest">Bintang tersedikit</option>
-          </select>
+          </AppSelect>
         </div>
       </div>
 
@@ -142,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'

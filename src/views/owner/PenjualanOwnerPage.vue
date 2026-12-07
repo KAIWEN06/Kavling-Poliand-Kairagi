@@ -11,10 +11,10 @@
         </div>
         <label class="mk-field">
           <span>Bulan</span>
-          <select v-model.number="month" class="mk-input">
+          <AppSelect v-model.number="month" class="mk-input">
             <option :value="0">Semua bulan</option>
             <option v-for="(name, index) in MONTH_NAMES" :key="name" :value="index + 1">{{ name }}</option>
-          </select>
+          </AppSelect>
         </label>
       </div>
     </Reveal>
@@ -32,10 +32,10 @@
           <StatCard label="Sisa tagihan" :value="formatRupiahShort(summary.remaining)" hint="dari transaksi ini" />
         </div>
         <div v-else class="mk-grid">
-          <StatCard class="mk-wide" label="Uang masuk" :value="cash ? formatRupiahShort(cash.grossIncome) : '–'" :hint="cashError || 'tercatat di buku kas'" accent />
+          <StatCard class="mk-wide" label="Uang masuk" :value="cash ? formatRupiahShort(cash.grossIncome) : '–'" :hint="cashError || 'sudah diverifikasi'" accent />
           <StatCard label="Uang muka diterima" :value="formatRupiahShort(confirmedOf('Down Payment'))" />
           <StatCard label="Cicilan diterima" :value="formatRupiahShort(confirmedOf('Installment'))" />
-          <StatCard label="Pengeluaran" :value="cash ? formatRupiahShort(cash.totalExpenses) : '–'" :hint="cash ? `${formatRupiahShort(cash.refundExpenses)} pengembalian dana` : ''" />
+          <StatCard label="Uang keluar" :value="cash ? formatRupiahShort(cash.totalExpenses) : '–'" :hint="cash ? `${formatRupiahShort(cash.refundExpenses)} dikembalikan ke pembeli` : ''" />
           <StatCard label="Menunggu verifikasi" :value="formatRupiahShort(pendingAmount)" :hint="`${pending.length} pembayaran, semua tahun`" />
           <StatCard class="mk-wide" label="Sisa tagihan" :value="formatRupiahShort(summarizeSales(sales).remaining)" hint="semua transaksi aktif" />
         </div>
@@ -89,6 +89,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { downloadOutline } from 'ionicons/icons'
@@ -153,7 +154,7 @@ async function loadCash({ silent = false }: LoadOptions = {}) {
     cash.value = summarizeCashflow(entries)
     cashError.value = ''
   } catch (cause) {
-    console.error('[Penjualan Owner] Buku kas gagal dimuat:', cause)
+    console.error('[Penjualan Owner] Riwayat uang gagal dimuat:', cause)
     if (!silent && requested === range.value) cashError.value = 'Belum dapat dimuat. Tarik layar untuk mencoba lagi.'
   }
 }

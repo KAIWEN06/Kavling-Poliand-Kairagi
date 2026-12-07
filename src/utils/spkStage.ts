@@ -5,10 +5,10 @@
 export type SpkStage = 'running' | 'not-started' | 'done'
 
 export const SPK_STAGE_LABEL: Record<SpkStage, string> = {
-  running: 'Sedang berjalan',
+  running: 'Berjalan',
   'not-started': 'Belum dimulai',
   done: 'Selesai',
-}
+} 
 
 /** Tahapan baru ada setelah SPK disetujui; selain itu null. */
 export function spkStage(status: string, notaryStatus: string | null | undefined): SpkStage | null {

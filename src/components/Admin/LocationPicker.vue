@@ -25,23 +25,29 @@
     <p v-else-if="searchMessage" class="msg" role="status">{{ searchMessage }}</p>
 
     <div class="map-wrap">
-      <div ref="mapEl" class="map" aria-label="Peta untuk menandai lokasi"></div>
-      <div class="map-tools">
-        <button type="button" class="tool" :aria-pressed="satellite" @click="toggleBase">{{ satellite ? 'Peta' : 'Satelit' }}</button>
-        <button type="button" class="tool" :disabled="locating" @click="useMyLocation">{{ locating ? 'Mencari…' : 'Lokasi saya' }}</button>
-      </div>
+      <GoogleMapFrame :lat="modelValue.lat" :lng="modelValue.lng" :zoom="modelValue.zoom" :satellite="satellite" title="Peta untuk menandai lokasi" />
+      <!-- Iframe Google tidak meneruskan ketukan, jadi lapisan ini yang menghitung titiknya. Gulir halaman tetap jalan. -->
+      <div class="map-tap" aria-hidden="true" @click="tapMap"></div>
     </div>
 
-    <p class="hint">Ketuk peta atau geser pin merah untuk menandai titik kaveling.</p>
+    <div class="map-tools">
+      <button type="button" class="tool" aria-label="Perkecil" :disabled="modelValue.zoom <= 10" @click="zoomBy(-1)">−</button>
+      <button type="button" class="tool" aria-label="Perbesar" :disabled="modelValue.zoom >= 20" @click="zoomBy(1)">+</button>
+      <button type="button" class="tool" @click="satellite = !satellite">{{ satellite ? 'Peta jalan' : 'Satelit' }}</button>
+      <button type="button" class="tool" :disabled="locating" @click="useMyLocation">{{ locating ? 'Mencari…' : 'Lokasi saya' }}</button>
+    </div>
+
+    <p class="hint">Ketuk peta untuk memindahkan pin ke titik kaveling.</p>
     <p v-if="addressLabel" class="selected"><ion-icon :icon="pinOutline" aria-hidden="true" /> {{ addressLabel }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { locationOutline, pinOutline, searchOutline } from 'ionicons/icons'
-import { L, baseLayers, pinIcon } from '@/utils/leafletMap'
+import { pointFromOffset } from '@/utils/locationSettings'
+import GoogleMapFrame from '@/components/ui/GoogleMapFrame.vue'
 
 interface Point { lat: number; lng: number; zoom: number }
 interface Place { place_id: number; display_name: string; lat: string; lon: string }
@@ -59,38 +65,21 @@ const addressLabel = ref('')
 const satellite = ref(true)
 const locating = ref(false)
 
-let map: L.Map | null = null
-let marker: L.Marker | null = null
 let typeTimer: number | undefined
 let reverseTimer: number | undefined
-let ignoreExternal = false
 
-let layers: L.TileLayer[] = []
-
-function applyBase() {
-  if (!map) return
-  layers.forEach((layer) => layer.remove())
-  layers = baseLayers(satellite.value)
-  layers.forEach((layer) => layer.addTo(map!))
+function publish(lat: number, lng: number, zoom = props.modelValue.zoom) {
+  emit('update:modelValue', { lat: Number(lat.toFixed(7)), lng: Number(lng.toFixed(7)), zoom })
 }
 
-function toggleBase() { satellite.value = !satellite.value; applyBase() }
-
-function publish(lat: number, lng: number) {
-  ignoreExternal = true
-  emit('update:modelValue', { lat: Number(lat.toFixed(7)), lng: Number(lng.toFixed(7)), zoom: map ? map.getZoom() : props.modelValue.zoom })
-  window.clearTimeout(reverseTimer)
-  reverseTimer = window.setTimeout(() => void reverse(lat, lng), 500)
+function tapMap(event: MouseEvent) {
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const point = pointFromOffset(props.modelValue, event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2)
+  publish(point.lat, point.lng)
 }
 
-function place(lat: number, lng: number, move = true) {
-  if (!map) return
-  if (!marker) {
-    marker = L.marker([lat, lng], { icon: pinIcon, draggable: true, keyboard: true, title: 'Pin lokasi kaveling' }).addTo(map)
-    marker.on('dragend', () => { const p = marker!.getLatLng(); publish(p.lat, p.lng) })
-  } else marker.setLatLng([lat, lng])
-  if (move) map.panTo([lat, lng])
-  publish(lat, lng)
+function zoomBy(step: number) {
+  publish(props.modelValue.lat, props.modelValue.lng, Math.min(20, Math.max(10, props.modelValue.zoom + step)))
 }
 
 async function reverse(lat: number, lng: number) {
@@ -135,44 +124,31 @@ function choose(item: Place) {
   query.value = item.display_name.split(',').slice(0, 2).join(',')
   const lat = Number(item.lat)
   const lng = Number(item.lon)
-  map?.setView([lat, lng], Math.max(map.getZoom(), 17))
-  place(lat, lng, false)
+  publish(lat, lng, Math.max(props.modelValue.zoom, 17))
 }
 
 function useMyLocation() {
   if (!navigator.geolocation) { searchMessage.value = 'Perangkat tidak mendukung penentuan lokasi.'; return }
   locating.value = true
   navigator.geolocation.getCurrentPosition(
-    (pos) => { locating.value = false; map?.setView([pos.coords.latitude, pos.coords.longitude], 18); place(pos.coords.latitude, pos.coords.longitude, false) },
+    (pos) => { locating.value = false; publish(pos.coords.latitude, pos.coords.longitude, 18) },
     () => { locating.value = false; searchMessage.value = 'Lokasi perangkat tidak bisa dibaca. Izinkan akses lokasi atau cari manual.' },
     { enableHighAccuracy: true, timeout: 10000 },
   )
 }
 
-onMounted(async () => {
-  await nextTick()
-  if (!mapEl.value) return
-  map = L.map(mapEl.value, { center: [props.modelValue.lat, props.modelValue.lng], zoom: props.modelValue.zoom, zoomControl: true })
-  applyBase()
-  place(props.modelValue.lat, props.modelValue.lng, false)
-  map.on('click', (event: L.LeafletMouseEvent) => place(event.latlng.lat, event.latlng.lng, false))
-  map.on('zoomend', () => { if (marker) publish(marker.getLatLng().lat, marker.getLatLng().lng) })
-  // Ukuran wadah bisa berubah saat modal selesai animasi.
-  window.setTimeout(() => map?.invalidateSize(), 400)
-})
-
-watch(() => [props.modelValue.lat, props.modelValue.lng], ([lat, lng]) => {
-  if (ignoreExternal) { ignoreExternal = false; return }
-  if (!map) return
-  map.setView([lat, lng], props.modelValue.zoom)
-  place(lat, lng, false)
-})
+watch(
+  () => `${props.modelValue.lat},${props.modelValue.lng}`,
+  () => {
+    window.clearTimeout(reverseTimer)
+    reverseTimer = window.setTimeout(() => void reverse(props.modelValue.lat, props.modelValue.lng), 500)
+  },
+  { immediate: true },
+)
 
 onBeforeUnmount(() => {
   window.clearTimeout(typeTimer)
   window.clearTimeout(reverseTimer)
-  map?.remove()
-  map = null
 })
 </script>
 
@@ -191,11 +167,12 @@ onBeforeUnmount(() => {
 .result ion-icon { flex: none; margin-top: 2px; color: var(--poliland-green); }
 .msg { margin: 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
 
-.map-wrap { position: relative; isolation: isolate; border: 1px solid var(--border-default); border-radius: var(--radius-control); overflow: hidden; }
-.map { height: 320px; background: var(--surface-muted); }
-.map-tools { position: absolute; z-index: 500; top: 10px; right: 10px; display: grid; gap: 6px; }
-.tool { min-height: 36px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 9px; background: rgb(255 255 255 / 95%); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: 700; box-shadow: 0 2px 8px rgb(0 0 0 / 18%); cursor: pointer; }
-.tool:disabled { opacity: .6; }
+.map-wrap { position: relative; height: 320px; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-control); }
+.map-tap { position: absolute; inset: 0; cursor: crosshair; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.map-tools { display: grid; grid-template-columns: 44px 44px 1fr 1fr; gap: 8px; }
+.tool { min-height: 44px; padding: 0 8px; border: 1px solid var(--border-default); border-radius: 9px; background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.8125rem; font-weight: 700; cursor: pointer; user-select: none; touch-action: manipulation; }
+.tool:active { transform: scale(0.96); }
+.tool:disabled { opacity: .5; }
 .hint { margin: 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
 .selected { display: flex; align-items: flex-start; gap: 6px; margin: 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--status-success-bg); color: var(--poliland-green); font-size: 0.75rem; font-weight: 600; line-height: 1.5; }
 .selected ion-icon { flex: none; margin-top: 2px; }

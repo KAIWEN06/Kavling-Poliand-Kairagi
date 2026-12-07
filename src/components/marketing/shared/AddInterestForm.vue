@@ -26,18 +26,18 @@
 
     <label class="mk-field">
       <span>Pembayaran</span>
-      <select v-model="paymentType" class="mk-input">
+      <AppSelect v-model="paymentType" class="mk-input">
         <option value="Cash">Tunai</option>
         <option value="Installment">Cicilan</option>
-      </select>
+      </AppSelect>
     </label>
 
     <label v-if="paymentType === 'Installment' && plans.length" class="mk-field">
       <span>Tenor (opsional)</span>
-      <select v-model="planId" class="mk-input">
+      <AppSelect v-model="planId" class="mk-input">
         <option :value="null">Belum dipilih</option>
         <option v-for="plan in plans" :key="plan.id" :value="plan.id">{{ formatPaymentPlanName(plan.plan_name, plan.months) }}</option>
-      </select>
+      </AppSelect>
     </label>
 
     <AppNotice v-if="saveError" tone="error">{{ saveError }}</AppNotice>
@@ -52,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, onMounted, ref } from 'vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { customerService } from '@/services/marketing/customerService'

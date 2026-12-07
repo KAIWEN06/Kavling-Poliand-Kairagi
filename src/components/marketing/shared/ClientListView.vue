@@ -49,30 +49,30 @@
     <div v-show="filtersOpen" id="client-filters" class="cl-filters">
       <label v-if="isHead" class="mk-field">
         <span>Pemasar</span>
-        <select v-model="filters.marketingId" class="mk-input">
+        <AppSelect v-model="filters.marketingId" class="mk-input">
           <option :value="null">Semua</option>
           <option v-for="m in members" :key="m.id" :value="m.id">{{ m.full_name }}</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="mk-field">
         <span>Status SPK</span>
-        <select v-model="filters.spkStatus" class="mk-input">
+        <AppSelect v-model="filters.spkStatus" class="mk-input">
           <option :value="null">Semua</option>
           <option value="none">Belum ada SPK</option>
           <option value="pending">Menunggu</option>
           <option value="approved">Terkonfirmasi</option>
           <option value="rejected">Ditolak</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="mk-field">
         <span>Pembayaran</span>
-        <select v-model="filters.paymentStatus" class="mk-input">
+        <AppSelect v-model="filters.paymentStatus" class="mk-input">
           <option :value="null">Semua</option>
           <option value="none">Belum ada</option>
           <option value="Pending">Menunggu verifikasi</option>
           <option value="Confirmed">Terkonfirmasi</option>
           <option value="Rejected">Ditolak</option>
-        </select>
+        </AppSelect>
       </label>
       <label class="mk-field">
         <span>Ditambahkan dari</span>
@@ -161,6 +161,7 @@
 </template>
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { IonIcon } from '@ionic/vue'

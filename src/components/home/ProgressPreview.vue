@@ -74,7 +74,7 @@ const router = useRouter()
 const toast = useToast()
 const { isAdmin } = useCmsAdmin()
 
-const STATUS_LABEL: Record<string, string> = { completed: 'Selesai', ongoing: 'Sedang berjalan', planned: 'Direncanakan' }
+const STATUS_LABEL: Record<string, string> = { completed: 'Selesai', ongoing: 'Berjalan', planned: 'Direncanakan' }
 
 const items = ref<ProgressItem[]>([])
 const loading = ref(true)

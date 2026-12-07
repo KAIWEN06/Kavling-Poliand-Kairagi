@@ -41,7 +41,7 @@
 
           <label class="spk-field">
             <span>Pilih klien <b aria-hidden="true">*</b></span>
-            <select
+            <AppSelect
               v-model.number="form.customerId"
               class="spk-input"
               required
@@ -51,7 +51,7 @@
               <option v-for="c in myCustomers" :key="c.id" :value="c.id">
                 {{ c.full_name }}{{ c.phone ? ' · ' + c.phone : '' }}
               </option>
-            </select>
+            </AppSelect>
           </label>
 
           <div v-if="!myCustomers.length" class="spk-inline-note">
@@ -380,6 +380,7 @@
 
 
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import {

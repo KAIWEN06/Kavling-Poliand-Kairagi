@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -145,31 +146,31 @@ async function save() {
     <div v-if="spk" class="rev">
       <label class="rev__field">
         Kaveling
-        <select v-model.number="lotId">
+        <AppSelect v-model.number="lotId">
           <option :value="spk.lot_id">{{ spk.lot_number || `Kaveling #${spk.lot_id}` }} (saat ini)</option>
           <option v-for="lot in lots" :key="lot.id" :value="lot.id">
             {{ [lot.block_name, lot.lot_number].filter(Boolean).join(' - ') }}
           </option>
-        </select>
+        </AppSelect>
       </label>
 
       <label class="rev__field">
         Metode pembayaran
-        <select v-model="method">
+        <AppSelect v-model="method">
           <option value="Cash">Tunai</option>
           <option value="Installment">Cicilan</option>
-        </select>
+        </AppSelect>
       </label>
 
       <template v-if="method === 'Installment'">
         <label class="rev__field">
           Tenor
-          <select v-model.number="planId">
+          <AppSelect v-model.number="planId">
             <option :value="null" disabled>Pilih tenor</option>
             <option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">
               {{ plan.months }} bulan, margin {{ plan.margin_percent }}%
             </option>
-          </select>
+          </AppSelect>
         </label>
         <label class="rev__field">
           Uang muka (kosongkan bila tanpa DP)

@@ -27,7 +27,7 @@ const SOURCE_LABELS: Record<string, string> = {
   payments: 'Pembayaran',
   booking_fee_refunds: 'Pengembalian tanda jadi',
   purchase_refunds: 'Pengembalian dana pembelian',
-  financial_reversal: 'Pembalikan',
+  financial_reversal: 'Pembayaran dibatalkan',
 }
 const CATEGORY_LABELS: Record<string, string> = {
   Booking: 'Tanda Jadi', 'Down Payment': 'Uang Muka', Installment: 'Cicilan',
@@ -37,17 +37,17 @@ const CATEGORY_LABELS: Record<string, string> = {
 export function buildCashflowPdfInput(entries: CashflowEntry[], totals: CashflowTotals, period: ReportPeriod, generatedAt: string): PdfReportInput {
   const sorted = [...entries].sort((a, b) => a.occurred_on.localeCompare(b.occurred_on) || a.id - b.id)
   return {
-    title: 'Laporan Keuangan - Ringkasan Arus Kas',
+    title: 'Laporan Uang Masuk dan Keluar',
     subtitle: `Periode: ${period.label} (${shortDate(period.start)} - ${shortDate(period.end)})  |  Dicetak: ${generatedAt}`,
     summary: [
-      ['Pemasukan bruto', formatPdfRupiah(totals.grossIncome)],
-      ['Total pengeluaran', formatPdfRupiah(totals.totalExpenses)],
-      ['Pengembalian dana', formatPdfRupiah(totals.refundExpenses)],
-      ['Arus kas bersih', formatPdfRupiah(totals.netCashFlow)],
+      ['Uang masuk', formatPdfRupiah(totals.grossIncome)],
+      ['Uang keluar', formatPdfRupiah(totals.totalExpenses)],
+      ['Dikembalikan ke pembeli', formatPdfRupiah(totals.refundExpenses)],
+      ['Selisih', formatPdfRupiah(totals.netCashFlow)],
     ],
     sections: [{
-      title: `Transaksi kas (${sorted.length})`,
-      head: ['Tanggal', 'Arah', 'Kategori', 'Sumber', 'Referensi bank', 'Nominal'],
+      title: `Daftar transaksi (${sorted.length})`,
+      head: ['Tanggal', 'Masuk/Keluar', 'Jenis', 'Sumber', 'Referensi bank', 'Jumlah'],
       body: sorted.map((e) => [
         shortDate(e.occurred_on),
         e.flow_direction === 'inflow' ? 'Masuk' : 'Keluar',
