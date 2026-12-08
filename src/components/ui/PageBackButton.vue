@@ -1,20 +1,24 @@
 <template>
-  <button type="button" class="page-back" :aria-label="`Kembali${label ? ': ' + label : ''}`" @click="goBack">
+  <button type="button" class="page-back" :aria-label="text === 'Kembali' ? text : `Kembali ke ${text}`" @click="goBack">
     <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
-    <span>{{ label || 'Kembali' }}</span>
+    <span>{{ text }}</span>
   </button>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { arrowBackOutline } from 'ionicons/icons'
 
 import { useSmartBack } from '@/composables/useSmartBack'
+import { useBackLabel } from '@/composables/useBackLabel'
 
 /**
  * Tombol kembali standar. Diletakkan di area KONTEN halaman
  * (lewat PageHeader), tidak pernah di dalam GlobalMobileHeader.
  * `fallback` dipakai hanya bila tidak ada riwayat navigasi.
+ * Teksnya nama halaman yang akan dituju; `label` hanya cadangan
+ * bila halaman itu tidak dikenal, atau teks tetap bila memakai `handler`.
  */
 const props = defineProps<{
   fallback?: string
@@ -23,6 +27,9 @@ const props = defineProps<{
   handler?: () => void
 }>()
 const { goBack: routerBack } = useSmartBack(() => props.fallback)
+
+const pageName = useBackLabel(() => props.fallback)
+const text = computed(() => (!props.handler && pageName.value) || props.label || 'Kembali')
 
 function goBack() {
   if (props.handler) props.handler()

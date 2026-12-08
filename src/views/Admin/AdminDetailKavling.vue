@@ -5,10 +5,7 @@
     <ion-content :fullscreen="true">
       <div class="detail-page">
         <nav class="detail-back-nav" aria-label="Navigasi halaman">
-          <AppButton class="back-action" variant="neutral" fill="clear" size="small" @click="backToLots">
-            <ion-icon :icon="arrowBackOutline" slot="start" aria-hidden="true" />
-            Kembali
-          </AppButton>
+          <PageBackButton fallback="/admin/kavling" />
         </nav>
 
         <div v-if="loading" class="state-card" role="status">
@@ -388,6 +385,7 @@ import {
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import PageBackButton from '@/components/ui/PageBackButton.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import LotShareActions from '@/components/siteplan/LotShareActions.vue'
 import { lotShareContent } from '@/utils/shareLot'
@@ -1089,9 +1087,6 @@ function openPanorama() {
   if (!lot.value?.panorama_url) { notify('Panorama belum tersedia.', 'warning'); return }
   router.push({ name: 'Panorama', params: { lotId: lot.value.id } })
 }
-function backToLots() {
-  void router.replace({ name: 'AdminKavling' })
-}
 onIonViewWillEnter(() => { void loadDetail() })
 
 useRealtimeRefresh(
@@ -1111,7 +1106,7 @@ useRealtimeRefresh(
 <style scoped>
 ion-content{--padding-bottom:0px}
 .detail-page{padding:12px 20px 8px;background:var(--surface-primary);color:var(--text-primary);font-family:var(--font-ui,var(--font-primary))}
-.detail-back-nav{display:flex;align-items:center;margin-bottom:8px}.back-action{min-height:44px;margin:0;--padding-start:0}
+.detail-back-nav{display:flex;align-items:center;margin-bottom:8px}
 .image-placeholder-mascot{width:min(180px,60%);max-height:120px;object-fit:contain}
 .panorama-empty-mascot{width:min(180px,60%);max-height:140px;object-fit:contain}
 .loading-mascot{width:min(180px,60%);height:auto;object-fit:contain}
@@ -1176,8 +1171,8 @@ ion-content{--padding-bottom:0px}
 .state-card strong{color:var(--text-primary)}
 
 .field-label{display:block;margin:14px 0 7px;font-size:0.75rem;font-weight:600;color:var(--text-primary)}
-.form-control{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;border:1px solid var(--border-default);border-radius:12px;padding:10px 12px;background:var(--surface-primary);color:var(--text-primary);font:inherit;font-size:1rem;outline:none}
-.form-control:focus{border-color:var(--poliland-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--poliland-green) 13%,transparent)}
+:deep(.form-control){display:block;width:100%;min-width:0;box-sizing:border-box;min-height:46px;border:1px solid var(--border-default);border-radius:12px;padding:10px 12px;background:var(--surface-primary);color:var(--text-primary);font:inherit;font-size:1rem;outline:none}
+:deep(.form-control:focus){border-color:var(--poliland-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--poliland-green) 13%,transparent)}
 textarea.form-control{min-height:88px;resize:vertical}
 .helper-note{font-size:0.75rem;line-height:1.5;color:var(--text-secondary);margin:10px 0 0}
 

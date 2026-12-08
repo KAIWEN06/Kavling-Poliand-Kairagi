@@ -469,6 +469,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, role: 'client' },
   },
   {
+    path: '/client/ulasan',
+    name: 'UlasanClient',
+    component: () => import('@/views/client/UlasanClientPage.vue'),
+    meta: { requiresAuth: true, role: 'client' },
+  },
+  {
     path: '/client/akun',
     redirect: '/akun',
   },

@@ -361,7 +361,7 @@ useRealtimeRefresh(
   margin-top: 10px; padding: 14px; border: 1px solid var(--border-default);
   border-radius: var(--radius-card); background: var(--surface-primary);
 }
-.cl-filters .mk-input { font-size: 1rem; }
+.cl-filters :deep(.mk-input) { font-size: 1rem; }
 .cl-reset { grid-column: 1 / -1; justify-self: start; }
 
 .cl-list-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 10px; }

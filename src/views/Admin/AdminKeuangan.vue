@@ -40,9 +40,7 @@
 
         <template v-if="paymentPage === 'proof'">
           <section class="payment-flow-page">
-            <button type="button" class="report-back-link" @click="closePaymentPage">
-              <ion-icon :icon="chevronBackOutline" aria-hidden="true" /> Kembali
-            </button>
+            <PageBackButton :handler="closePaymentPage" :label="paymentBackLabel" />
             <SkeletonRowList v-if="proofLoading" :rows="2" :fields="3" :subtitle="false" label="Memuat bukti pembayaran" />
             <StatusIllustration
               v-else-if="proofError"
@@ -192,7 +190,7 @@
 
         <template v-else-if="paymentPage === 'add'">
           <section class="payment-flow-page payment-create-page">
-            <button type="button" class="report-back-link" @click="closePaymentPage"><ion-icon :icon="chevronBackOutline" /> Kembali</button>
+            <PageBackButton :handler="closePaymentPage" :label="paymentBackLabel" />
             <StatusIllustration v-if="!selectedReportLot" variant="no-result" size="sm" title="Transaksi tidak ditemukan" description="Kembali ke laporan dan pilih transaksi yang benar." />
             <template v-else>
               <section class="payment-step-card">
@@ -425,10 +423,7 @@
         <template v-else-if="activeView === 'reports'">
           <template v-if="selectedReportLot">
             <div class="report-detail-back">
-              <button type="button" @click="selectedReportLot = null">
-                <ion-icon :icon="chevronBackOutline" aria-hidden="true" />
-                Kembali
-              </button>
+              <PageBackButton :handler="() => { selectedReportLot = null }" :label="selectedBuyer ? 'Detail pembeli' : 'Laporan'" />
             </div>
 
             <section class="report-detail-heading">
@@ -545,10 +540,7 @@
 
           <template v-else-if="selectedBuyer">
             <div class="report-detail-back">
-              <button type="button" @click="selectedReportBuyer = null">
-                <ion-icon :icon="chevronBackOutline" aria-hidden="true" />
-                Kembali
-              </button>
+              <PageBackButton :handler="() => { selectedReportBuyer = null }" label="Laporan" />
             </div>
 
             <section class="report-detail-card">
@@ -1017,7 +1009,7 @@
           :confirm-text="reviewTargetStatus === 'Rejected' ? 'Tolak Pembayaran' : 'Kirim Permintaan'"
           :confirm-variant="reviewTargetStatus === 'Rejected' ? 'danger' : 'primary'"
           slide-confirm
-          :slide-label="reviewTargetStatus === 'Rejected' ? 'Geser untuk menolak' : 'Geser untuk mengirim'"
+          :slide-label="!reviewReason.trim() ? 'Isi alasan dulu' : reviewTargetStatus === 'Rejected' ? 'Geser untuk menolak' : 'Geser untuk mengirim'"
           @confirm="submitPaymentReview"
         >
           <div class="payment-review-dialog">
@@ -1038,7 +1030,7 @@
           cancel-text="Kembali"
           confirm-variant="danger"
           slide-confirm
-          slide-label="Geser untuk membatalkan"
+          :slide-label="!reversalDraft.trim() ? 'Isi alasan dulu' : 'Geser untuk membatalkan'"
           @confirm="submitReversal"
         >
           <div class="payment-review-dialog">
@@ -1187,7 +1179,7 @@
       :confirm-text="cancellationDecision === 'Approved' ? 'Setujui dan Lepaskan Kaveling' : 'Tolak Pengajuan'"
       :confirm-variant="cancellationDecision === 'Approved' ? 'danger' : 'neutral'"
       slide-confirm
-      :slide-label="cancellationDecision === 'Approved' ? 'Geser untuk melepas kaveling' : 'Geser untuk menolak'"
+      :slide-label="cancellationDecisionNote.trim().length < 3 ? 'Isi alasan dulu' : cancellationDecision === 'Approved' ? 'Geser untuk melepas kaveling' : 'Geser untuk menolak'"
       :loading="cancellationDecisionSaving"
       :confirm-disabled="!cancellationDecisionReady"
       @confirm="saveCancellationDecision"
@@ -1210,6 +1202,7 @@
 </template>
 
 <script setup lang="ts">
+import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
@@ -2225,6 +2218,21 @@ function whatsappUrl(phone: string) {
 function formatFileSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
+/** Nama tampilan yang muncul lagi setelah halaman bukti atau catat pembayaran ditutup. */
+const paymentBackLabel = computed(() => {
+  if (activeView.value === 'reports') {
+    if (selectedReportLot.value) return 'Detail transaksi'
+    return selectedBuyer.value ? 'Detail pembeli' : 'Laporan'
+  }
+  return {
+    verification: 'Daftar pembayaran',
+    instructions: 'Rekening',
+    ledger: 'Riwayat uang',
+    cancellations: 'Pembatalan',
+    plans: 'Skema cicilan',
+  }[activeView.value]
+})
+
 function closePaymentPage() {
   paymentPage.value = 'none'
   clearPaymentProof()
@@ -3449,7 +3457,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .report-buyer-lots ion-icon { font-size: 0.8125rem; }
 .report-buyer-lots small { color: var(--text-secondary); font-size: 0.6875rem; }
 .report-detail-back { margin: 16px 0; }
-.report-detail-back button { display: inline-flex; min-height: 40px; align-items: center; gap: 5px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.75rem; cursor: pointer; }
 .report-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 16px; }
 .report-detail-heading h1 { margin: 0; font-size: 1.25rem; }
 .report-detail-heading p { margin: 3px 0 0; color: var(--text-secondary); font-size: 0.8125rem; }
@@ -3491,7 +3498,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .report-payment-history-meta span:last-child { flex: 0 0 auto; }
 .report-payment-history-meta { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--border-default); color: var(--text-secondary); font-size: 0.6875rem; }
 .report-payment-history-card p { margin: 9px 0 0; color: var(--text-secondary); font-size: 0.6875rem; }
-.report-detail-back button:focus-visible, .report-detail-button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
+.report-detail-button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 @media (max-width: 600px) {
   .report-toolbar { justify-content: space-between; }
   .report-toolbar .export-button { width: auto; }
@@ -3543,8 +3550,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 /* Detail transaksi, review bukti, dan input pembayaran. */
 /* Footer disembunyikan di halaman alur, jadi sisakan ruang untuk tab bar (74px) + safe area. */
 .payment-flow-page { display: grid; gap: 14px; padding: 8px 0 calc(28px + 74px + var(--safe-bottom, 0px)); }
-.report-back-link { display: inline-flex; width: fit-content; min-height: 40px; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.75rem; cursor: pointer; }
-.report-back-link ion-icon { font-size: 1.0625rem; }
 .proof-status-banner { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 12px; border-radius: var(--radius-card); background: var(--status-success-bg); color: var(--poliland-green); }
 .proof-status-banner--pending, .proof-status-banner--needs-reupload { background: var(--poliland-gold-soft); color: var(--poliland-gold-text); }
 .proof-status-banner--rejected { background: color-mix(in srgb, var(--status-danger) 10%, white); color: var(--status-danger); }
@@ -3762,7 +3767,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 /* Pesan kesalahan formulir */
 .field-error { display: block; margin-top: 6px; color: #B42318; font-size: 0.75rem; font-weight: var(--font-weight-semibold); line-height: 1.4; }
 .field-hint { display: block; margin-top: 6px; color: var(--text-secondary); font-size: 0.75rem; }
-.instruction-field--error input, .instruction-field--error select { border-color: #B42318; }
+.instruction-field--error input, .instruction-field--error :deep(select) { border-color: #B42318; }
 /* Rincian pembeli */
 .buyer-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .buyer-detail-actions .report-contact-action { min-height: 44px; }

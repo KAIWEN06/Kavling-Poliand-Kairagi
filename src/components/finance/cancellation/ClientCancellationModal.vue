@@ -84,7 +84,7 @@ async function submit() {
     confirm-text="Kirim pengajuan"
     confirm-variant="danger"
     slide-confirm
-    slide-label="Geser untuk ajukan pembatalan"
+    :slide-label="reason.trim().length < 5 ? 'Isi alasan dulu' : 'Geser untuk ajukan pembatalan'"
     :loading="saving"
     :confirm-disabled="!ready"
     @update:model-value="emit('update:modelValue', $event)"

@@ -168,5 +168,5 @@ useRealtimeRefresh(
 
 <style scoped>
 .mk-narrow { max-width: 320px; }
-.mk-small { width: auto; min-width: 110px; }
+:deep(.mk-small) { width: auto; min-width: 110px; }
 </style>

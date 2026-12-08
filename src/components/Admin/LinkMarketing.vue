@@ -94,5 +94,5 @@ onMounted(load)
 h2 { margin: 0; font-family: var(--font-display); font-size: 1.05rem; color: var(--text-primary); }
 p { margin: 0; color: var(--text-secondary); font-size: 0.8125rem; }
 label { color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; }
-select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 16px; }
+:deep(select) { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 16px; }
 </style>

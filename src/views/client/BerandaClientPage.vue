@@ -234,6 +234,7 @@ const menuItems: { id: MenuIllustrationName; label: string; gold?: boolean }[] =
   { id: 'favorit', label: 'Favorit' },
   { id: 'pembayaran', label: 'Pembayaran', gold: true },
   { id: 'spk', label: 'SPK', gold: true },
+  { id: 'ulasan', label: 'Ulasan' },
   { id: 'akun', label: 'Akun' },
 ]
 const menuRoutes: Partial<Record<MenuIllustrationName, string>> = {
@@ -241,6 +242,7 @@ const menuRoutes: Partial<Record<MenuIllustrationName, string>> = {
   lokasi: '/client/kavling',
   favorit: '/client/favorit',
   spk: '/client/dokumen',
+  ulasan: '/client/ulasan',
   akun: '/akun',
 }
 const menuPlay = ref(false)

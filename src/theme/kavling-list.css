@@ -360,7 +360,8 @@ h2 {
   color: var(--poliland-green);
 }
 
-.kv-sort select {
+/* <select> ada di dalam AppSelect, jadi gaya scoped butuh :deep() */
+.kv-sort :deep(select) {
   appearance: none;
   -webkit-appearance: none;
   min-height: 44px;
@@ -375,19 +376,14 @@ h2 {
   cursor: pointer;
 }
 
-.kv-sort select:disabled {
+.kv-sort :deep(select:disabled) {
   color: var(--text-secondary);
   opacity: 1;
   cursor: default;
 }
 
-.kv-sort select:focus {
+.kv-sort :deep(select:focus) {
   outline: 0;
-}
-
-.kv-sort select option {
-  color: var(--text-primary);
-  font-weight: var(--font-weight-medium);
 }
 
 .kv-sort-lead,

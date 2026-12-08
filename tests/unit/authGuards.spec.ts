@@ -75,6 +75,7 @@ describe('auth guards', () => {
 
   it.each([
     ['client', '/client/kavling/5'],
+    ['admin', '/admin/kavling/5'],
     ['marketing', '/marketing/siteplan?kavling=5'],
   ])('tautan bagikan kavling membawa %s ke kavlingnya', async (role, expected) => {
     signedInAs(role)

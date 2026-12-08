@@ -6,13 +6,13 @@
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .field { display: grid; gap: 6px; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700; }
 .field.wide { grid-column: 1 / -1; }
-.field input, .field textarea, .field select {
+.field input, .field textarea, .field :deep(select) {
   inline-size: 100%; box-sizing: border-box; min-height: 44px; padding: 11px 12px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
   background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.875rem; font-weight: 500;
 }
 .field textarea { resize: vertical; line-height: 1.5; overflow-y: auto; overflow-wrap: anywhere; }
-.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible {
+.field input:focus-visible, .field textarea:focus-visible, .field :deep(select:focus-visible) {
   outline: 3px solid color-mix(in srgb, var(--poliland-green) 30%, transparent); border-color: var(--poliland-green);
 }
 .hint { color: var(--text-secondary); font-size: 0.6875rem; font-weight: 500; line-height: 1.5; }

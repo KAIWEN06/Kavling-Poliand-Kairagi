@@ -287,7 +287,7 @@
     </AppModal>
 
     <AppModal guard-unsaved v-model="rejectOpen" title="Tolak pengajuan SPK" variant="dialog"
-      :loading="saving" :confirm-disabled="!rejectionReason.trim()" confirm-text="Tolak SPK" confirm-variant="danger" slide-confirm slide-label="Geser untuk menolak SPK"
+      :loading="saving" :confirm-disabled="!rejectionReason.trim()" confirm-text="Tolak SPK" confirm-variant="danger" slide-confirm :slide-label="!rejectionReason.trim() ? 'Isi alasan dulu' : 'Geser untuk menolak'"
       cancel-text="Batal" @confirm="confirmReject">
       <div class="spk-reject-form"><p>Pilih kategori yang sesuai. Tanda jadi hanya dapat digunakan ulang jika penolakan terjadi karena kesalahan administratif.</p>
         <label>Kategori penolakan <b>*</b>
@@ -1340,7 +1340,7 @@ useRealtimeRefresh(
 .spk-detail-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; padding-top:6px; }
 .spk-confirm-copy,.spk-reject-form { color:#626d62; font-size:0.75rem; line-height:1.6; }
 .spk-confirm-copy p { margin:0 0 9px; }
-.spk-reject-form select { width:100%; border:1px solid #dfe5dc; border-radius:10px; padding:11px; color:#263329; background:#fff; font:inherit; }
+.spk-reject-form :deep(select) { width:100%; min-height:44px; border:1px solid #dfe5dc; border-radius:10px; padding:11px; color:#263329; background:#fff; font:inherit; }
 .spk-reuse-warning { border-radius:9px; padding:9px; background:#edf5e9; color:#355a2c; }
 .spk-reject-form label { display:grid; gap:7px; margin-top:13px; color:#354135; font-weight:700; }
 .spk-reject-form label b { color:#b13d36; }
@@ -1386,7 +1386,8 @@ useRealtimeRefresh(
 .spk-form-section label { display:grid; gap:6px; color:#485448; font-size:0.6875rem; font-weight:700; }
 .spk-form-section label b { color:#b13d36; }
 .spk-form-section label span { color:#929a91; font-weight:400; }
-.spk-form-section input:not([type=file]):not([type=radio]),.spk-form-section select,.spk-form-section textarea { width:100%; min-width:0; border:1px solid #dfe5dc; border-radius:10px; padding:11px; background:#fff; color:#263329; font:inherit; font-weight:400; outline-color:#78936d; }
+.spk-form-section :deep(select) { min-height:44px; }
+.spk-form-section input:not([type=file]):not([type=radio]),.spk-form-section :deep(select),.spk-form-section textarea { width:100%; min-width:0; border:1px solid #dfe5dc; border-radius:10px; padding:11px; background:#fff; color:#263329; font:inherit; font-weight:400; outline-color:#78936d; }
 .spk-form-section textarea { resize:vertical; }
 .spk-payment-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .spk-payment-options label { display:flex; align-items:center; gap:8px; border:1px solid #e2e8de; border-radius:10px; padding:11px; }
@@ -1427,7 +1428,7 @@ useRealtimeRefresh(
 .spk-lot-payment-card { display:grid; gap:9px; padding:12px; border:1px solid #e5e9e2; border-radius:12px; background:#fff; }
 .spk-lot-payment-card>strong { font-size:0.75rem; color:#355a2c; }
 .spk-lot-payment-card label { display:grid; gap:5px; font-size:0.6875rem; }
-.spk-lot-payment-card input,.spk-lot-payment-card select { width:100%; min-height:40px; border:1px solid #dfe5dc; border-radius:9px; padding:9px; background:#fff; color:#263329; }
+.spk-lot-payment-card input,.spk-lot-payment-card :deep(select) { width:100%; min-height:44px; border:1px solid #dfe5dc; border-radius:9px; padding:9px; background:#fff; color:#263329; }
 
 /* Pengembalian Booking Fee — mengikuti design system Modern-Natural */
 .spk-refund-section {

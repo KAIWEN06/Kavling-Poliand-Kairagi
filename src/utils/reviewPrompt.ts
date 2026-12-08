@@ -5,7 +5,7 @@
  */
 
 /** Urutan = prioritas bila beberapa momen tercapai bersamaan. */
-export const REVIEW_MILESTONES = ['paid_off', 'survey_done', 'booking_paid'] as const
+export const REVIEW_MILESTONES = ['handover', 'paid_off', 'survey_done', 'booking_paid'] as const
 export type ReviewMilestone = (typeof REVIEW_MILESTONES)[number]
 
 /** Setelah dilewati, ajakan berikutnya paling cepat sekian hari lagi. */

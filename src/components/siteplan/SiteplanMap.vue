@@ -101,6 +101,7 @@
 
         <!-- LEGEND -->
         <SiteplanLegend
+          :lots="lots"
           :is-open="isLegendOpen"
           @toggle="isLegendOpen = !isLegendOpen"
         />
@@ -1918,7 +1919,8 @@ onBeforeUnmount(() => {
 .control-level {
   position: absolute;
   left: var(--map-edge);
-  right: calc(var(--map-edge) + 60px);
+  /* 64px lebar kolom kontrol kanan + 12px jarak */
+  right: calc(var(--map-edge) + 76px);
   bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 8px);
   z-index: 110;
   pointer-events: auto;

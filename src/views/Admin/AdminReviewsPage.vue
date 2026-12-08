@@ -515,12 +515,12 @@ useRealtimeRefresh(['customer_reviews', 'review_reports'], () => load({ silent: 
 
 .terms-add { display: grid; gap: 12px; }
 .form-label { display: grid; gap: 6px; color: var(--text-secondary); font-size:0.6875rem; font-weight: 600; }
-.form-label select {
+.form-label :deep(select) {
   width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 10px;
   border: 1px solid var(--border-default); border-radius: var(--radius-control);
   background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.6875rem;
 }
-.form-label select:focus { outline: none; border-color: var(--poliland-green); box-shadow: var(--ring-focus); }
+.form-label :deep(select:focus) { outline: none; border-color: var(--poliland-green); box-shadow: var(--ring-focus); }
 .terms-submit { width: 100%; }
 
 .terms-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border-default); }

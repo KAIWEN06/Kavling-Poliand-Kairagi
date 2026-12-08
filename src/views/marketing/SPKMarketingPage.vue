@@ -1339,7 +1339,7 @@ export default defineComponent({
 
 .spk button,
 .spk input,
-.spk select,
+.spk :deep(select),
 .spk textarea {
   font: inherit;
 }
@@ -1530,7 +1530,7 @@ export default defineComponent({
   font-size: var(--text-xs);
 }
 
-.spk-input {
+:deep(.spk-input) {
   width: 100%;
   min-width: 0;
   min-height: 48px;
@@ -1545,11 +1545,11 @@ export default defineComponent({
 }
 
 .spk-input::placeholder { color: var(--text-secondary); }
-.spk-input:focus { border-color: var(--green-700); }
-.spk-input:focus-visible { outline: none; box-shadow: var(--ring-focus); }
-.spk-input[aria-invalid='true'] { border-color: var(--danger-text); }
+:deep(.spk-input:focus) { border-color: var(--green-700); }
+:deep(.spk-input:focus-visible) { outline: none; box-shadow: var(--ring-focus); }
+:deep(.spk-input[aria-invalid='true']) { border-color: var(--danger-text); }
 
-select.spk-input {
+:deep(select.spk-input) {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 40px;
@@ -1567,7 +1567,7 @@ select.spk-input {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .spk-input:hover:not(:focus) { border-color: var(--border-strong); }
+  :deep(.spk-input:hover:not(:focus)) { border-color: var(--border-strong); }
 }
 
 .spk-error-text {

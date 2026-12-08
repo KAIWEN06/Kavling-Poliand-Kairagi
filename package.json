@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc && vite build",
+    "scenery": "node scripts/build-scenery.mjs",
     "preview": "vite preview",
     "test:unit": "vitest",
     "lint": "eslint ."

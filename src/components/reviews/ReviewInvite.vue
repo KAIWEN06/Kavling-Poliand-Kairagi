@@ -1,42 +1,41 @@
 <template>
   <!-- Pembungkus selalu ada agar useRealtimeRefresh bisa mengenali halaman yang sedang tampil. -->
-  <div class="invite-host" :class="{ 'invite-host--empty': !visible }">
-    <Transition name="invite">
-      <section v-if="visible && milestone" class="invite" aria-labelledby="invite-title">
-        <span class="invite__stars" aria-hidden="true">
-          <ion-icon v-for="n in 5" :key="n" :icon="star" :style="{ '--i': n - 1 }" />
-        </span>
-        <h2 id="invite-title" class="invite__title">{{ TITLES[milestone] }}</h2>
-        <p class="invite__text">Ceritakan lewat ulasan singkat bila berkenan.</p>
-        <div class="invite__actions">
-          <AppButton size="small" @click="formOpen = true">Tulis ulasan</AppButton>
-          <AppButton size="small" variant="neutral" fill="clear" @click="dismiss">Lewati</AppButton>
-        </div>
-      </section>
-    </Transition>
-
+  <div class="invite-host">
     <Teleport to="body">
       <AppModal
         ref="modalRef"
-        v-model="formOpen"
-        title="Tulis ulasan"
+        :model-value="open"
+        :title="rating ? 'Tulis ulasan' : ''"
+        aria-label="Ajakan menulis ulasan"
         :show-footer="false"
-        guard-unsaved
+        :show-divider="rating > 0"
+        :guard-unsaved="rating > 0"
+        @update:model-value="onToggle"
       >
-        <ReviewForm @submitted="onSubmitted" @close="modalRef?.close()" />
+        <ReviewForm
+          v-if="rating"
+          :initial-rating="rating"
+          @submitted="onSubmitted"
+          @close="modalRef?.close()"
+        />
+        <div v-else-if="milestone" class="invite">
+          <h2 class="invite__title">{{ TITLES[milestone] }}</h2>
+          <StarRating v-model="rating" class="invite__stars" :size="36" label="Pilih bintang" />
+          <p class="invite__text">Ketuk bintang untuk menulis ulasan.</p>
+          <AppButton variant="neutral" fill="clear" @click="modalRef?.close()">Nanti saja</AppButton>
+        </div>
       </AppModal>
     </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { IonIcon } from '@ionic/vue'
-import { star } from 'ionicons/icons'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import ReviewForm from '@/components/reviews/ReviewForm.vue'
+import StarRating from '@/components/reviews/StarRating.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import { useToast } from '@/composables/useToast'
 import { reviewService } from '@/services/reviewService'
@@ -50,7 +49,11 @@ import {
 } from '@/utils/reviewPrompt'
 import { loadPromptState, savePromptState } from '@/services/reviewPromptStateService'
 
+/** Jeda agar halaman terlihat dulu sebelum lembar ajakan naik. */
+const OPEN_DELAY_MS = 1200
+
 const TITLES: Record<ReviewMilestone, string> = {
+  handover: 'Sertifikat sudah Anda terima. Bagaimana pengalamannya?',
   booking_paid: 'Bagaimana proses pemesanan Anda?',
   survey_done: 'Bagaimana survei lokasinya?',
   paid_off: 'Bagaimana pengalaman membeli di PoliLand?',
@@ -60,13 +63,14 @@ const route = useRoute()
 const hostPath = route.path
 const toast = useToast()
 
-const visible = ref(false)
+const open = ref(false)
 const milestone = ref<ReviewMilestone | null>(null)
-const formOpen = ref(false)
+const rating = ref(0)
 const modalRef = ref<InstanceType<typeof AppModal> | null>(null)
 let userId = ''
 let reached: ReviewMilestone[] = []
 let token = 0
+let openTimer: number | undefined
 
 /** Ajakan hanya pelengkap: gagal memeriksa berarti tidak tampil. */
 async function check() {
@@ -102,14 +106,32 @@ async function check() {
     if (viewed.state !== state && !(await savePromptState(userId, viewed.state))) return hide()
     if (current !== token || route.path !== hostPath) return
     milestone.value = next
-    visible.value = true
+    scheduleOpen()
   } catch (error) {
     console.warn('[Ajakan ulasan] Tidak dapat diperiksa:', error)
   }
 }
 
+function scheduleOpen() {
+  if (open.value) return
+  window.clearTimeout(openTimer)
+  openTimer = window.setTimeout(() => {
+    // Jangan menumpuk di atas dialog lain; pemeriksaan berikutnya mencoba lagi.
+    const busy = Array.from(document.querySelectorAll('[aria-modal="true"]')).some((el) => el.getClientRects().length)
+    if (route.path !== hostPath || busy) return
+    rating.value = 0
+    open.value = true
+  }, OPEN_DELAY_MS)
+}
+
 function hide() {
-  visible.value = false
+  window.clearTimeout(openTimer)
+  open.value = false
+}
+
+/** Ditutup dengan cara apa pun tanpa mengirim berarti dilewati. */
+function onToggle(value: boolean) {
+  if (!value && open.value) dismiss()
 }
 
 function dismiss() {
@@ -124,7 +146,6 @@ function onSubmitted() {
   token++
   const state = readPromptState(userId)
   if (state) void savePromptState(userId, { ...state, done: true })
-  formOpen.value = false
   hide()
   toast.success('Terima kasih. Ulasan Anda tampil setelah disetujui Admin.')
 }
@@ -135,37 +156,21 @@ watch(
   () => route.path,
   (path) => {
     if (path === hostPath) void check()
-    else formOpen.value = false
+    else hide()
   },
 )
 
+onBeforeUnmount(() => window.clearTimeout(openTimer))
+
 useRealtimeRefresh(['payments', 'lot_transactions', 'survey_requests', 'customer_reviews'], check, {
-  pauseWhen: () => formOpen.value,
+  pauseWhen: () => open.value,
 })
 </script>
 
 <style scoped>
-/* Tanpa ajakan, pembungkus tidak boleh menambah jarak pada grid halaman. */
-.invite-host--empty { display: none; }
+.invite-host { display: none; }
 
-.invite {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  overflow: hidden;
-  padding: var(--space-5) var(--space-4) var(--space-4);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(203, 160, 68, 0.18), transparent 60%),
-    var(--surface-primary);
-}
-
-.invite__stars { display: flex; gap: 4px; color: var(--gold-500); font-size: 1.25rem; }
-.invite__stars ion-icon {
-  animation: invite-star 420ms var(--ease-spring) both;
-  animation-delay: calc(180ms + var(--i) * 60ms);
-}
+.invite { display: grid; justify-items: center; gap: var(--space-3); text-align: center; }
 
 .invite__title {
   margin: 0;
@@ -174,23 +179,8 @@ useRealtimeRefresh(['payments', 'lot_transactions', 'survey_requests', 'customer
   font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.25;
+  text-wrap: balance;
 }
+.invite__stars :deep(.star-btn) { min-width: 48px; min-height: 48px; }
 .invite__text { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }
-.invite__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
-.invite__actions > * { min-height: 44px; margin: 0; }
-
-.invite-enter-active { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-spring); }
-.invite-leave-active { transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-.invite-enter-from { opacity: 0; transform: translateY(12px); }
-.invite-leave-to { opacity: 0; transform: scale(0.97); }
-
-@keyframes invite-star {
-  from { opacity: 0; transform: translateY(6px) scale(0.6); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .invite__stars ion-icon { animation: none; }
-  .invite-enter-from, .invite-leave-to { transform: none; }
-}
 </style>

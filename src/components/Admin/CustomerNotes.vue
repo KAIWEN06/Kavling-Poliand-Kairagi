@@ -705,10 +705,10 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
   gap: 7px;
 }
 
-.toolbar-controls select,
+.toolbar-controls :deep(select),
 .pin-filter {
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 10px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
@@ -978,7 +978,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 
 .form-field input,
 .form-field textarea,
-.form-field select {
+.form-field :deep(select) {
   width: 100%;
   min-height: 44px;
   padding: 11px 12px;
@@ -1000,7 +1000,7 @@ useRealtimeRefresh(['customer_notes'], () => loadNotes({ silent: true }), {
 
 .form-field input:focus-visible,
 .form-field textarea:focus-visible,
-.form-field select:focus-visible,
+.form-field :deep(select:focus-visible),
 .notes-search:focus-within {
   outline: 3px solid var(--poliland-green);
   outline-offset: 2px;

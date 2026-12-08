@@ -56,15 +56,25 @@
               <p v-if="request.note" class="survey-request-note">{{ request.note }}</p>
               <p v-if="request.status === 'rejected' && request.rejection_reason" class="survey-rejection-reason"><strong>Alasan:</strong> {{ request.rejection_reason }}</p>
               <small class="survey-submitted">Diajukan {{ formatSurveyDate(request.created_at) }}</small>
-              <div v-if="request.status === 'pending' || request.status === 'confirmed'" class="survey-request-actions">
-                <template v-if="request.status === 'pending'">
-                  <button class="primary" type="button" :disabled="updatingSurveyId === request.id" @click="changeSurveyStatus(request, 'confirmed')">Konfirmasi</button>
-                  <button class="danger" type="button" :disabled="updatingSurveyId === request.id" @click="openRejectSurvey(request)">Tolak</button>
-                </template>
-                <template v-else>
-                  <button class="primary" type="button" :disabled="updatingSurveyId === request.id" @click="changeSurveyStatus(request, 'completed')">Tandai selesai</button>
-                  <button class="danger" type="button" :disabled="updatingSurveyId === request.id" @click="changeSurveyStatus(request, 'cancelled')">Batalkan</button>
-                </template>
+              <div v-if="request.status === 'pending'" class="survey-request-slides">
+                <SlideToConfirm
+                  variant="success"
+                  label="Geser untuk konfirmasi"
+                  :disabled="updatingSurveyId !== null"
+                  :loading="updatingSurveyId === request.id && !rejectSurveyOpen"
+                  @confirm="changeSurveyStatus(request, 'confirmed')"
+                />
+                <button class="danger" type="button" :disabled="updatingSurveyId !== null" @click="openRejectSurvey(request)">Tolak</button>
+              </div>
+              <div v-else-if="request.status === 'confirmed'" class="survey-request-slides">
+                <SlideToConfirm
+                  variant="success"
+                  label="Geser untuk tandai selesai"
+                  :disabled="updatingSurveyId !== null"
+                  :loading="updatingSurveyId === request.id && !cancelSurveyOpen"
+                  @confirm="changeSurveyStatus(request, 'completed')"
+                />
+                <button class="danger" type="button" :disabled="updatingSurveyId !== null" @click="openCancelSurvey(request)">Batalkan</button>
               </div>
             </article>
           </div>
@@ -88,6 +98,8 @@
       variant="dialog"
       confirm-text="Tolak permintaan"
       confirm-variant="danger"
+      slide-confirm
+      :slide-label="rejectionReason.trim() ? 'Geser untuk menolak' : 'Isi alasan dulu'"
       :confirm-disabled="!rejectionReason.trim()"
       :loading="updatingSurveyId !== null"
       @confirm="confirmRejectSurvey"
@@ -97,6 +109,19 @@
       </label>
       <small class="survey-rejection-count">{{ rejectionReason.length }}/500 karakter</small>
     </AppModal>
+    <AppModal
+      v-model="cancelSurveyOpen"
+      title="Batalkan jadwal survei?"
+      variant="dialog"
+      cancel-text="Kembali"
+      confirm-variant="danger"
+      slide-confirm
+      slide-label="Geser untuk membatalkan"
+      :loading="updatingSurveyId !== null"
+      @confirm="confirmCancelSurvey"
+    >
+      <p v-if="cancelSurveyTarget" class="survey-cancel-text">{{ requestLotNumber(cancelSurveyTarget) }} atas nama {{ requesterName(cancelSurveyTarget) }}, {{ formatSurveyDay(cancelSurveyTarget.scheduled_at) }} pukul {{ formatSurveyTime(cancelSurveyTarget.scheduled_at) }}.</p>
+    </AppModal>
   </ion-page>
 </template>
 
@@ -104,7 +129,6 @@
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
-import { useToast } from '@/composables/useToast'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
 import Reveal from '@/components/ui/Reveal.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -118,15 +142,14 @@ import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import SlideToConfirm from '@/components/ui/SlideToConfirm.vue'
+import { useCelebration } from '@/composables/useCelebration'
 import { surveyService, type AdminSurveyRequest } from '@/services/surveyService'
 
 const route = useRoute()
 const ionRouter = useIonRouter()
 
-const toast = useToast()
-function showNotice(message: string, type: 'success' | 'error' = 'success') {
-  toast.show(type, message)
-}
+const { celebrate } = useCelebration()
 
 const surveyRequests = ref<AdminSurveyRequest[]>([])
 const surveysLoading = ref(false)
@@ -135,6 +158,8 @@ const updatingSurveyId = ref<string | null>(null)
 const rejectSurveyOpen = ref(false)
 const rejectSurveyTarget = ref<AdminSurveyRequest | null>(null)
 const rejectionReason = ref('')
+const cancelSurveyOpen = ref(false)
+const cancelSurveyTarget = ref<AdminSurveyRequest | null>(null)
 
 function requestLotNumber(request: AdminSurveyRequest) {
   const raw = request.lots
@@ -233,25 +258,46 @@ async function loadSurveyRequests({ silent = false }: LoadOptions = {}) {
   if (!silent) await focusTargetSurvey()
 }
 
-async function changeSurveyStatus(request: AdminSurveyRequest, status: AdminSurveyRequest['status'], reason: string | null = null) {
+/** Semua perubahan status dijalankan lewat geser, jadi hasilnya tampil di layar penuh. */
+const STATUS_RESULT = {
+  confirmed: { done: 'Survei dikonfirmasi', failed: 'Konfirmasi gagal' },
+  rejected: { done: 'Survei ditolak', failed: 'Penolakan gagal' },
+  completed: { done: 'Survei selesai', failed: 'Gagal menandai selesai' },
+  cancelled: { done: 'Survei dibatalkan', failed: 'Pembatalan gagal' },
+} as const
+
+async function changeSurveyStatus(request: AdminSurveyRequest, status: keyof typeof STATUS_RESULT, reason: string | null = null) {
   updatingSurveyId.value = request.id
   try {
     await surveyService.updateAdminRequestStatus(request.id, status, reason)
     request.status = status
     request.rejection_reason = status === 'rejected' ? reason : null
-    showNotice(
-      status === 'confirmed' ? 'Jadwal survei berhasil dikonfirmasi.'
-        : status === 'completed' ? 'Survei berhasil ditandai selesai.'
-        : status === 'rejected' ? 'Permintaan survei ditolak. Sesi kembali tersedia.'
-        : 'Jadwal survei dibatalkan. Sesi kembali tersedia.',
-    )
+    const released = status === 'rejected' || status === 'cancelled'
+    celebrate({
+      tone: released ? 'rejected' : 'success',
+      title: STATUS_RESULT[status].done,
+      message: released ? 'Sesi kembali tersedia.' : `${requestLotNumber(request)}, ${formatSurveyDay(request.scheduled_at)} pukul ${formatSurveyTime(request.scheduled_at)}`,
+    })
+    return true
   } catch (error) {
     const err = error as { message?: string; details?: string; hint?: string }
-    const detail = [err.message, err.details, err.hint].filter(Boolean).join(' — ')
-    showNotice(detail || 'Gagal memperbarui status survei. Periksa koneksi lalu coba lagi.', 'error')
+    const message = [err.message, err.details, err.hint].filter(Boolean).join('. ') || 'Periksa koneksi lalu coba lagi.'
+    celebrate({ tone: 'failed', title: STATUS_RESULT[status].failed, message })
+    return false
   } finally {
     updatingSurveyId.value = null
   }
+}
+
+function openCancelSurvey(request: AdminSurveyRequest) {
+  cancelSurveyTarget.value = request
+  cancelSurveyOpen.value = true
+}
+
+async function confirmCancelSurvey() {
+  if (!cancelSurveyTarget.value) return
+  if (!await changeSurveyStatus(cancelSurveyTarget.value, 'cancelled')) return
+  cancelSurveyOpen.value = false
 }
 
 function openRejectSurvey(request: AdminSurveyRequest) {
@@ -262,8 +308,9 @@ function openRejectSurvey(request: AdminSurveyRequest) {
 
 async function confirmRejectSurvey() {
   if (!rejectSurveyTarget.value || !rejectionReason.value.trim()) return
+  // Dialog tetap terbuka bila gagal supaya alasan yang sudah diketik tidak hilang.
+  if (!await changeSurveyStatus(rejectSurveyTarget.value, 'rejected', rejectionReason.value)) return
   rejectSurveyOpen.value = false
-  await changeSurveyStatus(rejectSurveyTarget.value, 'rejected', rejectionReason.value)
   rejectSurveyTarget.value = null
   rejectionReason.value = ''
 }
@@ -282,7 +329,7 @@ onIonViewWillEnter(() => { applyRouteQuery(); void loadSurveyRequests() })
 onMounted(() => { applyRouteQuery(); void loadSurveyRequests() })
 
 useRealtimeRefresh(['survey_requests', 'customers', 'lots'], () => loadSurveyRequests({ silent: true }), {
-  pauseWhen: () => rejectSurveyOpen.value,
+  pauseWhen: () => rejectSurveyOpen.value || cancelSurveyOpen.value,
 })
 
 </script>
@@ -339,13 +386,15 @@ button.survey-buyer .survey-buyer-name { text-decoration: underline; text-decora
 .survey-when ion-icon { flex: 0 0 auto; margin-top: 1px; color: var(--poliland-green); font-size: 1.125rem; }
 .survey-request-note { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-muted); color: var(--text-secondary); font-size: 0.75rem; line-height: 1.45; overflow-wrap: anywhere; }
 .survey-submitted { color: var(--text-secondary); font-size: 0.6875rem; }
-.survey-request-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border-top: 1px solid var(--border-default); }
-.survey-request-actions button { margin-top: 10px; touch-action: manipulation; }
+.survey-request-slides .danger { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.survey-request-slides .danger:active:not(:disabled) { transform: scale(.97); }
+.survey-request-slides { display: grid; gap: 12px; padding-top: 10px; border-top: 1px solid var(--border-default); }
 .request-status { padding: 3px 10px; border-radius: 99px; font-size: 0.6875rem; font-weight: 800; background: var(--surface-muted); white-space: nowrap; }
 .request-status.pending { color: #a16207; background: #fbf4df; }
 .request-status.confirmed { color: var(--poliland-green); }
 .request-status.rejected, .request-status.cancelled { color: var(--text-secondary); }
 .request-status.completed { color: var(--poliland-green); background: var(--status-success-bg); }
+.survey-cancel-text { margin: 0; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5; }
 .survey-rejection-reason { margin: 0; color: var(--status-danger); font-size: 0.75rem; line-height: 1.45; }
 .survey-rejection-field { display: grid !important; gap: 6px; color: var(--text-primary); font-size: 0.75rem; font-weight: 700; }
 .survey-rejection-field textarea { resize: vertical; }

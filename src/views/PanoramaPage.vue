@@ -19,7 +19,7 @@
       title="Panorama belum bisa dibuka"
       :description="errorMessage"
       action-label="Coba lagi"
-      secondary-label="Kembali"
+      :secondary-label="backText"
       @action="loadPanorama"
       @secondary="goBack"
     />
@@ -37,12 +37,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { IonPage } from '@ionic/vue'
 
 import PanoramaViewer from '@/components/siteplan/PanoramaViewer.vue'
 import PublicStateScreen from '@/components/ui/PublicStateScreen.vue'
+import { useBackLabel } from '@/composables/useBackLabel'
 import { useSmartBack } from '@/composables/useSmartBack'
 import { supabase } from '@/services/config/supabase'
 import { getLotStatusColor, getStatusLabel } from '@/utils/siteplan'
@@ -212,6 +213,8 @@ async function loadPanorama() {
 
 /* Tautan langsung tanpa riwayat tetap punya jalan kembali. */
 const { goBack } = useSmartBack(() => '/siteplan')
+const backName = useBackLabel(() => '/siteplan')
+const backText = computed(() => backName.value ? `Kembali ke ${backName.value}` : 'Kembali')
 
 onMounted(() => {
   loadPanorama()

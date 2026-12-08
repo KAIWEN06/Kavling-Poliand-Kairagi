@@ -1329,8 +1329,8 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-form-section label { display:grid; gap:6px; color:var(--text-primary,#485448); font-size:0.6875rem; font-weight:700; }
 .spk-form-section label b { color:var(--status-danger-text,#b13d36); }
 .spk-form-section label span { color:var(--text-secondary,#929a91); font-weight:400; }
-.spk-form-section input:not([type=file]):not([type=radio]),.spk-form-section select,.spk-form-section textarea { width:100%; min-width:0; min-height:44px; border:1px solid var(--border-default,#dfe5dc); border-radius:10px; padding:11px; background:var(--surface-primary,#fff); color:var(--text-primary,#263329); font:inherit; font-weight:400; outline:none; }
-.spk-form-section input:focus-visible,.spk-form-section select:focus-visible,.spk-form-section textarea:focus-visible { border-color:var(--poliland-green,#55784b); box-shadow:0 0 0 3px color-mix(in srgb,var(--poliland-green,#355a2c) 22%,transparent); }
+.spk-form-section input:not([type=file]):not([type=radio]),.spk-form-section :deep(select),.spk-form-section textarea { width:100%; min-width:0; min-height:44px; border:1px solid var(--border-default,#dfe5dc); border-radius:10px; padding:11px; background:var(--surface-primary,#fff); color:var(--text-primary,#263329); font:inherit; font-weight:400; outline:none; }
+.spk-form-section input:focus-visible,.spk-form-section :deep(select:focus-visible),.spk-form-section textarea:focus-visible { border-color:var(--poliland-green,#55784b); box-shadow:0 0 0 3px color-mix(in srgb,var(--poliland-green,#355a2c) 22%,transparent); }
 .spk-lot-search { display:grid; gap:6px; }
 .spk-lot-list { display:grid; grid-auto-rows:max-content; gap:8px; max-height:260px; overflow:auto; padding:2px; }
 .spk-lot-option { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:9px; min-height:58px; border:1px solid var(--border-default,#e1e7de); border-radius:10px; background:var(--surface-primary,#fff); padding:9px 10px; color:var(--text-primary,#263329); text-align:left; cursor:pointer; }
@@ -1420,7 +1420,7 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-card-meta div:last-child strong { color:var(--poliland-green); font-family:var(--font-display); font-size:1.125rem; font-weight:650; font-variant-numeric:tabular-nums; }
 .spk-card-meta small { grid-column:2; grid-row:2; text-align:right; color:var(--text-secondary); font-size:0.75rem; }
 .spk-reuse-picker,.spk-reuse-info { display:grid; gap:8px; border:1px solid #dce8d7; border-radius:11px; background:#f1f7ee; color:#355a2c; padding:11px; font-size:0.6875rem; line-height:1.5; }
-.spk-reuse-picker select { width:100%; border:1px solid #d9e2d5; border-radius:9px; background:#fff; padding:10px; color:#263329; }
+.spk-reuse-picker :deep(select) { width:100%; min-height:44px; border:1px solid #d9e2d5; border-radius:9px; background:#fff; padding:10px; color:#263329; }
 .spk-reuse-picker p,.spk-reuse-success,.spk-reuse-muted { margin:0; font-size:0.6875rem; line-height:1.5; }
 .spk-reuse-success { color:#355a2c; font-weight:700; }
 .spk-reuse-muted { color:#80621e; }

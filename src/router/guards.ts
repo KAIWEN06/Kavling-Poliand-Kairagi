@@ -5,16 +5,17 @@ import { forgetIdentity, readIdentity } from '@/services/auth/lastIdentity'
 import { consumePostLoginRedirect, setPostLoginRedirect } from '@/services/auth/postLoginRedirect'
 import { canAccessRoute } from '@/router/access'
 
-// Denah milik tiap role, untuk tautan "Bagikan kavling" yang dibuka saat masih login.
-const SITEPLAN_BY_ROLE: Record<Exclude<UserRole, 'client'>, string> = {
+// Tujuan tautan "Bagikan kavling" saat masih login: admin dan client ke halaman detail, role lain ke denahnya.
+const SITEPLAN_BY_ROLE: Record<Exclude<UserRole, 'client' | 'admin'>, string> = {
   owner: '/owner/siteplan',
-  admin: '/admin/siteplan',
   marketing_head: '/kepala-marketing/siteplan',
   marketing: '/marketing/siteplan',
 }
 
 function sharedLotTarget(role: UserRole, lotId: string) {
-  return role === 'client' ? `/client/kavling/${lotId}` : { path: SITEPLAN_BY_ROLE[role], query: { kavling: lotId } }
+  if (role === 'client') return `/client/kavling/${lotId}`
+  if (role === 'admin') return `/admin/kavling/${lotId}`
+  return { path: SITEPLAN_BY_ROLE[role], query: { kavling: lotId } }
 }
 
 export function setupAuthGuards(router: Router) {

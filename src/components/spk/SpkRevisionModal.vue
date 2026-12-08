@@ -139,7 +139,7 @@ async function save() {
     :confirm-disabled="!canSave"
     confirm-text="Simpan Revisi"
     slide-confirm
-    slide-label="Geser untuk menyimpan revisi"
+    :slide-label="reason.trim().length < 5 ? 'Isi alasan dulu' : 'Geser untuk menyimpan revisi'"
     @update:model-value="(value: boolean) => { if (!value) emit('close') }"
     @confirm="save"
   >

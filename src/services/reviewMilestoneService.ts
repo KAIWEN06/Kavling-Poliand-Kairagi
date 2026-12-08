@@ -3,8 +3,8 @@ import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import type { ReviewMilestone } from '@/utils/reviewPrompt'
 
 /**
- * Momen yang sudah dilalui Client. Hanya pembayaran terverifikasi dan survei
- * yang ditandai selesai oleh Admin yang dihitung. Akses dibatasi RLS.
+ * Momen yang sudah dilalui Client. Hanya pembayaran terverifikasi, serta survei
+ * dan serah terima yang ditandai selesai oleh Admin. Akses dibatasi RLS.
  */
 export async function getReachedReviewMilestones(userId: string): Promise<ReviewMilestone[]> {
   const reached: ReviewMilestone[] = []
@@ -17,6 +17,15 @@ export async function getReachedReviewMilestones(userId: string): Promise<Review
     .limit(1)
   if (survey.error) throw survey.error
   if (survey.data?.length) reached.push('survey_done')
+
+  const handover = await supabase
+    .from('spk_process_steps')
+    .select('id')
+    .eq('step_key', 'serah_terima')
+    .eq('status', 'done')
+    .limit(1)
+  if (handover.error) throw handover.error
+  if (handover.data?.length) reached.push('handover')
 
   const customer = await supabase.from('customers').select('id').eq('user_id', userId).maybeSingle()
   if (customer.error) throw customer.error

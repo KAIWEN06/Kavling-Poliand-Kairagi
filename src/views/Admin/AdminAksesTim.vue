@@ -641,7 +641,7 @@ useRealtimeRefresh(
 .search-field { grid-column: 1 / -1; }
 .search-field > div { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-secondary); }
 .search-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.75rem; }
-.filters select, .form-label select, .section-heading select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.6875rem; }
+.filters :deep(select), .form-label :deep(select), .section-heading :deep(select) { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.6875rem; }
 .member-section, .section-block { margin-top: 20px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .section-heading h2 { margin: 0; color: var(--text-primary); font-size: 1rem; font-weight: 700; }
@@ -690,7 +690,7 @@ useRealtimeRefresh(
 .profile-information span, .profile-information strong { display: block; }
 .profile-information span { color: var(--text-secondary); font-size:0.6875rem; }
 .profile-information strong { overflow-wrap: anywhere; margin-top: 4px; color: var(--text-primary); font-size:0.6875rem; font-weight: 600; }
-.section-heading--filter select { width: 112px; min-height: 38px; }
+.section-heading--filter :deep(select) { width: 112px; }
 .metric-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .metric-card { min-width: 0; padding: 12px; border: 1px solid var(--border-default); border-radius: 13px; background: var(--surface-primary); }
 .metric-card span, .metric-card small { display: block; color: var(--text-secondary); font-size:0.6875rem; }
@@ -734,7 +734,7 @@ useRealtimeRefresh(
 .commission-row__amount { display: grid; justify-items: end; align-content: start; gap: 6px; white-space: nowrap; }
 .create-form { display: grid; gap: 12px; }
 .edit-description { margin: 0; color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.5; }
-.form-label select { margin-top: 1px; }
+.form-label :deep(select) { margin-top: 1px; }
 .date-field input {
   width: 100%;
   min-height: 44px;
@@ -752,7 +752,7 @@ useRealtimeRefresh(
 .security-note strong { display: block; margin-bottom: 4px; font-size: 0.6875rem; }
 .security-note p { margin: 0; color: var(--text-secondary); font-size:0.6875rem; line-height: 1.5; }
 
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, :deep(select:focus-visible) { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 @media (min-width: 700px) {
   .team-shell { max-width: 900px; margin: 0 auto; padding: 28px 26px 120px; }
   .page-heading { flex-direction: row; align-items: center; justify-content: space-between; }

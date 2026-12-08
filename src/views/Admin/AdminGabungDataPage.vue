@@ -76,7 +76,7 @@
       confirm-text="Gabungkan"
       confirm-variant="danger"
       slide-confirm
-      slide-label="Geser untuk menggabungkan"
+      :slide-label="!reason.trim() ? 'Isi alasan dulu' : 'Geser untuk menggabungkan'"
       :loading="merging"
       :confirm-disabled="!canMerge"
       @confirm="confirmMerge"

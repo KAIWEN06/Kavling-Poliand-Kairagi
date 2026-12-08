@@ -9,14 +9,14 @@
           <motion.button
             class="back-btn"
             type="button"
-            aria-label="Kembali"
+            :aria-label="backText"
             :initial="reduced ? false : { opacity: 0, x: -8 }"
             :animate="{ opacity: 1, x: 0 }"
             :transition="{ duration: 0.5, delay: 0.1, ease: MOTION_EASE_OUT }"
             @click="goBack"
           >
             <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
-            Kembali
+            {{ backText }}
           </motion.button>
 
           <div class="hero-copy">
@@ -131,6 +131,7 @@ import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import { computed, onMounted, ref } from 'vue'
 import { IonContent, IonIcon, IonPage } from '@ionic/vue'
 import { arrowBackOutline, checkmarkCircleOutline, logoWhatsapp } from 'ionicons/icons'
+import { useBackLabel } from '@/composables/useBackLabel'
 import { useSmartBack } from '@/composables/useSmartBack'
 import { motion } from 'motion-v'
 import AdminEditButton from '@/components/Admin/AdminEditButton.vue'
@@ -186,6 +187,8 @@ async function load() {
 }
 
 const { goBack } = useSmartBack(() => '/home')
+const backName = useBackLabel(() => '/home')
+const backText = computed(() => backName.value ? `Kembali ke ${backName.value}` : 'Kembali')
 
 const contactWhatsapp = () => {
   const number = toWaNumber(whatsapp.value)

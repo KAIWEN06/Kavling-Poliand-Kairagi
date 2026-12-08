@@ -1,9 +1,11 @@
 /**
  * Lanskap di sekeliling denah, dirakit menjadi satu dokumen SVG.
  *
- * Ditampilkan sebagai satu gambar: ratusan pohon sebagai elemen halaman harus
- * disusun ulang browser di setiap frame zoom, dan itu membuat HP tersendat.
- * Karena dimuat sebagai gambar, semua teksturnya harus tertanam (?inline) dan
+ * Hanya dipakai scripts/build-scenery.mjs untuk membuat assets/siteplan/scenery.webp.
+ * Jangan diimpor aplikasi: merender ribuan bentuk ini di HP membekukan layar.
+ * Setelah mengubah berkas ini, jalankan `npm run scenery`.
+ *
+ * Karena dirender sebagai gambar, semua teksturnya harus tertanam (?inline) dan
  * gayanya ditulis sebagai atribut.
  */
 import asphaltTile from '../assets/siteplan/asphalt_tile.webp?inline'
@@ -17,14 +19,8 @@ import {
   type Pt
 } from './siteplanRoads'
 import { inPolygon, mulberry32 } from './siteplanScatter'
+import { SCENERY_BOX, SCENERY_RADIUS as RADIUS } from './siteplanSceneryBox'
 
-/* Kotak gambar dalam ruang denah (1252 x 1257), berpusat di tengah denah. */
-const RADIUS = 2300
-export const SCENERY_BOX = {
-  x: 626 - RADIUS,
-  y: 628 - RADIUS,
-  size: RADIUS * 2
-}
 
 /* =========================================================
    Taman di dalam kotak denah. Sebaran deterministik.

@@ -96,7 +96,7 @@ const selected = (event: Event) => Number((event.target as HTMLSelectElement).va
 .cal { padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card, 14px); background: var(--surface-primary); font-family: var(--font-ui); text-align: center; }
 .cal__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
 .cal__period { display: flex; min-width: 0; gap: 4px; }
-.cal__period select { width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 700; }
+.cal__period :deep(select) { width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 700; }
 .cal__nav { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-control, 10px); background: var(--surface-primary); color: var(--poliland-green); font-size: 1.125rem; }
 .cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal__weekdays { margin-bottom: 4px; color: var(--text-secondary); font-size: 0.6875rem; font-weight: 700; }
