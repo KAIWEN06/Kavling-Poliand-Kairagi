@@ -27,7 +27,17 @@
           :on-action="() => loadDetail()"
         />
 
-        <template v-else-if="lot">
+        <StatusIllustration
+          v-else-if="!lot"
+          variant="empty-lot"
+          title="Kaveling tidak ditemukan"
+          description="Mungkin sudah dihapus."
+          action-label="Pilih kaveling lain"
+          fill
+          :on-action="() => router.replace('/admin/kavling')"
+        />
+
+        <template v-else>
           <section class="hero-card">
             <div class="hero-image-wrap">
               <img
@@ -609,7 +619,7 @@ watch(editModalOpen, (open) => { if (open) fillEditDraft() })
 watch(panoramaModalOpen, (open) => { if (open) clearPanoramaDraft() })
 async function loadDetail({ silent = false }: LoadOptions = {}) {
   if (!Number.isInteger(lotId.value) || lotId.value <= 0) {
-    loadError.value = true; errorMessage.value = 'Data kaveling tidak ditemukan. Muat ulang halaman.'; loading.value = false; return
+    lot.value = null; loadError.value = false; loading.value = false; return
   }
   if (!silent) { loading.value = true; loadError.value = false; errorMessage.value = '' }
   try {
@@ -620,6 +630,8 @@ async function loadDetail({ silent = false }: LoadOptions = {}) {
     await Promise.all([loadInstallments({ silent }), loadHistory({ silent }), loadBlocks()])
   } catch (error) {
     console.error('[AdminKavlingDetail] Gagal memuat:', error)
+    // PGRST116: tidak ada baris, artinya kaveling sudah dihapus.
+    if ((error as { code?: string }).code === 'PGRST116') { lot.value = null; loadError.value = false; return }
     if (!silent) { errorMessage.value = errorText(error); loadError.value = true }
   } finally { loading.value = false }
 }

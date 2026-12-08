@@ -30,8 +30,8 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1796731175.1125627,
-    "seen": 1796731451.4771967,
+    "mtime": 1796737239.9043195,
+    "seen": 1796737316.471696,
     "ast_hash": "a253ec11b2015f2696db3218e2f52098",
     "semantic_hash": ""
   },
@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1796731175.1125627,
-    "seen": 1796731451.4771967,
+    "mtime": 1796737239.9015415,
+    "seen": 1796737316.4729288,
     "ast_hash": "72d5089b8a14993ddbb8e3a028a45d11",
     "semantic_hash": ""
   },
@@ -726,9 +726,9 @@
     "semantic_hash": ""
   },
   "src/views/Admin/AdminDetailKavling.vue": {
-    "mtime": 1796731960.8575404,
-    "seen": 1796732044.5748346,
-    "ast_hash": "db4bed38d66dfff065328558a65f1625",
+    "mtime": 1796737160.9809916,
+    "seen": 1796737316.5564334,
+    "ast_hash": "4207a1ec77835c41b647789886824796",
     "semantic_hash": ""
   },
   "src/views/Admin/AdminKavling.vue": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "src/views/client/KavlingClientDetailPage.vue": {
-    "mtime": 1796366827.2675483,
-    "seen": 1796366900.3664184,
-    "ast_hash": "f14724ad4946a2e3f982b4392d96f845",
+    "mtime": 1796737160.978449,
+    "seen": 1796737316.564421,
+    "ast_hash": "84f73acc6904488c847fab6066bb9d71",
     "semantic_hash": ""
   },
   "src/views/client/KavlingClientPage.vue": {

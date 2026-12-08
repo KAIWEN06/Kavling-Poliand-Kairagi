@@ -16,7 +16,17 @@
           :on-action="() => loadDetail()"
         />
 
-        <template v-else-if="lot">
+        <StatusIllustration
+          v-else-if="!lot"
+          variant="empty-lot"
+          title="Kaveling tidak ditemukan"
+          description="Mungkin sudah dihapus."
+          action-label="Pilih kaveling lain"
+          fill
+          :on-action="() => router.replace('/client/kavling')"
+        />
+
+        <template v-else>
           <!-- Jadwal survei ditampilkan setelah seluruh informasi kavling -->
           <section class="survey-card panel" aria-labelledby="survey-heading">
             <div class="survey-header">
@@ -266,14 +276,14 @@
             <NearbyFacilities v-if="!hideSoldInfo" :key="lot.id" :lot-id="Number(lot.id)" class="hero-legal" />
 
             <div v-if="!isSold" class="price-summary client-price-summary">
-              <div>
+              <div v-if="hasPromo">
                 <span>Harga Normal</span>
-                <s v-if="lot.cash_price">{{ rupiah(lot.cash_price) }}</s>
-                <strong v-else>Belum diatur</strong>
+                <s>{{ rupiah(lot.cash_price) }}</s>
               </div>
+              <span v-else>Harga Normal</span>
               <div class="promo-price">
                 <span v-if="hasPromo" class="promo-label">PROMO</span>
-                <strong>{{ rupiah(lot.promo_price || lot.cash_price) }}</strong>
+                <strong>{{ effectivePrice > 0 ? rupiah(effectivePrice) : 'Belum diatur' }}</strong>
               </div>
             </div>
             <div v-else class="sold-price-notice">
@@ -875,8 +885,8 @@ function scrollToSurveyIfRequested() {
 }
 async function loadDetail({ silent = false }: LoadOptions = {}) {
   if (!Number.isInteger(lotId.value) || lotId.value <= 0) {
-    loadError.value = true
-    errorMessage.value = 'Info kaveling tidak ditemukan.'
+    lot.value = null
+    loadError.value = false
     loading.value = false
     return
   }
@@ -900,7 +910,11 @@ async function loadDetail({ silent = false }: LoadOptions = {}) {
     if (contactSettings.operatingHours) {
       operatingHours.value = contactSettings.operatingHours
     }
-    if (!lot.value) throw new Error('Data kaveling tidak tersedia.')
+    // Tautan lama ke kaveling yang sudah dihapus: memuat ulang tidak akan membantu.
+    if (!lot.value) {
+      loadError.value = false
+      return
+    }
     trackFunnel('lot_view', lot.value.id)
     if (!silent) recordLotView(lot.value.id)
     isOwnLot.value = isSold.value

@@ -474,9 +474,9 @@
     "semantic_hash": ""
   },
   "src/router/guards.ts": {
-    "mtime": 1795782718.1467576,
-    "seen": 1795783201.8327146,
-    "ast_hash": "47ad854fd87eaed1000d445153edfd1b",
+    "mtime": 1796734306.6868181,
+    "seen": 1796734382.5505013,
+    "ast_hash": "ebc2347aac2b19677cb13a1d7ecb37bf",
     "semantic_hash": ""
   },
   "src/router/index.ts": {
@@ -7074,9 +7074,9 @@
     "semantic_hash": ""
   },
   "tests/unit/authGuards.spec.ts": {
-    "mtime": 1795781063.0495386,
-    "seen": 1795781898.306974,
-    "ast_hash": "8d354a44f3d36e10ec2a9ba12513e30a",
+    "mtime": 1796734306.7190857,
+    "seen": 1796734382.606298,
+    "ast_hash": "6a3bd84715950dfbb5a12e49556a6600",
     "semantic_hash": ""
   },
   "tests/unit/clientRoutes.spec.ts": {

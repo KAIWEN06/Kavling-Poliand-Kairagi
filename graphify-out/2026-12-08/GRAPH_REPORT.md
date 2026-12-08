@@ -1,7 +1,7 @@
 # Graph Report - poliland-mobile  (2026-12-08)
 
 ## Corpus Check
-- 667 files · ~680,429 words
+- 667 files · ~680,441 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 101 file(s) not represented in the graph (top: .csv 53, .xml 18, .css 11)
 
@@ -386,10 +386,10 @@
 10. `TestTailwindConfigGenerator` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Checklist pengujian (perangkat fisik)` --references--> `resolveNotificationRoute()`  [INFERRED]
-  docs/notifikasi-native.md → src/services/notification/notificationService.ts
 - `1. Temuan utama: total cicilan tidak tersimpan` --references--> `calculateFinanceBalance()`  [INFERRED]
   docs/AUDIT_DATABASE.md → src/composables/useFinanceCalculations.ts
+- `Checklist pengujian (perangkat fisik)` --references--> `resolveNotificationRoute()`  [INFERRED]
+  docs/notifikasi-native.md → src/services/notification/notificationService.ts
 - `6. Accessibility` --references--> `useReducedMotion()`  [INFERRED]
   .claude/skills/improve-animations/AUDIT.md → src/composables/useReducedMotion.ts
 - `6. Rekomendasi arah (untuk disetujui sebelum Fase 2)` --references--> `useReducedMotion()`  [INFERRED]
@@ -1769,13 +1769,13 @@ Nodes (25): blankForm(), buildPayload(), emit, file, fill(), form, formError, IM
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `resolveNotificationRoute()` connect `NotificationCenter.vue` to `Notifikasi Native Android`, `roleNotificationService.ts`?**
-  _High betweenness centrality (0.156) - this node is a cross-community bridge._
+  _High betweenness centrality (0.175) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `npx`, `Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly)` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Finance Page` be split into smaller, more focused modules?**
   _Cohesion score 0.00941999177293295 - nodes in this community are weakly interconnected._
 - **Why does `Checklist pengujian (perangkat fisik)` connect `Notifikasi Native Android` to `NotificationCenter.vue`?**
-  _High betweenness centrality (0.156) - this node is a cross-community bridge._
+  _High betweenness centrality (0.175) - this node is a cross-community bridge._
 - **Should `Bank & Payment Instructions` be split into smaller, more focused modules?**
   _Cohesion score 0.021584158415841583 - nodes in this community are weakly interconnected._
 

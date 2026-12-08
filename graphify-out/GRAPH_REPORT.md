@@ -1,7 +1,7 @@
 # Graph Report - poliland-mobile  (2026-12-08)
 
 ## Corpus Check
-- 667 files · ~680,441 words
+- 667 files · ~680,511 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 101 file(s) not represented in the graph (top: .csv 53, .xml 18, .css 11)
 
@@ -11,7 +11,7 @@
 - Token cost: 314,439 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `76bd5e9a`
+- Built from commit: `d060048a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1768,14 +1768,14 @@ Nodes (25): blankForm(), buildPayload(), emit, file, fill(), form, formError, IM
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `resolveNotificationRoute()` connect `NotificationCenter.vue` to `Notifikasi Native Android`, `roleNotificationService.ts`?**
-  _High betweenness centrality (0.175) - this node is a cross-community bridge._
+- **Why does `vue` connect `useCoachMarks.ts` to `Admin Finance Page`, `Bank & Payment Instructions`, `Admin SPK Page`, `Client Lot Browser`, `Admin Lot Browser`, `Client Payment Page`, `AdminDetailKavling.vue`, `Client Lot Detail`, `SiteplanMap.vue`, `Client SPK Page`, `RegisterPage.vue`, `TambahCalonPembeli.vue`, `Siteplan Detail Panel`, `TinjauSPKPage.vue`, `Team Access & Roles`, `Admin Buyers List`, `PanoramaViewer.vue`, `vue-router`, `Customer Notes`, `CmsHomePanel.vue`, `Admin Buyer Detail`, `src/views/Admin/AdminDashboard.vue`, `Marketing SPK Submission`, `Siteplan Search Box`, `router/index.ts`, `vue`, `KavlingMarketingPage.vue`, `SectionHeader.vue`, `PenjualanOwnerPage.vue`, `OwnerBuyerPage.vue`, `PhoneVerifySheet.vue`, `AppModal.vue`, `src/views/marketing/TindakLanjutPage.vue`, `LotFacilities.vue`, `CommissionView.vue`, `AppPullRefresh.vue`, `SpkListView.vue`, `DocumentViewer.vue`, `ClientDetailView.vue`, `AvatarCropModal.vue`, `SpkRevisionModal.vue`, `useMascotAnimation`, `PaymentMonitorView.vue`, `BookingAddress.vue`, `siteplanCamera.ts`, `SpkProcessTimeline.vue`, `DirectCancelModal.vue`, `supabase.ts`, `HeroSection.vue`, `CmsPanelModal.vue`, `useRealtimeRefresh`, `loadTransactions`, `package.json`, `stateRegistry.ts`, `KavlingMaket.vue`, `AboutSection.vue`, `PaymentSimulation.vue`, `HomePage.vue`, `useToast.ts`, `AkunClientPage.vue`, `FavoritKavlingPage.vue`, `WelcomePage.vue`, `AdminGabungDataPage.vue`, `LoginPageCanvasTest.vue`, `ProgressDetailPage.vue`, `AdminSurveyRequestsPage.vue`, `App.vue`, `ProfilePage.vue`, `PolygonLayer.vue`, `src/components/common/SurveyAgendaCard.vue`, `modalAnimation.ts`, `BuyerRegions.vue`, `AdminReviewsPage.vue`, `AppHeader.vue`, `marketingStatus.ts`, `SlideToConfirm.vue`, `BerandaMarketingPage.vue`, `src/views/GalleryPage.vue`, `AddressFields.vue`, `SiteplanPage.vue`, `siteplanService.ts`, `MobileTabBar.vue`, `GalleryPreview.vue`, `profileService.ts`, `ProgressPage.vue`, `ReviewInvite.vue`, `ClientSpkModal.vue`, `ClientForm.vue`, `useCelebration.ts`, `AppCalendar.vue`, `RecommendedLots.vue`, `LocationPicker.vue`, `ProgressPreview.vue`, `CustomerReviewsSection.vue`, `CmsCrudPanel.vue`, `SearchSelect.vue`, `HeadReportsPage.vue`, `ContactPage.vue`, `LegalPage.vue`, `FAQSection.vue`, `main.ts`, `ReviewForm.vue`, `@ionic/vue`, `src/views/client/BerandaClientPage.vue`, `useNetworkStatus.ts`, `CommissionPercentField.vue`, `SplashVideoPage.vue`, `AppNotice.vue`, `ReviewSummaryCard.vue`, `LinkMarketing.vue`, `KavlingOwnerPage.vue`, `LoadOptions`, `ClientRefundList.vue`, `AppPullRefreshLoader.vue`, `AppButton.vue`, `ArrearsPanel.vue`, `IdentityInfo.vue`, `useBackStack.ts`, `ReviewReportDialog.vue`, `SiteplanTraffic.vue`, `useMascotAnimation.ts`, `CoachMarks.vue`, `siteplanBlocks.ts`, `AppSelect.vue`, `AppPagination.vue`, `useNotifications.ts`, `CmsPanelModal.vue`, `src/components/client/PurchaseJourney.vue`, `AdminDataLamaPage.vue`, `LocationPicker.vue`, `GlobalMobileHeader.vue`, `SiteplanLegend.vue`, `LegacyMarketingLink.vue`, `AppVideo.vue`, `AdminContentPage.vue`, `ForgotPasswordPage.vue`, `useRealtimeRefresh`, `src/components/reviews/ReviewCard.vue`, `UlasanClientPage.vue`, `RefundPanel.vue`, `CmsItemFormModal.vue`?**
+  _High betweenness centrality (0.168) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `npx`, `Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly)` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Finance Page` be split into smaller, more focused modules?**
   _Cohesion score 0.00941999177293295 - nodes in this community are weakly interconnected._
-- **Why does `Checklist pengujian (perangkat fisik)` connect `Notifikasi Native Android` to `NotificationCenter.vue`?**
-  _High betweenness centrality (0.175) - this node is a cross-community bridge._
+- **Why does `resolveNotificationRoute()` connect `NotificationCenter.vue` to `Notifikasi Native Android`, `roleNotificationService.ts`?**
+  _High betweenness centrality (0.141) - this node is a cross-community bridge._
 - **Should `Bank & Payment Instructions` be split into smaller, more focused modules?**
   _Cohesion score 0.021584158415841583 - nodes in this community are weakly interconnected._
 
