@@ -1,7 +1,7 @@
-# Graph Report - poliland-mobile  (2026-12-07)
+# Graph Report - poliland-mobile  (2026-12-08)
 
 ## Corpus Check
-- 661 files · ~679,005 words
+- 661 files · ~679,100 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 101 file(s) not represented in the graph (top: .csv 53, .xml 18, .css 11)
 
@@ -11,7 +11,7 @@
 - Token cost: 314,439 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3e332a9c`
+- Built from commit: `1ad0a2fb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -383,14 +383,14 @@
 10. `TestTailwindConfigGenerator` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Checklist pengujian (perangkat fisik)` --references--> `resolveNotificationRoute()`  [INFERRED]
+  docs/notifikasi-native.md → src/services/notification/notificationService.ts
+- `Fitur Marketing (setelah perbaikan)` --references--> `calculateFinanceBalance()`  [INFERRED]
+  docs/MARKETING_MODULE.md → src/composables/useFinanceCalculations.ts
 - `6. Accessibility` --references--> `useReducedMotion()`  [INFERRED]
   .claude/skills/improve-animations/AUDIT.md → src/composables/useReducedMotion.ts
 - `6. Rekomendasi arah (untuk disetujui sebelum Fase 2)` --references--> `useReducedMotion()`  [INFERRED]
   docs/UI_UX_AUDIT.md → src/composables/useReducedMotion.ts
-- `Fitur Marketing (setelah perbaikan)` --references--> `calculateFinanceBalance()`  [INFERRED]
-  docs/MARKETING_MODULE.md → src/composables/useFinanceCalculations.ts
-- `Checklist pengujian (perangkat fisik)` --references--> `resolveNotificationRoute()`  [INFERRED]
-  docs/notifikasi-native.md → src/services/notification/notificationService.ts
 - `Push saat aplikasi ditutup (FCM)` --references--> `PoliLandMessagingService`  [INFERRED]
   docs/notifikasi-native.md → android/app/src/main/java/com/poliland/kairagi/PoliLandMessagingService.kt
 
@@ -1742,13 +1742,13 @@ Nodes (49): blankForm(), buildPayload(), emit, file, fill(), form, formError, IM
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vue` connect `LoginPageCanvasTest.vue` to `Admin Finance Page`, `Bank & Payment Instructions`, `Admin SPK Page`, `Client Lot Browser`, `Admin Lot Browser`, `Client Payment Page`, `AdminDetailKavling.vue`, `Client Lot Detail`, `SiteplanMap.vue`, `Client SPK Page`, `TambahCalonPembeli.vue`, `RegisterPage.vue`, `Siteplan Detail Panel`, `TinjauSPKPage.vue`, `Team Access & Roles`, `Admin Buyers List`, `PanoramaViewer.vue`, `Customer Notes`, `CmsHomePanel.vue`, `Admin Buyer Detail`, `src/views/Admin/AdminDashboard.vue`, `Marketing SPK Submission`, `Siteplan Search Box`, `PaymentSimulation.vue`, `router/index.ts`, `useCoachMarks.ts`, `KavlingMarketingPage.vue`, `package.json`, `PenjualanOwnerPage.vue`, `OwnerBuyerPage.vue`, `PhoneVerifySheet.vue`, `AppModal.vue`, `src/views/marketing/TindakLanjutPage.vue`, `LotFacilities.vue`, `AboutSection.vue`, `AppPullRefresh.vue`, `RecommendationSettings.vue`, `DocumentViewer.vue`, `ClientDetailView.vue`, `AvatarCropModal.vue`, `SpkRevisionModal.vue`, `useMascotAnimation`, `PaymentMonitorView.vue`, `main.ts`, `siteplanCamera.ts`, `SpkProcessTimeline.vue`, `DirectCancelModal.vue`, `supabase.ts`, `ClientListView.vue`, `useClientPurchaseOverview.ts`, `useRealtimeRefresh`, `dependencies`, `stateRegistry.ts`, `KavlingMaket.vue`, `CommissionCard.vue`, `AppNotice.vue`, `ProgressPage.vue`, `useToast.ts`, `AkunClientPage.vue`, `FavoritKavlingPage.vue`, `WelcomePage.vue`, `AdminGabungDataPage.vue`, `AddressFields.vue`, `SiteplanPage.vue`, `AdminSurveyRequestsPage.vue`, `ClientRefundList.vue`, `ProfilePage.vue`, `PolygonLayer.vue`, `src/components/common/SurveyAgendaCard.vue`, `modalAnimation.ts`, `BuyerRegions.vue`, `AdminReviewsPage.vue`, `vitest`, `SlideToConfirm.vue`, `siteplanBlocks.ts`, `BerandaMarketingPage.vue`, `src/views/GalleryPage.vue`, `SpkAddressSync.vue`, `RecommendationSettings.vue`, `MobileTabBar.vue`, `AppPullRefreshLoader.vue`, `App.vue`, `siteplanService.ts`, `ReviewInvite.vue`, `ClientSpkModal.vue`, `AppCalendar.vue`, `LocationPicker.vue`, `GalleryPreview.vue`, `CustomerReviewsSection.vue`, `@ionic/vue`, `SearchSelect.vue`, `HeadReportsPage.vue`, `ContactPage.vue`, `ReviewSummaryCard.vue`, `CmsPanelModal.vue`, `BerandaOwnerPage.vue`, `ProgressPage.vue`, `roleNotificationService.ts`, `ReviewForm.vue`, `AppInput.vue`, `src/views/client/BerandaClientPage.vue`, `useNetworkStatus.ts`, `ClientForm.vue`, `CommissionPercentField.vue`, `SplashVideoPage.vue`, `SettingsPage.vue`, `AppPagination.vue`, `LinkMarketing.vue`, `CmsCrudPanel.vue`, `KavlingOwnerPage.vue`, `resolveErrorVariant`, `ArrearsPanel.vue`, `IdentityInfo.vue`, `UserMenu.vue`, `SiteplanTraffic.vue`, `useMascotAnimation.ts`, `AppSelect.vue`, `ProgressPage.vue`, `useClientProfileGate.ts`, `SpkListView.vue`, `src/components/client/PurchaseJourney.vue`, `AdminDataLamaPage.vue`, `LocationPicker.vue`, `LegalPage.vue`, `useBackStack.ts`, `LegacyMarketingLink.vue`, `AdminContentPage.vue`, `HomePage.vue`, `PanoramaPage.vue`, `SiteplanScenery.vue`, `BookingAddress.vue`, `src/components/reviews/ReviewCard.vue`, `ReviewReportDialog.vue`, `RefundPanel.vue`, `supabase`?**
-  _High betweenness centrality (0.145) - this node is a cross-community bridge._
+  _High betweenness centrality (0.183) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `npx`, `Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly)` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Finance Page` be split into smaller, more focused modules?**
   _Cohesion score 0.009464508094645082 - nodes in this community are weakly interconnected._
 - **Why does `resolveNotificationRoute()` connect `roleNotificationService.ts` to `Notifikasi Native Android`?**
-  _High betweenness centrality (0.136) - this node is a cross-community bridge._
+  _High betweenness centrality (0.145) - this node is a cross-community bridge._
 - **Should `Bank & Payment Instructions` be split into smaller, more focused modules?**
   _Cohesion score 0.02188091731537976 - nodes in this community are weakly interconnected._
 

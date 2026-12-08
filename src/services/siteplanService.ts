@@ -143,15 +143,39 @@ const LOTS_CACHE_DURATION = 5 * 60 * 1000
 |
 */
 
+const LOTS_TIMEOUT_MS = 15000
+
 async function fetchLotsFromSupabase(): Promise<SiteplanLot[]> {
-  // RPC mengosongkan data pembeli kecuali untuk admin dan pemilik kavling.
-  const { data, error } = await supabase.rpc('get_siteplan_lots')
+  /*
+   * Tanpa batas waktu, koneksi yang menggantung membuat layar muat denah
+   * tidak pernah selesai. Promise.race dipakai karena abortSignal saja tidak
+   * mencakup pembaruan sesi yang dilakukan Supabase sebelum mengirim permintaan.
+   */
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
 
-  if (error) {
-    throw error
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('Waktu memuat denah habis.'))
+      controller.abort()
+    }, LOTS_TIMEOUT_MS)
+  })
+
+  try {
+    // RPC mengosongkan data pembeli kecuali untuk admin dan pemilik kavling.
+    const { data, error } = await Promise.race([
+      supabase.rpc('get_siteplan_lots').abortSignal(controller.signal),
+      timeout,
+    ])
+
+    if (error) {
+      throw error
+    }
+
+    return (data || []) as SiteplanLot[]
+  } finally {
+    clearTimeout(timer)
   }
-
-  return (data || []) as SiteplanLot[]
 }
 
 /*
