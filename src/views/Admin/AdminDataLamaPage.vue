@@ -6,18 +6,18 @@
       <AdminPageFill>
       <main class="shell pl-surface">
         <PageBackButton fallback="/admin/lainnya" label="Lainnya" />
-        <h1>Catat data lama</h1>
-        <p class="lead">Satu penjualan per kavling, memakai tanggal aslinya.</p>
+        <h1>Data lama</h1>
+        <p class="lead">Satu penjualan per kaveling, memakai tanggal aslinya.</p>
 
         <AppNotice v-if="loadError" tone="error" :message="loadError" action-label="Muat ulang" @action="load" />
-        <p v-else-if="loading" class="lead" role="status">Memuat kavling dan pembeli…</p>
+        <p v-else-if="loading" class="lead" role="status">Memuat kaveling dan pembeli…</p>
 
         <form v-else novalidate @submit.prevent="submit">
           <section class="card">
             <h2>Pembeli</h2>
             <div class="mk-field">
-              <span>Kavling</span>
-              <SearchSelect v-model="lotId" :options="lotOptions" title="Pilih kavling" search-placeholder="Cari blok atau nomor kavling" />
+              <span>Kaveling</span>
+              <SearchSelect v-model="lotId" :options="lotOptions" title="Pilih kaveling" search-placeholder="Cari blok atau nomor kaveling" />
             </div>
             <div class="mk-field">
               <span>Nama pembeli</span>

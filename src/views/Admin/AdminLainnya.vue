@@ -10,7 +10,7 @@
             <div class="group__head">
               <SectionHeader :title="group.title" />
             </div>
-            <HomeMenu align-start :play="menuPlay" :items="group.items" :label="`Menu ${group.title.toLowerCase()}`" @select="open" />
+            <HomeMenu align-start :play="menuPlay" :items="withBadges(group.items)" :label="`Menu ${group.title.toLowerCase()}`" @select="open" />
           </section>
         </main>
 
@@ -31,6 +31,7 @@ import { IonContent, IonPage } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import { useAdminTaskBadges } from '@/composables/useAdminTaskBadges'
 import HomeMenu from '@/components/home/HomeMenu.vue'
 import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
@@ -66,10 +67,14 @@ const groups: { title: string; items: MenuAction[] }[] = [
     ],
   },
   {
-    title: 'Akun',
-    items: [{ id: 'akun', label: 'Profil saya', route: '/akun' }],
+    title: 'Akun dan bantuan',
+    items: [{ id: 'pengaturan', label: 'Pengaturan', route: '/pengaturan' }],
   },
 ]
+
+const { counts: badgeCounts } = useAdminTaskBadges()
+const withBadges = (items: MenuAction[]) =>
+  items.map((item) => ({ ...item, badge: badgeCounts.value[item.id as keyof typeof badgeCounts.value] }))
 
 const router = useRouter()
 const menuPlay = ref(false)

@@ -48,8 +48,8 @@ const groups: { title: string; items: MenuAction[] }[] = [
     ],
   },
   {
-    title: 'Akun',
-    items: [{ id: 'akun', label: 'Profil saya', route: '/akun' }],
+    title: 'Akun dan bantuan',
+    items: [{ id: 'pengaturan', label: 'Pengaturan', route: '/pengaturan' }],
   },
 ]
 

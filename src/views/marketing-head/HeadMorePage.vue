@@ -56,9 +56,9 @@ const groups = [
     ],
   },
   {
-    title: 'Akun',
+    title: 'Akun dan bantuan',
     items: [
-      { path: '/akun', label: 'Profil saya', hint: 'Foto, nama, dan kontak', icon: 'akun' as const, gold: true },
+      { path: '/pengaturan', label: 'Pengaturan', hint: 'Preferensi aplikasi', icon: 'pengaturan' as const, gold: false },
     ],
   },
 ]

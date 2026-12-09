@@ -5,8 +5,10 @@
         <button type="button" class="menu-item" :disabled="item.disabled" @click="$emit('select', item.id)">
           <span class="menu-tile" :class="{ 'is-gold': item.gold }">
             <MenuIllustration :name="item.id" />
+            <span v-if="item.badge" class="menu-badge" aria-hidden="true">{{ item.badge > 99 ? '99+' : item.badge }}</span>
           </span>
           <span class="menu-label">{{ item.label }}</span>
+          <span v-if="item.badge" class="sr-only">, {{ item.badge }} menunggu</span>
         </button>
       </li>
     </ul>
@@ -17,11 +19,12 @@
 import { computed } from 'vue'
 import MenuIllustration, { type MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
 
-type MenuItem = { id: MenuIllustrationName; label: string; gold?: boolean; disabled?: boolean }
+type MenuItem = { id: MenuIllustrationName; label: string; gold?: boolean; disabled?: boolean; badge?: number }
 
 /**
  * `play` ditahan sampai skeleton hilang agar animasi masuk benar-benar terlihat.
  * Tanpa `items`, yang tampil adalah menu Beranda publik.
+ * `badge`: jumlah tugas menunggu; 0 atau kosong tidak menampilkan apa pun.
  * `alignStart`: di tablet ke atas, ikon rata kiri sejajar judul section.
  */
 const props = withDefaults(defineProps<{ play: boolean; items?: MenuItem[]; label?: string; alignStart?: boolean }>(), {
@@ -92,6 +95,7 @@ li {
 .menu-item:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 1px; }
 
 .menu-tile {
+  position: relative;
   display: grid;
   place-items: center;
   width: 56px;
@@ -102,6 +106,29 @@ li {
   background: var(--green-50, #eef3ea);
 }
 .menu-tile.is-gold { background: var(--gold-50, #fbf4e4); }
+
+/* Putih di atas #A8322D = 6,9:1. */
+.menu-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--danger-text, #a8322d);
+  box-shadow: 0 0 0 2px var(--surface-primary, #fff);
+  color: #fff;
+  font: 700 11px/20px var(--font-ui, 'Plus Jakarta Sans', sans-serif);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 
 .menu-label {
   max-width: 100%;

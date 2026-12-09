@@ -46,10 +46,9 @@ const GROUPS: Array<{ title: string; items: Array<{ path: string; label: string;
     ],
   },
   {
-    title: 'Akun',
+    title: 'Tim dan akun',
     items: [
       { path: '/admin/akses-tim', label: 'Akses tim', hint: 'Akun Pemilik dan Admin', icon: 'tim', gold: false },
-      { path: '/akun', label: 'Profil saya', hint: 'Foto, nama, dan kontak', icon: 'akun', gold: true },
       { path: '/pengaturan', label: 'Pengaturan', hint: 'Preferensi aplikasi', icon: 'pengaturan', gold: false },
     ],
   },

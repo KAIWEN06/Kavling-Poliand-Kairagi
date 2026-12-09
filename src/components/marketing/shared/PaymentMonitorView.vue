@@ -13,6 +13,11 @@
       </AppSelect>
     </label>
 
+    <label v-if="!loading && !error" class="mk-field mk-narrow">
+        <span>Cari</span>
+        <input v-model.trim="search" class="mk-input" type="search" enterkeyhint="search" placeholder="Klien, kaveling, atau pemasar" />
+      </label>
+
     <SkeletonRowList v-if="loading" :rows="5" :fields="3" :badges="[3]" label="Memuat data pembayaran" />
     <StatusIllustration v-else-if="error" :variant="resolveErrorVariant(error)" title="Data belum dapat dimuat" :on-action="() => load()" />
 
@@ -24,7 +29,7 @@
         <StatCard label="Ditolak atau unggah ulang" :value="String(paymentsBy('Rejected').length)" clickable v-bind="picked(payStatus === 'Rejected')" @open="payStatus = 'Rejected'" />
         <StatCard label="Semua" :value="String(scopedPayments.length)" clickable v-bind="picked(payStatus === '')" @open="payStatus = ''" />
       </div>
-      <StatusIllustration v-if="!visiblePayments.length" variant="no-result" size="sm" title="Tidak ada pembayaran" :description="isHead ? 'Pilih kartu lain untuk melihat data.' : 'Pilih filter lain di atas.'" />
+      <StatusIllustration v-if="!visiblePayments.length" variant="no-result" size="sm" title="Tidak ada pembayaran" :description="search ? 'Coba kata kunci lain.' : isHead ? 'Pilih kartu lain untuk melihat data.' : 'Pilih filter lain di atas.'" />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack">
           <thead><tr><th>Klien</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th>Kaveling</th><th>Tanggal transfer</th><th class="num">Nominal</th><th>Status</th></tr></thead>
@@ -56,7 +61,7 @@
       <div v-if="isHead" class="mk-chips" role="group" aria-label="Filter jadwal">
         <button v-for="opt in schedOptions" :key="opt.value" type="button" class="mk-chip" :aria-pressed="schedFilter === opt.value" @click="schedFilter = opt.value">{{ opt.label }}</button>
       </div>
-      <StatusIllustration v-if="!visibleSchedules.length" variant="no-result" size="sm" title="Tidak ada jadwal" description="Pilih filter lain." />
+      <StatusIllustration v-if="!visibleSchedules.length" variant="no-result" size="sm" title="Tidak ada jadwal" :description="search ? 'Coba kata kunci lain.' : 'Pilih filter lain.'" />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack">
           <thead><tr><th>Klien</th><th v-if="isHead">Pemasar</th><th>Kaveling</th><th>Cicilan</th><th>Jatuh tempo</th><th class="num">Nominal</th><th>Status</th><th class="num">Denda</th></tr></thead>
@@ -137,7 +142,12 @@ const scopedSchedules = computed(() => schedules.value.filter((s) => s.owner_id 
 function paymentsBy(status: string) {
   return scopedPayments.value.filter((p) => (status === 'Rejected' ? p.status === 'Rejected' || p.status === 'Needs Reupload' : p.status === status))
 }
-const visiblePayments = computed(() => (payStatus.value ? paymentsBy(payStatus.value) : scopedPayments.value))
+const search = ref('')
+const matchesSearch = (row: any) => {
+  const q = search.value.toLowerCase()
+  return !q || [row.customer_name, row.lot?.lot_number, memberName(row.owner_id)].filter(Boolean).join(' ').toLowerCase().includes(q)
+}
+const visiblePayments = computed(() => (payStatus.value ? paymentsBy(payStatus.value) : scopedPayments.value).filter(matchesSearch))
 
 /** Tanggal sebelum PPJB masih sementara, jadi tidak dihitung sebagai jatuh tempo. */
 function officialDue(s: any): string | null {
@@ -157,7 +167,8 @@ const soonLimit = (() => {
 })()
 const dueSoon = computed(() => scopedSchedules.value.filter((s) => s.status === 'Pending' && s.due_date_official !== false && s.due_date >= today && s.due_date <= soonLimit))
 const overdue = computed(() => scopedSchedules.value.filter(isLate))
-const visibleSchedules = computed(() => {
+const visibleSchedules = computed(() => scheduleBase.value.filter(matchesSearch))
+const scheduleBase = computed(() => {
   switch (schedFilter.value) {
     case 'soon': return dueSoon.value
     case 'overdue': return overdue.value

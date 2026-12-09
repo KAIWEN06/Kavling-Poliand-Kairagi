@@ -7,7 +7,7 @@
         <PageBackButton v-if="!shownTab" fallback="/admin/lainnya" />
         <Reveal :order="1">
           <header class="cms-intro">
-            <h1>Kelola konten halaman publik</h1>
+            <h1>Konten</h1>
             <p>Ubah isi halaman yang dilihat calon pembeli sebelum masuk. Perubahan langsung tampil setelah disimpan.</p>
           </header>
         </Reveal>

@@ -33,12 +33,19 @@
 
       <h2 v-if="isHead" class="mk-subhead">Riwayat</h2>
       <SectionHeader v-else title="Riwayat" />
+      <template v-if="rows.length">
+      <label class="mk-field mk-narrow">
+        <span>Cari</span>
+        <input v-model.trim="search" class="mk-input" type="search" enterkeyhint="search" placeholder="Klien, kaveling, atau pemasar" />
+      </label>
+      </template>
       <StatusIllustration v-if="!rows.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui." />
+      <StatusIllustration v-else-if="!shownRows.length" variant="no-result" size="sm" title="Komisi tidak ditemukan" description="Coba kata kunci lain." />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack">
           <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th class="num">Dasar hitung</th><th class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Jadwal cair</th><th>Dibayar</th><th>Bukti</th></tr></thead>
           <tbody>
-            <tr v-for="r in rows" :id="`notif-commission-${r.id}`" :key="r.id" :class="{ 'notif-target': focusedId === r.id }">
+            <tr v-for="r in shownRows" :id="`notif-commission-${r.id}`" :key="r.id" :class="{ 'notif-target': focusedId === r.id }">
               <td class="mk-cell-main">{{ r.customer_name }}<span class="mk-muted mk-block">{{ r.lot?.lot_number || '-' }}</span></td>
               <td v-if="isHead" data-label="Pemasar">{{ memberName(r.marketing_id) }}</td>
               <td data-label="Jenis">{{ r.commission_type === 'Booking Fee' ? 'Tanda jadi' : 'Penjualan' }}</td>
@@ -90,6 +97,12 @@ const loaded = ref(false)
 const error = ref('')
 
 const rows = computed(() => all.value.filter((r) => r.status !== 'Cancelled'))
+const search = ref('')
+const shownRows = computed(() => {
+  const q = search.value.toLowerCase()
+  if (!q) return rows.value
+  return rows.value.filter((r) => [r.customer_name, r.lot?.lot_number, memberName(r.marketing_id)].filter(Boolean).join(' ').toLowerCase().includes(q))
+})
 const total = (list: any[]) => list.reduce((a, r) => a + Number(r.commission_amount || 0), 0)
 const perMember = computed(() => members.value.map((m) => {
   const mine = rows.value.filter((r) => r.marketing_id === m.id)

@@ -8,11 +8,13 @@ import type {
 } from '@/types/review'
 
 export const reviewModerationService = {
-  async list(tab: AdminReviewTab, page: number, pageSize = 20): Promise<AdminReviewPage> {
+  async list(tab: AdminReviewTab, page: number, pageSize = 20, search = ''): Promise<AdminReviewPage> {
     const { data, error } = await supabase.rpc('admin_list_reviews', {
       p_tab: tab,
       p_limit: pageSize,
       p_offset: (page - 1) * pageSize,
+      // Hanya dikirim bila diisi, agar daftar tetap jalan sebelum migrasi pencarian diterapkan.
+      ...(search.trim() ? { p_search: search.trim() } : {}),
     })
     if (error) throw error
     return data as AdminReviewPage

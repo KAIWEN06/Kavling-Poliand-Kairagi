@@ -157,7 +157,7 @@ export const ACCOUNT_DELETION: LegalDoc = {
     {
       heading: 'Data yang tetap disimpan',
       paragraphs: [
-        'Catatan transaksi, pembayaran, dan komisi wajib kami simpan sesuai kewajiban pencatatan keuangan. Dokumen SPK (Surat Pemesanan Kavling) juga tetap disimpan, termasuk nama, kontak, dan alamat yang tercantum di dalamnya saat pemesanan, karena SPK adalah dokumen perjanjian. Catatan transaksi, pembayaran, dan komisi tetap ada tanpa nama dan kontak Anda di akun, sehingga tidak bisa dikaitkan kembali dengan akun Anda.',
+        'Catatan transaksi, pembayaran, dan komisi wajib kami simpan sesuai kewajiban pencatatan keuangan. Dokumen SPK (Surat Pemesanan Kaveling) juga tetap disimpan, termasuk nama, kontak, dan alamat yang tercantum di dalamnya saat pemesanan, karena SPK adalah dokumen perjanjian. Catatan transaksi, pembayaran, dan komisi tetap ada tanpa nama dan kontak Anda di akun, sehingga tidak bisa dikaitkan kembali dengan akun Anda.',
       ],
     },
     {

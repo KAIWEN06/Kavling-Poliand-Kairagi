@@ -24,9 +24,9 @@
 
     <ul v-if="review.photo_urls.length" class="photos" aria-label="Foto pendukung">
       <li v-for="(path, i) in review.photo_urls" :key="path">
-        <a v-if="photoUrls[path]" :href="photoUrls[path]" target="_blank" rel="noopener noreferrer">
+        <button v-if="photoUrls[path]" type="button" class="photo-btn" :aria-label="`Lihat foto ${i + 1} layar penuh`" @click="viewerIndex = i">
           <img :src="photoUrls[path]" :alt="`Foto pendukung ${i + 1} dari ulasan ${review.author_name}`" loading="lazy" decoding="async" />
-        </a>
+        </button>
         <span v-else class="photo-placeholder" aria-hidden="true" />
       </li>
     </ul>
@@ -49,13 +49,35 @@
         Laporkan
       </button>
     </footer>
+
+    <AppModal
+      :model-value="viewerIndex !== null"
+      :title="viewerTitle"
+      variant="dialog"
+      max-width="560px"
+      :show-footer="false"
+      @update:model-value="viewerIndex = null"
+    >
+      <div v-if="viewerSrc" class="viewer">
+        <img :src="viewerSrc" :alt="`Foto ulasan ${review.author_name}`" class="viewer-img" />
+        <template v-if="review.photo_urls.length > 1">
+          <button type="button" class="viewer-nav viewer-nav--prev" aria-label="Foto sebelumnya" @click="step(-1)">
+            <ion-icon :icon="chevronBack" aria-hidden="true" />
+          </button>
+          <button type="button" class="viewer-nav viewer-nav--next" aria-label="Foto berikutnya" @click="step(1)">
+            <ion-icon :icon="chevronForward" aria-hidden="true" />
+          </button>
+        </template>
+      </div>
+    </AppModal>
   </article>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
-import { checkmarkCircle, closeCircle, flagOutline, thumbsUp, thumbsUpOutline } from 'ionicons/icons'
+import { checkmarkCircle, chevronBack, chevronForward, closeCircle, flagOutline, thumbsUp, thumbsUpOutline } from 'ionicons/icons'
+import AppModal from '@/components/ui/AppModal.vue'
 import ReviewAvatar from '@/components/reviews/ReviewAvatar.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
 import { resolveReviewPhotoUrls } from '@/services/reviewService'
@@ -77,6 +99,20 @@ watch(
   },
   { immediate: true },
 )
+
+const viewerIndex = ref<number | null>(null)
+const viewerSrc = computed(() => {
+  if (viewerIndex.value === null) return ''
+  return photoUrls.value[props.review.photo_urls[viewerIndex.value]] ?? ''
+})
+const viewerTitle = computed(() =>
+  viewerIndex.value === null ? 'Foto' : `Foto ${viewerIndex.value + 1} dari ${props.review.photo_urls.length}`,
+)
+function step(delta: number) {
+  if (viewerIndex.value === null) return
+  const n = props.review.photo_urls.length
+  viewerIndex.value = (viewerIndex.value + delta + n) % n
+}
 
 const paragraphs = computed(() =>
   props.review.content.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),
@@ -147,6 +183,37 @@ const formattedDate = computed(() =>
 }
 
 .photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.photo-btn {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.photo-btn:active { transform: scale(0.96); }
+.viewer { position: relative; border-radius: 12px; background: #000; overflow: hidden; }
+.viewer-img { display: block; width: 100%; max-height: 70dvh; object-fit: contain; }
+.viewer-nav {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.viewer-nav--prev { left: 8px; }
+.viewer-nav--next { right: 8px; }
 .photos img {
   display: block;
   width: 96px;
@@ -214,13 +281,14 @@ const formattedDate = computed(() =>
 
 .helpful:focus-visible,
 .report:focus-visible,
-.photos a:focus-visible {
+.photo-btn:focus-visible,
+.viewer-nav:focus-visible {
   outline: 3px solid var(--poliland-gold, #cba044);
   outline-offset: 2px;
   border-radius: 12px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .helpful:active:not(:disabled) { transform: none; }
+  .helpful:active:not(:disabled), .photo-btn:active { transform: none; }
 }
 </style>

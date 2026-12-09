@@ -7,7 +7,7 @@
       <main class="shell">
         <PageBackButton fallback="/admin/lainnya" />
         <header class="intro">
-          <h1>Ulasan Pelanggan</h1>
+          <h1>Ulasan</h1>
           <p>Periksa ulasan klien sebelum ditampilkan di halaman Beranda.</p>
           <AppButton class="terms-open" size="small" variant="neutral" fill="outline" @click="openTerms">Kata terlarang</AppButton>
         </header>
@@ -26,6 +26,11 @@
           </button>
         </nav>
 
+        <div class="review-search">
+          <ion-icon :icon="searchOutline" aria-hidden="true" />
+          <input v-model="query" type="search" aria-label="Cari ulasan" placeholder="Cari nama, judul, atau isi ulasan..." @input="onSearchInput" />
+        </div>
+
         <AppNotice v-if="loadError" tone="error">
           {{ loadError }} <button type="button" class="link" @click="load()">Coba lagi</button>
         </AppNotice>
@@ -34,8 +39,8 @@
           v-else-if="!items.length"
           variant="empty-review"
           size="md"
-          title="Tidak ada ulasan pada tab ini"
-          description="Ulasan akan tampil di sini sesuai statusnya."
+          :title="query.trim() ? 'Ulasan tidak ditemukan' : 'Tidak ada ulasan pada tab ini'"
+          :description="query.trim() ? 'Coba kata kunci lain atau pindah tab.' : 'Ulasan akan tampil di sini sesuai statusnya.'"
         />
 
         <ul v-else class="list">
@@ -72,8 +77,17 @@
             </p>
             <p v-if="r.report_count > 0" class="reports-chip">{{ r.report_count }} laporan terbuka</p>
 
+            <SlideToConfirm
+              v-if="r.status === 'pending' || r.status === 'rejected'"
+              class="approve-slide"
+              variant="success"
+              label="Geser untuk menyetujui"
+              :disabled="busyId !== null"
+              :loading="busyId === r.id"
+              @confirm="moderate(r, 'approve')"
+            />
+
             <div class="actions">
-              <AppButton v-if="r.status === 'pending' || r.status === 'rejected'" size="small" variant="success" :loading="busyId === r.id" @click="moderate(r, 'approve')">Setujui</AppButton>
               <AppButton v-if="r.status !== 'rejected'" size="small" variant="danger" fill="outline" :disabled="busyId === r.id" @click="askNote(r, 'reject')">Tolak</AppButton>
               <AppButton v-if="r.status === 'approved'" size="small" variant="neutral" fill="outline" :disabled="busyId === r.id" @click="askNote(r, 'hide')">Sembunyikan</AppButton>
               <AppButton v-if="r.status === 'hidden'" size="small" variant="neutral" fill="outline" :disabled="busyId === r.id" @click="moderate(r, 'restore')">Tampilkan lagi</AppButton>
@@ -185,6 +199,8 @@
       variant="dialog"
       :confirm-text="noteConfirm"
       confirm-variant="danger"
+      slide-confirm
+      :slide-label="noteRequired && !note.trim() ? 'Isi alasan dulu' : noteSlideLabel"
       :loading="noteSubmitting"
       :confirm-disabled="noteRequired && !note.trim()"
       @confirm="confirmNote"
@@ -205,15 +221,18 @@ import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { searchOutline } from 'ionicons/icons'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePageState } from '@/composables/usePagination'
-import { IonContent, IonPage } from '@ionic/vue'
+import { IonContent, IonIcon, IonPage } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import SlideToConfirm from '@/components/ui/SlideToConfirm.vue'
+import { useCelebration } from '@/composables/useCelebration'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
@@ -274,6 +293,8 @@ const REPORT_LABEL: Record<string, string> = {
   other: 'Lainnya',
 }
 const REPORT_STATUS: Record<string, string> = { open: 'terbuka', dismissed: 'diabaikan', actioned: 'ditindaklanjuti' }
+const SLIDE_ACTIONS = new Set<ModerationAction>(['approve', 'reject', 'hide', 'delete'])
+const { celebrate } = useCelebration()
 const ACTION_LABEL: Record<string, string> = {
   approve: 'Disetujui',
   reject: 'Ditolak',
@@ -321,6 +342,9 @@ const noteRequired = computed(() => noteAction.value === 'reject')
 const noteTitle = computed(
   () => ({ reject: 'Tolak ulasan', hide: 'Sembunyikan ulasan', delete: 'Hapus ulasan' } as Record<string, string>)[noteAction.value] ?? 'Konfirmasi',
 )
+const noteSlideLabel = computed(
+  () => ({ reject: 'Geser untuk menolak', hide: 'Geser untuk menyembunyikan', delete: 'Geser untuk menghapus' } as Record<string, string>)[noteAction.value] ?? 'Geser untuk konfirmasi',
+)
 const noteConfirm = computed(
   () => ({ reject: 'Tolak', hide: 'Sembunyikan', delete: 'Hapus' } as Record<string, string>)[noteAction.value] ?? 'Simpan',
 )
@@ -332,7 +356,7 @@ async function load({ silent = false }: LoadOptions = {}) {
   if (!silent) loading.value = true
   if (!silent) loadError.value = ''
   try {
-    const result = await reviewModerationService.list(tab.value, pager.page, PAGE_SIZE)
+    const result = await reviewModerationService.list(tab.value, pager.page, PAGE_SIZE, query.value)
     items.value = result.items
     loadError.value = ''
     total.value = result.total
@@ -355,6 +379,14 @@ async function load({ silent = false }: LoadOptions = {}) {
   }
 }
 
+const query = ref('')
+let searchTimer: ReturnType<typeof setTimeout> | undefined
+function onSearchInput() {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => { pager.reset(); load({ silent: true }) }, 350)
+}
+onBeforeUnmount(() => clearTimeout(searchTimer))
+
 function setTab(key: AdminReviewTab) {
   tab.value = key
   pager.reset()
@@ -376,11 +408,21 @@ async function moderate(review: AdminReview, action: ModerationAction, noteText?
   busyId.value = review.id
   try {
     await reviewModerationService.moderate(review.id, action, noteText)
-    toast.success(`Ulasan: ${ACTION_LABEL[action]?.toLowerCase() ?? 'diperbarui'}.`)
+    const label = ACTION_LABEL[action] ?? 'Diperbarui'
+    if (SLIDE_ACTIONS.has(action)) {
+      celebrate({
+        tone: action === 'approve' ? 'success' : 'rejected',
+        title: `Ulasan ${label.toLowerCase()}`,
+      })
+    } else {
+      toast.success(`Ulasan: ${label.toLowerCase()}.`)
+    }
     await load()
     return true
   } catch (error) {
-    toast.error(reviewErrorMessage(error, 'Tindakan gagal. Silakan coba lagi.'))
+    const message = reviewErrorMessage(error, 'Tindakan gagal. Silakan coba lagi.')
+    if (SLIDE_ACTIONS.has(action)) celebrate({ tone: 'failed', title: 'Ulasan gagal diproses', message })
+    else toast.error(message)
     return false
   } finally {
     busyId.value = null
@@ -458,6 +500,10 @@ useRealtimeRefresh(['customer_reviews', 'review_reports'], () => load({ silent: 
 </script>
 
 <style scoped>
+.review-search { display: flex; align-items: center; gap: 9px; min-height: 48px; margin-bottom: 12px; padding: 0 4px 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
+.review-search:focus-within { border-color: var(--poliland-green); outline: 2px solid var(--poliland-green); outline-offset: 1px; }
+.review-search > ion-icon { flex-shrink: 0; color: var(--text-secondary); font-size: 1.25rem; }
+.review-search input { min-width: 0; width: 100%; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 1rem; }
 .reviews-admin { color: var(--text-primary); font-family: var(--font-primary); }
 .shell { min-height: 100%; padding: 22px 16px calc(112px + var(--safe-bottom)); background: var(--app-background); }
 .intro { margin-bottom: 16px; }
@@ -497,6 +543,7 @@ useRealtimeRefresh(['customer_reviews', 'review_reports'], () => load({ silent: 
 .reason { margin: 12px 0 0; color: var(--danger-text); font-size: var(--font-size-xs); }
 .reports-chip { display: inline-block; margin: 12px 0 0; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--danger-bg); color: var(--danger-text); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); }
 
+.approve-slide { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 
 .detail { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-default); }

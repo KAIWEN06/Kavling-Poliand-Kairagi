@@ -152,7 +152,7 @@
           <StatusIllustration v-else-if="pageError" :variant="resolveErrorVariant(pageError)" title="Data tim gagal dimuat" fill :on-action="() => load()" />
           <template v-else>
             <section v-if="activeTab === 'owner'" class="member-section">
-              <div class="section-heading"><div><h2>Daftar pemilik</h2></div></div>
+              <div class="section-heading"><div><h2>Daftar pemilik</h2><p class="section-description">Akun pemilik tidak bisa diubah atau dinonaktifkan dari sini.</p></div></div>
               <StatusIllustration v-if="visibleOwners.length === 0" variant="no-result" size="sm" title="Pemilik tidak ditemukan" description="Belum ada akun pemilik yang sesuai dengan filter." />
               <div v-else class="member-list">
                 <article v-for="member in visibleOwners" :key="member.id" class="member-card">
@@ -633,7 +633,7 @@ useRealtimeRefresh(
 .team-stats span { color: var(--text-secondary); font-size:0.6875rem; }
 .team-stats strong { margin-top: 7px; font-size: 1.4375rem; font-weight: 700; }
 .team-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--border-default); border-radius: 14px; background: var(--surface-muted); }
-.team-tabs button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 600; }
+.team-tabs button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: 600; }
 .team-tabs button.selected { background: var(--surface-primary); color: var(--poliland-green); box-shadow: 0 1px 3px rgb(0 0 0 / 7%); }
 .team-tabs button span, .count-pill { padding: 2px 7px; border-radius: 20px; background: var(--surface-muted); color: var(--text-secondary); font-size:0.6875rem; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
@@ -660,7 +660,7 @@ useRealtimeRefresh(
 .role-pill--owner { color: var(--poliland-green); background: #E8EEE5; }
 .status-pill.is-active { color: var(--poliland-green); background: #E8EEE5; }
 .status-pill.is-inactive { color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 11%, white); }
-.text-action { min-height: 36px; padding: 0 9px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size:0.6875rem; }
+.text-action { min-height: 44px; padding: 0 9px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size:0.6875rem; }
 .text-action:disabled { opacity: .5; }
 .marketing-card { display: grid; gap: 12px; }
 .marketing-card__identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -673,12 +673,12 @@ useRealtimeRefresh(
 .marketing-metrics span { margin-top: 3px; color: var(--text-secondary); font-size:0.6875rem; }
 .marketing-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--text-secondary); font-size:0.6875rem; }
 .marketing-card__actions { display: flex; align-items: center; gap: 8px; }
-.detail-action, .back-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--surface-primary); color: var(--poliland-green); font: inherit; font-size:0.6875rem; font-weight: 700; }
+.detail-action, .back-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--surface-primary); color: var(--poliland-green); font: inherit; font-size:0.6875rem; font-weight: 700; }
 .state-card { padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.5; }
 .state-card--error { color: var(--status-danger); }
-.state-card button { min-height: 36px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 9px; background: var(--surface-primary); }
+.state-card button { min-height: 44px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 9px; background: var(--surface-primary); }
 .detail-topbar { margin-bottom: 15px; }
-.back-button { min-height: 38px; padding-left: 0; border: 0; background: transparent; text-decoration: none; }
+.back-button { min-height: 44px; padding-left: 0; border: 0; background: transparent; text-decoration: none; }
 .page-back-button { margin: 0 0 12px; justify-content: flex-start; }
 .detail-heading { display: flex; align-items: center; gap: 13px; padding: 16px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
 .avatar--large { width: 58px; height: 58px; font-size: 1.0625rem; }

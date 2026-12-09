@@ -61,7 +61,7 @@
                   <button type="button" class="proof-reference" @click="copyPaymentReference">{{ paymentReference(selectedProofPayment.payment) }} <ion-icon :icon="copyOutline" /></button>
                 </div>
                 <div class="proof-info-grid">
-                  <div><span>Klien / Pembeli</span><strong>{{ selectedProofPayment.customer?.full_name || 'Tidak tersedia' }}</strong><small>{{ selectedProofPayment.customer?.whatsapp_phone || selectedProofPayment.customer?.phone || 'Kontak belum tersedia' }}</small></div>
+                  <div><span>Klien</span><strong>{{ selectedProofPayment.customer?.full_name || 'Tidak tersedia' }}</strong><small>{{ selectedProofPayment.customer?.whatsapp_phone || selectedProofPayment.customer?.phone || 'Kontak belum tersedia' }}</small></div>
                   <div><span>Nomor SPK</span><strong>{{ selectedProofPayment.spk?.spk_number || 'Belum terkait SPK' }}</strong><small>{{ selectedProofPayment.spk ? `Status SPK: ${selectedProofPayment.spk.status}` : 'Pembayaran transaksi' }}</small></div>
                   <div><span>Kaveling Terdaftar</span><strong>{{ selectedProofPayment.lot?.lot_number || 'Tidak tersedia' }}</strong><small>{{ selectedProofPayment.lot?.blocks?.name || 'Blok belum tersedia' }} · {{ selectedProofPayment.lot?.area ?? '-' }} m²</small></div>
                   <div><span>Metode & Bank</span><strong>{{ selectedProofPayment.payment.payment_method || 'Tidak tersedia' }}</strong><small>Ref: {{ selectedProofPayment.payment.reference_number || 'Tidak dicantumkan' }}</small></div>
@@ -1375,7 +1375,7 @@ const canSaveInstruction = computed(() =>
   instructionDraft.value.steps.length > 0 &&
   instructionDraft.value.steps.every((step) => step.text.trim().length > 0)
 )
-const filters: Array<{ value: FinanceStatus; label: string }> = [{ value: 'pending', label: 'Menunggu' }, { value: 'verified', label: 'Terverifikasi' }, { value: 'overdue', label: 'Ditolak / Terlambat' }]
+const filters: Array<{ value: FinanceStatus; label: string }> = [{ value: 'pending', label: 'Menunggu' }, { value: 'verified', label: 'Terverifikasi' }, { value: 'overdue', label: 'Ditolak / Dibatalkan' }]
 const transactions = ref<FinanceTransaction[]>([])
 const activeFilter = ref<FinanceStatus>('pending')
 const query = ref('')
@@ -3036,7 +3036,7 @@ async function deletePaymentPlan() {
 }
 
 function initials(name: string) { return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() }
-function statusLabel(status: FinanceStatus) { return status === 'pending' ? 'Menunggu' : status === 'verified' ? 'Terverifikasi' : 'Ditolak / Terlambat' }
+function statusLabel(status: FinanceStatus) { return status === 'pending' ? 'Menunggu' : status === 'verified' ? 'Terverifikasi' : 'Ditolak / Dibatalkan' }
 function showMessage(message: string, tone: ToastTone = 'success') { toast.show(tone, message) }
 
 function refreshTransactions() {
@@ -3211,7 +3211,7 @@ useRealtimeRefresh(
 .cancellation-review-reason { margin: 0; padding: 12px; border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-primary); font-size: 0.75rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cancellation-review-recipient { margin: 0; color: var(--text-secondary); font-size: 0.75rem; overflow-wrap: anywhere; }
 .cancellation-review-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.cancellation-review-actions button { min-height: 42px; }
+.cancellation-review-actions button { min-height: 44px; }
 .cancellation-decision-form { display: grid; gap: 12px; color: var(--text-primary); font-size: 0.75rem; line-height: 1.55; }
 .cancellation-decision-form p { margin: 0; }
 .cancellation-decision-form label { font-weight: var(--font-weight-semibold); }
@@ -3252,7 +3252,7 @@ useRealtimeRefresh(
 .chart-bar--income, .chart-bar--expense { width: calc(50% - 1px); flex: 0 0 calc(50% - 1px); }
 .chart-bar--expense { background: var(--status-danger); }
 .chart-label { color: var(--text-secondary); font-size: 0.6875rem; text-transform: capitalize; }
-.report-search { display: flex; flex: 0 1 220px; align-items: center; gap: 7px; min-width: 130px; min-height: 40px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 10px; color: var(--text-secondary); }
+.report-search { display: flex; flex: 0 1 220px; align-items: center; gap: 7px; min-width: 130px; min-height: 44px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 10px; color: var(--text-secondary); }
 .report-search ion-icon { flex: 0 0 auto; font-size: 1rem; }
 .report-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.6875rem; }
 .bank-panel, .instruction-panel { min-width: 0; }
@@ -3334,7 +3334,7 @@ useRealtimeRefresh(
 }
  .transaction-details span { display: block; color: var(--text-secondary); font-size: 0.6875rem; }
 .finance-tabs { display: flex; gap: 8px; margin-top: 18px; overflow-x: auto; scrollbar-width: none; }.finance-tabs::-webkit-scrollbar { display: none; }
-.finance-tabs button { min-height: 42px; padding: 0 13px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); white-space: nowrap; cursor: pointer; }.finance-tabs button span { margin-left: 4px; }.finance-tabs button.active { border-color: var(--poliland-gold); background: var(--poliland-gold-soft); color: var(--text-primary); }
+.finance-tabs button { min-height: 44px; padding: 0 13px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); white-space: nowrap; cursor: pointer; }.finance-tabs button span { margin-left: 4px; }.finance-tabs button.active { border-color: var(--poliland-gold); background: var(--poliland-gold-soft); color: var(--text-primary); }
 .finance-search { display: flex; align-items: center; gap: 9px; min-height: 46px; margin-top: 12px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }.finance-search > ion-icon { color: var(--text-secondary); font-size: 1.125rem; }.finance-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 0.8125rem; }.finance-search button { display: grid; width: 32px; height: 32px; place-items: center; border: 0; background: transparent; color: var(--text-secondary); }
 .transaction-list { display: grid; gap: 12px; margin-top: 16px; }.transaction-card { min-width: 0; padding: 15px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }.transaction-head { display: flex; align-items: center; gap: 10px; }.customer-mark { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; border-radius: 12px; font-size: 0.75rem; font-weight: var(--font-weight-bold); }.customer-mark--pending { background: var(--poliland-gold-soft); color: var(--poliland-gold-text-soft); }.customer-mark--verified { background: var(--status-success-bg); color: var(--poliland-green); }.customer-mark--overdue { background: color-mix(in srgb, var(--status-danger) 11%, white); color: var(--status-danger); }.transaction-customer { min-width: 0; flex: 1; }.transaction-customer h2 { margin: 0; font-size: 0.875rem; }.transaction-customer p { margin: 3px 0 0; overflow: hidden; color: var(--text-secondary); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }.status-badge { flex: 0 0 auto; padding: 5px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }.status-badge--pending { color: var(--poliland-gold-text); background: var(--poliland-gold-soft); }.status-badge--verified { color: var(--poliland-green); background: var(--status-success-bg); }.status-badge--overdue { color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 10%, white); }
 .transaction-details { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 12px; border-radius: var(--radius-control); background: var(--surface-muted); }.transaction-details strong { display: block; margin-top: 4px; font-size: 1.125rem; }.transaction-details time { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 0.6875rem; text-align: right; }.transaction-actions { display: flex; gap: 8px; margin-top: 12px; }.transaction-actions button { min-height: 44px; padding: 0 12px; border-radius: var(--radius-control); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); cursor: pointer; }.spk-link-action { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: 6px; color: var(--poliland-green); border-color: var(--poliland-green); }
@@ -3360,7 +3360,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 }
 @media (max-width: 360px) {.transaction-details { align-items: flex-start; flex-direction: column; }.transaction-details time { text-align: left; } }
 .report-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 10px 0 16px; }
-.report-toolbar .export-button { min-height: 42px; padding: 0 11px; }
+.report-toolbar .export-button { min-height: 44px; padding: 0 11px; }
 
 
 
@@ -3386,7 +3386,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .report-toolbar--period { flex-direction: column; align-items: stretch; }
 .report-period { display: grid; gap: 8px; }
 .report-granularity { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-muted); }
-.report-granularity button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.report-granularity button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .report-granularity button.is-active { background: var(--surface-primary); color: var(--text-primary); box-shadow: 0 1px 4px rgb(37 37 37 / 12%); }
 .report-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
 .report-stepper button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
@@ -3441,7 +3441,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .report-progress-track { height: 7px; overflow: hidden; margin-top: 7px; border-radius: 999px; background: var(--border-default); }
 .report-progress-track > span { display: block; height: 100%; border-radius: inherit; background: var(--poliland-gold); }
 .report-lot-status--paid ~ .report-progress-track > span { background: var(--poliland-green); }
-.report-detail-button { display: flex; width: 100%; min-height: 42px; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; border: 0; border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-primary); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.report-detail-button { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; border: 0; border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-primary); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .report-detail-button ion-icon { font-size: 0.9375rem; }
 .report-buyer-heading { display: flex; align-items: center; gap: 10px; }
 .report-buyer-avatar { display: grid; flex: 0 0 40px; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: var(--surface-muted); color: var(--poliland-gold-text-soft); font-size: 0.75rem; font-weight: var(--font-weight-bold); }
@@ -3696,8 +3696,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .installment-status--overdue { background: color-mix(in srgb, var(--status-danger) 10%, white); color: var(--status-danger); }
 .installment-status--pending { background: var(--surface-muted); color: var(--text-secondary); }
 .report-contact-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.report-contact-action { display: inline-flex; min-height: 36px; align-items: center; gap: 5px; padding: 0 9px; border-radius: 9px; background: var(--surface-primary); color: var(--text-primary); font-size: 0.6875rem; text-decoration: none; white-space: nowrap; }
-.report-proof-link { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: transparent; color: var(--poliland-gold-text); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
+.report-contact-action { display: inline-flex; min-height: 44px; align-items: center; gap: 5px; padding: 0 9px; border-radius: 9px; background: var(--surface-primary); color: var(--text-primary); font-size: 0.6875rem; text-decoration: none; white-space: nowrap; }
+.report-proof-link { display: inline-flex; min-height: 44px; align-items: center; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: transparent; color: var(--poliland-gold-text); font: inherit; font-size: 0.6875rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .report-add-payment-button { width: min(100%, 280px); min-height: 48px; margin: 24px auto 8px; border-radius: 999px; box-shadow: 0 4px 10px rgb(35 35 35 / 10%); }
 @media (max-width: 360px) {
   .proof-info-grid { gap: 13px 8px; }

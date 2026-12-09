@@ -27,6 +27,7 @@ import {
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import SurveyAgendaCard from '@/components/common/SurveyAgendaCard.vue'
+import { useAdminTaskBadges } from '@/composables/useAdminTaskBadges'
 import HomeMenu from '@/components/home/HomeMenu.vue'
 import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -116,16 +117,15 @@ const inventory = computed<InventoryStatus[]>(() => {
 /** Warna status sama dengan denah. Warna saja tidak cukup, jadi label selalu ikut tampil. */
 const statusColor = (status: InventoryStatus['key']) => getLotStatusColor({ status })
 
+/** Empat aksi tersering. Fitur lain ada di tab Lainnya. */
 const quickActions: QuickAction[] = [
-  { id: 'denah', label: 'Denah', routeName: 'AdminSiteplan' },
   { id: 'klien', label: 'Tambah klien', gold: true, routeName: 'AdminPembeli', query: { action: 'tambah' } },
   { id: 'pembayaran', label: 'Pembayaran', routeName: 'AdminKeuangan', query: { tab: 'verification', status: 'pending' } },
   { id: 'spk', label: 'SPK', gold: true, routeName: 'AdminSPK' },
   { id: 'survei', label: 'Survei', gold: true, routeName: 'AdminSurvei' },
-  { id: 'konten', label: 'Konten', routeName: 'AdminKonten' },
-  { id: 'ulasan', label: 'Ulasan', gold: true, routeName: 'AdminUlasan' },
-  { id: 'tim', label: 'Akses tim', routeName: 'AdminAksesTim' },
 ]
+
+const { counts: badgeCounts } = useAdminTaskBadges()
 
 const menuItems = computed(() => {
   const routeNames = new Set(router.getRoutes().map((route) => route.name))
@@ -133,6 +133,7 @@ const menuItems = computed(() => {
     id,
     label,
     gold,
+    badge: badgeCounts.value[id as keyof typeof badgeCounts.value],
     disabled: !routeNames.has(routeName),
   }))
 })

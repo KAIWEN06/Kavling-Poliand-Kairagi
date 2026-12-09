@@ -8,7 +8,7 @@
         <Reveal :order="1">
           <header class="intro">
             <PageBackButton fallback="/admin/lainnya" label="Lainnya" />
-            <h1>Data klien ganda</h1>
+            <h1>Data ganda</h1>
             <p>Pasangan data yang mungkin milik orang yang sama. Periksa, lalu gabungkan.</p>
           </header>
         </Reveal>
@@ -27,8 +27,13 @@
         />
 
         <template v-else>
-          <p class="count" role="status">{{ candidates.length }} pasangan</p>
-          <ul class="list" aria-label="Pasangan data ganda">
+          <div class="pair-search">
+            <ion-icon :icon="searchOutline" aria-hidden="true" />
+            <input v-model="query" type="search" aria-label="Cari nama klien" placeholder="Cari nama klien..." />
+          </div>
+          <p class="count" role="status">{{ matches.length }} pasangan</p>
+          <StatusIllustration v-if="!matches.length" variant="empty-people" size="sm" title="Nama tidak ditemukan" description="Coba kata kunci lain." />
+          <ul v-else class="list" aria-label="Pasangan data ganda">
             <li v-for="pair in visibleCandidates" :key="`${pair.id_a}-${pair.id_b}`" class="card">
               <ul class="chips" aria-label="Alasan kecocokan">
                 <li v-for="reason in reasonList(pair.reasons)" :key="reason">
@@ -55,7 +60,7 @@
           </ul>
 
           <AppButton
-            v-if="visibleCount < candidates.length"
+            v-if="visibleCount < matches.length"
             class="more"
             size="small"
             variant="neutral"
@@ -137,7 +142,7 @@ import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeR
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onMounted, ref } from 'vue'
 import { IonContent, IonIcon, IonPage } from '@ionic/vue'
-import { checkmarkCircleOutline, swapHorizontalOutline } from 'ionicons/icons'
+import { checkmarkCircleOutline, searchOutline, swapHorizontalOutline } from 'ionicons/icons'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
@@ -163,7 +168,13 @@ const loading = ref(true)
 const loadError = ref('')
 const candidates = ref<DuplicateCandidate[]>([])
 const visibleCount = ref(PAGE_SIZE)
-const visibleCandidates = computed(() => candidates.value.slice(0, visibleCount.value))
+const query = ref('')
+const matches = computed(() => {
+  const keyword = query.value.trim().toLowerCase()
+  if (!keyword) return candidates.value
+  return candidates.value.filter((pair) => `${pair.name_a} ${pair.name_b}`.toLowerCase().includes(keyword))
+})
+const visibleCandidates = computed(() => matches.value.slice(0, visibleCount.value))
 
 const mergeOpen = ref(false)
 const detailsLoading = ref(false)
@@ -264,6 +275,10 @@ useRealtimeRefresh(['customers', 'customer_merge_log'], () => load({ silent: tru
 </script>
 
 <style scoped>
+.pair-search { display: flex; align-items: center; gap: 9px; min-height: 48px; margin-bottom: 12px; padding: 0 4px 0 14px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
+.pair-search:focus-within { border-color: var(--poliland-green); outline: 2px solid var(--poliland-green); outline-offset: 1px; }
+.pair-search > ion-icon { flex-shrink: 0; color: var(--text-secondary); font-size: 1.25rem; }
+.pair-search input { min-width: 0; width: 100%; flex: 1; border: 0; outline: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 1rem; }
 .merge-page { color: var(--text-primary); font-family: var(--font-primary); }
 .shell { min-height: 100%; padding: 22px 16px calc(112px + var(--safe-bottom)); background: var(--app-background); }
 .intro { display: grid; gap: 6px; margin-bottom: 18px; }
