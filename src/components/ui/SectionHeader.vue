@@ -2,9 +2,9 @@
   <header ref="root" class="sec-head">
     <div class="sec-head__text">
       <span v-if="eyebrow" class="sec-head__eyebrow" :class="{ 'is-in': shown }">{{ eyebrow }}</span>
-      <h2 class="sec-head__title">
+      <component :is="as" class="sec-head__title">
         <span class="sec-head__mask"><span class="sec-head__inner" :class="{ 'is-in': shown }">{{ title }}</span></span>
-      </h2>
+      </component>
       <span class="sec-head__rule" :class="{ 'is-in': shown }"></span>
     </div>
     <slot />
@@ -19,7 +19,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
  * garis bawahnya, lalu garis emas memanjang. Dipakai di setiap section.
  * Slot default = aksi di kanan (mis. tombol "Lihat Semua").
  */
-defineProps<{ title: string; eyebrow?: string }>()
+withDefaults(defineProps<{ title: string; eyebrow?: string; as?: 'h1' | 'h2' }>(), { as: 'h2' })
 
 const root = ref<HTMLElement | null>(null)
 const shown = ref(false)

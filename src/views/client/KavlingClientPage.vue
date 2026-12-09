@@ -7,6 +7,7 @@
     <ion-content :fullscreen="true" :scroll-events="true" @ionScroll="syncMaket">
 
       <div class="kv-page">
+        <SectionHeader as="h1" title="Kaveling" />
         
         <!-- DENAH (maket yang sama dengan beranda) -->
         <Reveal :order="1">

@@ -2,6 +2,7 @@
 import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
+import SectionHeader from '@/components/ui/SectionHeader.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
@@ -1043,6 +1044,7 @@ useRealtimeRefresh(
 
     <ion-content class="payment-content" :fullscreen="true">
       <main class="payment-shell">
+        <SectionHeader as="h1" title="Pembayaran" />
         <section v-if="!loading && !loadError && selectedTransaction" class="lot-hero" aria-labelledby="lot-title">
           <div class="lot-banner">
             <fieldset v-if="transactions.length > 1" class="lot-picker" :disabled="submitting || cancellationSubmitting">

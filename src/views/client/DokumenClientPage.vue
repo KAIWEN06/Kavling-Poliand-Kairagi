@@ -16,6 +16,7 @@ import BookingAddress from '@/components/client/BookingAddress.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'
 import Reveal from '@/components/ui/Reveal.vue'
+import SectionHeader from '@/components/ui/SectionHeader.vue'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
@@ -796,6 +797,7 @@ useRealtimeRefresh(
     <AppHeader variant="client" title="PoliLand Kairagi" :show-back="false" />
     <ion-content :fullscreen="true">
       <main class="spk-shell">
+        <SectionHeader as="h1" title="SPK" />
         <Reveal :order="1">
           <section class="spk-stats" aria-label="Ringkasan pengajuan SPK">
             <button v-for="item in statCards" :key="item.key" type="button"
