@@ -33,6 +33,7 @@ const TERMS = [
     <label class="spk-terms__agree" :class="{ 'is-checked': modelValue }">
       <input
         type="checkbox"
+        required
         :checked="modelValue"
         @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
       />

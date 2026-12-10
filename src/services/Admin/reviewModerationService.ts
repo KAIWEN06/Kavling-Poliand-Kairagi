@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from '@/services/config/supabase'
 import type {
   AdminReviewPage,
@@ -47,15 +48,18 @@ export const reviewModerationService = {
   },
 
   async setTermActive(id: number, isActive: boolean): Promise<void> {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('review_blocked_terms')
       .update({ is_active: isActive })
       .eq('id', id)
+      .select('id')
     if (error) throw error
+    ensureAffected(data, 'Perubahan belum tersimpan. Muat ulang halaman lalu coba lagi.')
   },
 
   async removeTerm(id: number): Promise<void> {
-    const { error } = await supabase.from('review_blocked_terms').delete().eq('id', id)
+    const { data, error } = await supabase.from('review_blocked_terms').delete().eq('id', id).select('id')
     if (error) throw error
+    ensureAffected(data, 'Kata belum terhapus. Muat ulang halaman lalu coba lagi.')
   },
 }

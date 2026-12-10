@@ -1,31 +1,40 @@
-di halaman publik galerry deskirpsi menghalangi fotonya, coba kamu desain sebagaimana rupa agar terlihat rapih dan nyaman dilihat dan dipke secara UI dan UX 
+Berikut daftar bug yang sering muncul khusus pada input user dan operasi CRUD (Create, Read, Update, Delete) di aplikasi mobile beserta cara cek dan perbaikannya.
 
-Konsistensi Filter & Kategori
+Validasi & Penanganan Input User
+Double submit saat menekan tombol simpan: User mengetuk tombol Submit/Simpan berkali-kali sebelum request selesai sehingga tercipta data duplikat. Disable tombol saat loading dan gunakan idempotency key jika perlu.
 
-Samakan pilihan filter chip di atas dengan badge kategori yang muncul di tiap kartu agar user tidak bingung mengapa label tertentu tidak ada di filter
+Spasi berlebih, karakter tak terduga, atau input kosong lolos: Input hanya berisi spasi ("   "), karakter emoji/simbol aneh, atau awalan/akhiran spasi merusak validasi maupun pencarian. Lakukan trim(), validasi tipe/panjang, dan aturan format yang jelas.
 
-Pertimbangkan menampilkan jumlah item per kategori atau urutan yang jelas saat filter aktif
+Format angka, desimal, dan tanggal tidak seragam: Perbedaan koma (,) vs titik (.) pada angka desimal/harga, atau salah konversi tanggal/jam lokal ke format ISO/UTC saat dikirim ke server.
 
-Keterbacaan Teks & Kontras
+Pesan error terlalu teknis atau tidak menempel ke field: User hanya mendapat pesan "400 Bad Request" atau "Invalid input" tanpa tahu kolom mana yang salah. Tampilkan pesan berbahasa jelas langsung di bawah field terkait.
 
-Hindari paragraf panjang yang menumpuk langsung di atas foto dengan latar belakang ramai
+Kehilangan input saat orientasi berubah atau halaman tidak sengaja tertutup: User sudah mengetik panjang lalu back atau layar berputar dan isiannya hilang. Berikan konfirmasi unsaved changes atau simpan draft sementara.
 
-Pindahkan deskripsi lengkap ke tampilan detail/modal, sementara di kartu grid cukup tampilkan judul singkat, kategori, dan info ringkas (seperti tanggal update)
+Create (Tambah Data)
+Field wajib atau nilai default terlewat: Kolom tersembunyi, dropdown belum dipilih, atau default value tidak terkirim sehingga insert gagal atau mengisi nilai null yang tidak diharapkan.
 
-Jaga kontras warna teks dan line-height agar nyaman dibaca, termasuk saat layar terkena cahaya terang
+Gagal sinkronisasi ID hasil insert: Data baru tersimpan di backend tetapi UI tidak memakai id yang dikembalikan server, sehingga aksi edit atau delete sesudahnya gagal (404/undefined).
 
-Kepadatan Visual & Ritme Scroll
+Upload file/gambar gagal atau melebihi batas: File terlalu besar, format tidak didukung, atau koneksi terputus di tengah upload tanpa progress dan retry yang jelas.
 
-Sisakan whitespace (ruang kosong) yang cukup di antara kartu dan teks agar tidak terasa penuh (cluttered)
+Read (Baca & Tampilkan Data)
+Pagination, infinite scroll, atau pull-to-refresh bermasalah: Data terduplikasi saat load more, halaman berhenti di tengah jalan, atau pull-to-refresh menumpuk item lama dengan item baru.
 
-Beri variasi ritme tata letak (misalnya highlight kartu pembaruan terbaru di paling atas sebelum grid 2 kolom) agar scroll tidak terasa monoton
+Filter, search, dan sort tidak sinkron: Hasil pencarian tertinggal dari query terakhir karena debouncing tidak rapi, atau kombinasi filter + sort tidak mengembalikan urutan yang konsisten.
 
-Interaksi & Navigasi Antar-Foto
+Data stale setelah pindah halaman: Kembali dari halaman detail/form ke halaman daftar tetapi data baru belum muncul karena cache belum di-invalidate atau di-refresh.
 
-Pastikan seluruh area kartu mudah disentuh dan tombol/ikon memiliki ukuran touch target yang nyaman (sekitar 44x44px)
+Update (Ubah Data)
+Partial update menimpa field lain dengan null/kosong: Saat mengubah 1 field saja, payload justru mengirim seluruh objek dengan nilai lama yang kosong atau default, menimpa data lain di database. Kirim hanya field yang berubah (PATCH/payload selektif) atau pastikan nilai existing terjaga.
 
-Di mode viewer/detail, dukung swipe kiri/kanan antar-foto, zoom, serta info keterangan dan tanggal yang rapi supaya user tidak perlu keluar-masuk kartu berulang kali
+Konflik data / lost update: Dua sesi atau perangkat mengubah data yang sama dan yang terakhir menimpa perubahan sebelumnya tanpa peringatan. Gunakan versioning/timestamp atau optimistic/pessimistic handling jika relevan.
 
-Performa & Loading State
+UI berubah sebelum sukses tetapi tidak di-rollback saat gagal (optimistic update bug): Item langsung terlihat terubah di layar, lalu saat API gagal, tampilan tidak dikembalikan ke kondisi semula dan tidak memberi tahu user.
 
-Gunakan lazy loading, kompresi gambar yang sesuai, dan skeleton loader yang selaras dengan bentuk kartu agar scroll tetap mulus di perangkat mobile
+Delete (Hapus Data)
+Hapus tanpa konfirmasi pada aksi berisiko: Tombol hapus mudah kepencet tanpa confirmation dialog yang jelas, terutama untuk data penting.
+
+Relasi data / foreign key tidak tertangani: Data induk dihapus saat masih dipakai entitas lain sehingga muncul error database mentah, atau sebaliknya terhapus cascade tanpa peringatan.
+
+Item tetap muncul atau error saat diklik setelah dihapus: Setelah delete berhasil, item tidak dihapus dari state lokal/cache sehingga jika user mengetuknya lagi memicu error data tidak ditemukan.

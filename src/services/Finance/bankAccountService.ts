@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from '@/services/config/supabase'
 
 export type BankAccountRecord = {
@@ -45,15 +46,8 @@ export const bankAccountService = {
     return (data ?? []) as BankAccountRecord[]
   },
 
+  // Rekening utama yang lama dicabut oleh trigger database (migrasi 202612110053).
   async createBankAccount(payload: BankAccountPayload) {
-    if (payload.is_primary) {
-      const { error: clearError } = await supabase
-        .from(TABLE)
-        .update({ is_primary: false })
-        .eq('is_primary', true)
-      if (clearError) throw clearError
-    }
-
     const { data, error } = await supabase
       .from(TABLE)
       .insert({
@@ -69,15 +63,6 @@ export const bankAccountService = {
   },
 
   async updateBankAccount(id: string, payload: BankAccountPayload) {
-    if (payload.is_primary) {
-      const { error: clearError } = await supabase
-        .from(TABLE)
-        .update({ is_primary: false })
-        .eq('is_primary', true)
-        .neq('id', id)
-      if (clearError) throw clearError
-    }
-
     const { data, error } = await supabase
       .from(TABLE)
       .update({
@@ -93,7 +78,8 @@ export const bankAccountService = {
   },
 
   async deleteBankAccount(id: string) {
-    const { error } = await supabase.from(TABLE).delete().eq('id', id)
+    const { data, error } = await supabase.from(TABLE).delete().eq('id', id).select('id')
     if (error) throw error
+    ensureAffected(data, 'Rekening belum terhapus. Muat ulang halaman lalu coba lagi.')
   },
 }

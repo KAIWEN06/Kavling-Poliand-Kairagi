@@ -445,6 +445,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, role: 'client' },
   },
   {
+    path: '/client/survei',
+    name: 'SurveiClient',
+    component: () => import('@/views/client/SurveiClientPage.vue'),
+    meta: { requiresAuth: true, role: 'client' },
+  },
+  {
     path: '/client/favorit',
     name: 'FavoritKavling',
     component: () => import('@/views/client/FavoritKavlingPage.vue'),

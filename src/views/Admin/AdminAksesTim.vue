@@ -236,8 +236,8 @@
             <DateField clearable v-model="form.joinDate" :disabled="saving" />
           </label>
         </template>
-        <AppInput v-model="form.password" label="Kata sandi awal" type="password" required />
-        <AppInput v-model="form.confirmPassword" label="Konfirmasi kata sandi" type="password" required />
+        <AppInput v-model="form.password" label="Kata sandi awal" type="password" required :data-missing="form.password && form.password.length < 8 ? 'Minimal 8 karakter' : null" />
+        <AppInput v-model="form.confirmPassword" label="Konfirmasi kata sandi" type="password" required :data-missing="form.confirmPassword && form.password !== form.confirmPassword ? 'Belum sama dengan kata sandi' : null" />
         <AppNotice v-if="formError" tone="error">
           {{ formError }}
         </AppNotice>

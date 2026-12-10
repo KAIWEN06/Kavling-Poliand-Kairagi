@@ -374,18 +374,22 @@ const filteredNotes = computed(() => {
     })
 })
 
+let notesRequest = 0
+
 async function loadNotes({ silent = false }: LoadOptions = {}) {
+  const request = ++notesRequest
   if (!silent) loading.value = true
   if (!silent) errorMessage.value = ''
 
   try {
-    notes.value = await customerNotesService.list(props.customerId)
+    const rows = await customerNotesService.list(props.customerId)
+    if (request === notesRequest) notes.value = rows
   } catch (error) {
     console.error('[CustomerNotes] Gagal memuat catatan:', error)
-    if (!silent) errorMessage.value =
+    if (!silent && request === notesRequest) errorMessage.value =
       error instanceof Error ? error.message : 'Catatan gagal dimuat.'
   } finally {
-    loading.value = false
+    if (request === notesRequest) loading.value = false
   }
 }
 

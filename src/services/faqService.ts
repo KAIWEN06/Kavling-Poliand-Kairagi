@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from "@/services/config/supabase";
 
 export interface FaqItem {
@@ -41,8 +42,9 @@ export const faqService = {
   },
 
   async deleteFaq(id: string): Promise<boolean> {
-    const { error } = await supabase.from("faqs").delete().eq("id", id);
+    const { data, error } = await supabase.from("faqs").delete().eq("id", id).select("id");
     if (error) throw error;
+    ensureAffected(data, 'Pertanyaan belum terhapus. Muat ulang halaman lalu coba lagi.');
     return true;
   }
 };

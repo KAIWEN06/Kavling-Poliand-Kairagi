@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
@@ -31,6 +32,7 @@ import {
 } from 'ionicons/icons'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
@@ -622,8 +624,9 @@ function openAddressCompletion() {
 }
 
 async function submitCreateSPK() {
+  if (creating.value) return
   if (!canSubmitCreate.value || !selectedCreateLot.value || !selectedCreateLotPrice.value) {
-    createError.value = 'Lengkapi data pembeli termasuk email dan alamat, pilih kaveling, isi rencana pembayaran, serta unggah KTP, KK, dan bukti transfer tanda jadi. Centang juga bahwa Anda sudah membaca ketentuan pemesanan.'
+    createError.value = 'Pengajuan belum lengkap. Periksa kembali isian wajib.'
     return
   }
   creating.value = true
@@ -796,6 +799,7 @@ useRealtimeRefresh(
   <ion-page class="pl-client pl-sheet client-spk-page">
     <AppHeader variant="client" title="PoliLand Kairagi" :show-back="false" />
     <ion-content :fullscreen="true">
+      <AdminPageFill>
       <main class="spk-shell">
         <SectionHeader as="h1" title="SPK" />
         <Reveal :order="1">
@@ -938,6 +942,7 @@ useRealtimeRefresh(
           />
         </template>
       </main>
+      </AdminPageFill>
       <button class="spk-create-btn spk-create-fab" type="button" aria-label="Buat SPK" title="Buat SPK" @click="() => openCreateForm()">
         <ion-icon :icon="addOutline" />
       </button>
@@ -950,14 +955,13 @@ useRealtimeRefresh(
       title="Buat SPK"
       variant="bottom-sheet"
       :loading="creating"
-      :confirm-disabled="!canSubmitCreate"
       confirm-text="Simpan Pengajuan"
       cancel-text="Batal"
       max-height="92dvh"
       @confirm="submitCreateSPK"
       @cancel="closeCreateForm"
     >
-      <form class="spk-create-form" @submit.prevent="submitCreateSPK">
+      <form class="spk-create-form" novalidate @submit.prevent="submitCreateSPK">
         <section class="spk-form-section">
           <h3>1. Informasi Pembeli</h3>
           <label>Nama lengkap <b>*</b><input v-model.trim="createBuyer.fullName" data-input="name" required placeholder="Nama sesuai KTP" /></label>
@@ -966,8 +970,8 @@ useRealtimeRefresh(
           <label>Email<input v-model.trim="createBuyer.email" type="email" placeholder="email@contoh.com" :readonly="Boolean(accountEmail)" required /></label>
           <BookingAddress ref="addressRef" v-model="createBuyer.address" @open-account="openAddressCompletion" />
           <template v-if="identityAvailable">
-            <p v-if="identityLoading" class="spk-lot-empty" role="status">Memuat data identitas...</p>
-            <div v-else-if="identityLoadError" class="spk-reuse-error" role="alert">
+            <p v-if="identityLoading" class="spk-lot-empty" role="status" data-missing="Data identitas masih dimuat">Memuat data identitas...</p>
+            <div v-else-if="identityLoadError" class="spk-reuse-error" role="alert" data-missing="Data identitas belum termuat">
               {{ identityLoadError }} Tutup lalu buka kembali formulir ini.
             </div>
             <IdentityFields v-else v-model="identity" />
@@ -980,7 +984,8 @@ useRealtimeRefresh(
             <input data-discard-ignore v-model.trim="lotSearchQuery" type="search" placeholder="Cari nomor kaveling atau blok" />
           </label>
           <p v-if="lotLoading" class="spk-lot-empty">Memuat kaveling tersedia...</p>
-          <div v-else class="spk-lot-list" role="group" aria-label="Pilih kaveling">
+          <div v-else class="spk-lot-list" role="group" aria-label="Pilih kaveling"
+            :data-missing="selectedCreateLot && selectedCreateLotPrice ? null : selectedCreateLot ? 'Harga kaveling ini belum tersedia, pilih yang lain' : 'Belum ada kaveling dipilih'">
             <button v-for="lot in filteredCreateLots" :key="lot.id" type="button"
               class="spk-lot-option" :class="{ selected: selectedLotId === lot.id, held: heldLots.has(lot.id) }"
               :disabled="heldLots.has(lot.id)"
@@ -1006,15 +1011,15 @@ useRealtimeRefresh(
           <template v-if="paymentScheme === 'Installment' && selectedCreateLot">
             <InstallmentDpChoice v-model="useDownPayment" name="dokumen-dp-mode" @update:model-value="downPaymentInput = ''" />
             <template v-if="useDownPayment">
-              <label>Nominal uang muka
-                <input :value="downPaymentInput" inputmode="numeric" placeholder="Nominal uang muka"
-                  @input="downPaymentInput = ($event.target as HTMLInputElement).value.replace(/\D/g, '')" />
+              <label :data-missing="downPaymentAmount > 0 && downPaymentAmount < (selectedCreateLotPrice || 0) ? null : downPaymentAmount ? 'Harus lebih kecil dari harga kaveling' : 'Belum diisi'">Nominal uang muka
+                <input :value="groupDigits(downPaymentInput)" inputmode="numeric" data-input="free" placeholder="Nominal uang muka"
+                  @input="downPaymentInput = readRupiahInput($event)" />
               </label>
               <div class="spk-dp-shortcuts">
                 <button v-for="percent in [10,20,30]" :key="percent" type="button" data-discard-change @click="setDownPaymentPercent(percent)">{{ percent }}%</button>
               </div>
             </template>
-            <label>Tenor cicilan
+            <label :data-missing="!selectedPlanId ? 'Belum dipilih' : installmentEstimate || useDownPayment ? null : 'Tenor ini belum bisa dihitung, pilih yang lain'">Tenor cicilan
               <AppSelect v-model="selectedPlanId" :disabled="paymentPlansLoading">
                 <option :value="null">{{ paymentPlansLoading ? 'Memuat skema...' : 'Pilih tenor' }}</option>
                 <option v-for="plan in paymentPlans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.plan_name }} · {{ plan.months }} bulan</option>
@@ -1067,8 +1072,8 @@ useRealtimeRefresh(
           <h3>4. Dokumen Wajib</h3>
           <label class="spk-upload-field">KTP <b>*</b><FileInput :selected="!!createDocuments.ktp" accept="image/*,.pdf" required @change="handleCreateFile('ktp', $event)" /><small>{{ createDocuments.ktp?.name || 'Belum ada file dipilih' }}</small></label>
           <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><FileInput :selected="!!createDocuments.kk" accept="image/*,.pdf" required @change="handleCreateFile('kk', $event)" /><small>{{ createDocuments.kk?.name || 'Belum ada file dipilih' }}</small></label>
-          <div v-if="reuseFeesLoading" class="spk-reuse-info" role="status">Memeriksa tanda jadi yang tersedia...</div>
-          <div v-else-if="reuseFeesError" class="spk-reuse-error" role="alert">
+          <div v-if="reuseFeesLoading" class="spk-reuse-info" role="status" data-missing="Tunggu sampai pemeriksaan selesai">Memeriksa tanda jadi yang tersedia...</div>
+          <div v-else-if="reuseFeesError" class="spk-reuse-error" role="alert" data-missing="Tanda jadi belum bisa dipastikan">
             {{ reuseFeesError }} Tutup lalu buka kembali formulir untuk mencoba lagi. Jangan kirim tanda jadi baru sebelum status pembayaran sebelumnya dipastikan.
           </div>
           <div v-else-if="availableBookingFees.length" class="spk-reuse-picker">

@@ -441,8 +441,10 @@ async function save(): Promise<boolean> {
       resetLocalPreview()
     }
     if (shows('features')) {
-      for (const id of removedFeatureIds.value) await cmsService.deleteFeature(id)
-      removedFeatureIds.value = []
+      for (const id of [...removedFeatureIds.value]) {
+        await cmsService.deleteFeature(id)
+        removedFeatureIds.value = removedFeatureIds.value.filter((removed) => removed !== id)
+      }
       const ordered = features.value.map((feature, index) => ({ ...feature, sort_order: index }))
       features.value = await Promise.all(ordered.map((feature) => cmsService.saveFeature(feature)))
     }

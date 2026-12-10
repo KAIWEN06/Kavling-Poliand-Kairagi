@@ -49,7 +49,9 @@
         <div v-if="showDivider" class="app-modal__divider" />
 
         <div
+          ref="bodyRef"
           class="app-modal__body"
+          @submit.capture="guardSubmit"
           @input.capture="trackChange"
           @change.capture="trackChange"
           @click.capture="trackChoice"
@@ -66,7 +68,7 @@
               :variant="slideVariant"
               :loading="loading"
               :disabled="confirmDisabled"
-              @confirm="$emit('confirm')"
+              @confirm="onConfirm"
             />
 
             <AppButton
@@ -86,7 +88,7 @@
               :variant="confirmVariant"
               :loading="loading"
               :disabled="confirmDisabled || loading"
-              @click="$emit('confirm')"
+              @click="onConfirm"
             >
               {{ confirmText }}
             </AppButton>
@@ -116,6 +118,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import SlideToConfirm from '@/components/ui/SlideToConfirm.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useBackToClose } from '@/composables/useBackStack'
+import { guideForm } from '@/utils/formGuide'
 
 type ModalVariant = 'bottom-sheet' | 'dialog' | 'fullscreen'
 type ConfirmVariant = 'primary' | 'secondary' | 'success' | 'danger' | 'neutral'
@@ -184,6 +187,7 @@ const emit = defineEmits<{
 
 const rootRef = ref<HTMLElement | null>(null)
 const dialogRef = ref<HTMLElement | null>(null)
+const bodyRef = ref<HTMLElement | null>(null)
 /** Ruang bawah yang masih tertutup keyboard dan harus dihindari modal sendiri. */
 const keyboardHeight = ref(0)
 const keyboardOpen = ref(false)
@@ -193,6 +197,17 @@ let modalActivation = 0
 const titleId = `app-modal-title-${Math.random().toString(36).slice(2, 10)}`
 const previousActiveElement = ref<HTMLElement | null>(null)
 let holdsPageLock = false
+
+/* Isian wajib yang masih kosong ditunjukkan di tempatnya; aksi baru jalan bila lengkap. */
+function onConfirm() {
+  if (guideForm(bodyRef.value)) emit('confirm')
+}
+
+function guardSubmit(event: Event) {
+  if (guideForm(bodyRef.value)) return
+  event.preventDefault()
+  event.stopPropagation()
+}
 
 const slideVariant = computed<'primary' | 'success' | 'danger' | 'neutral'>(() =>
   props.confirmVariant === 'secondary' ? 'primary' : props.confirmVariant,

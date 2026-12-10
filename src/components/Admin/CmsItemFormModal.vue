@@ -10,13 +10,13 @@
   >
     <div class="fields">
       <label class="field wide">{{ type === 'faq' ? 'Pertanyaan' : 'Judul' }} *
-        <textarea v-model="form.title" maxlength="140" rows="2" @keydown.enter.prevent></textarea>
+        <textarea v-model="form.title" required maxlength="140" rows="2" @keydown.enter.prevent></textarea>
       </label>
       <label v-if="type === 'gallery'" class="field">Kategori
         <input v-model="form.category" maxlength="40" placeholder="Umum">
       </label>
       <template v-if="type === 'progress'">
-        <label class="field">Tanggal kabar *
+        <label class="field" :data-missing="form.progress_date ? null : 'Belum dipilih'">Tanggal kabar *
           <DateField v-model="form.progress_date" />
         </label>
         <div class="field wide">
@@ -37,13 +37,13 @@
           </div>
         </div>
         <label v-if="form.status === 'ongoing'" class="field">Persentase selesai (1–99) *
-          <input v-model.number="form.percentage" type="number" min="1" max="99" inputmode="numeric">
+          <input v-model.number="form.percentage" required type="number" min="1" max="99" inputmode="numeric">
         </label>
       </template>
       <label class="field wide">{{ type === 'faq' ? 'Jawaban *' : 'Deskripsi' }}
-        <textarea v-model="form.description" rows="4" maxlength="800"></textarea>
+        <textarea v-model="form.description" :required="type === 'faq'" rows="4" maxlength="800"></textarea>
       </label>
-      <div v-if="type !== 'faq'" class="field wide">
+      <div v-if="type !== 'faq'" class="field wide" :data-missing="type === 'gallery' && !previewSrc ? 'Foto belum dipilih' : null">
         <span>Foto{{ type === 'gallery' ? ' *' : '' }}</span>
         <img v-if="previewSrc" :src="previewSrc" alt="Pratinjau foto" class="preview" width="480" height="270">
         <label class="btn btn-secondary file-btn">
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import { todayIso } from '@/utils/marketingStatus'
 import DateField from '@/components/ui/DateField.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
@@ -94,8 +95,7 @@ const noun = computed(() => NOUN[props.type])
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
-const today = () => new Date().toISOString().slice(0, 10)
-const blankForm = () => ({ title: '', description: '', category: 'Umum', image_url: '', progress_date: today(), status: 'ongoing' as ProgressStatus, percentage: '' as number | '', sort_order: 0, is_active: true })
+const blankForm = () => ({ title: '', description: '', category: 'Umum', image_url: '', progress_date: todayIso(), status: 'ongoing' as ProgressStatus, percentage: '' as number | '', sort_order: 0, is_active: true })
 
 const saving = ref(false)
 const file = ref<File | null>(null)
@@ -123,7 +123,7 @@ function fill() {
     description: item.description || item.answer || '',
     category: item.category || 'Umum',
     image_url: item.image_url || '',
-    progress_date: item.progress_date || today(),
+    progress_date: item.progress_date || todayIso(),
     status: progressStatusFromPercentage(Number(item.percentage) || 0),
     // Kolom persentase hanya terisi untuk pekerjaan yang sedang berjalan.
     percentage: progressStatusFromPercentage(Number(item.percentage) || 0) === 'ongoing' ? Number(item.percentage) : '',

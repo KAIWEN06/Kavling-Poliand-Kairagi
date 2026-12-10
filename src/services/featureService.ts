@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from './config/supabase'
 import { compressImage } from '@/utils/imageCompress'
 
@@ -308,14 +309,17 @@ export const featureService = {
     videoUrl?: string,
     thumbnailUrl?: string
   ): Promise<boolean> {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('videos')
       .delete()
       .eq('id', id)
+      .select('id')
 
     if (error) {
       throw error
     }
+    // Berkas baru dihapus bila barisnya benar-benar hilang.
+    ensureAffected(data, 'Video belum terhapus. Muat ulang halaman lalu coba lagi.')
 
     if (videoUrl) {
       await this.deleteVideoFile(videoUrl)

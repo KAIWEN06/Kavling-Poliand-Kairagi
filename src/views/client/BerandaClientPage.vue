@@ -21,9 +21,11 @@ import { authService } from '@/services/auth/authService'
 import SurveyAgendaCard from '@/components/common/SurveyAgendaCard.vue'
 import MyMarketingCard from '@/components/client/MyMarketingCard.vue'
 import { getClientSpks, type ClientSpkRecord } from '@/services/clientSpkService'
+import { surveyService } from '@/services/surveyService'
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import ReviewInvite from '@/components/reviews/ReviewInvite.vue'
 import RecommendedLots from '@/components/client/RecommendedLots.vue'
 import PurchaseJourney from '@/components/client/PurchaseJourney.vue'
@@ -227,20 +229,34 @@ const recentPayments = computed(() => overview.value?.payments.slice(0, 5) ?? []
 
 const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
+/* Lencana Survei: pengajuan yang masih menunggu konfirmasi. Gagal dimuat = angka lama dipertahankan. */
+const pendingSurveys = ref(0)
+
+async function loadPendingSurveys() {
+  try {
+    const agenda = await surveyService.getMyAgenda()
+    pendingSurveys.value = agenda.filter((item) => item.status === 'pending').length
+  } catch (error) {
+    console.error('[Beranda Klien] Gagal memuat jumlah survei:', error)
+  }
+}
+
 /* Menu hanya berisi tujuan client yang bisa dibuka langsung tanpa ID. */
-const menuItems: { id: MenuIllustrationName; label: string; gold?: boolean }[] = [
+const menuItems = computed<{ id: MenuIllustrationName; label: string; gold?: boolean; badge?: number }[]>(() => [
   { id: 'denah', label: 'Denah' },
   { id: 'lokasi', label: 'Kaveling', gold: true },
   { id: 'favorit', label: 'Favorit' },
+  { id: 'survei', label: 'Survei', gold: true, badge: pendingSurveys.value },
   { id: 'pembayaran', label: 'Pembayaran', gold: true },
-  { id: 'spk', label: 'SPK', gold: true },
-  { id: 'ulasan', label: 'Ulasan' },
+  { id: 'spk', label: 'SPK' },
+  { id: 'ulasan', label: 'Ulasan', gold: true },
   { id: 'akun', label: 'Akun' },
-]
+])
 const menuRoutes: Partial<Record<MenuIllustrationName, string>> = {
   denah: '/client/siteplan',
   lokasi: '/client/kavling',
   favorit: '/client/favorit',
+  survei: '/client/survei',
   spk: '/client/dokumen',
   ulasan: '/client/ulasan',
   akun: '/akun',
@@ -272,6 +288,7 @@ onIonViewWillEnter(() => {
   void loadClientDocuments({ silent: documentsLoaded.value && !documentsFailed.value })
   void loadPurchase({ silent: !initialLoading.value && !purchaseError.value })
   void loadBankAccounts({ silent: banksState.value === 'ready' })
+  void loadPendingSurveys()
 })
 
 async function logout() {
@@ -284,11 +301,12 @@ function goTo(path: string) {
 }
 
 useRealtimeRefresh(
-  ['customers', 'spk_requests', 'lot_transactions', 'payments', 'installment_schedules', 'lots', 'bank_accounts'],
+  ['customers', 'spk_requests', 'lot_transactions', 'payments', 'installment_schedules', 'lots', 'bank_accounts', 'survey_requests'],
   () => Promise.all([
     loadClientDocuments({ silent: true }),
     loadPurchase({ silent: true }),
     loadBankAccounts({ silent: true }),
+    loadPendingSurveys(),
     myMarketing.value?.refresh(),
   ]),
 )
@@ -300,6 +318,7 @@ useRealtimeRefresh(
     <app-header variant="client" title="PoliLand Kairagi" :show-back="false" />
 
     <ion-content class="client-content" :fullscreen="true">
+      <AdminPageFill>
       <main class="dash">
         <section class="banner" aria-labelledby="banner-title">
           <div class="banner__top">
@@ -547,6 +566,7 @@ useRealtimeRefresh(
         <!-- v-show: ref tetap ada, dan bagian ini tidak muncul lebih dulu lalu terdorong ke bawah. -->
         <RecommendedLots v-show="!initialLoading" ref="recommendations" class="dash__reco" />
       </main>
+      </AdminPageFill>
     </ion-content>
 
     <mobile-tab-bar variant="client" />
@@ -559,7 +579,7 @@ useRealtimeRefresh(
 .dash {
   width: min(100%, var(--container-max));
   margin-inline: auto;
-  padding: 0 var(--space-5) calc(var(--bottom-nav-h) + var(--space-12) + var(--safe-bottom));
+  padding: 0 var(--space-5) var(--space-6);
   color: var(--text-primary);
   font-family: var(--font-ui);
 }

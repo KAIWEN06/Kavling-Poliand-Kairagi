@@ -135,9 +135,9 @@ async function submit() {
     confirm-text="Batalkan pembelian"
     confirm-variant="danger"
     slide-confirm
-    :slide-label="reason.trim().length < 5 ? 'Isi alasan dulu' : 'Geser untuk batalkan pembelian'"
+    slide-label="Geser untuk batalkan pembelian"
     :loading="saving"
-    :confirm-disabled="!ready"
+    :confirm-disabled="quoteLoading || Boolean(quote?.blockers.length)"
     @update:model-value="emit('update:modelValue', $event)"
     @confirm="submit"
   >
@@ -145,7 +145,7 @@ async function submit() {
       <p>Pembatalan langsung berlaku dan tidak bisa diurungkan. Kaveling dilepas dan SPK ditutup.</p>
 
       <p v-if="preset"><strong>{{ preset.customer_name }}</strong>, kaveling {{ preset.lot_number }}</p>
-      <label v-else class="pc-field">
+      <label v-else class="pc-field" :data-missing="transactionId ? null : 'Belum dipilih'">
         Pembeli dan kaveling
         <AppSelect v-model="transactionId" :disabled="saving" @change="selectTransaction">
           <option :value="null" disabled>Pilih transaksi</option>
@@ -165,19 +165,19 @@ async function submit() {
             <option v-for="option in CHANNELS" :key="option">{{ option }}</option>
           </AppSelect>
         </label>
-        <label class="pc-field">
+        <label class="pc-field" :data-missing="requestDate ? null : 'Belum dipilih'">
           Tanggal disampaikan
           <DateField v-model="requestDate" :max="currentMakassarDay()" />
         </label>
       </template>
 
-      <label class="pc-field">
+      <label class="pc-field" :data-missing="reason.trim().length < 5 ? 'Minimal 5 karakter' : null">
         Alasan
         <textarea v-model="reason" rows="3" maxlength="2000" />
         <small>Minimal 5 karakter.</small>
       </label>
 
-      <label class="pc-field">
+      <label class="pc-field" :data-missing="source === 'Admin' && !evidence ? 'Belum diunggah' : null">
         {{ source === 'Admin' ? 'Surat pernyataan bertanda tangan' : 'Berkas pendukung (opsional)' }}
         <FileInput :selected="!!evidence"
           accept="image/jpeg,image/png,image/webp,application/pdf"

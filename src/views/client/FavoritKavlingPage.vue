@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { IonContent, IonPage, onIonViewWillEnter } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import FavoriteButton from '@/components/client/FavoriteButton.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -139,6 +140,7 @@ function openLot(id: number) {
     <AppHeader variant="client" title="PoliLand Kairagi" :show-back="false" />
 
     <ion-content :fullscreen="true">
+      <AdminPageFill>
       <main class="favp">
         <Reveal :order="0">
           <PageHeader
@@ -252,6 +254,7 @@ function openLot(id: number) {
           </section>
         </template>
       </main>
+      </AdminPageFill>
     </ion-content>
 
     <MobileTabBar variant="client" />
@@ -265,7 +268,7 @@ function openLot(id: number) {
   gap: var(--space-4, 16px);
   width: min(100%, var(--tablet-max));
   margin-inline: auto;
-  padding: 16px 20px calc(104px + var(--safe-bottom));
+  padding: 16px 20px 24px;
   color: var(--text-primary);
   font-family: var(--font-ui);
 }

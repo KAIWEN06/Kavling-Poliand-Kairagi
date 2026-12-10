@@ -289,6 +289,7 @@
       <input
         id="edit-lot-number"
         v-model="editDraft.lot_number"
+        required
         class="form-control"
         type="text"
         inputmode="text"
@@ -374,6 +375,8 @@
 </template>
 
 <script setup lang="ts">
+import { friendlyError } from '@/utils/friendlyError'
+import { STALE_MESSAGE } from '@/utils/ensureAffected'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
 import { MASCOT_ART, resolveErrorVariant } from '@/components/ui/state/stateRegistry'
@@ -595,14 +598,18 @@ function formatDate(value: string | null | undefined) {
   return Number.isNaN(date.getTime()) ? '-' : date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 function errorText(error: unknown) {
-  if (error && typeof error === 'object' && 'message' in error) return String((error as { message: unknown }).message)
-  return 'Terjadi kesalahan. Periksa koneksi lalu coba lagi.'
+  if ((error as { code?: string })?.code === '23505') return 'Nomor kaveling sudah dipakai.'
+  return friendlyError(error, 'Perubahan belum tersimpan. Coba lagi.')
 }
 function fillStatusDraft() {
   statusDraft.value = effectiveStatus.value || 'Available'
 }
+/** updated_at saat formulir diisi; simpan ditolak bila datanya sudah berubah. */
+let editVersion: string | null | undefined
+let priceVersion: string | null | undefined
 function fillEditDraft() {
   if (!lot.value) return
+  editVersion = lot.value.updated_at
   editDraft.lot_number = lot.value.lot_number || ''
   editDraft.block_id = lot.value.block_id == null ? '' : String(lot.value.block_id)
   editDraft.dimension = lot.value.dimension || ''
@@ -904,6 +911,12 @@ async function runSave(task: () => Promise<void>, success: string) {
   catch (error) { console.error(error); notify(errorText(error), 'danger') }
   finally { saving.value = false }
 }
+/** Nol baris: ambil versi terbaru (isian di formulir tetap), lalu beri tahu pengguna. */
+async function ensureFresh(rows: unknown[] | null) {
+  if (rows?.length) return
+  lot.value = await lotService.getLotById(lot.value!.id)
+  throw new Error(STALE_MESSAGE)
+}
 async function saveStatus() {
   if (!lot.value) return
   await runSave(async () => {
@@ -916,7 +929,7 @@ async function saveInfo() {
   if (!lot.value) return
   if (!editDraft.lot_number.trim()) { notify('Nomor kaveling wajib diisi.', 'warning'); return }
   await runSave(async () => {
-    const { error } = await supabase.from('lots').update({
+    let query = supabase.from('lots').update({
       lot_number: editDraft.lot_number.trim(),
       block_id: editDraft.block_id === '' ? null : Number(editDraft.block_id),
       dimension: editDraft.dimension.trim() || null,
@@ -924,12 +937,16 @@ async function saveInfo() {
       description: editDraft.description.trim() || null,
       updated_at: new Date().toISOString(),
     }).eq('id', lot.value!.id)
+    if (editVersion) query = query.eq('updated_at', editVersion)
+    const { data, error } = await query.select('id')
     if (error) throw error
+    await ensureFresh(data)
     editModalOpen.value = false
   }, 'Informasi kaveling berhasil diperbarui.')
 }
 function openPriceEditor(type: 'cash' | 'promo') {
   priceDraft.type = type
+  priceVersion = lot.value?.updated_at
   const currentValue = type === 'cash' ? lot.value?.cash_price : lot.value?.promo_price
   priceDraft.value = currentValue == null ? '' : Number(currentValue).toLocaleString('id-ID')
   priceModalOpen.value = true
@@ -969,15 +986,15 @@ async function savePrice() {
 
   await runSave(async () => {
     const column = priceDraft.type === 'cash' ? 'cash_price' : 'promo_price'
-    const { data, error } = await supabase
+    let query = supabase
       .from('lots')
       .update({ [column]: amount, updated_at: new Date().toISOString() })
       .eq('id', lot.value!.id)
-      .select('id, cash_price, promo_price')
-      .single()
+    if (priceVersion) query = query.eq('updated_at', priceVersion)
+    const { data, error } = await query.select('id')
 
     if (error) throw error
-    if (!data) throw new Error('Data kaveling tidak ditemukan atau tidak memiliki izin untuk diperbarui.')
+    await ensureFresh(data)
     priceModalOpen.value = false
   }, 'Harga kaveling berhasil diperbarui.')
 }

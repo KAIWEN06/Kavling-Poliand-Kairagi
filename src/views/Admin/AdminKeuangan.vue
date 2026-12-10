@@ -219,7 +219,7 @@
                     <div v-if="!selectableSchedules.length" class="proof-no-file">{{ beforePpjb && selectedReportLot.downPayment > 0 ? 'Cicilan dibuka setelah PPJB di notaris selesai.' : beforePpjb ? 'Cicilan berikutnya dibuka setelah PPJB selesai.' : 'Tidak ada cicilan yang dapat dipilih.' }}</div>
                     <small v-if="fieldError('schedules')" class="field-error" role="alert" data-field-error>{{ fieldError('schedules') }}</small>
                   </template>
-                  <div v-else class="instruction-field" :class="{ 'instruction-field--error': fieldError('amount') }"><label for="cash-payment-amount">Nominal Pembayaran (Rp)</label><input id="cash-payment-amount" v-model.number="manualPaymentAmount" type="number" min="1" :max="availableToPay" inputmode="numeric" placeholder="Contoh: 1500000" :aria-invalid="Boolean(fieldError('amount'))" aria-describedby="cash-payment-amount-hint" /><small id="cash-payment-amount-hint" class="field-hint" :class="{ 'field-error': fieldError('amount') }" :role="fieldError('amount') ? 'alert' : undefined" :data-field-error="fieldError('amount') ? '' : undefined">{{ fieldError('amount') || `Maksimal ${formatCurrency(availableToPay)}` }}</small></div>
+                  <div v-else class="instruction-field" :class="{ 'instruction-field--error': fieldError('amount') }"><label for="cash-payment-amount">Nominal Pembayaran (Rp)</label><input id="cash-payment-amount" :value="groupDigits(manualPaymentAmount)" type="text" inputmode="numeric" autocomplete="off" data-input="free" placeholder="Contoh: 1.500.000" @input="manualPaymentAmount = Number(readRupiahInput($event)) || null" :aria-invalid="Boolean(fieldError('amount'))" aria-describedby="cash-payment-amount-hint" /><small id="cash-payment-amount-hint" class="field-hint" :class="{ 'field-error': fieldError('amount') }" :role="fieldError('amount') ? 'alert' : undefined" :data-field-error="fieldError('amount') ? '' : undefined">{{ fieldError('amount') || `Maksimal ${formatCurrency(availableToPay)}` }}</small></div>
                   <div class="payment-total-summary">
                     <span>{{ selectedReportLot.paymentType === 'Installment' ? 'Dibayar' : 'Jenis' }}</span>
                     <strong v-if="selectedReportLot.paymentType === 'Installment'">{{ selectedSchedulesLabel || 'Belum ada cicilan dipilih' }}</strong>
@@ -1051,22 +1051,21 @@
           :title="editingBankId ? 'Ubah rekening' : 'Tambah rekening'"
           variant="bottom-sheet"
           :loading="bankSaving"
-          :confirm-disabled="!canSaveBank"
           confirm-text="Simpan Rekening"
           @confirm="saveBankAccount"
         >
           <div class="bank-form">
             <div class="instruction-field">
               <label for="bank-name">Nama Bank</label>
-              <input id="bank-name" v-model.trim="bankDraft.bank_name" maxlength="80" placeholder="Contoh: BCA" />
+              <input id="bank-name" v-model.trim="bankDraft.bank_name" required maxlength="80" placeholder="Contoh: BCA" />
             </div>
-            <div class="instruction-field">
+            <div class="instruction-field" :data-missing="bankDraft.account_number.replace(/\s/g, '').length >= 5 ? null : bankDraft.account_number ? 'Minimal 5 angka' : 'Belum diisi'">
               <label for="bank-account-number">Nomor Rekening</label>
               <input id="bank-account-number" v-model.trim="bankDraft.account_number" inputmode="numeric" maxlength="40" placeholder="Masukkan nomor rekening" />
             </div>
             <div class="instruction-field">
               <label for="bank-account-holder">Nama Pemilik Rekening</label>
-              <textarea id="bank-account-holder" v-model.trim="bankDraft.account_holder" maxlength="120" placeholder="Nama sesuai buku rekening" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
+              <textarea id="bank-account-holder" v-model.trim="bankDraft.account_holder" required maxlength="120" placeholder="Nama sesuai buku rekening" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
             </div>
             <div class="instruction-field">
               <label for="bank-description">Keterangan <span>(Opsional)</span></label>
@@ -1092,12 +1091,11 @@
           :title="editingPlanId ? 'Ubah skema' : 'Tambah skema'"
           variant="bottom-sheet"
           :loading="planSaving"
-          :confirm-disabled="!canSavePlan"
           :confirm-text="editingPlanId ? 'Simpan Perubahan' : 'Tambah Skema'"
           @confirm="savePaymentPlan"
         >
           <div class="payment-plan-form">
-            <div class="instruction-field">
+            <div class="instruction-field" :data-missing="Number.isInteger(Number(planDraft.months)) && planDraft.months > 0 && planDraft.months <= 1200 ? null : 'Isi 1 sampai 1200 bulan'">
               <AppInput
                 input-id="payment-plan-months"
                 :model-value="String(planDraft.months)"
@@ -1119,7 +1117,7 @@
               placeholder="Contoh: Cicilan Reguler"
               required
             />
-            <div class="instruction-field">
+            <div class="instruction-field" :data-missing="planDraft.margin_percent >= 0 && planDraft.margin_percent <= 999.99 ? null : 'Isi 0 sampai 999,99'">
               <AppInput
                 input-id="payment-plan-margin"
                 label="Margin (%)"
@@ -1179,9 +1177,9 @@
       :confirm-text="cancellationDecision === 'Approved' ? 'Setujui dan Lepaskan Kaveling' : 'Tolak Pengajuan'"
       :confirm-variant="cancellationDecision === 'Approved' ? 'danger' : 'neutral'"
       slide-confirm
-      :slide-label="cancellationDecisionNote.trim().length < 3 ? 'Isi alasan dulu' : cancellationDecision === 'Approved' ? 'Geser untuk melepas kaveling' : 'Geser untuk menolak'"
+      :slide-label="cancellationDecision === 'Approved' ? 'Geser untuk melepas kaveling' : 'Geser untuk menolak'"
       :loading="cancellationDecisionSaving"
-      :confirm-disabled="!cancellationDecisionReady"
+      :confirm-disabled="cancellationDecision === 'Approved' && !(cancellationQuote && !cancellationQuote.blockers.length)"
       @confirm="saveCancellationDecision"
     >
       <div class="cancellation-decision-form">
@@ -1192,7 +1190,7 @@
         </template>
         <p v-else>Pengajuan ditolak dan transaksi serta kaveling tetap berjalan seperti semula.</p>
         <label for="cancellation-decision-note">Catatan keputusan Admin</label>
-        <textarea id="cancellation-decision-note" v-model="cancellationDecisionNote" rows="3" maxlength="1000" placeholder="Tulis alasan dan tindak lanjut (minimal 3 karakter)." />
+        <textarea id="cancellation-decision-note" v-model="cancellationDecisionNote" :data-missing="cancellationDecisionNote.trim().length < 3 ? 'Minimal 3 karakter' : null" rows="3" maxlength="1000" placeholder="Tulis alasan dan tindak lanjut (minimal 3 karakter)." />
         <AppNotice v-if="cancellationDecisionError" tone="error">
           {{ cancellationDecisionError }}
         </AppNotice>
@@ -1202,6 +1200,7 @@
 </template>
 
 <script setup lang="ts">
+import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'

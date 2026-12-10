@@ -10,7 +10,7 @@ export const SESSION_MESSAGE = 'Sesi Anda berakhir. Silakan masuk kembali.'
 export const DENIED_MESSAGE = 'Anda tidak punya akses untuk tindakan ini.'
 
 const NETWORK = /failed to fetch|network ?error|networkerror|load failed|network request failed|err_internet|koneksi terputus/i
-const TIMEOUT = /timeout|timed out|aborted/i
+const TIMEOUT = /timeout|timed out|aborted|permintaan terlalu lama/i
 const SERVER = /(error|status|code|http)\W{0,3}5\d{2}\b|\b5\d{2}\W{0,3}(error|internal)|internal server|bad gateway|service unavailable|gateway time|upstream|edge function/i
 const SESSION = /jwt|refresh token|session (expired|missing)|not authenticated|invalid claim/i
 const DENIED = /row-level security|permission denied|not authorized|forbidden|(error|status|code|http)\W{0,3}403\b/i

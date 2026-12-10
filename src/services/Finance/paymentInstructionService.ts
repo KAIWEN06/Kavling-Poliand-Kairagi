@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from '@/services/config/supabase'
 
 export type PaymentInstructionRecord = {
@@ -70,11 +71,13 @@ export const paymentInstructionService = {
   },
 
   async deleteAdminInstruction(): Promise<void> {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from(TABLE)
       .delete()
       .eq('scope', GLOBAL_SCOPE)
+      .select('scope')
 
     if (error) throw error
+    ensureAffected(data, 'Instruksi belum terhapus. Muat ulang halaman lalu coba lagi.')
   },
 }

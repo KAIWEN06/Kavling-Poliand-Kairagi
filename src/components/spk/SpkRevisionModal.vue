@@ -136,10 +136,10 @@ async function save() {
     guard-unsaved
     :unsaved="Boolean(reason.trim())"
     :loading="saving"
-    :confirm-disabled="!canSave"
+    :confirm-disabled="quoting || Boolean(quote?.blockers.length)"
     confirm-text="Simpan Revisi"
     slide-confirm
-    :slide-label="reason.trim().length < 5 ? 'Isi alasan dulu' : 'Geser untuk menyimpan revisi'"
+    slide-label="Geser untuk menyimpan revisi"
     @update:model-value="(value: boolean) => { if (!value) emit('close') }"
     @confirm="save"
   >
@@ -163,7 +163,7 @@ async function save() {
       </label>
 
       <template v-if="method === 'Installment'">
-        <label class="rev__field">
+        <label class="rev__field" :data-missing="planId ? null : 'Belum dipilih'">
           Tenor
           <AppSelect v-model.number="planId">
             <option :value="null" disabled>Pilih tenor</option>
@@ -195,7 +195,7 @@ async function save() {
         </template>
       </div>
 
-      <label class="rev__field">
+      <label class="rev__field" :data-missing="reason.trim().length < 5 ? 'Minimal 5 karakter' : null">
         Alasan revisi (wajib, terlihat oleh pembeli)
         <textarea v-model="reason" rows="3" maxlength="2000" placeholder="Contoh: pembeli salah memilih tenor" />
       </label>

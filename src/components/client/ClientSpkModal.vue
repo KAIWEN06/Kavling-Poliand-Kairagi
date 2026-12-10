@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
+import { guideForm } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -16,6 +18,7 @@ import { createClientSpk, getAvailableClientSpkBookingFees, getClientSpkErrorMes
 const props = defineProps<{ isOpen: boolean; lot: LotRecord | null }>()
 const emit = defineEmits<{ close: []; submitted: [] }>()
 const router = useRouter()
+const formRef = ref<HTMLFormElement | null>(null)
 const addressRef = ref<InstanceType<typeof BookingAddress> | null>(null)
 const loading = ref(false)
 const submitting = ref(false)
@@ -72,7 +75,8 @@ async function open() {
 }
 watch(() => props.isOpen, value => { if (value) void open() })
 async function submit() {
-  if (!canSubmit.value || !props.lot || !price.value) { error.value = 'Lengkapi profil, alamat, dokumen KTP/KK, dan bukti tanda jadi.'; return }
+  if (!guideForm(formRef.value)) return
+  if (!canSubmit.value || !props.lot || !price.value) { error.value = 'Pengajuan belum lengkap. Periksa kembali isian wajib.'; return }
   submitting.value = true; error.value = ''
   try {
     await addressRef.value?.save()
@@ -88,9 +92,9 @@ async function submit() {
       <header><div><span>Pengajuan pembelian</span><h2>Pembuatan SPK</h2></div><button type="button" aria-label="Tutup formulir SPK" @click="emit('close')"><IonIcon :icon="closeOutline" /></button></header>
       <p v-if="lot" class="selected-lot">Kaveling {{ lot.lot_number }} · {{ currency(price) }}</p>
       <div v-if="loading" class="form-state"><IonSpinner name="crescent" /> Memuat profil pembeli...</div>
-      <form v-else @submit.prevent="submit">
+      <form v-else ref="formRef" novalidate @submit.prevent="submit">
         <fieldset><legend>Data pembeli</legend><label>Nama lengkap<input v-model="buyer.fullName" data-input="name" required /></label><label>Nomor HP<input v-model="buyer.phone" required inputmode="tel" /></label><label>Email<input v-model="buyer.email" type="email" :readonly="Boolean(accountEmail)" required /></label><BookingAddress ref="addressRef" v-model="buyer.address" @open-account="openAccount" /></fieldset>
-        <fieldset><legend>Pembayaran</legend><div class="scheme"><button type="button" :class="{active: paymentScheme === 'Cash'}" @click="paymentScheme = 'Cash'">Tunai</button><button type="button" :class="{active: paymentScheme === 'Installment'}" @click="paymentScheme = 'Installment'; void loadPlans()">Cicilan</button></div><template v-if="paymentScheme === 'Installment'"><label>Skema cicilan<AppSelect v-model.number="selectedPlanId"><option :value="null">Pilih tenor</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.plan_name }} · {{ plan.months }} bulan</option></AppSelect></label><label>Uang muka<input v-model="downPayment" inputmode="numeric" placeholder="Rp" /></label><p v-if="estimate">Estimasi cicilan: <strong>{{ currency(estimate) }}/bulan</strong></p></template></fieldset>
+        <fieldset><legend>Pembayaran</legend><div class="scheme"><button type="button" :class="{active: paymentScheme === 'Cash'}" @click="paymentScheme = 'Cash'">Tunai</button><button type="button" :class="{active: paymentScheme === 'Installment'}" @click="paymentScheme = 'Installment'; void loadPlans()">Cicilan</button></div><template v-if="paymentScheme === 'Installment'"><label :data-missing="!selectedPlanId ? 'Belum dipilih' : null">Skema cicilan<AppSelect v-model.number="selectedPlanId"><option :value="null">Pilih tenor</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.plan_name }} · {{ plan.months }} bulan</option></AppSelect></label><label :data-missing="selectedPlanId && !estimate ? (dpAmount ? 'Harus lebih kecil dari harga kaveling' : 'Belum diisi') : null">Uang muka<input :value="groupDigits(downPayment)" inputmode="numeric" data-input="free" placeholder="Rp" @input="downPayment = readRupiahInput($event)" /></label><p v-if="estimate">Estimasi cicilan: <strong>{{ currency(estimate) }}/bulan</strong></p></template></fieldset>
         <fieldset><legend>Dokumen wajib</legend><label>KTP *<FileInput :selected="!!files.ktp" accept="image/*,.pdf" required @change="onFile('ktp', $event)" /><small>{{ files.ktp?.name || 'Maksimal 5 MB' }}</small></label><label>KK *<FileInput :selected="!!files.kk" accept="image/*,.pdf" required @change="onFile('kk', $event)" /><small>{{ files.kk?.name || 'Maksimal 5 MB' }}</small></label><label v-if="reusePaymentId === null">Bukti tanda jadi *<FileInput :selected="!!files.paymentProof" accept="image/*,.pdf" required @change="onFile('paymentProof', $event)" /><small>{{ files.paymentProof?.name || 'Maksimal 5 MB' }}</small></label><label v-else>Tanda jadi<input disabled value="Menggunakan pembayaran terverifikasi sebelumnya" /></label><label>NPWP (opsional)<FileInput :selected="!!files.npwp" accept="image/*,.pdf" @change="onFile('npwp', $event)" /><small>{{ files.npwp?.name || 'Opsional' }}</small></label><label v-if="fees.length">Tanda jadi tersedia<AppSelect v-model.number="reusePaymentId"><option :value="null">Bayar tanda jadi baru</option><option v-for="fee in fees" :key="fee.paymentId" :value="fee.paymentId">{{ fee.sourceSpkNumber }} · {{ currency(fee.amount) }}</option></AppSelect></label></fieldset>
         <AppNotice v-if="error" tone="error">
           {{ error }}

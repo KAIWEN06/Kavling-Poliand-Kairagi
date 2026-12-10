@@ -82,32 +82,40 @@ function zoomBy(step: number) {
   publish(props.modelValue.lat, props.modelValue.lng, Math.min(20, Math.max(10, props.modelValue.zoom + step)))
 }
 
+let reverseRequest = 0
+let searchRequest = 0
+
 async function reverse(lat: number, lng: number) {
+  const request = ++reverseRequest
   try {
     const res = await fetch(`${NOMINATIM}/reverse?format=jsonv2&accept-language=id&lat=${lat}&lon=${lng}`)
     if (!res.ok) throw new Error()
     const data = await res.json()
-    addressLabel.value = data?.display_name ?? ''
+    if (request === reverseRequest) addressLabel.value = data?.display_name ?? ''
   } catch {
-    addressLabel.value = ''
+    if (request === reverseRequest) addressLabel.value = ''
   }
 }
 
 async function runSearch() {
   const q = query.value.trim()
   if (q.length < 3) return
+  const request = ++searchRequest
   searching.value = true
   searchMessage.value = ''
   results.value = []
   try {
     const res = await fetch(`${NOMINATIM}/search?format=jsonv2&limit=6&countrycodes=id&accept-language=id&q=${encodeURIComponent(q)}`)
     if (!res.ok) throw new Error()
-    results.value = await res.json()
+    const places = await res.json()
+    if (request !== searchRequest) return
+    results.value = places
     if (!results.value.length) searchMessage.value = 'Tempat tidak ditemukan. Coba kata kunci lain atau ketuk langsung di peta.'
   } catch {
+    if (request !== searchRequest) return
     searchMessage.value = 'Pencarian gagal. Periksa koneksi internet, atau ketuk langsung di peta.'
   } finally {
-    searching.value = false
+    if (request === searchRequest) searching.value = false
   }
 }
 
@@ -120,6 +128,8 @@ function onType() {
 }
 
 function choose(item: Place) {
+  searchRequest++ // pencarian yang masih berjalan tidak boleh membuka daftar lagi
+  searching.value = false
   results.value = []
   query.value = item.display_name.split(',').slice(0, 2).join(',')
   const lat = Number(item.lat)

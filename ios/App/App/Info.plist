@@ -70,6 +70,23 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.poliland.kairagi</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>PoliLand memakai kamera untuk memotret dokumen, bukti pembayaran, dan foto profil.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PoliLand memakai mikrofon bila Anda merekam video untuk diunggah.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PoliLand membuka galeri agar Anda bisa memilih foto atau dokumen untuk diunggah.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>PoliLand memakai lokasi Anda untuk menandai titik pada peta.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>PoliLand memakai sensor gerak untuk memutar tampilan 360° mengikuti arah HP.</string>
 </dict>

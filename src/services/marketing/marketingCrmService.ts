@@ -1,3 +1,4 @@
+import { ensureAffected, STALE_MESSAGE } from '@/utils/ensureAffected'
 import { assertCustomerFields } from '@/utils/inputValidation'
 import type { addressColumns } from '@/utils/address'
 /**
@@ -400,12 +401,15 @@ export interface EditableClientFields extends Partial<ReturnType<typeof addressC
   notes: string | null
 }
 
-export async function updateClientInfo(customerId: number, fields: EditableClientFields) {
+export async function updateClientInfo(customerId: number, fields: EditableClientFields, expectedUpdatedAt?: string | null) {
   assertCustomerFields(fields)
   if (!fields.phone?.trim() && !fields.whatsapp_phone?.trim()) throw new Error('Nomor kontak atau WhatsApp wajib diisi.')
   // marketing_id, user_id, registration_source sengaja tidak dikirim (dijaga trigger DB).
-  const { error } = await supabase.from('customers').update({ ...fields, updated_at: new Date().toISOString() }).eq('id', customerId)
+  let query = supabase.from('customers').update({ ...fields, updated_at: new Date().toISOString() }).eq('id', customerId)
+  if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt)
+  const { data, error } = await query.select('id')
   if (error) fail(error)
+  ensureAffected(data, STALE_MESSAGE)
 }
 
 export async function contactAlreadyRegistered(phone: string | null, whatsapp: string | null, excludeId?: number | null) {

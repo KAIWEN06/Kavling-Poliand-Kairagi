@@ -211,10 +211,11 @@
               <p>Pastikan dana sudah benar-benar dikembalikan kepada klien sebelum menyimpan catatan ini. Bukti pengembalian wajib dilampirkan.</p>
             </div>
 
-            <div class="spk-refund-form">
+            <div ref="refundFormRef" class="spk-refund-form">
               <label>
                 <span>Metode pengembalian <b>*</b></span>
                 <input
+                  required
                   v-model.trim="refundMethod"
                   type="text"
                   placeholder="Contoh: Transfer Bank BCA"
@@ -251,7 +252,7 @@
                   </span>
                   <span class="spk-refund-choose">{{ refundFile ? 'Ganti' : 'Pilih berkas' }}</span>
                 </span>
-                <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" @change="onRefundFileChange" />
+                <input type="file" required :data-selected="refundFile ? 'true' : undefined" accept="image/jpeg,image/png,image/webp,application/pdf" @change="onRefundFileChange" />
               </label>
             </div>
 
@@ -260,7 +261,7 @@
             </AppNotice>
 
             <AppButton
-              :disabled="refundSubmitting || !refundFile || !refundMethod.trim() || !refundTransferAt"
+              :disabled="refundSubmitting"
               @click="submitRefundProof(selectedRequest)"
             >
               {{ refundSubmitting ? 'Menyimpan...' : 'Simpan' }}
@@ -309,14 +310,13 @@
       title="Buat SPK untuk Klien"
       variant="bottom-sheet"
       :loading="creating"
-      :confirm-disabled="!canSubmitCreate"
       confirm-text="Simpan Pengajuan"
       cancel-text="Batal"
       max-height="92dvh"
       @confirm="submitAdminSPK"
       @cancel="closeCreateForm"
     >
-      <form class="spk-create-form" @submit.prevent="submitAdminSPK">
+      <form class="spk-create-form" novalidate @submit.prevent="submitAdminSPK">
           <section class="spk-form-section">
             <h3>1. Pilih Klien</h3>
             <template v-if="selectedCustomer">
@@ -331,15 +331,16 @@
                 v-if="selectedCustomer.address_gaps.length"
                 tone="warning"
                 title="Alamat belum lengkap untuk SPK"
+                data-missing="Lengkapi alamat klien dulu"
                 :message="`Belum diisi: ${selectedCustomer.address_gaps.join(', ')}.`"
                 action-label="Lengkapi di data klien"
                 @action="openCustomerAddress(selectedCustomer.id)"
               />
-              <IdentityInfo :customer-id="selectedCustomer.id" editable @ready="identityReady = $event" />
+              <IdentityInfo :customer-id="selectedCustomer.id" editable :data-missing="identityReady ? null : 'NIK, tempat, dan tanggal lahir belum lengkap'" @ready="identityReady = $event" />
               <button type="button" class="spk-cancel-customer" @click="clearSelectedCustomer">Batal pilih</button>
             </template>
             <template v-else>
-              <div class="spk-customer-sources" aria-label="Sumber data klien">
+              <div class="spk-customer-sources" aria-label="Sumber data klien" data-missing="Klien belum dipilih">
                 <button v-for="source in customerSourceOptions" :key="source.value" type="button"
                   :class="{ active: selectedCustomerSource === source.value }"
                   @click="changeCustomerSource(source.value)">{{ source.label }}</button>
@@ -360,7 +361,7 @@
                 <button type="button" class="spk-add-customer-toggle" @click="showNewCustomerForm = !showNewCustomerForm">
                   {{ showNewCustomerForm ? 'Tutup form' : 'Klien baru' }}
                 </button>
-                <div v-if="showNewCustomerForm" class="spk-new-customer-form" @keydown.enter="onNewCustomerEnter">
+                <div v-if="showNewCustomerForm" ref="newCustomerRef" class="spk-new-customer-form" data-guide-skip @keydown.enter="onNewCustomerEnter">
                   <!-- Minat kaveling dipilih di langkah 2, dan sumbernya selalu Admin. -->
                   <ClientForm v-model="newCustomer" assignee="none" interest="hidden" :error="newCustomerError" />
                   <button type="button" class="spk-add-customer-save" :disabled="creating" @click="saveNewCustomerForSPK">Simpan &amp; pilih</button>
@@ -374,7 +375,8 @@
             <label class="spk-lot-search">Cari kaveling
               <input data-discard-ignore v-model.trim="lotSearchQuery" type="search" placeholder="Cari nomor kaveling atau blok" />
             </label>
-            <div class="spk-lot-list" role="group" aria-label="Pilih beberapa kaveling">
+            <div class="spk-lot-list" role="group" aria-label="Pilih beberapa kaveling"
+              :data-missing="selectedLotIds.length ? null : 'Belum ada kaveling dipilih'">
               <button v-for="lot in filteredAvailableLots" :key="lot.id" type="button"
                 class="spk-lot-option" :class="{ selected: selectedLotIds.includes(lot.id) }"
                 :aria-pressed="selectedLotIds.includes(lot.id)" data-discard-change @click="toggleLot(lot.id)">
@@ -403,7 +405,7 @@
                 <InstallmentDpChoice :name="`admin-dp-${lot.id}`" :model-value="Boolean(lotUseDp[lot.id])"
                   @update:model-value="setLotUseDp(lot.id, $event)" />
                 <template v-if="lotUseDp[lot.id]">
-                  <label>Nominal uang muka
+                  <label :data-missing="lotDpInvalid(lot) ? 'Uang muka belum benar' : null">Nominal uang muka
                     <input :value="dpInputs[lot.id] || ''" inputmode="numeric" placeholder="Contoh: 8.000.000"
                       @input="updateLotDp(lot.id, ($event.target as HTMLInputElement).value)" />
                   </label>
@@ -414,7 +416,7 @@
                     {{ dpAmounts[lot.id] ? 'Uang muka harus lebih kecil dari harga kaveling.' : 'Isi nominal uang muka, atau pilih Langsung cicil.' }}
                   </p>
                 </template>
-                <label>Tenor cicilan
+                <label :data-missing="lotPlanIds[lot.id] ? null : 'Belum dipilih'">Tenor cicilan
                   <AppSelect v-model="lotPlanIds[lot.id]" :disabled="loadingLotPlanIds.includes(lot.id)">
                     <option value="">{{ loadingLotPlanIds.includes(lot.id) ? 'Memuat skema...' : 'Pilih tenor' }}</option>
                     <option v-for="plan in lotPlans[lot.id] || []" :key="plan.id" :value="String(plan.plan_id)">{{ plan.plan_name }} · {{ plan.months }} bulan</option>
@@ -449,7 +451,6 @@
           <AppNotice v-if="createError" tone="error">
             {{ createError }}
           </AppNotice>
-          <p v-else-if="createBlocker" class="spk-create-blocker" role="status">{{ createBlocker }}</p>
       </form>
     </AppModal>
 
@@ -468,6 +469,7 @@
 </template>
 
 <script setup lang="ts">
+import { guideForm } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
@@ -560,6 +562,7 @@ const refundBankReference = ref('')
 const refundTransferAt = ref(currentMakassarDateTimeLocal())
 const refundSubmitting = ref(false)
 const refundError = ref('')
+const refundFormRef = ref<HTMLElement | null>(null)
 const selectedSource = ref<'All' | 'Marketing' | 'Client' | 'Admin'>('All')
 const createOpen = ref(false)
 const creating = ref(false)
@@ -585,6 +588,7 @@ function onNewCustomerEnter(event: KeyboardEvent) {
   // Enter di kolom klien baru tidak boleh mengirim formulir SPK di luarnya.
   if ((event.target as HTMLElement).tagName === 'INPUT') event.preventDefault()
 }
+const newCustomerRef = ref<HTMLElement | null>(null)
 const selectedLotIds = ref<number[]>([])
 const lotPlans = reactive<Record<number, AdminLotInstallmentOption[]>>({})
 const lotPlanIds = reactive<Record<number, string>>({})
@@ -647,26 +651,6 @@ const canSubmitCreate = computed(() => Boolean(
     Boolean(lotPlanIds[lot.id] && !lotDpInvalid(lot) && lotPaymentSummary(lot.id))
   ))
 ))
-// Alasan tombol simpan belum aktif, ditampilkan di bawah form.
-const createBlocker = computed(() => {
-  if (canSubmitCreate.value) return ''
-  if (!selectedCustomerId.value) return 'Pilih klien terlebih dahulu.'
-  if (selectedCustomer.value?.address_gaps.length) return 'Lengkapi alamat klien.'
-  if (!identityReady.value) return 'Lengkapi NIK, tempat lahir, dan tanggal lahir klien.'
-  if (!selectedLotIds.value.length) return 'Pilih minimal satu kaveling.'
-  if (createForm.payment_method === 'Installment') {
-    const lot = selectedCreateLots.value.find(item => lotDpInvalid(item))
-    if (lot) return `Lengkapi uang muka ${lot.lot_number}, atau pilih Langsung cicil.`
-    const noPlan = selectedCreateLots.value.find(item => !lotPlanIds[item.id])
-    if (noPlan) return `Pilih tenor cicilan untuk ${noPlan.lot_number}.`
-  }
-  const missing = [
-    !createFiles.KTP && 'KTP',
-    !createFiles.KK && 'KK',
-    !createFiles['Payment Proof'] && 'bukti tanda jadi',
-  ].filter(Boolean)
-  return missing.length ? `Unggah ${missing.join(', ')}.` : ''
-})
 watch(() => createForm.payment_method, async value => {
   if (value === 'Installment') {
     for (const lot of selectedCreateLots.value) await loadPlansForLot(lot.id)
@@ -902,7 +886,7 @@ function onRefundFileChange(event: Event) {
 }
 
 async function submitRefundProof(row: AdminSPKRequest) {
-  if (!refundFile.value || refundSubmitting.value) return
+  if (refundSubmitting.value || !guideForm(refundFormRef.value) || !refundFile.value) return
   const payment = row.booking_payment.payments
     .find(item => item.status === 'Confirmed')
     || row.booking_payment.payments[0]
@@ -1045,11 +1029,13 @@ function openCustomerAddress(id: number) {
   void router.push(`/admin/pembeli/${id}`)
 }
 async function saveNewCustomerForSPK() {
+  if (creating.value) return
   if (selectedCustomerSource.value !== 'Admin') {
     newCustomerError.value = 'Klien baru dari halaman Admin hanya dapat didaftarkan dengan sumber Admin.'
     return
   }
   const draft = newCustomer.value
+  if (!guideForm(newCustomerRef.value)) return
   newCustomerError.value = validateClientDraft(draft, newCustomerRules) ?? ''
   if (newCustomerError.value) return
 
@@ -1143,6 +1129,7 @@ function onCreateFileChange(type: SPKDocumentType, event: Event) {
   createFiles[type] = file
 }
 async function submitAdminSPK() {
+  if (creating.value) return
   if (!canSubmitCreate.value || !selectedCustomer.value) {
     createError.value = 'Pilih klien, minimal satu kaveling, lengkapi pembayaran tiap kaveling, serta unggah KTP, KK, dan bukti pembayaran.'
     return
@@ -1394,7 +1381,6 @@ useRealtimeRefresh(
 .spk-selected-lot { margin:0; color:#6d786c; font-size:0.6875rem; }
 .spk-required-note { margin:0; color:var(--text-secondary,#5F5F66); font-size:0.6875rem; line-height:1.5; }
 .spk-dp-warning { margin:0; color:#A12C22; font-size:0.6875rem; font-weight:700; line-height:1.4; }
-.spk-create-blocker { margin:0; padding:10px 12px; border-radius:var(--radius-sm,10px); background:var(--status-success-bg,#E8EEE4); color:var(--poliland-green,#355A2C); font-size:0.75rem; font-weight:700; line-height:1.45; }
 .spk-upload-field { border:1px dashed #cfd8ca; border-radius:11px; padding:11px; }
 .spk-upload-field small { color:#8a9488; font-weight:400; }
 

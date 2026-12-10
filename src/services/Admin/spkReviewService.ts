@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from '@/services/config/supabase'
 
 export interface SPKReviewData {
@@ -97,7 +98,7 @@ export async function updateInstallmentSchedule(
     throw new Error('Pembayaran yang sudah lunas tidak dapat diubah.')
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('installment_schedules')
     .update({
       due_date: dueDate,
@@ -105,8 +106,10 @@ export async function updateInstallmentSchedule(
     })
     .eq('id', id)
     .neq('status', 'Paid')
+    .select('id')
 
   fail(error)
+  ensureAffected(data, 'Jadwal belum tersimpan. Muat ulang halaman lalu coba lagi.')
 }
 
 export const todayWita = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10)

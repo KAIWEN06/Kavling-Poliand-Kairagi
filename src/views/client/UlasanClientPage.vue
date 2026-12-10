@@ -3,6 +3,7 @@
     <AppHeader variant="client" title="PoliLand Kairagi" :show-back="false" />
 
     <ion-content :fullscreen="true">
+      <AdminPageFill>
       <main class="ulasan">
         <PageHeader title="Ulasan saya" show-back back-fallback="/beranda-client" back-label="Beranda" />
 
@@ -53,6 +54,7 @@
           />
         </section>
       </main>
+      </AdminPageFill>
     </ion-content>
 
     <MobileTabBar variant="client" />
@@ -64,6 +66,7 @@ import { ref } from 'vue'
 import { IonContent, IonPage, onIonViewWillEnter, useIonRouter } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import ReviewForm from '@/components/reviews/ReviewForm.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -176,7 +179,7 @@ useRealtimeRefresh(['customer_reviews'], () => load({ silent: true }), {
   gap: var(--space-4, 16px);
   width: min(100%, var(--tablet-max));
   margin-inline: auto;
-  padding: 16px 20px calc(104px + var(--safe-bottom));
+  padding: 16px 20px 24px;
 }
 
 .lead { margin: 0 0 var(--space-3); color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; }

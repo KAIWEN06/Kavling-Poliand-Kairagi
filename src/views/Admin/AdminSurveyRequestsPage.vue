@@ -267,6 +267,7 @@ const STATUS_RESULT = {
 } as const
 
 async function changeSurveyStatus(request: AdminSurveyRequest, status: keyof typeof STATUS_RESULT, reason: string | null = null) {
+  if (updatingSurveyId.value !== null) return false
   updatingSurveyId.value = request.id
   try {
     await surveyService.updateAdminRequestStatus(request.id, status, reason)

@@ -12,6 +12,7 @@ export interface ClientSurveyRequest {
   rejection_reason: string | null;
   created_at: string;
   updated_at: string;
+  lots?: { lot_number: string } | { lot_number: string }[] | null;
 }
 
 export interface SurveyRequester {
@@ -174,7 +175,7 @@ export const surveyService = {
 
     let query = supabase
       .from("survey_requests")
-      .select("id, lot_id, client_id, scheduled_at, note, status, rejection_reason, created_at, updated_at")
+      .select("id, lot_id, client_id, scheduled_at, note, status, rejection_reason, created_at, updated_at, lots(lot_number)")
       .eq("client_id", userId)
 
     if (lotId !== undefined) query = query.eq("lot_id", lotId)
@@ -182,7 +183,7 @@ export const surveyService = {
     const { data, error } = await query.order("created_at", { ascending: false });
 
     if (error) throw normalizeError(error);
-    return (data ?? []) as ClientSurveyRequest[];
+    return (data ?? []) as unknown as ClientSurveyRequest[];
   },
 
   /**

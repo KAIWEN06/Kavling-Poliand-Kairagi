@@ -84,9 +84,9 @@ async function submit() {
     confirm-text="Kirim pengajuan"
     confirm-variant="danger"
     slide-confirm
-    :slide-label="reason.trim().length < 5 ? 'Isi alasan dulu' : 'Geser untuk ajukan pembatalan'"
+    slide-label="Geser untuk ajukan pembatalan"
     :loading="saving"
-    :confirm-disabled="!ready"
+    :confirm-disabled="!quote"
     @update:model-value="emit('update:modelValue', $event)"
     @confirm="submit"
   >
@@ -99,14 +99,14 @@ async function submit() {
         tone="warning"
         message="Ada pembayaran yang belum diverifikasi. Angka di atas bisa berubah dan keputusan menunggu verifikasi."
       />
-      <label class="pc-field">
+      <label class="pc-field" :data-missing="reason.trim().length < 5 ? 'Minimal 5 karakter' : null">
         Alasan pembatalan
         <textarea v-model="reason" rows="3" maxlength="2000" />
         <small>Minimal 5 karakter.</small>
       </label>
       <RecipientFields v-if="needsRecipient" v-model="recipient" />
       <label class="pc-check">
-        <input v-model="agreed" type="checkbox" />
+        <input v-model="agreed" type="checkbox" required />
         <span>Saya sudah membaca rincian pengembalian di atas.</span>
       </label>
       <AppNotice v-if="error" tone="error" :message="error" />

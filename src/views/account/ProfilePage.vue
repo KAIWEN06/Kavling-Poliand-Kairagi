@@ -3,7 +3,7 @@
     <AppHeader variant="admin" />
 
     <ion-content class="account-content" :fullscreen="true">
-      <div :class="{ 'account-wrap': hasFooterScene }">
+      <div class="account-wrap">
       <main class="account-page">
         <PageBackButton :fallback="backFallback" class="account-back" />
         <section v-if="loading && !profile" class="account-card" aria-label="Memuat profil akun">
@@ -168,7 +168,7 @@
           </section>
         </template>
       </main>
-      <PageFooterScene v-if="hasFooterScene" />
+      <PageFooterScene />
       </div>
     </ion-content>
 
@@ -242,9 +242,9 @@ const tabVariant = computed(() => {
 
 const isMarketing = computed(() => profile.value?.role === 'marketing')
 /* Pemilik dan Kepala Marketing: profil ditutup adegan bukit. */
-const hasFooterScene = computed(() => ['owner', 'marketing_head'].includes(profile.value?.role ?? ''))
+const isManagement = computed(() => ['owner', 'marketing_head'].includes(profile.value?.role ?? ''))
 /* Satu lembar untuk Marketing, Kepala Marketing, dan Pemilik. */
-const isSheet = computed(() => isMarketing.value || hasFooterScene.value)
+const isSheet = computed(() => isMarketing.value || isManagement.value)
 
 const showLogoutConfirm = ref(false)
 
@@ -355,8 +355,8 @@ async function saveAvatar(file: File) {
 
 <style scoped>
 .account-content {
-  --background: var(--app-background, #faf9f6);
-  --padding-bottom: calc(104px + var(--safe-bottom));
+  --background: var(--surface-primary);
+  --padding-bottom: 0px;
 }
 
 .account-back { align-self: flex-start; }
@@ -827,5 +827,6 @@ async function saveAvatar(file: File) {
 .pl-marketing .save-button { --box-shadow: none; }
 .pl-marketing .logout-button { min-height: 48px; }
 .account-wrap { display: flex; min-height: 100%; flex-direction: column; }
-.pl-marketing .account-wrap .account-page { flex: 1 0 auto; padding-bottom: 24px; }
+.account-wrap .account-page { flex: 1 0 auto; }
+.account-wrap .account-page, .pl-marketing .account-wrap .account-page { padding-bottom: 24px; }
 </style>

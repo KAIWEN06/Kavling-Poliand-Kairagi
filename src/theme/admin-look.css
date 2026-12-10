@@ -142,5 +142,5 @@
   :is(.pl-admin, .pl-client, .pl-marketing).pl-sheet main { max-width: 1100px; margin-inline: auto; }
 }
 
-/* Tab bar Client melayang di atas isi: sisakan ruang bawah. */
-.pl-client.pl-sheet main { padding-bottom: calc(110px + var(--safe-bottom)); }
+/* Ruang untuk tab bar Client sudah diberikan penutup halaman (AdminPageFill). */
+.pl-client.pl-sheet main { padding-bottom: 24px; }

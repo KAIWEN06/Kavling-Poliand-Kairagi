@@ -1,3 +1,4 @@
+import { ensureAffected, STALE_MESSAGE } from '@/utils/ensureAffected'
 import { assertCustomerFields } from '@/utils/inputValidation'
 import { loadPaymentInstallmentInfo } from '@/services/Finance/paymentInstallmentInfo'
 import { supabase } from '@/services/config/supabase'
@@ -164,6 +165,7 @@ export const customerService = {
         country_code, country_name, province_code, province_name, city_code, city_name, district_code, district_name, village_code, village_name, street_address,
         notes,
         created_at,
+        updated_at,
         marketing_id,
         registration_source,
         marketing:profiles!customers_marketing_id_fkey (id, full_name, role),
@@ -435,8 +437,8 @@ export const customerService = {
     return customer
   },
 
-  async updateCustomer(id: number, customer: Partial<Customer>) {
-    const { data, error } = await supabase
+  async updateCustomer(id: number, customer: Partial<Customer>, expectedUpdatedAt?: string | null) {
+    let query = supabase
       .from('customers')
       .update({
         full_name: customer.full_name,
@@ -463,11 +465,12 @@ export const customerService = {
           : {}),
       })
       .eq('id', id)
-      .select()
-      .single()
+    if (expectedUpdatedAt) query = query.eq('updated_at', expectedUpdatedAt)
+    const { data, error } = await query.select().maybeSingle()
 
     if (error) throw error
-    return data
+    ensureAffected(data ? [data] : [], STALE_MESSAGE)
+    return data!
   },
 
   /** Aturannya ada di database. Gagal memeriksa dianggap tidak bisa dihapus. */
@@ -598,12 +601,14 @@ export const customerService = {
       throw new Error('Minat kaveling tidak dapat dihapus karena sudah terhubung dengan transaksi atau pembayaran. Riwayat tersebut harus tetap dipertahankan.')
     }
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('customer_interests')
       .delete()
       .eq('id', id)
+      .select('id')
 
     if (error) throw error
+    ensureAffected(data, 'Minat kaveling belum terhapus. Muat ulang halaman lalu coba lagi.')
   },
 }
 

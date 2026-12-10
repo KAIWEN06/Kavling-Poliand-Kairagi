@@ -15,15 +15,15 @@ function update(key: keyof RefundRecipient, event: Event) {
     <legend>Rekening tujuan pengembalian</legend>
     <label class="pc-field">
       Nama bank
-      <textarea :value="modelValue.bank" maxlength="100" autocomplete="off" @input="update('bank', $event)" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
+      <textarea required :value="modelValue.bank" maxlength="100" autocomplete="off" @input="update('bank', $event)" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
     </label>
     <label class="pc-field">
       Nomor rekening
-      <input :value="modelValue.accountNumber" type="text" inputmode="numeric" maxlength="40" autocomplete="off" @input="update('accountNumber', $event)" />
+      <input required :value="modelValue.accountNumber" type="text" inputmode="numeric" maxlength="40" autocomplete="off" @input="update('accountNumber', $event)" />
     </label>
     <label class="pc-field">
       Nama pemilik rekening
-      <textarea :value="modelValue.accountName" maxlength="150" autocomplete="off" @input="update('accountName', $event)" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
+      <textarea required :value="modelValue.accountName" maxlength="150" autocomplete="off" @input="update('accountName', $event)" class="wrap-text" rows="2" @keydown.enter.prevent></textarea>
       <small>Bila berbeda dari nama pembeli, lampirkan surat kuasa kepada Admin.</small>
     </label>
   </fieldset>

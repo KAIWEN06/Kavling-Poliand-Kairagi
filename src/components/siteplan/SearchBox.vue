@@ -197,11 +197,13 @@
               <div class="price-input-wrapper">
                 <span>Rp</span>
                 <input
-                  v-model.number="priceValue"
-                  type="number"
+                  :value="groupDigits(priceValue)"
+                  type="text"
                   inputmode="numeric"
                   class="filter-input price-input"
-                  placeholder="150000000"
+                  data-input="free"
+                  placeholder="150.000.000"
+                  @input="priceValue = Number(readRupiahInput($event)) || null"
                   @keydown.enter.prevent="executeFilterSearch"
                 />
               </div>
@@ -222,11 +224,13 @@
                   <div class="price-input-wrapper">
                     <span>Rp</span>
                     <input
-                      v-model.number="minPrice"
-                      type="number"
+                      :value="groupDigits(minPrice)"
+                      type="text"
                       inputmode="numeric"
                       class="filter-input price-input"
-                      placeholder="100000000"
+                      data-input="free"
+                  placeholder="100.000.000"
+                      @input="minPrice = Number(readRupiahInput($event)) || null"
                       @keydown.enter.prevent="executeFilterSearch"
                     />
                   </div>
@@ -237,11 +241,13 @@
                   <div class="price-input-wrapper">
                     <span>Rp</span>
                     <input
-                      v-model.number="maxPrice"
-                      type="number"
+                      :value="groupDigits(maxPrice)"
+                      type="text"
                       inputmode="numeric"
                       class="filter-input price-input"
-                      placeholder="150000000"
+                      data-input="free"
+                  placeholder="150.000.000"
+                      @input="maxPrice = Number(readRupiahInput($event)) || null"
                     />
                   </div>
                 </div>
@@ -375,6 +381,7 @@
 </template>
 
 <script setup lang="ts">
+import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import {
   ref,
   computed,

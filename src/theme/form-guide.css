@@ -1,0 +1,46 @@
+/* Isian wajib yang belum lengkap, ditandai oleh utils/formGuide.ts. */
+.field-guide-note {
+  display: block;
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  color: var(--status-danger);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+}
+
+[data-guide-error] {
+  scroll-margin: 24px;
+}
+
+label[data-guide-error] {
+  flex-wrap: wrap;
+}
+
+[data-guide-error='group'],
+[data-guide-error='field'] :is(input[type='checkbox'], input[type='radio']),
+input[data-guide-error],
+textarea[data-guide-error],
+select[data-guide-error] {
+  outline: 2px solid var(--status-danger);
+  outline-offset: 3px;
+}
+
+[data-guide-error='group'] {
+  border-radius: var(--radius-control, 10px);
+}
+
+[data-guide-error='field'] :is(input:not([type='checkbox'], [type='radio'], [type='file']), textarea, select, .file-input__button, .app-date__button, .app-field__control) {
+  border-color: var(--status-danger) !important;
+  box-shadow: 0 0 0 1px var(--status-danger);
+}
+
+/* AppInput: bingkainya milik pembungkus, bukan input di dalamnya. */
+.app-field[data-guide-error] input {
+  border: 0 !important;
+  box-shadow: none !important;
+}

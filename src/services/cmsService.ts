@@ -43,8 +43,13 @@ export const cmsService = {
   },
 
   async deleteFeature(id: string) {
-    const { error } = await supabase.from('home_features').delete().eq('id', id)
+    const { data, error } = await supabase.from('home_features').delete().eq('id', id).select('id')
     if (error) throw error
+    if (data?.length) return
+    // Nol baris: sudah dihapus admin lain (aman) atau ditolak (masih ada).
+    const { data: rest, error: checkError } = await supabase.from('home_features').select('id').eq('id', id)
+    if (checkError) throw checkError
+    if (rest?.length) throw new Error('Keunggulan belum terhapus. Muat ulang halaman lalu coba lagi.')
   },
 
   /** Jumlah data per bagian untuk ringkasan di Kelola Konten. `null` bila gagal dimuat. */

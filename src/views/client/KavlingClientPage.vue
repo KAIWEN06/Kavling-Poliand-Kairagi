@@ -36,7 +36,8 @@
             <input
               v-else
               ref="searchInput"
-              v-model="query"
+              :value="query"
+              @input="query = searchType === 'price' ? readPriceText($event) : ($event.target as HTMLInputElement).value"
               type="search"
               :inputmode="searchInputMode"
               enterkeyhint="search"
@@ -119,7 +120,8 @@
                 <input
                   id="kv-min-price"
                   ref="minInput"
-                  v-model="minPriceText"
+                  :value="minPriceText"
+                  @input="minPriceText = readPriceText($event)"
                   type="text"
                   inputmode="text"
                   autocomplete="off"
@@ -133,7 +135,8 @@
                 <span aria-hidden="true">Rp</span>
                 <input
                   id="kv-max-price"
-                  v-model="maxPriceText"
+                  :value="maxPriceText"
+                  @input="maxPriceText = readPriceText($event)"
                   type="text"
                   inputmode="text"
                   autocomplete="off"
@@ -307,6 +310,7 @@
 </template>
 
 <script setup lang="ts">
+import { readPriceText } from '@/utils/rupiahInput'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import SkeletonLotList from '@/components/ui/skeletons/SkeletonLotList.vue'

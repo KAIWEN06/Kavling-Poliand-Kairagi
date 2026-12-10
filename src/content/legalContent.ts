@@ -1,7 +1,10 @@
 export interface LegalSection {
   heading: string
   paragraphs?: string[]
-  items?: string[]
+  /** `term` ditebalkan sebagai kata kunci poin. */
+  items?: (string | { term: string; text: string })[]
+  /** Catatan setelah daftar. */
+  note?: string
 }
 
 export interface LegalDoc {
@@ -22,11 +25,11 @@ export const PRIVACY: LegalDoc = {
     {
       heading: 'Data yang kami kumpulkan',
       items: [
-        'Akun: nama lengkap, alamat email, dan foto profil.',
-        'Data diri pembeli: nomor telepon, alamat, dan data identitas yang Anda isi sendiri untuk keperluan pemesanan.',
-        'Transaksi: kaveling yang dipesan, SPK, jadwal dan riwayat pembayaran, serta bukti pembayaran yang diunggah.',
-        'Perangkat: token notifikasi agar pengingat dan pembaruan bisa dikirim ke ponsel Anda.',
-        'Masuk dengan Google: nama, email, dan foto dari akun Google bila Anda memilih cara ini.',
+        { term: 'Akun', text: 'nama lengkap, alamat email, dan foto profil.' },
+        { term: 'Data diri pembeli', text: 'nomor telepon, alamat, dan data identitas yang Anda isi sendiri untuk keperluan pemesanan.' },
+        { term: 'Transaksi', text: 'kaveling yang dipesan, SPK, jadwal dan riwayat pembayaran, serta bukti pembayaran yang diunggah.' },
+        { term: 'Perangkat', text: 'token notifikasi agar pengingat dan pembaruan bisa dikirim ke ponsel Anda.' },
+        { term: 'Masuk dengan Google', text: 'nama, email, dan foto dari akun Google bila Anda memilih cara ini.' },
       ],
     },
     {
@@ -41,15 +44,19 @@ export const PRIVACY: LegalDoc = {
     },
     {
       heading: 'Siapa yang dapat melihat data',
-      paragraphs: [
-        'Data Anda dapat dilihat oleh tim PoliLand yang menangani pesanan Anda (Admin, pemasar, Kepala Pemasaran, dan Pemilik) sesuai kebutuhan tugasnya. Kami tidak menjual data pribadi Anda.',
-        'Data disimpan pada penyedia layanan basis data dan penyimpanan terkelola (Supabase). Notifikasi dikirim lewat layanan pengiriman notifikasi dari sistem operasi ponsel.',
+      paragraphs: ['Kami tidak menjual data pribadi Anda.'],
+      items: [
+        { term: 'Tim PoliLand', text: 'Admin, pemasar, Kepala Pemasaran, dan Pemilik yang menangani pesanan Anda, sebatas kebutuhan tugasnya.' },
+        { term: 'Penyimpanan', text: 'data berada di Supabase, penyedia layanan basis data dan penyimpanan terkelola.' },
+        { term: 'Notifikasi', text: 'dikirim lewat layanan notifikasi dari sistem operasi ponsel.' },
       ],
     },
     {
       heading: 'Penyimpanan dan keamanan',
-      paragraphs: [
-        'Sambungan antara aplikasi dan server memakai enkripsi. Akses data dibatasi menurut peran pengguna. Data disimpan selama akun aktif dan selama diperlukan untuk kewajiban transaksi dan pencatatan.',
+      items: [
+        'Sambungan antara aplikasi dan server memakai enkripsi.',
+        'Akses data dibatasi menurut peran pengguna.',
+        'Data disimpan selama akun aktif dan selama diperlukan untuk kewajiban transaksi dan pencatatan.',
       ],
     },
     {
@@ -90,8 +97,9 @@ export const TERMS: LegalDoc = {
     },
     {
       heading: 'Informasi kaveling',
-      paragraphs: [
-        'Denah, status, dan harga kaveling dapat berubah. Status Tersedia belum menjamin kaveling terkunci untuk Anda sampai pemesanan atau SPK dikonfirmasi tim PoliLand.',
+      items: [
+        'Denah, status, dan harga kaveling dapat berubah.',
+        'Status Tersedia belum mengunci kaveling untuk Anda. Kaveling baru terkunci setelah pemesanan atau SPK dikonfirmasi tim PoliLand.',
       ],
     },
     {
@@ -113,7 +121,8 @@ export const TERMS: LegalDoc = {
     {
       heading: 'Pembatasan tanggung jawab',
       paragraphs: [
-        'Kami berusaha menjaga aplikasi tetap tersedia dan akurat, tetapi gangguan jaringan atau pemeliharaan dapat terjadi. Ketentuan jual beli kaveling yang mengikat tertuang dalam SPK dan dokumen perjanjian terkait.',
+        'Kami berusaha menjaga aplikasi tetap tersedia dan akurat, tetapi gangguan jaringan atau pemeliharaan dapat terjadi.',
+        'Ketentuan jual beli kaveling yang mengikat tertuang dalam SPK dan dokumen perjanjian terkait.',
       ],
     },
     {
@@ -156,15 +165,16 @@ export const ACCOUNT_DELETION: LegalDoc = {
     },
     {
       heading: 'Data yang tetap disimpan',
-      paragraphs: [
-        'Catatan transaksi, pembayaran, dan komisi wajib kami simpan sesuai kewajiban pencatatan keuangan. Dokumen SPK (Surat Pemesanan Kaveling) juga tetap disimpan, termasuk nama, kontak, dan alamat yang tercantum di dalamnya saat pemesanan, karena SPK adalah dokumen perjanjian. Catatan transaksi, pembayaran, dan komisi tetap ada tanpa nama dan kontak Anda di akun, sehingga tidak bisa dikaitkan kembali dengan akun Anda.',
+      items: [
+        { term: 'Transaksi, pembayaran, dan komisi', text: 'wajib kami simpan untuk pencatatan keuangan. Nama dan kontak Anda di akun dilepas, sehingga catatan ini tidak bisa dikaitkan kembali dengan akun Anda.' },
+        { term: 'Dokumen SPK (Surat Pemesanan Kaveling)', text: 'tetap disimpan karena merupakan dokumen perjanjian, termasuk nama, kontak, dan alamat yang tercantum saat pemesanan.' },
       ],
     },
     {
       heading: 'Syarat penghapusan',
-      paragraphs: [
-        'Akun tidak bisa dihapus selama masih ada pembelian kavling yang berjalan atau, untuk Marketing, komisi yang belum dibayar. Selesaikan atau batalkan dulu, lalu ulangi penghapusan. Akun tim dinonaktifkan oleh Owner.',
-      ],
+      paragraphs: ['Akun belum bisa dihapus bila salah satu hal ini masih ada. Selesaikan atau batalkan dulu, lalu ulangi penghapusan.'],
+      items: ['Pembelian kavling yang masih berjalan.', 'Untuk Marketing: komisi yang belum dibayar.'],
+      note: 'Akun tim dinonaktifkan oleh Owner.',
     },
   ],
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -29,6 +30,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from '@/components/common/AppHeader.vue'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import { authService } from '@/services/auth/authService'
 import {
   createClientSpk,
@@ -345,9 +347,8 @@ function handleDownPaymentInput(event: Event) {
   const input = event.target
   if (!(input instanceof HTMLInputElement)) return
 
-  const digitsOnly = input.value.replace(/\D/g, '')
+  const digitsOnly = readRupiahInput(event)
   downPaymentInput.value = digitsOnly
-  input.value = digitsOnly
   downPaymentManual.value = true
   downPaymentPreset.value = 30
 
@@ -580,6 +581,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
     <AppHeader variant="client" />
 
     <ion-content class="client-spk-content" :fullscreen="true">
+      <AdminPageFill>
       <main class="spk-shell">
         <PageBackButton fallback="/client/kavling" label="Kaveling" />
         <header class="spk-page-heading">
@@ -800,7 +802,8 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                   <span>Rp</span>
                   <input
                     id="spk-down-payment"
-                    :value="downPaymentInput"
+                    data-input="free"
+                    :value="groupDigits(downPaymentInput)"
                     type="text"
                     inputmode="numeric"
                     autocomplete="off"
@@ -1071,6 +1074,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
           </div>
         </template>
       </main>
+      </AdminPageFill>
     </ion-content>
 
     <MobileTabBar variant="client" />
@@ -1090,7 +1094,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
   width: min(100%, var(--tablet-max));
   gap: 28px;
   margin: 0 auto;
-  padding: 12px 20px calc(106px + var(--safe-bottom));
+  padding: 12px 20px 24px;
 }
 
 .spk-page-heading {

@@ -343,11 +343,11 @@
           @cancel="closeEditor"
           @close="closeEditor"
         >
-          <form class="edit-modal-form" @submit.prevent="saveCustomer">
+          <form ref="editFormRef" class="edit-modal-form" novalidate @submit.prevent="saveCustomer">
             <label for="edit-full-name">Nama lengkap<input id="edit-full-name" v-model.trim="editForm.full_name" data-input="name" type="text" autocomplete="name" required /></label>
             <label for="edit-phone">Nomor telepon<input id="edit-phone" v-model.trim="editForm.phone" type="tel" inputmode="tel" autocomplete="tel" /></label>
             <label for="edit-whatsapp">Nomor WhatsApp<input id="edit-whatsapp" v-model.trim="editForm.whatsapp_phone" type="tel" inputmode="tel" autocomplete="tel" /></label>
-            <label for="edit-email">Email<input id="edit-email" v-model.trim="editForm.email" type="email" inputmode="email" autocomplete="email" /></label>
+            <label for="edit-email">Email<input id="edit-email" v-model.trim="editForm.email" type="email" inputmode="email" autocomplete="email" :required="Boolean(customer?.email)" /></label>
             <AddressFields v-model="editAddress" class="edit-address" />
             <AppNotice v-if="editError" tone="error">
               {{ editError }}
@@ -365,6 +365,8 @@
 </template>
 
 <script setup lang="ts">
+import { STALE_MESSAGE } from '@/utils/ensureAffected'
+import { guideTo } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
@@ -458,8 +460,11 @@ function lotStatusClass(status: string | null) {
   if (status === 'Cancelled') return 'is-cancelled'
   return 'is-unknown'
 }
+/** updated_at saat formulir dibuka; simpan ditolak bila datanya sudah berubah. */
+let editVersion: string | null | undefined
 function editCustomer() {
   if (!customer.value) return
+  editVersion = customer.value.updated_at
   Object.assign(editForm, { full_name: customer.value.full_name || '', phone: customer.value.phone || '', whatsapp_phone: customer.value.whatsapp_phone || customer.value.phone || '', email: customer.value.email || '', address: customer.value.address || '', notes: customer.value.notes || '' })
   editAddress.value = addressFromRecord(customer.value)
   originalAddress = JSON.stringify(editAddress.value)
@@ -559,6 +564,8 @@ async function deleteCustomer() {
   }
 }
 
+const editFormRef = ref<HTMLElement | null>(null)
+
 async function saveCustomer() {
   if (!customer.value) return
   editError.value = ''
@@ -569,19 +576,21 @@ async function saveCustomer() {
   /* Data lama boleh belum lengkap. Alamat divalidasi dan ditulis ulang hanya bila diubah. */
   const addressChanged = JSON.stringify(editAddress.value) !== originalAddress
   const missing = addressChanged ? missingBasicAddressFields(editAddress.value) : []
-  if (missing.length) {
-    editError.value = `Lengkapi alamat: ${missing.join(', ')}.`
-    return
-  }
+  if (!guideTo(editFormRef.value, missing)) return
   saving.value = true
   try {
     const updated = await customerService.updateCustomer(customer.value.id, {
       ...editForm,
       ...(addressChanged ? addressColumns(editAddress.value) : {}),
-    })
+    }, editVersion)
     customer.value = { ...customer.value, ...updated }
     closeEditor()
   } catch (error) {
+    if (error instanceof Error && error.message === STALE_MESSAGE) {
+      editError.value = STALE_MESSAGE
+      await loadCustomer({ silent: true })
+      return
+    }
     editError.value = error instanceof Error
       ? `Data belum berhasil disimpan: ${error.message}`
       : 'Data belum berhasil disimpan. Pastikan akun Anda berhak mengubahnya.'

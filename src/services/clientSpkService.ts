@@ -1,4 +1,5 @@
 
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from '@/services/config/supabase'
 
 export type ClientSpkDocumentKey = 'ktp' | 'kk' | 'npwp' | 'paymentProof'
@@ -887,12 +888,13 @@ export async function deleteClientSpk(id: number): Promise<void> {
   // 3. HAPUS DATA DATABASE TERLEBIH DAHULU
   // ---------------------------------------------------------
 
-  const { error: deleteError } = await supabase
+  const { data: deleted, error: deleteError } = await supabase
     .from('spk_requests')
     .delete()
     .eq('id', id)
     .eq('submitted_by', user.id)
     .eq('submission_source', 'Client')
+    .select('id')
 
   if (deleteError) {
     const databaseError = deleteError as {
@@ -913,6 +915,9 @@ export async function deleteClientSpk(id: number): Promise<void> {
 
     throw deleteError
   }
+
+  // Dokumen tidak boleh ikut terhapus bila SPK-nya ternyata masih ada.
+  ensureAffected(deleted, 'SPK belum terhapus. Muat ulang halaman lalu coba lagi.')
 
   // ---------------------------------------------------------
   // 4. HAPUS FILE STORAGE SETELAH DATABASE BERHASIL

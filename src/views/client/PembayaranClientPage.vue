@@ -23,6 +23,7 @@ import AppHeader from '@/components/common/AppHeader.vue'
 import { useOwnRouteQuery } from '@/composables/useOwnRouteQuery'
 import { useRowFocus } from '@/composables/useRowFocus'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import ReviewInvite from '@/components/reviews/ReviewInvite.vue'
 import SlideToConfirm from '@/components/ui/SlideToConfirm.vue'
@@ -1043,6 +1044,7 @@ useRealtimeRefresh(
     <AppHeader variant="client" title="PoliLand Kairagi" :show-back="false" />
 
     <ion-content class="payment-content" :fullscreen="true">
+      <AdminPageFill>
       <main class="payment-shell">
         <SectionHeader as="h1" title="Pembayaran" />
         <section v-if="!loading && !loadError && selectedTransaction" class="lot-hero" aria-labelledby="lot-title">
@@ -1460,6 +1462,7 @@ useRealtimeRefresh(
         <ClientRefundList :refresh-key="refundRefreshKey" />
         <ReviewInvite />
       </main>
+      </AdminPageFill>
     </ion-content>
     <MobileTabBar variant="client" />
     <DocumentViewerModal
@@ -1484,15 +1487,15 @@ useRealtimeRefresh(
 
 <style scoped>
 .payment-page {
-  --background: var(--app-background, #faf9f6);
+  --background: var(--surface-primary);
   color: var(--text-primary, #252525);
   font-family: var(--font-primary, var(--ion-font-family, sans-serif));
 }
 
 .payment-content {
-  --background: var(--app-background, #faf9f6);
+  --background: var(--surface-primary);
 }
-.payment-shell { display: grid; gap: 18px; width: min(100%, var(--tablet-max)); margin: 0 auto; padding: 12px 20px calc(96px + var(--safe-bottom)); }
+.payment-shell { display: grid; gap: 18px; width: min(100%, var(--tablet-max)); margin: 0 auto; padding: 12px 20px 24px; }
 
 .transaction-card {
   border: 1px solid var(--border-default);

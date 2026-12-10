@@ -1,3 +1,4 @@
+import { todayIso } from '@/utils/marketingStatus'
 import { supabase } from "./config/supabase";
 
 /** Biaya booking tetap PoliLand untuk setiap transaksi. */
@@ -458,7 +459,7 @@ export const lotService = {
         amount,
         payment_category: paymentCategory,
         payment_method: paymentMethod,
-        payment_date: paymentDate ?? new Date().toISOString().slice(0, 10),
+        payment_date: paymentDate ?? todayIso(),
         note: note ?? null,
         status: "Pending",
       })

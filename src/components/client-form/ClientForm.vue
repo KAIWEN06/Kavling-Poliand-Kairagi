@@ -144,7 +144,7 @@ watch(() => props.error, async (message) => {
 
     <section class="cf-card" :aria-labelledby="`${uid}-address`">
       <h3 :id="`${uid}-address`">Tempat tinggal</h3>
-      <AddressFields :model-value="modelValue.address" @update:model-value="patch({ address: $event })" />
+      <AddressFields basic :model-value="modelValue.address" @update:model-value="patch({ address: $event })" />
     </section>
 
     <section v-if="assignee !== 'none'" class="cf-card" :aria-labelledby="`${uid}-assignee`">
@@ -152,7 +152,7 @@ watch(() => props.error, async (message) => {
       <p v-if="assignee === 'self'" class="cf-note">Klien tercatat atas nama Anda.</p>
       <template v-else>
         <label class="mk-field">
-          <AppSelect class="mk-input" :model-value="modelValue.marketing_id" @change="patch({ marketing_id: text($event) })">
+          <AppSelect class="mk-input" :data-missing="assignee === 'required' && !modelValue.marketing_id ? 'Belum dipilih' : null" :model-value="modelValue.marketing_id" @change="patch({ marketing_id: text($event) })">
             <option value="">{{ assignee === 'required' ? 'Pilih anggota tim' : 'Tanpa pemasar (datang langsung)' }}</option>
             <option v-for="member in members" :key="member.id" :value="member.id">{{ member.full_name || 'Tanpa nama' }}</option>
           </AppSelect>
@@ -164,7 +164,7 @@ watch(() => props.error, async (message) => {
     <section v-if="interest !== 'hidden'" class="cf-card" :aria-labelledby="`${uid}-interest`">
       <h3 :id="`${uid}-interest`">Minat kaveling</h3>
 
-      <div class="mk-field">
+      <div class="mk-field" :data-missing="interest === 'required' && !modelValue.lot_ids.length ? 'Belum ada kaveling dipilih' : null">
         <button type="button" class="mk-input cf-select" :aria-expanded="lotPickerOpen" @click="lotPickerOpen = !lotPickerOpen">
           <span>{{ modelValue.lot_ids.length ? `${modelValue.lot_ids.length} kaveling dipilih` : 'Pilih kaveling' }}</span>
           <IonIcon :icon="chevronDownOutline" aria-hidden="true" />

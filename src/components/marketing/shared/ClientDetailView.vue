@@ -366,12 +366,12 @@
     <!-- Modal: catatan -->
     <AppModal guard-unsaved v-model="noteModal" :title="role === 'head' ? 'Beri arahan ke pemasar' : 'Tambah catatan'" confirm-text="Simpan catatan" :loading="saving" @confirm="saveNote">
       <div class="mk-form">
-        <label class="mk-field"><span>Judul</span><textarea v-model="noteForm.title" class="wrap-text mk-input" maxlength="120" rows="2" @keydown.enter.prevent></textarea></label>
+        <label class="mk-field"><span>Judul</span><textarea v-model="noteForm.title" required class="wrap-text mk-input" maxlength="120" rows="2" @keydown.enter.prevent></textarea></label>
         <label class="mk-field">
           <span>Kategori</span>
           <AppSelect v-model="noteForm.category" class="mk-input"><option v-for="cat in NOTE_CATEGORIES" :key="cat" :value="cat">{{ followupLabel(cat) }}</option></AppSelect>
         </label>
-        <label class="mk-field"><span>Isi</span><textarea v-model="noteForm.content" class="mk-input" maxlength="4000" /></label>
+        <label class="mk-field"><span>Isi</span><textarea v-model="noteForm.content" required class="mk-input" maxlength="4000" /></label>
         <AppNotice v-if="formError" tone="error">
           {{ formError }}
         </AppNotice>
@@ -381,13 +381,13 @@
     <!-- Modal: edit informasi -->
     <AppModal guard-unsaved v-model="editModal" title="Ubah data klien" confirm-text="Simpan perubahan" :loading="saving" @confirm="saveEdit">
       <div class="mk-form">
-        <label class="mk-field"><span>Nama lengkap</span><input v-model="editForm.full_name" data-input="name" class="mk-input" /></label>
+        <label class="mk-field"><span>Nama lengkap</span><input v-model="editForm.full_name" data-input="name" class="mk-input" required /></label>
         <div class="mk-filters">
           <label class="mk-field"><span>Nomor telepon</span><input v-model="editForm.phone" class="mk-input" inputmode="tel" /></label>
           <label class="mk-field"><span>WhatsApp</span><input v-model="editForm.whatsapp_phone" class="mk-input" inputmode="tel" /></label>
         </div>
-        <label class="mk-field"><span>Email</span><input v-model="editForm.email" class="mk-input" type="email" /></label>
-        <AddressFields v-model="editAddress" />
+        <label class="mk-field"><span>Email</span><input v-model="editForm.email" class="mk-input" type="email" :required="Boolean(c.email)" /></label>
+        <div ref="addressBox"><AddressFields v-model="editAddress" /></div>
         <p class="mk-muted">Hanya Admin yang bisa memindahkan pemasar.</p>
         <AppNotice v-if="formError" tone="error">
           {{ formError }}
@@ -398,6 +398,8 @@
 </template>
 
 <script setup lang="ts">
+import { STALE_MESSAGE } from '@/utils/ensureAffected'
+import { guideTo } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
@@ -578,7 +580,10 @@ async function onInterestSaved() {
   await load()
 }
 
+let detailRequest = 0
+
 async function load({ silent = false }: LoadOptions = {}) {
+  const request = ++detailRequest
   if (!loaded.value) loading.value = true
   error.value = ''
   try {
@@ -586,13 +591,15 @@ async function load({ silent = false }: LoadOptions = {}) {
       getClientDetail(props.customerId),
       props.role === 'marketing' ? getLotsHeldBySpkSafe() : Promise.resolve<HeldLots>(new Map()),
     ])
+    if (request !== detailRequest) return
     detail.value = result
     heldLots.value = held
     loaded.value = true
   } catch (cause) {
+    if (request !== detailRequest) return
     if (!silent || !loaded.value) error.value = cause instanceof Error ? cause.message : 'Periksa koneksi, lalu coba lagi.'
   } finally {
-    loading.value = false
+    if (request === detailRequest) loading.value = false
   }
 }
 
@@ -704,9 +711,13 @@ async function saveNote() {
 const editModal = ref(false)
 const editForm = reactive({ full_name: '', phone: '', whatsapp_phone: '', email: '' })
 const editAddress = ref(emptyAddress())
+const addressBox = ref<HTMLElement | null>(null)
 let originalAddress = ''
+/** updated_at saat formulir dibuka; simpan ditolak bila datanya sudah berubah. */
+let editVersion: string | null | undefined
 function openEdit() {
   formError.value = ''
+  editVersion = c.value.updated_at
   Object.assign(editForm, {
     full_name: c.value.full_name || '',
     phone: c.value.phone || '',
@@ -732,7 +743,7 @@ async function saveEdit() {
   if (addressChanged) {
     const missing = missingBasicAddressFields(editAddress.value)
     if (missing.length) {
-      formError.value = `Lengkapi alamat: ${missing.join(', ')}.`
+      guideTo(addressBox.value, missing)
       return
     }
   }
@@ -763,12 +774,14 @@ async function saveEdit() {
       email: editForm.email.trim() || null,
       notes: c.value.notes ?? null,
       ...(addressChanged ? addressColumns(editAddress.value) : {}),
-    })
+    }, editVersion)
     editModal.value = false
     toast.success('Data klien tersimpan.')
     await load()
   } catch (cause) {
     formError.value = describe(cause)
+    // Isian tetap ada; data di belakang formulir diperbarui untuk dibuka ulang.
+    if (formError.value === STALE_MESSAGE) await load({ silent: true })
   } finally {
     saving.value = false
   }

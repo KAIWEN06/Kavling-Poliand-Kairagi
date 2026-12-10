@@ -1,3 +1,4 @@
+import { ensureAffected } from '@/utils/ensureAffected'
 import { supabase } from '@/services/config/supabase'
 
 const TABLE = 'lot_highlights'
@@ -46,7 +47,8 @@ export const lotHighlightService = {
   },
 
   async remove(id: number) {
-    const { error } = await supabase.from(TABLE).delete().eq('id', id)
+    const { data, error } = await supabase.from(TABLE).delete().eq('id', id).select('id')
     if (error) throw error
+    ensureAffected(data, 'Fasilitas belum terhapus. Muat ulang halaman lalu coba lagi.')
   },
 }

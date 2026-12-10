@@ -78,10 +78,6 @@ async function loadPanorama() {
       )
     }
 
-    console.log(
-      '[Panorama] Mencari lot:',
-      lotId
-    )
 
     const selectFields = `
       id,
@@ -144,10 +140,6 @@ async function loadPanorama() {
       data = result.data
     }
 
-    console.log(
-      '[Panorama] Data lot:',
-      data
-    )
 
     if (!data) {
       throw new Error(
@@ -186,10 +178,6 @@ async function loadPanorama() {
     panoramaUrl.value =
       data.panorama_url
 
-    console.log(
-      '[Panorama] URL:',
-      panoramaUrl.value
-    )
 
   } catch (error: any) {
     console.error(

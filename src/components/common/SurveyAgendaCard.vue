@@ -87,7 +87,7 @@ function openAll() {
   if (props.variant === 'admin') {
     ionRouter.push(`/admin/survei${pendingCount.value > 0 ? '?status=pending' : ''}`)
   } else if (props.variant === 'client') {
-    ionRouter.push('/client/kavling')
+    ionRouter.push('/client/survei')
   } else {
     ionRouter.push('/marketing/clients')
   }

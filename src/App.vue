@@ -188,9 +188,6 @@ async function preloadApplicationData(): Promise<void> {
 
     await preloadLots()
 
-    console.log(
-      '[App Bootstrap] Data kaveling berhasil dipersiapkan.'
-    )
 
   } catch (error) {
 
@@ -216,9 +213,6 @@ async function bootstrapApp(): Promise<void> {
 
     await preloadApplicationData()
 
-    console.log(
-      '[App Bootstrap] Aplikasi siap.'
-    )
 
   } catch (error) {
 

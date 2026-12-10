@@ -27,7 +27,7 @@ function update(key: keyof CustomerIdentity, event: Event) {
 <template>
   
   <div class="idf">
-    <label class="mk-field idf-field">
+    <label class="mk-field idf-field" :data-missing="!optional && !/^\d{16}$/.test(modelValue.nik.trim()) ? (modelValue.nik.trim() ? 'NIK harus 16 digit' : 'Belum diisi') : null">
       <span>NIK <b v-if="!optional" aria-hidden="true">*</b></span>
       <input
         class="mk-input"
@@ -41,7 +41,7 @@ function update(key: keyof CustomerIdentity, event: Event) {
         @input="update('nik', $event)"
       />
     </label>
-    <label class="mk-field idf-field">
+    <label class="mk-field idf-field" :data-missing="!optional && modelValue.birthPlace.trim().length < 2 ? 'Belum diisi' : null">
       <span>Tempat lahir <b v-if="!optional" aria-hidden="true">*</b></span>
       <input
         class="mk-input"
@@ -53,7 +53,7 @@ function update(key: keyof CustomerIdentity, event: Event) {
         @input="update('birthPlace', $event)"
       />
     </label>
-    <label class="mk-field idf-field">
+    <label class="mk-field idf-field" :data-missing="!optional && !modelValue.birthDate ? 'Belum dipilih' : null">
       <span>Tanggal lahir <b v-if="!optional" aria-hidden="true">*</b></span>
       <DateField clearable
         :model-value="modelValue.birthDate"

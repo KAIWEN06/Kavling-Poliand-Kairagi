@@ -1,7 +1,7 @@
 <template>
   <div class="booking-address">
-    <p v-if="loading" class="hint" role="status">Memuat alamat…</p>
-    <AppNotice v-else-if="loadError" tone="error">
+    <p v-if="loading" class="hint" role="status" data-missing="Alamat masih dimuat">Memuat alamat…</p>
+    <AppNotice v-else-if="loadError" tone="error" data-missing="Alamat belum termuat">
       {{ loadError }}
       <button type="button" class="mk-link" @click="refresh">Coba lagi</button>
     </AppNotice>
@@ -9,6 +9,7 @@
       v-else-if="customerId === null"
       tone="warning"
       title="Data diri belum tersimpan"
+      data-missing="Simpan data diri dulu"
       message="Simpan data diri di halaman Akun sebelum memesan."
       action-label="Buka Akun"
       @action="emit('openAccount')"

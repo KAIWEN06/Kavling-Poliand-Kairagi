@@ -30,6 +30,7 @@ import {
 
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
+import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import AvatarCropModal from '@/components/account/AvatarCropModal.vue'
 import AvatarViewer from '@/components/account/AvatarViewer.vue'
 import PhoneVerifySheet from '@/components/account/PhoneVerifySheet.vue'
@@ -447,6 +448,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
     <app-header variant="client" title="PoliLand Kairagi" :show-back="false" />
 
     <ion-content class="account-content" :fullscreen="true">
+      <AdminPageFill>
       <main class="account-page">
         <!-- Skeleton State saat memuat data -->
         <section v-if="isLoading" class="account-card" aria-label="Memuat profil akun">
@@ -665,6 +667,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
           </section>
         </template>
       </main>
+      </AdminPageFill>
     </ion-content>
 
     <mobile-tab-bar variant="client" />
@@ -686,7 +689,7 @@ onBeforeUnmount(() => window.clearTimeout(highlightTimer))
   gap: 28px;
   width: min(100%, var(--tablet-max));
   margin: 0 auto;
-  padding: 16px 20px calc(104px + var(--safe-bottom));
+  padding: 16px 20px 24px;
   color: var(--text-primary);
   font-family: var(--font-ui);
 }

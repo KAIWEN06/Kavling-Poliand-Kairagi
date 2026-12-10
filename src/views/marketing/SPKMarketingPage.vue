@@ -6,7 +6,7 @@
     back-route="/kavling"
     :refreshable="false"
   >
-    <div class="spk">
+    <div ref="formRef" class="spk">
       <!-- PROGRES -->
       <Reveal :order="0">
         <section class="spk-progress" aria-label="Kelengkapan pengajuan">
@@ -39,7 +39,7 @@
             <h2 id="spk-client-title">Klien</h2>
           </header>
 
-          <label class="spk-field">
+          <label class="spk-field" :data-missing="form.customerId ? null : 'Belum dipilih'">
             <span>Pilih klien <b aria-hidden="true">*</b></span>
             <AppSelect
               v-model.number="form.customerId"
@@ -84,6 +84,7 @@
             v-if="form.customerId && addressGaps.length"
             tone="warning"
             title="Alamat belum lengkap untuk SPK"
+            data-missing="Lengkapi alamat klien dulu"
             :message="`Belum diisi: ${addressGaps.join(', ')}.`"
             action-label="Lengkapi di detail klien"
             @action="ionRouter.push(`/marketing/clients/${form.customerId}`)"
@@ -93,6 +94,7 @@
             v-if="form.customerId"
             :customer-id="form.customerId"
             editable
+            :data-missing="identityReady ? null : 'NIK, tempat, dan tanggal lahir belum lengkap'"
             @ready="identityReady = $event"
           />
         </section>
@@ -122,7 +124,7 @@
             </div>
           </div>
 
-          <div v-else class="spk-lot">
+          <div v-else class="spk-lot" :data-missing="lot.id ? null : 'Pilih kaveling dari denah'">
             <div class="spk-lot-main">
               <span class="spk-label">Kaveling</span>
               <strong class="spk-lot-number t-figure">
@@ -185,7 +187,7 @@
               @update:model-value="!$event && (form.downPayment = '')"
             />
 
-            <label v-if="form.useDownPayment" class="spk-field">
+            <label v-if="form.useDownPayment" class="spk-field" :data-missing="downPaymentInvalid ? 'Uang muka belum benar' : null">
               <span>Nominal uang muka (Rp) <b aria-hidden="true">*</b></span>
               <input
                 :value="downPaymentText"
@@ -203,7 +205,7 @@
               </small>
             </label>
 
-            <fieldset class="spk-fieldset">
+            <fieldset class="spk-fieldset" :data-missing="form.paymentPlanId && selectedInstallment ? null : 'Tenor belum dipilih'">
               <legend>
                 Tenor <b aria-hidden="true">*</b>
                 <span v-if="paymentPlans.length" class="spk-legend-count t-num">{{ paymentPlans.length }} pilihan</span>
@@ -355,7 +357,6 @@
         v-if="!successMessage"
         class="spk-slide"
         label="Geser untuk ajukan SPK"
-        :disabled="!canSubmit"
         :loading="submitting"
         @confirm="submitSPK"
       />
@@ -705,6 +706,7 @@ const currentStep = computed(() => {
 
 
 const identityReady = ref(false)
+const formRef = ref<HTMLElement | null>(null)
 
 
 const canSubmit = computed(() => {
@@ -939,6 +941,7 @@ async function submitSPK() {
   successMessage.value = ''
   submitError.value = ''
 
+  if (!guideForm(formRef.value)) return
   if (!canSubmit.value) {
     submitError.value =
       'Lengkapi data wajib yang masih belum terisi.'
@@ -1015,7 +1018,6 @@ async function submitSPK() {
       message: `${result.spk_number} menunggu pemeriksaan Admin.`,
     })
 
-    console.info('SPK berhasil disimpan:', result)
 
   } catch (error) {
     console.error(error)
@@ -1110,6 +1112,7 @@ import {
   documentAttachOutline,
   trashOutline,
 } from 'ionicons/icons'
+import { guideForm } from '@/utils/formGuide'
 
 
 export default defineComponent({
@@ -1169,6 +1172,7 @@ export default defineComponent({
           h(
             'div',
             {
+              'data-missing': props.required && !props.file ? 'Belum diunggah' : undefined,
               class: [
                 'document-upload',
                 props.wide

@@ -1,6 +1,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { Capacitor } from '@capacitor/core'
+import { OFFLINE_MESSAGE, TIMEOUT_MESSAGE } from '@/utils/friendlyError'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -12,6 +13,44 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 const isNative = Capacitor.isNativePlatform()
+
+/** Batas tunggu request biasa; unggahan berkas dan Edge Function diberi waktu lebih lama. */
+const REQUEST_TIMEOUT_MS = 30_000
+const SLOW_REQUEST_TIMEOUT_MS = 180_000
+
+const jsonError = (message: string, status: number) =>
+  new Response(JSON.stringify({ message }), { status, headers: { 'Content-Type': 'application/json' } })
+
+/**
+ * fetch dengan batas waktu. Gagal jaringan menjadi respons berpesan jelas, bukan
+ * "TypeError: Failed to fetch". Tidak ada percobaan ulang otomatis di sini.
+ */
+const guardedFetch: typeof fetch = async (input, init) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  const controller = new AbortController()
+  const outer = init?.signal
+  const forwardAbort = () => controller.abort()
+  if (outer?.aborted) controller.abort()
+  else outer?.addEventListener('abort', forwardAbort, { once: true })
+
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, /\/(storage|functions)\/v1\//.test(url) ? SLOW_REQUEST_TIMEOUT_MS : REQUEST_TIMEOUT_MS)
+
+  try {
+    return await fetch(input, { ...init, signal: controller.signal })
+  } catch (error) {
+    // 408, bukan 503: supabase-js tidak mengulang sendiri request yang sudah lama menunggu.
+    if (timedOut) return jsonError(TIMEOUT_MESSAGE, 408)
+    if (outer?.aborted) throw error
+    return jsonError(OFFLINE_MESSAGE, 503)
+  } finally {
+    clearTimeout(timer)
+    outer?.removeEventListener('abort', forwardAbort)
+  }
+}
 
 const REMEMBER_KEY = 'pl-remember-me'
 const REMEMBER_EMAIL_KEY = 'pl-remember-email'
@@ -65,20 +104,7 @@ export const supabase = createClient(
   supabaseUrl,
   supabaseAnonKey,
   {
-    global: {
-      // Gagal jaringan menjadi respons 503 berpesan jelas, bukan "TypeError: Failed to fetch".
-      fetch: async (input, init) => {
-        try {
-          return await fetch(input, init)
-        } catch (error) {
-          if (init?.signal?.aborted) throw error
-          return new Response(
-            JSON.stringify({ message: 'Koneksi terputus. Periksa jaringan Anda lalu coba lagi.' }),
-            { status: 503, headers: { 'Content-Type': 'application/json' } },
-          )
-        }
-      },
-    },
+    global: { fetch: guardedFetch },
     auth: {
       // Simpan session agar pengguna tidak perlu login setiap membuka aplikasi.
       persistSession: true,

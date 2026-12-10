@@ -29,7 +29,6 @@
             @hover="hoverLot"
             @leave="clearHover"
             @rotate="handleRotate"
-            @map-click="handleMapClick"
             @select-block="openBlock"
             @view-block="openBlock"
             @overview="showOverview"
@@ -560,26 +559,6 @@ function handleRotate(
 
   currentRotation.value =
     nextRotation
-}
-
-
-/* =========================================================
-   MAP CLICK
-   ========================================================= */
-
-function handleMapClick(
-  payload: any
-): void {
-
-  if (
-    payload?.action ===
-    'fullscreen'
-  ) {
-
-    console.log(
-      'Fullscreen triggered'
-    )
-  }
 }
 
 

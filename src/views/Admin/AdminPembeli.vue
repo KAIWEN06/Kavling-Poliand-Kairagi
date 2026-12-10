@@ -104,7 +104,7 @@
       @cancel="closeAddCustomer"
       @close="closeAddCustomer"
     >
-      <form @submit.prevent="saveNewCustomer">
+      <form novalidate @submit.prevent="saveNewCustomer">
         <ClientForm
           v-model="addForm"
           :assignee="addRules.assignee"

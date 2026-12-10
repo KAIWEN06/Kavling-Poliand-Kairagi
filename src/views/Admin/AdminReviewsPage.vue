@@ -242,6 +242,7 @@ import StarRating from '@/components/reviews/StarRating.vue'
 import { reviewModerationService } from '@/services/Admin/reviewModerationService'
 import { reviewErrorMessage, resolveReviewPhotoUrls } from '@/services/reviewService'
 import { useToast } from '@/composables/useToast'
+import { useConfirm } from '@/composables/useConfirm'
 import type {
   AdminReview,
   BlockedTerm,
@@ -312,6 +313,7 @@ const CATEGORY_LABEL: Record<BlockedTermCategory, string> = {
 }
 
 const toast = useToast()
+const { confirm } = useConfirm()
 const photoUrls = ref<Record<string, string>>({})
 
 const termsOpen = ref(false)
@@ -488,8 +490,10 @@ async function addTerm() {
 const toggleTerm = (t: BlockedTerm) =>
   runTermAction(() => reviewModerationService.setTermActive(t.id, !t.is_active), 'Perubahan gagal disimpan.')
 
-const deleteTerm = (t: BlockedTerm) =>
-  runTermAction(() => reviewModerationService.removeTerm(t.id), 'Kata gagal dihapus.')
+const deleteTerm = async (t: BlockedTerm) => {
+  if (!(await confirm({ title: 'Hapus kata ini?', message: `Ulasan berisi "${t.term}" tidak lagi disaring.`, confirmText: 'Hapus', tone: 'error' }))) return
+  await runTermAction(() => reviewModerationService.removeTerm(t.id), 'Kata gagal dihapus.')
+}
 
 onMounted(load)
 
