@@ -436,7 +436,7 @@ function formatLotPrice(lot: any) {
   return price ? formatCurrency(Number(price)) : 'Harga belum diatur'
 }
 function hasTransactionAndPayment(row: any) {
-  const transactions = row.lot_transactions ?? []
+  const transactions = (row.lot_transactions ?? []).filter((transaction: any) => transaction.status !== 'Cancelled')
   const payments = row.payments ?? []
   return transactions.some((transaction: any) =>
     payments.some((payment: any) =>
@@ -627,7 +627,7 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
       statusLabel: row.lot_transactions?.some((transaction: any) => transaction.status === 'Sold')
         ? 'Pembeli'
         : hasTransactionAndPayment(row)
-          ? 'Ditinjau'
+          ? 'Proses Bayar'
           : row.customer_notes?.length || row.customer_interests?.length
             ? 'Tindak Lanjut'
             : 'Prospek',

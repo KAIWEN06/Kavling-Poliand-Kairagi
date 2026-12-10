@@ -1,56 +1,31 @@
-Konteks Masalah Aplikasi:
-- Nama & Platform Aplikasi: [Contoh: Sistem POS Restoran - Web / Aplikasi Properti - Android]
-- Siapa yang Mengalami Masalah: [Contoh: Kasir baru / Pelanggan / Admin / User umum]
-- Gejala Kebingungan yang Terjadi: [Contoh: User sering salah masuk menu / tidak menemukan fitur tertentu / berhenti di tengah alur / sering bertanya cara pakai]
+di halaman publik galerry deskirpsi menghalangi fotonya, coba kamu desain sebagaimana rupa agar terlihat rapih dan nyaman dilihat dan dipke secara UI dan UX 
 
-Skenario / Alur Bermasalah:
-1. User ingin melakukan: [Contoh: Mencetak laporan / Mengajukan pesanan / Mengubah status item]
-2. Yang biasanya dilakukan user: [Contoh: Membuka menu X lalu mencari tombol Y]
-3. Di mana user mulai bingung atau salah langkah: [Contoh: Bingung membedakan menu A dan B / tidak sadar ada tab atau filter di atas]
+Konsistensi Filter & Kategori
 
-Kondisi Menu & Layar Terkait:
-- Menu / halaman yang terlibat: [Sebutkan nama menu, tombol, atau halaman terkait]
-- Dugaan penyebab sementara (jika ada): [Contoh: Nama menu terlalu teknis / menu tersembunyi / terlalu banyak pilihan sekaligus]
+Samakan pilihan filter chip di atas dengan badge kategori yang muncul di tiap kartu agar user tidak bingung mengapa label tertentu tidak ada di filter
 
-Tolong analisis penyebab user bingung pada masalah ini, tunjukkan titik rawan UX-nya, dan berikan langkah perbaikan konkret (struktur menu, label, atau alur layar).
+Pertimbangkan menampilkan jumlah item per kategori atau urutan yang jelas saat filter aktif
 
-1. Struktur & Hierarki Menu
-[ ] Jumlah menu utama ideal: Navigasi utama (bottom bar atau top nav) berisi maksimal 3–5 item inti.
+Keterbacaan Teks & Kontras
 
-[ ] Pengelompokan logis: Item di dalam submenu dikelompokkan berdasarkan tugas/tujuan pengguna, bukan struktur tabel database.
+Hindari paragraf panjang yang menumpuk langsung di atas foto dengan latar belakang ramai
 
-[ ] Kedalaman menu dangkal: Pengguna dapat mencapai fitur utama dalam maksimal 2–3 kali ketukan (tap) atau klik.
+Pindahkan deskripsi lengkap ke tampilan detail/modal, sementara di kartu grid cukup tampilkan judul singkat, kategori, dan info ringkas (seperti tanggal update)
 
-[ ] Tidak ada menu ganda: Satu fitur tidak muncul di dua tempat berbeda dengan nama yang berbeda-beda.
+Jaga kontras warna teks dan line-height agar nyaman dibaca, termasuk saat layar terkena cahaya terang
 
-[ ] Prioritas berdasarkan frekuensi: Fitur yang paling sering dipakai diletakkan di posisi paling mudah dijangkau (misalnya di bottom bar atau bagian atas layar).
+Kepadatan Visual & Ritme Scroll
 
-2. Penamaan Label & Ikon (Microcopy)
-[ ] Bahasa yang akrab bagi user: Label menggunakan kata sehari-hari yang langsung dipahami (contoh: "Riwayat Pesanan", bukan "Log Transaksi").
+Sisakan whitespace (ruang kosong) yang cukup di antara kartu dan teks agar tidak terasa penuh (cluttered)
 
-[ ] Label ringkas: Teks pada item navigasi terdiri dari 1–2 kata pendek agar tidak terpotong (truncated) di layar kecil.
+Beri variasi ritme tata letak (misalnya highlight kartu pembaruan terbaru di paling atas sebelum grid 2 kolom) agar scroll tidak terasa monoton
 
-[ ] Ikon disertai teks: Ikon utama memiliki label teks di bawah atau di sampingnya, kecuali ikon yang sudah sangat universal (seperti Search, Close, atau Back).
+Interaksi & Navigasi Antar-Foto
 
-[ ] Konsistensi istilah: Istilah yang dipakai di menu sama persis dengan judul halaman tujuan dan tombol aksinya.
+Pastikan seluruh area kartu mudah disentuh dan tombol/ikon memiliki ukuran touch target yang nyaman (sekitar 44x44px)
 
-3. Orientasi & Lokasi Pengguna (Wayfinding)
-[ ] Indikator halaman aktif jelas: Pengguna langsung tahu sedang berada di menu mana melalui warna aktif, ikon terisi (filled), atau breadcrumb (di web).
+Di mode viewer/detail, dukung swipe kiri/kanan antar-foto, zoom, serta info keterangan dan tanggal yang rapi supaya user tidak perlu keluar-masuk kartu berulang kali
 
-[ ] Judul halaman selalu ada: Setiap layar memiliki judul halaman yang jelas di bagian atas (header).
+Performa & Loading State
 
-[ ] Tombol kembali (Back) dapat diprediksi: Menekan tombol kembali selalu mengarahkan ke layar sebelumnya secara logis, tidak tiba-tiba keluar dari aplikasi atau melompat ke halaman acak.
-
-[ ] Pencarian mudah ditemukan: Jika aplikasi memiliki banyak kategori, fitur, atau data, bilah pencarian (search bar) tersedia di area yang mudah terlihat.
-
-4. Keterjangkauan & Kenyamanan Interaksi
-[ ] Ukuran area sentuh memadai: Setiap tombol atau item menu memiliki area sentuh minimal 44x44 px (atau 48x48 dp) dengan jarak antaritem yang cukup agar tidak salah pencet.
-
-[ ] Posisi konsisten antarhalaman: Letak tombol aksi utama, tombol simpan, dan tombol navigasi tidak berpindah-pindah tempat dari satu layar ke layar lain.
-
-[ ] Akses cepat ke bantuan/pengaturan: Menu Akun, Pengaturan, dan Pusat Bantuan berada di lokasi standar yang mudah ditebak (pojok kanan atas atau tab paling kanan).
-
-5. Penanganan Kondisi Kosong & Edge Case
-[ ] Empty state memberi arah: Jika halaman menu masih kosong (belum ada data), tersedia penjelasan singkat dan satu tombol aksi utama untuk memulainya.
-
-[ ] Fitur terkunci dijelaskan: Menu yang belum bisa diakses (karena peran pengguna atau syarat tertentu) menampilkan alasan singkat atau cara membukanya, bukan sekadar diam saat diklik.
+Gunakan lazy loading, kompresi gambar yang sesuai, dan skeleton loader yang selaras dengan bentuk kartu agar scroll tetap mulus di perangkat mobile

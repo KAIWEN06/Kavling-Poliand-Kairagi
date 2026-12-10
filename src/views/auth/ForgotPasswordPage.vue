@@ -12,7 +12,8 @@ import {
   IonSpinner,
   IonIcon,
 } from '@ionic/vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
+import { useBackTo } from '@/composables/useSmartBack'
 import { authService } from '@/services/auth/authService'
 import { authErrorMessage, emailInputError } from '@/services/auth/authErrorMessage'
 import MascotCanvas from '@/components/auth/MascotCanvas.vue'
@@ -20,7 +21,7 @@ import AppInput from '@/components/ui/AppInput.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { mailOutline, arrowBackOutline } from 'ionicons/icons'
 
-const router = useRouter()
+const backTo = useBackTo()
 
 interface MascotHandle {
   setEmailFocus(active: boolean): Promise<void>
@@ -137,7 +138,7 @@ async function sendResetLink() {
                 class="back-home-button reveal"
                 style="--i: 5"
                 type="button"
-                @click="router.push('/login')"
+                @click="backTo('/login')"
               >
                 <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
                 <span>Kembali ke halaman masuk</span>

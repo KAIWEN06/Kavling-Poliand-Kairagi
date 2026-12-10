@@ -35,17 +35,14 @@
           </div>
         </section>
 
-        <!-- KATEGORI -->
+        <!-- KATEGORI: semua dibungkus (tanpa geser) agar tiap label di kartu terlihat di filter -->
         <section class="category-section">
-          <SectionHeader title="Kategori foto">
-            <span v-if="!isLoading && !errorVariant" class="photo-count">{{ filteredPhotos.length }} foto</span>
-          </SectionHeader>
+          <SectionHeader title="Kategori foto" />
 
-          <div class="category-scroll">
+          <div class="category-list" role="group" aria-label="Saring foto menurut kategori">
             <template v-if="isLoading">
-              <Skeleton v-for="i in 5" :key="`category-skeleton-${i}`"
-                :width="i === 1 ? '67px' : i === 2 ? '78px' : i === 3 ? '92px' : i === 4 ? '100px' : '78px'"
-                height="44px" border-radius="999px" />
+              <Skeleton v-for="(width, i) in ['96px', '112px', '128px', '104px']" :key="`category-skeleton-${i}`"
+                :width="width" height="44px" border-radius="999px" />
             </template>
             <template v-else>
               <button
@@ -53,57 +50,52 @@
                 :key="category.id"
                 class="category-chip"
                 :class="{ active: selectedCategory === category.id }"
+                :aria-pressed="selectedCategory === category.id"
                 type="button"
                 @click="selectedCategory = category.id"
               >
-                <ion-icon :icon="category.icon" aria-hidden="true" />
                 <span>{{ category.label }}</span>
+                <span class="chip-count">{{ category.count }}</span>
               </button>
             </template>
           </div>
         </section>
 
         <section class="photos-section">
-          <div v-if="isLoading" class="photo-grid gallery-skeleton-grid" :class="{ compact: compactView }">
-            <div v-for="i in 8" :key="`photo-skeleton-${i}`" class="photo-card photo-card-skeleton">
+          <div v-if="isLoading" class="photo-grid" aria-hidden="true">
+            <div v-for="i in 5" :key="`photo-skeleton-${i}`" class="photo-card photo-card-skeleton" :class="{ featured: i === 1 }">
               <div class="photo-image">
-                <Skeleton width="100%" height="100%" border-radius="19px" />
-                <div class="photo-overlay gallery-skeleton-overlay">
-                  <div class="photo-top">
-                    <Skeleton :width="i % 2 === 0 ? '58px' : '72px'" height="18px" border-radius="999px" />
-                    <Skeleton width="30px" height="30px" border-radius="50%" />
-                  </div>
-                  <div class="photo-bottom">
-                    <Skeleton width="78px" height="8px" border-radius="4px" />
-                    <Skeleton :width="i % 2 === 0 ? '105px' : '135px'" height="11px" border-radius="4px" />
-                  </div>
-                </div>
+                <Skeleton width="100%" height="100%" border-radius="0" />
+              </div>
+              <div class="photo-body">
+                <Skeleton width="45%" height="11px" border-radius="4px" />
+                <Skeleton width="85%" height="14px" border-radius="4px" />
+                <Skeleton width="35%" height="11px" border-radius="4px" />
               </div>
             </div>
           </div>
 
-          <div v-else class="photo-grid" :class="{ compact: compactView }">
+          <div v-else class="photo-grid">
             <button
-              v-for="(photo, index) in filteredPhotos"
+              v-for="(photo, index) in orderedPhotos"
               :key="photo.id"
+              type="button"
               class="photo-card"
-              :class="{ featured: index === 0 && selectedCategory === 'all' }"
+              :class="{ featured: photo.id === featuredId }"
               :style="{ '--i': Math.min(index, 8) }"
-              @click="openPhoto(photo)"
+              @click="selectedId = photo.id"
             >
-              <div class="photo-image">
+              <span class="photo-image">
                 <img :src="photo.image" :alt="photo.title" loading="lazy" decoding="async" />
-                <div class="photo-overlay">
-                  <div class="photo-top">
-                    <span class="photo-category">{{ photo.categoryLabel }}</span>
-                    <span class="zoom-button"><ion-icon :icon="expandOutline" /></span>
-                  </div>
-                  <div class="photo-bottom">
-                    <span>{{ photo.location }}</span>
-                    <strong>{{ photo.title }}</strong>
-                  </div>
-                </div>
-              </div>
+              </span>
+              <span class="photo-body">
+                <span class="photo-category">
+                  <span v-if="photo.id === featuredId" class="photo-new">Terbaru</span>
+                  {{ photo.category }}
+                </span>
+                <strong class="photo-title">{{ photo.title }}</strong>
+                <time v-if="photo.dateLabel" class="photo-date" :datetime="photo.row.created_at">{{ photo.dateLabel }}</time>
+              </span>
             </button>
           </div>
 
@@ -136,28 +128,12 @@
         </ScrollReveal>
       </div>
 
-      <AppModal
-        :model-value="!!selectedPhoto"
-        :title="selectedPhoto?.title || 'Foto'"
-        variant="dialog"
-        max-width="640px"
-        :show-confirm="false"
-        :show-cancel="false"
-        :show-footer="isAdmin"
-        @update:model-value="closePhoto"
-      >
-        <template v-if="selectedPhoto">
-          <img :src="selectedPhoto.image" :alt="selectedPhoto.title" class="lightbox-image" />
-          <div class="lightbox-info">
-            <span class="photo-category">{{ selectedPhoto.categoryLabel }}</span>
-            <p>{{ selectedPhoto.location || 'Tidak ada deskripsi.' }}</p>
-          </div>
+      <PhotoViewer v-model="selectedId" :photos="orderedPhotos" @close="closePhoto">
+        <template v-if="isAdmin" #actions>
+          <AppButton type="button" variant="neutral" @click="openEdit">Ubah</AppButton>
+          <AppButton type="button" variant="danger" @click="askDelete">Hapus</AppButton>
         </template>
-        <template #footer>
-          <AppButton type="button" variant="neutral" fill="outline" @click="openEdit">Ubah</AppButton>
-          <AppButton type="button" variant="danger" fill="outline" @click="askDelete">Hapus</AppButton>
-        </template>
-      </AppModal>
+      </PhotoViewer>
 
       <CmsItemFormModal v-model="formOpen" type="gallery" :item="editingItem" :count="photos.length" @saved="onSaved" />
 
@@ -200,35 +176,15 @@ import AppModal from '@/components/ui/AppModal.vue'
 import AdminEditButton from '@/components/Admin/AdminEditButton.vue'
 import CmsBackBar from '@/components/Admin/CmsBackBar.vue'
 import CmsItemFormModal from '@/components/Admin/CmsItemFormModal.vue'
+import PhotoViewer from '@/components/gallery/PhotoViewer.vue'
+import { toGalleryPhoto, type GalleryPhoto, type GalleryRow } from '@/components/gallery/galleryPhoto'
 import { galleryService } from '@/services/galleryService'
 import { useCmsAdmin } from '@/composables/useCmsAdmin'
 import { useToast } from '@/composables/useToast'
 import {
   addOutline,
   arrowForwardOutline,
-  expandOutline,
-  gridOutline,
-  imagesOutline,
-  locationOutline,
 } from 'ionicons/icons'
-
-interface GalleryRow {
-  id: string
-  title: string
-  category: string | null
-  description?: string | null
-  image_url: string
-}
-
-interface GalleryPhoto {
-  id: string
-  title: string
-  location: string
-  category: string
-  categoryLabel: string
-  image: string
-  row: GalleryRow
-}
 
 const toast = useToast()
 const { isAdmin } = useCmsAdmin()
@@ -237,24 +193,20 @@ const heroLines = ['Temukan lingkungan', 'investasi Anda.']
 
 /** Foto dan kategori sepenuhnya berasal dari database (diatur Admin). */
 const rows = ref<GalleryRow[]>([])
-const photos = computed<GalleryPhoto[]>(() => rows.value.map((row) => ({
-  id: row.id,
-  title: row.title,
-  location: row.description || '',
-  category: row.category || 'Umum',
-  categoryLabel: row.category || 'Umum',
-  image: row.image_url,
-  row,
-})))
+const photos = computed(() => rows.value.map(toGalleryPhoto))
 
-const categories = computed(() => [
-  { id: 'all', label: 'Semua', icon: gridOutline },
-  ...Array.from(new Set(photos.value.map((photo) => photo.category))).map((name) => ({ id: name, label: name, icon: imagesOutline })),
-])
+const categories = computed(() => {
+  const counts = new Map<string, number>()
+  for (const photo of photos.value) counts.set(photo.category, (counts.get(photo.category) ?? 0) + 1)
+  return [
+    { id: 'all', label: 'Semua', count: photos.value.length },
+    ...Array.from(counts, ([name, count]) => ({ id: name, label: name, count })),
+  ]
+})
 
 const selectedCategory = ref('all')
-const selectedPhoto = ref<GalleryPhoto | null>(null)
-const compactView = ref(false)
+const selectedId = ref<string | null>(null)
+const selectedPhoto = computed(() => photos.value.find((photo) => photo.id === selectedId.value) ?? null)
 const isLoading = ref(true)
 
 const formOpen = ref(false)
@@ -297,8 +249,20 @@ const filteredPhotos = computed(() =>
     : photos.value.filter((photo) => photo.category === selectedCategory.value),
 )
 
-function openPhoto(photo: GalleryPhoto) { selectedPhoto.value = photo }
-function closePhoto() { selectedPhoto.value = null }
+/** Foto yang paling baru diunggah disorot di atas grid, hanya pada "Semua". */
+const featuredId = computed(() => {
+  if (selectedCategory.value !== 'all' || photos.value.length < 3) return null
+  return photos.value.reduce((newest, photo) =>
+    (photo.row.created_at ?? '') > (newest.row.created_at ?? '') ? photo : newest).id
+})
+
+/** Urutan di layar sama dengan urutan geser di viewer. Sisanya mengikuti urutan dari Admin. */
+const orderedPhotos = computed(() => [
+  ...filteredPhotos.value.filter((photo) => photo.id === featuredId.value),
+  ...filteredPhotos.value.filter((photo) => photo.id !== featuredId.value),
+])
+
+function closePhoto() { selectedId.value = null }
 
 function openAdd() { editingItem.value = null; formOpen.value = true }
 function openEdit() {
@@ -413,90 +377,89 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
 
 /* ---------- Kategori ---------- */
 .category-section { padding: 8px 20px 4px; }
-.photo-count { color: var(--text-secondary, #5f5f66); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
-
-.category-scroll {
-  display: flex;
-  gap: 9px;
-  margin: 0 -20px;
-  padding: 2px 20px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
-}
-.category-scroll::-webkit-scrollbar { display: none; }
+.category-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 6px; }
 
 .category-chip {
-  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 16px;
+  padding: 0 8px 0 16px;
   border: 1px solid var(--border-strong, #d5d0c4);
   border-radius: 999px;
   background: var(--surface-primary, #fff);
   color: var(--text-primary, #252525);
   font: 700 14px/1 var(--font-ui, 'Plus Jakarta Sans', sans-serif);
-  scroll-snap-align: start;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring);
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-spring);
 }
-.category-chip ion-icon { font-size: 1.125rem; }
+.chip-count {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--green-50, #eef4ea);
+  color: var(--poliland-green, #355a2c);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .category-chip:active { transform: scale(0.96); }
 .category-chip:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 2px; }
 .category-chip.active {
   border-color: var(--poliland-green, #355a2c);
   background: var(--poliland-green, #355a2c);
   color: #fff;
-  box-shadow: 0 8px 18px -8px rgba(53, 90, 44, 0.6);
 }
 
 /* ---------- Foto ---------- */
-.photos-section { padding: 14px 16px 0; }
+.photos-section { padding: 16px 16px 0; }
 
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 20px 12px;
 }
 
+/* Teks berada di bawah foto, bukan di atasnya. */
 .photo-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--border-default, #eae7e0);
   overflow: hidden;
-  border-radius: var(--radius-panel, 20px);
+  border-radius: 16px;
   background: var(--surface-primary, #fff);
-  box-shadow: var(--shadow-md);
   text-align: left;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   /* Kartu masuk berurutan; --i dibatasi 8 agar kartu di bawah layar tidak menunda. */
-  animation: photo-in 560ms var(--ease-spring) backwards;
-  animation-delay: calc(var(--i, 0) * 60ms);
+  animation: photo-in 480ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
   transition: transform var(--dur-base) var(--ease-spring);
 }
 .photo-card:active { transform: scale(0.97); }
 .photo-card:focus-visible { outline: 3px solid var(--poliland-gold, #cba044); outline-offset: 3px; }
+.photo-card.featured { grid-column: 1 / -1; }
 .photo-card-skeleton { pointer-events: none; animation: none; }
 
 @keyframes photo-in {
-  from { opacity: 0; translate: 0 22px; scale: 0.97; }
+  from { opacity: 0; translate: 0 16px; }
 }
 
 .photo-image {
-  position: relative;
-  aspect-ratio: 1 / 1.12;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: var(--gallery-sand, #ede6d6);
+  background: var(--pl-paper, #f9f5ec);
 }
-.photo-card.featured { grid-column: span 2; }
-.photo-card.featured .photo-image { aspect-ratio: 16 / 9; }
-
+.photo-card.featured .photo-image { aspect-ratio: 16 / 10; }
 .photo-image img {
   display: block;
   width: 100%;
@@ -505,60 +468,31 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
   transition: transform var(--dur-slow) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .photo-card:hover .photo-image img { transform: scale(1.045); }
+  .photo-card:hover .photo-image img { transform: scale(1.04); }
 }
 
-.photo-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 12px;
-  background: linear-gradient(to bottom, rgba(27, 40, 22, 0.5), transparent 35%, rgba(27, 40, 22, 0.86));
+.photo-body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px 12px; }
+.photo-category { color: var(--poliland-green, #355a2c); font-size: 0.6875rem; font-weight: 700; line-height: 1.4; }
+.photo-new {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--poliland-gold, #cba044);
+  color: var(--ink, #1b1f1a);
 }
-.photo-top,
-.photo-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.photo-bottom { flex-direction: column; align-items: flex-start; justify-content: flex-end; }
-
-.photo-category {
-  display: inline-flex;
-  width: fit-content;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: rgba(27, 40, 22, 0.72);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  color: #fff;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+.photo-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--text-primary, #252525);
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
-.zoom-button {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  background: rgba(27, 40, 22, 0.5);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  color: #fff;
-}
-.zoom-button ion-icon { font-size: 1rem; }
-
-.photo-bottom span { color: rgba(255, 255, 255, 0.9); font-size: 0.75rem; font-weight: 600; line-height: 1.3; }
-.photo-bottom strong { margin-top: 3px; color: #fff; font-size: 0.875rem; line-height: 1.25; }
-
-.photo-grid.compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.photo-grid.compact .photo-card.featured { grid-column: span 3; }
-.photo-grid.compact .photo-card.featured .photo-image { aspect-ratio: 16 / 7; }
-
-.gallery-skeleton-overlay { opacity: 1; background: linear-gradient(180deg, transparent 40%, rgba(27, 40, 22, 0.42) 100%); }
-.gallery-skeleton-overlay .photo-top,
-.gallery-skeleton-overlay .photo-bottom { opacity: 1; }
-.gallery-skeleton-overlay .photo-bottom { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.featured .photo-title { font-size: 1.0625rem; }
+.photo-date { color: var(--text-secondary, #5f5f66); font-size: 0.75rem; line-height: 1.4; }
 
 /* ---------- CTA ---------- */
 .gallery-cta {
@@ -611,25 +545,15 @@ useRealtimeRefresh(['gallery'], () => loadPhotos({ silent: true }))
 .cta-btn:active { transform: scale(0.97); }
 .cta-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-/* ---------- Lightbox ---------- */
-.lightbox-image { display: block; width: 100%; max-height: 52dvh; object-fit: contain; border-radius: 12px; background: #000; }
-.lightbox-info { margin-top: 12px; }
-.lightbox-info .photo-category { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 999px; background: var(--poliland-green, #355a2c); color: #fff; font-size: 0.6875rem; font-weight: 800; }
-.lightbox-info p { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.6; }
 .confirm-text { margin: 0; color: var(--text-secondary, #5f5f66); font-size: 0.875rem; line-height: 1.6; }
 
 @media (min-width: 700px) {
   .gallery-page { max-width: 1100px; margin: 0 auto; }
-  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .photo-card.featured { grid-column: span 2; }
-  .photo-image { aspect-ratio: 1 / 1; }
+  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+  .photo-card.featured .photo-image { aspect-ratio: 21 / 9; }
 }
 @media (min-width: 1024px) {
-  .photo-grid,
-  .photo-grid.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .photo-card.featured,
-  .photo-grid.compact .photo-card.featured { grid-column: span 2; grid-row: span 2; }
-  .photo-card.featured .photo-image { aspect-ratio: auto; height: 100%; min-height: 460px; }
+  .photo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

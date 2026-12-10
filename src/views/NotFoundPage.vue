@@ -14,9 +14,9 @@
 
 <script setup lang="ts">
 import { IonPage, IonContent } from '@ionic/vue'
-import { useRouter } from 'vue-router'
+import { useBackTo } from '@/composables/useSmartBack'
 import PublicStateScreen from '@/components/ui/PublicStateScreen.vue'
 
-const router = useRouter()
-const goToHome = () => router.push('/home')
+const backTo = useBackTo()
+const goToHome = () => backTo('/home')
 </script>

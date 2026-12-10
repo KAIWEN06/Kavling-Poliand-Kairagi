@@ -79,6 +79,7 @@ import CmsHoursPanel from '@/components/Admin/CmsHoursPanel.vue'
 import type { CmsItemType } from '@/components/Admin/CmsItemFormModal.vue'
 import { cmsService } from '@/services/cmsService'
 import { useToast } from '@/composables/useToast'
+import { useBackTo } from '@/composables/useSmartBack'
 
 type CmsTab = 'home' | 'location' | 'gallery' | 'progress' | 'faq' | 'contact' | 'hours'
 type TabDef = { key: CmsTab; label: string; summary: string; where: string; path: string | null; icon: string }
@@ -86,6 +87,7 @@ type TabDef = { key: CmsTab; label: string; summary: string; where: string; path
 const route = useRoute()
 const router = useRouter()
 const toast = useToast()
+const backTo = useBackTo()
 
 /** `where` menjelaskan halaman publik yang terpengaruh; `path` dipakai tombol "Lihat di situs web". */
 const TABS: Record<CmsTab, TabDef> = {
@@ -135,7 +137,7 @@ function selectTab(key: CmsTab) {
 
 function showOverview() {
   current.value = null
-  void router.push({ path: '/admin/konten' })
+  backTo({ path: '/admin/konten' })
 }
 
 function viewPublic() {

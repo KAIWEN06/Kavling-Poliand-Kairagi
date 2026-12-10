@@ -39,7 +39,7 @@ onMounted(async () => {
         <ion-spinner v-if="message.includes('Menyelesaikan')" name="crescent" />
         <h1>Masuk dengan Google</h1>
         <ion-text color="medium"><p>{{ message }}</p></ion-text>
-        <RouterLink v-if="!message.includes('Menyelesaikan')" to="/login">Kembali ke halaman masuk</RouterLink>
+        <RouterLink v-if="!message.includes('Menyelesaikan')" to="/login" replace>Kembali ke halaman masuk</RouterLink>
       </main>
     </ion-content>
   </ion-page>

@@ -688,7 +688,6 @@ const statCards = computed(() => [
 const statusFilters: { label: string; value: 'All' | SPKStatus }[] = [
   { label: 'Semua', value: 'All' },
   { label: 'Menunggu', value: 'Submitted' },
-  { label: 'Ditinjau', value: 'Under Review' },
   { label: 'Disetujui', value: 'Approved' },
   { label: 'Ditolak', value: 'Rejected' },
   { label: 'Dibatalkan', value: 'Cancelled' },

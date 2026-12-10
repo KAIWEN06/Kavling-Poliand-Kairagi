@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "src/components/home/GalleryPreview.vue": {
-    "mtime": 1796202323.0924108,
-    "seen": 1796202390.7535539,
-    "ast_hash": "d4dea25d280a785c1546a6c218fc1738",
+    "mtime": 1796888200.3555298,
+    "seen": 1796888220.1202328,
+    "ast_hash": "2cbf3ed1c723eb0c49831b54466efc3d",
     "semantic_hash": ""
   },
   "src/components/home/HeroSection.vue": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "src/views/Admin/AdminContentPage.vue": {
-    "mtime": 1796817754.457041,
-    "seen": 1796819217.5670755,
-    "ast_hash": "0670574ea247743b798d04137002b1b7",
+    "mtime": 1796888821.896024,
+    "seen": 1796888854.037473,
+    "ast_hash": "abdbba3dae7cbbd13940e05bb7bcbcc5",
     "semantic_hash": ""
   },
   "src/views/Admin/AdminDashboard.vue": {
@@ -750,21 +750,21 @@
     "semantic_hash": ""
   },
   "src/views/Admin/AdminPembeli.vue": {
-    "mtime": 1796620803.0543897,
-    "seen": 1796620881.4394581,
-    "ast_hash": "06a583b77d5328df7ecb31892d15b816",
+    "mtime": 1796888762.2591493,
+    "seen": 1796888854.0455918,
+    "ast_hash": "802688a11fcd82dbaf0eb06186944e65",
     "semantic_hash": ""
   },
   "src/views/Admin/AdminPembeliDetail.vue": {
-    "mtime": 1796731572.7415845,
-    "seen": 1796731672.490733,
-    "ast_hash": "84a3951c1eaaea876691618c5885f0b7",
+    "mtime": 1796888762.3169017,
+    "seen": 1796888854.0455918,
+    "ast_hash": "c87c380ddad2df20669ead9c6363882a",
     "semantic_hash": ""
   },
   "src/views/Admin/SPKAdminPage.vue": {
-    "mtime": 1796733201.6302643,
-    "seen": 1796733270.1043053,
-    "ast_hash": "8576471ddf666f047e0a83d5202693e8",
+    "mtime": 1796888456.163843,
+    "seen": 1796888516.901582,
+    "ast_hash": "422afcdf7b8fe6f1c5c2ccba16dc930e",
     "semantic_hash": ""
   },
   "src/views/Admin/TinjauSPKPage.vue": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "src/views/GalleryPage.vue": {
-    "mtime": 1796202323.2454355,
-    "seen": 1796202390.8219106,
-    "ast_hash": "9a37563a32e5cb348cbdba03fd106e98",
+    "mtime": 1796888057.4290433,
+    "seen": 1796888155.7093763,
+    "ast_hash": "8db915c1b32726b9f1888c7e3d0749f5",
     "semantic_hash": ""
   },
   "src/views/HomePage.vue": {
@@ -792,15 +792,15 @@
     "semantic_hash": ""
   },
   "src/views/MaintenancePage.vue": {
-    "mtime": 1795676650.6904774,
-    "seen": 1795677339.0775113,
-    "ast_hash": "a273f7febe0d122ceaf5f1626868a52d",
+    "mtime": 1796889313.9950478,
+    "seen": 1796889398.619029,
+    "ast_hash": "30383ff1322721b5349312120b63c6ab",
     "semantic_hash": ""
   },
   "src/views/NotFoundPage.vue": {
-    "mtime": 1795676650.6914785,
-    "seen": 1795677339.0775113,
-    "ast_hash": "ddf2338cd0a8013920c4ac40f784a36c",
+    "mtime": 1796889313.9921544,
+    "seen": 1796889398.619029,
+    "ast_hash": "0a50c8e63b26883f3877080ea5157041",
     "semantic_hash": ""
   },
   "src/views/PanoramaPage.vue": {
@@ -828,21 +828,21 @@
     "semantic_hash": ""
   },
   "src/views/auth/AuthCallbackPage.vue": {
-    "mtime": 1796202323.2261844,
-    "seen": 1796202390.822998,
-    "ast_hash": "41636e87319de61017d5a5ce7fa36b08",
+    "mtime": 1796889313.9950478,
+    "seen": 1796889398.619029,
+    "ast_hash": "e3c4ea85c0796e07e45d6391d6e57b9c",
     "semantic_hash": ""
   },
   "src/views/auth/ForgotPasswordPage.vue": {
-    "mtime": 1796366456.4395578,
-    "seen": 1796366536.3872192,
-    "ast_hash": "3957e799e33101f197eb2e7341e2571a",
+    "mtime": 1796888835.012891,
+    "seen": 1796888854.0593004,
+    "ast_hash": "e4119b3f28b453bea9a5d93d28c3057d",
     "semantic_hash": ""
   },
   "src/views/auth/LoginPage.vue": {
-    "mtime": 1796202780.624532,
-    "seen": 1796203543.7489092,
-    "ast_hash": "2143c21509f8d80f01b955b42ad99675",
+    "mtime": 1796888835.0096884,
+    "seen": 1796888854.0593004,
+    "ast_hash": "03a4dd356af4f0a544a81b15fce343a8",
     "semantic_hash": ""
   },
   "src/views/auth/LoginPageCanvasTest.vue": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "src/views/auth/RegisterPage.vue": {
-    "mtime": 1796202323.2319906,
-    "seen": 1796202390.822998,
-    "ast_hash": "f830038616176af193f44ed46966931c",
+    "mtime": 1796888835.012891,
+    "seen": 1796888854.0616424,
+    "ast_hash": "26783ae9c912ac78ffdb4dc32d20f7d7",
     "semantic_hash": ""
   },
   "src/views/auth/ResetPasswordPage.vue": {
@@ -876,9 +876,9 @@
     "semantic_hash": ""
   },
   "src/views/client/DokumenClientPage.vue": {
-    "mtime": 1796731591.3878226,
-    "seen": 1796731672.497689,
-    "ast_hash": "35d22dd3a20143b9cf79dc529f2c03db",
+    "mtime": 1796819296.4607093,
+    "seen": 1796887605.5819075,
+    "ast_hash": "102ee2c70ae8c34bc2e71994d5b4764c",
     "semantic_hash": ""
   },
   "src/views/client/KavlingClientDetailPage.vue": {
@@ -888,15 +888,15 @@
     "semantic_hash": ""
   },
   "src/views/client/KavlingClientPage.vue": {
-    "mtime": 1796635584.3845594,
-    "seen": 1796635709.102958,
-    "ast_hash": "92e0d1924b2eff08104b971e15d5661c",
+    "mtime": 1796819296.457461,
+    "seen": 1796887605.5825806,
+    "ast_hash": "d6b9249aeeecdc26433e35dec5f137e3",
     "semantic_hash": ""
   },
   "src/views/client/PembayaranClientPage.vue": {
-    "mtime": 1796366456.4534068,
-    "seen": 1796366536.3928177,
-    "ast_hash": "8bf0f8fbe7c1186cde93e881c9f877b7",
+    "mtime": 1796819299.9031038,
+    "seen": 1796887605.5825806,
+    "ast_hash": "40830897a9bee90f8289b404e7af3378",
     "semantic_hash": ""
   },
   "src/views/client/SPKClientPage.vue": {
@@ -5964,9 +5964,9 @@
     "semantic_hash": ""
   },
   "src/composables/useSmartBack.ts": {
-    "mtime": 1795676650.4824393,
-    "seen": 1795677339.0726688,
-    "ast_hash": "4daae69938cc53112d32099b5d493978",
+    "mtime": 1796888821.8949084,
+    "seen": 1796888853.9853485,
+    "ast_hash": "8a62e5daae4bbb0ddbfc5de1f943bb42",
     "semantic_hash": ""
   },
   "src/services/notification/notificationService.ts": {
@@ -6228,9 +6228,9 @@
     "semantic_hash": ""
   },
   "src/composables/useCmsAdmin.ts": {
-    "mtime": 1796817132.8087425,
-    "seen": 1796817207.5242572,
-    "ast_hash": "05123bd88b385f52c45d246f56e0b375",
+    "mtime": 1796888821.9002764,
+    "seen": 1796888853.9768033,
+    "ast_hash": "641c55ce43141c19f3f80dbfa7dd826b",
     "semantic_hash": ""
   },
   "src/utils/homeContent.ts": {
@@ -6372,9 +6372,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/SectionHeader.vue": {
-    "mtime": 1795676650.4340796,
-    "seen": 1795677339.0726688,
-    "ast_hash": "0f2f9f049039e70263528869a71af5c5",
+    "mtime": 1796819296.4567518,
+    "seen": 1796887605.4524662,
+    "ast_hash": "5c14f4c0586a7b01248e305d5732cb0c",
     "semantic_hash": ""
   },
   ".claude/skills/poliland-design/SKILL.md": {
@@ -7332,9 +7332,9 @@
     "semantic_hash": ""
   },
   "pertanyaan.txt": {
-    "mtime": 1796816893.4440906,
-    "seen": 1796817207.6285882,
-    "ast_hash": "1295e94653d31f1cea394980cbf6efac",
+    "mtime": 1796887355.7420874,
+    "seen": 1796887605.687958,
+    "ast_hash": "edc6925d1c1865e03bbfe22b3746504d",
     "semantic_hash": ""
   },
   "docs/AUDIT_DATABASE.md": {
@@ -7731,6 +7731,24 @@
     "mtime": 1796816126.3912215,
     "seen": 1796816206.5002694,
     "ast_hash": "b4eb9290dfed233df262e354c4235b92",
+    "semantic_hash": ""
+  },
+  "src/components/gallery/PhotoViewer.vue": {
+    "mtime": 1796887484.6231203,
+    "seen": 1796887605.387545,
+    "ast_hash": "30e3b4d13e5f06229594801514076ba3",
+    "semantic_hash": ""
+  },
+  "src/components/gallery/galleryPhoto.ts": {
+    "mtime": 1796888057.2259798,
+    "seen": 1796888155.5587666,
+    "ast_hash": "2e71477a7e7da7a31cb32309667fb81a",
+    "semantic_hash": ""
+  },
+  "tests/unit/backTo.spec.ts": {
+    "mtime": 1796889469.6274989,
+    "seen": 1796889532.6927774,
+    "ast_hash": "a56cb2d9538895c7fed1d525d176094b",
     "semantic_hash": ""
   },
   "package-lock.json": {

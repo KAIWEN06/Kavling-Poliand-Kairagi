@@ -2,6 +2,7 @@
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useBackTo } from '@/composables/useSmartBack'
 import {
   IonPage, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent,
   IonButton, IonText, IonSpinner, IonIcon,
@@ -27,6 +28,7 @@ interface MascotHandle {
 }
 
 const router = useRouter()
+const backTo = useBackTo()
 const mascotRef = ref<MascotHandle | null>(null)
 const fullName = ref('')
 const email = ref('')
@@ -155,7 +157,7 @@ async function registerWithGoogle() {
           <button
             class="back-home-button"
             type="button"
-            @click="router.push('/home')"
+            @click="backTo('/home')"
           >
             <ion-icon
               :icon="arrowBackOutline"

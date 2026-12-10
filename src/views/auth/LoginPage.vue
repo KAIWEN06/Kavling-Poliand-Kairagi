@@ -6,6 +6,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import MascotCanvas from '@/components/auth/MascotCanvas.vue'
 
 import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { useBackTo } from '@/composables/useSmartBack'
 
 import {
 
@@ -70,6 +71,7 @@ const passwordInputRef = ref<InstanceType<typeof IonInput> | null>(null)
 const route = useRoute()
 
 const router = useRouter()
+const backTo = useBackTo()
 
 const email = ref(getRememberedEmail())
 const rememberMe = ref(getRememberMe())
@@ -103,7 +105,7 @@ onIonViewWillEnter(() => {
 // Kembali ke situs publik berarti batal survei: login berikutnya tidak boleh dibelokkan ke kavling itu.
 function leaveToHome() {
   clearPostLoginRedirect()
-  router.push('/home')
+  backTo('/home')
 }
 const resendLoading = ref(false)
 const resendMessage = ref('')

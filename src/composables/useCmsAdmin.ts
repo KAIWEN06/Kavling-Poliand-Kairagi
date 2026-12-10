@@ -1,6 +1,7 @@
 import { computed, onMounted, readonly, ref } from 'vue'
 import { onIonViewWillEnter } from '@ionic/vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import { useBackTo } from '@/composables/useSmartBack'
 import { supabase } from '@/services/config/supabase'
 
 /** Peran yang boleh mengubah konten website dari halaman publik. */
@@ -53,7 +54,7 @@ function listenAuth() {
  */
 export function useCmsAdmin() {
   const route = useRoute()
-  const router = useRouter()
+  const backTo = useBackTo()
   listenAuth()
 
   const fromCms = computed(() => route.query.from === 'cms')
@@ -61,7 +62,7 @@ export function useCmsAdmin() {
 
   /** Kembali ke Kelola Konten, langsung ke bagian yang tadi dibuka. */
   function backToCms() {
-    void router.push({ path: '/admin/konten', query: cmsTab.value ? { tab: cmsTab.value } : {} })
+    backTo({ path: '/admin/konten', query: cmsTab.value ? { tab: cmsTab.value } : {} })
   }
 
   onMounted(checkAdmin)

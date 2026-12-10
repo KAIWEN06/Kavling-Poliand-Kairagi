@@ -177,7 +177,7 @@ type Customer = {
   address: string | null
   notes: string | null
   created_at: string | null
-  statusLabel: 'Prospek' | 'Tindak Lanjut' | 'Ditinjau' | 'Pembeli'
+  statusLabel: 'Prospek' | 'Tindak Lanjut' | 'Proses Bayar' | 'Pembeli'
   source: string | null
   registrationSource: string | null
   tone: 'mint' | 'gold' | 'rose' | 'blue'
@@ -199,7 +199,7 @@ const filters: { value: FilterValue; label: string }[] = [
   { value: 'all', label: 'Semua' },
   { value: 'prospect', label: 'Calon Pembeli' },
   { value: 'follow-up', label: 'Tindak Lanjut' },
-  { value: 'reviewed', label: 'Ditinjau' },
+  { value: 'reviewed', label: 'Proses Bayar' },
   { value: 'buyer', label: 'Pembeli' },
 ]
 
@@ -209,7 +209,7 @@ const filteredCustomers = computed(() => {
     const matchesFilter = selectedFilter.value === 'all' ||
       (selectedFilter.value === 'prospect' && customer.statusLabel === 'Prospek') ||
       (selectedFilter.value === 'follow-up' && customer.statusLabel === 'Tindak Lanjut') ||
-      (selectedFilter.value === 'reviewed' && customer.statusLabel === 'Ditinjau') ||
+      (selectedFilter.value === 'reviewed' && customer.statusLabel === 'Proses Bayar') ||
       (selectedFilter.value === 'buyer' && customer.statusLabel === 'Pembeli')
     const matchesQuery = !term || [customer.full_name, customer.phone, customer.email, customer.registrationSource, customer.source].filter(Boolean).join(' ').toLowerCase().includes(term)
     return matchesFilter && matchesQuery
@@ -226,7 +226,7 @@ function filterCount(filter: FilterValue) {
   const labels: Record<Exclude<FilterValue, 'all'>, Customer['statusLabel']> = {
     prospect: 'Prospek',
     'follow-up': 'Tindak Lanjut',
-    reviewed: 'Ditinjau',
+    reviewed: 'Proses Bayar',
     buyer: 'Pembeli',
   }
   return customers.value.filter((customer) => customer.statusLabel === labels[filter as Exclude<FilterValue, 'all'>]).length
@@ -242,7 +242,7 @@ function formatDate(value: string | null) {
 }
 
 function hasTransactionAndPayment(row: any) {
-  const transactions = row.lot_transactions ?? []
+  const transactions = (row.lot_transactions ?? []).filter((transaction: any) => transaction.status !== 'Cancelled')
   const payments = row.payments ?? []
   return transactions.some((transaction: any) =>
     payments.some((payment: any) =>
@@ -277,7 +277,7 @@ async function loadCustomers(silent = false, background = false) {
       statusLabel: row.lot_transactions?.some((transaction: any) => transaction.status === 'Sold')
         ? 'Pembeli'
         : hasTransactionAndPayment(row)
-          ? 'Ditinjau'
+          ? 'Proses Bayar'
           : row.customer_notes?.length || row.customer_interests?.length
             ? 'Tindak Lanjut'
             : 'Prospek',
