@@ -29,24 +29,6 @@
         />
       </div>
 
-      <!-- Ringkasan per Marketing (Kepala Bagian) -->
-      <div v-if="isHead" class="mk-table-wrap">
-        <table class="mk-table mk-table--stack">
-          <thead><tr><th>Pemasar</th><th class="num">Transaksi</th><th class="num">Total</th><th class="num">Menunggu</th><th class="num">Diproses</th><th class="num">Dibayarkan</th></tr></thead>
-          <tbody>
-            <tr v-for="m in memberPager.items" :key="m.id">
-              <td class="mk-cell-main">{{ m.full_name }}</td>
-              <td data-label="Transaksi" class="num">{{ m.count }}</td>
-              <td data-label="Total" class="num">{{ formatRupiah(m.total) }}</td>
-              <td data-label="Menunggu" class="num">{{ formatRupiah(m.pending) }}</td>
-              <td data-label="Diproses" class="num">{{ formatRupiah(m.approved) }}</td>
-              <td data-label="Dibayarkan" class="num">{{ formatRupiah(m.paid) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <AppPagination v-if="isHead" v-model:page="memberPager.page" :total-pages="memberPager.totalPages" :total="memberPager.total" :page-size="memberPager.pageSize" label="Halaman ringkasan pemasar" />
-
       <SectionHeader title="Riwayat" />
       <label v-if="rows.length" class="mk-field">
         <span>Cari</span>
@@ -56,19 +38,19 @@
       <StatusIllustration v-else-if="!shownRows.length" variant="no-result" size="sm" title="Komisi tidak ditemukan" description="Coba kata kunci atau pilihan lain." />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack mk-compact mk-com">
-          <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th class="num">Dasar hitung</th><th class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Jadwal cair</th><th>Dibayar</th><th>Bukti</th></tr></thead>
+          <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th v-if="!isHead" class="num">Dasar hitung</th><th v-if="!isHead" class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Jadwal cair</th><th>Dibayar</th><th v-if="!isHead">Bukti</th></tr></thead>
           <tbody>
             <tr v-for="r in pager.items" :id="`notif-commission-${r.id}`" :key="r.id" :class="{ 'notif-target': focusedId === r.id }">
               <td class="mk-cell-main">{{ r.customer_name }}<span class="mk-muted mk-block">{{ r.lot?.lot_number || '-' }}</span></td>
               <td v-if="isHead" class="mk-com-owner" data-label="Pemasar">{{ memberName(r.marketing_id) }}</td>
               <td data-label="Jenis">{{ r.commission_type === 'Booking Fee' ? 'Tanda jadi' : 'Penjualan' }}</td>
-              <td data-label="Dasar hitung" class="num" :class="{ 'is-empty': r.commission_rate == null }">{{ formatRupiah(r.base_amount) }}</td>
-              <td data-label="Tarif" class="num">{{ r.commission_rate != null ? `${Number(r.commission_rate)}%` : 'Nominal tetap' }}</td>
+              <td v-if="!isHead" data-label="Dasar hitung" class="num" :class="{ 'is-empty': r.commission_rate == null }">{{ formatRupiah(r.base_amount) }}</td>
+              <td v-if="!isHead" data-label="Tarif" class="num">{{ r.commission_rate != null ? `${Number(r.commission_rate)}%` : 'Nominal tetap' }}</td>
               <td data-label="Komisi" class="num">{{ formatRupiah(r.commission_amount) }}</td>
               <td data-label="Status"><StatusBadge :label="commissionStatusLabel(r.status)" :tone="commissionStatusTone(r.status)" /></td>
               <td data-label="Jadwal cair" :class="{ 'is-empty': r.paid_at || releaseLabel(r) === '-' }">{{ releaseLabel(r) }}</td>
               <td data-label="Dibayar" :class="{ 'is-empty': !r.paid_at }">{{ r.paid_at ? formatDate(r.paid_at) : '-' }}</td>
-              <td data-label="Bukti" :class="{ 'is-empty': !r.proof_path && !r.bank_reference && !r.payout_note }">
+              <td v-if="!isHead" data-label="Bukti" :class="{ 'is-empty': !r.proof_path && !r.bank_reference && !r.payout_note }">
                 <button v-if="r.proof_path" type="button" class="mk-proof" @click="openProof(r)">Lihat bukti</button>
                 <span v-else>-</span>
                 <span v-if="r.bank_reference" class="mk-muted mk-block">Ref. {{ r.bank_reference }}</span>
@@ -79,7 +61,7 @@
         </table>
       </div>
       <AppPagination v-model:page="pager.page" :total-pages="pager.totalPages" :total="pager.total" :page-size="pager.pageSize" label="Halaman riwayat komisi" />
-      <p class="mk-muted">Komisi tanda jadi bisa cair setelah SPK disetujui. Komisi penjualan klien tunai: cair 7 hari setelah tanda tangan AJB. Klien cicilan: 7 hari setelah pembayaran mencapai 50% dari total harga, di luar tanda jadi.</p>
+      <p v-if="!isHead" class="mk-muted">Komisi tanda jadi bisa cair setelah SPK disetujui. Komisi penjualan klien tunai: cair 7 hari setelah tanda tangan AJB. Klien cicilan: 7 hari setelah pembayaran mencapai 50% dari total harga, di luar tanda jadi.</p>
     </template>
     <DocumentViewerModal
       :open="viewing !== null"
@@ -144,20 +126,6 @@ const shownRows = computed(() => {
 })
 const pager = usePagination(shownRows, { pageSize: 5, resetOn: [search, status, marketingId] })
 const total = (list: any[]) => list.reduce((a, r) => a + Number(r.commission_amount || 0), 0)
-const perMember = computed(() => members.value.filter((m) => !marketingId.value || m.id === marketingId.value).map((m) => {
-  const mine = rows.value.filter((r) => r.marketing_id === m.id)
-  return {
-    id: m.id,
-    full_name: m.full_name,
-    count: new Set(mine.map((r) => r.transaction_id)).size,
-    total: total(mine),
-    pending: total(mine.filter((r) => r.status === 'Pending')),
-    approved: total(mine.filter((r) => r.status === 'Eligible' || r.status === 'Processing')),
-    paid: total(mine.filter((r) => r.status === 'Paid')),
-  }
-}).sort((a, b) => b.total - a.total))
-const memberPager = usePagination(perMember, { pageSize: 5 })
-
 const viewing = ref<any | null>(null)
 const viewUrl = ref('')
 const viewLoading = ref(false)

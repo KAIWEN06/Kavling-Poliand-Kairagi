@@ -62,16 +62,6 @@
         Komisi yang belum dibayar saat ini: {{ formatRupiah(unpaid) }}.
       </p>
     </template>
-
-    <BarChart
-      v-if="flow === 'in'"
-      title="Uang masuk per periode"
-      orientation="vertical"
-      :items="trendWithDetails"
-      :formatter="formatRupiahShort"
-      label-header="Periode"
-      value-header="Uang masuk"
-    />
   </section>
 </template>
 
@@ -80,9 +70,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
-import BarChart from '@/components/marketing/shared/BarChart.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
-import { bucketKey } from '@/composables/useMarketingReport'
 import { usePagination } from '@/composables/usePagination'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { listCommissions, listPayments } from '@/services/marketing/marketingCrmService'
@@ -94,8 +82,6 @@ const props = defineProps<{
   marketingId: string | null
   /** Anggota tim menurut laporan, agar cakupannya sama dengan angka di tab lain. */
   team: Array<{ id: string; full_name: string }>
-  trend: Array<{ label: string; value: number; bucket: string }>
-  bucket: 'day' | 'week' | 'month'
   pendingCount: number
   pendingAmount: number
   initialFlow?: 'in' | 'out'
@@ -152,19 +138,6 @@ const outgoing = computed(() =>
       date: c.paid_at as string,
     }))
     .sort((a, b) => b.date.localeCompare(a.date)),
-)
-const trendWithDetails = computed(() =>
-  props.trend.map((t) => ({
-    ...t,
-    details: incoming.value
-      .filter((r) => bucketKey(r.date, props.bucket) === t.bucket.slice(0, 10))
-      .map((r) => ({
-        key: r.key,
-        title: r.name,
-        meta: `${r.kind} · Kaveling ${r.lot} · ${memberName(r.ownerId)} · ${formatDate(r.date)}`,
-        amount: formatRupiah(r.amount),
-      })),
-  })),
 )
 const unpaid = computed(() =>
   commissions.value

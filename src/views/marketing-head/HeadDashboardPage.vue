@@ -1,9 +1,8 @@
 <template>
-  <!-- Nama pengguna sudah ada di header aplikasi, jadi tidak diulang di judul. -->
   <MarketingPageLayout title="Ringkasan tim" tab-variant="head" bare @refresh="refresh">
     <section class="hd-banner" aria-labelledby="hd-title">
       <p class="hd-banner__date">{{ today }}</p>
-      <h1 id="hd-title">Ringkasan tim</h1>
+      <h1 id="hd-title">Halo, {{ headName }}</h1>
       <button type="button" class="hd-banner__cta" @click="go('/kepala-marketing/siteplan')">Lihat denah</button>
     </section>
 
@@ -16,7 +15,7 @@
     </Reveal>
 
     <div v-if="loading && !report" class="mk-section" role="status" aria-label="Memuat ringkasan tim">
-      <Skeleton height="220px" border-radius="20px" />
+      <Skeleton height="66px" border-radius="12px" />
       <Skeleton v-for="n in 3" :key="n" height="64px" border-radius="14px" />
     </div>
     <StatusIllustration v-else-if="error" :variant="resolveErrorVariant(error)" title="Ringkasan belum dapat dimuat" :on-action="() => load()" />
@@ -24,22 +23,15 @@
     <template v-else-if="report">
       <Reveal :order="2">
         <section class="hd-bar" aria-label="Penjualan pada periode">
-          <button type="button" class="hd-bar__cash" @click="go('/kepala-marketing/laporan')">
-            <strong><CountUp :value="formatRupiahShort(s.cash_in)" :duration="900" /></strong>
-            <span>Uang masuk</span>
-            <small>Ketuk untuk melihat asal transaksinya</small>
+          <button type="button" @click="go('/kepala-marketing/spk')">
+            <strong>{{ s.spk_approved }}</strong><span>SPK terkonfirmasi</span>
           </button>
-          <div class="hd-bar__split">
-            <button type="button" @click="go('/kepala-marketing/spk')">
-              <strong>{{ s.spk_approved }}</strong><span>SPK terkonfirmasi</span>
-            </button>
-            <button type="button" @click="go('/kepala-marketing/laporan', { tab: 'sales' })">
-              <strong>{{ s.units_sold }}</strong><span>Kaveling terjual</span>
-            </button>
-            <button type="button" @click="go('/kepala-marketing/komisi')">
-              <strong>{{ formatRupiahShort(s.commission_total) }}</strong><span>Komisi tim</span>
-            </button>
-          </div>
+          <button type="button" @click="go('/kepala-marketing/laporan', { tab: 'sales' })">
+            <strong>{{ s.units_sold }}</strong><span>Kaveling terjual</span>
+          </button>
+          <button type="button" @click="go('/kepala-marketing/komisi')">
+            <strong>{{ formatRupiahShort(s.commission_total) }}</strong><span>Komisi tim</span>
+          </button>
         </section>
       </Reveal>
 
@@ -81,30 +73,13 @@
         </section>
       </ScrollReveal>
 
-      <ScrollReveal>
-        <section class="mk-section">
-          <BarChart title="Nilai kontrak per periode" orientation="vertical" :items="salesTrend" :formatter="formatRupiahShort" label-header="Periode" value-header="Nilai kontrak" />
-          <button type="button" class="mk-btn mk-btn--ghost" @click="go('/kepala-marketing/laporan', { tab: 'performance' })">
-            Lihat peringkat {{ s.team_size }} pemasar
-          </button>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <section class="mk-section">
-          <SectionHeader title="Aktivitas terbaru">
-            <button type="button" class="mk-link" @click="go('/kepala-marketing/perkembangan')">Lihat semua</button>
-          </SectionHeader>
-          <ActivityFeed :items="activity" :loading="activityLoading" :error="activityError" @open-client="(id) => go(`/kepala-marketing/clients/${id}`)" />
-        </section>
-      </ScrollReveal>
     </template>
   </MarketingPageLayout>
 </template>
 
 <script setup lang="ts">
 import HeadStartChecklist from '@/components/marketing-head/HeadStartChecklist.vue'
-import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
+import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { computed, onMounted, ref } from 'vue'
@@ -117,25 +92,19 @@ import ScrollReveal from '@/components/ui/ScrollReveal.vue'
 import HomeMenu from '@/components/home/HomeMenu.vue'
 import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
-import CountUp from '@/components/ui/CountUp.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
-import BarChart from '@/components/marketing/shared/BarChart.vue'
-import ActivityFeed from '@/components/marketing/shared/ActivityFeed.vue'
 import { useMarketingTaskBadges } from '@/composables/useMarketingTaskBadges'
+import { useCurrentUser } from '@/composables/useCurrentUser'
 import { useMarketingReport } from '@/composables/useMarketingReport'
-import { useReportDetails } from '@/composables/useReportDetails'
-import { getMarketingActivity, getTeamMembers, type ActivityItem, type TeamMember } from '@/services/marketing/marketingCrmService'
+import { getTeamMembers, type TeamMember } from '@/services/marketing/marketingCrmService'
 import { formatRupiahShort } from '@/utils/marketingStatus'
 
 const router = useIonRouter()
+const { firstName } = useCurrentUser()
+const headName = computed(() => firstName.value || 'Kepala Marketing')
 const { report, loading, error, load, s, crm, range } = useMarketingReport()
 const members = ref<TeamMember[]>([])
-const activity = ref<ActivityItem[]>([])
-const activityLoading = ref(false)
-const activityError = ref('')
 
-const { trend } = useReportDetails(report, () => range.value.marketingId)
-const salesTrend = computed(() => trend('contract_value'))
 
 /* Hanya yang berjumlah di atas nol, diurutkan dari yang paling mendesak. */
 const alerts = computed(() =>
@@ -196,28 +165,12 @@ function go(path: string, query?: Record<string, string>) {
   router.push(`${path}${qs}`)
 }
 
-async function loadActivity({ silent = false }: LoadOptions = {}) {
-  if (!silent) {
-    activityLoading.value = true
-    activityError.value = ''
-  }
-  try {
-    activity.value = await getMarketingActivity(range.value.marketingId, 5)
-  } catch (cause) {
-    if (!silent) activityError.value = cause instanceof Error ? cause.message : 'Aktivitas gagal dimuat.'
-  } finally {
-    activityLoading.value = false
-  }
-}
-
 function onRange(value: { from: string; to: string; marketingId: string | null }) {
   void load(value)
-  void loadActivity()
 }
 
 function refresh() {
   void load()
-  void loadActivity()
 }
 
 onMounted(async () => {
@@ -230,7 +183,7 @@ onMounted(async () => {
 
 useRealtimeRefresh(
   ['customers', 'customer_followups', 'customer_crm_status_history', 'lot_transactions', 'spk_requests', 'payments', 'installment_schedules', 'marketing_commissions', 'survey_requests'],
-  () => Promise.all([load(undefined, { silent: true }), loadActivity({ silent: true })]),
+  () => load(undefined, { silent: true }),
 )
 </script>
 
@@ -247,22 +200,17 @@ button:focus-visible { outline: 3px solid var(--poliland-gold); outline-offset: 
 .hd-banner h1 { margin: 8px 0 0; font-family: var(--font-display); font-size: clamp(27px, 7.6vw, 38px); font-weight: 650; line-height: 1.12; letter-spacing: -0.02em; }
 .hd-banner__cta { min-height: 44px; margin-top: 16px; padding: 0 20px; border: 0; border-radius: var(--radius-control); background: var(--poliland-gold); color: var(--ink); font-weight: 700; font-size: 0.875rem; }
 .hd-banner .hd-banner__cta:focus-visible { outline-color: var(--poliland-gold-soft); }
+.hd-banner h1 { overflow-wrap: anywhere; }
 .hd-menu { margin: -12px -12px -8px; }
 
 /* ---------- bar angka: nilai di atas label ---------- */
-.hd-bar { overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-primary); box-shadow: var(--shadow-sm); }
-.hd-bar button { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--text-secondary); text-align: center; }
+.hd-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--surface-primary); box-shadow: var(--shadow-sm); }
+.hd-bar button { display: flex; min-width: 0; min-height: 64px; padding: 10px 4px; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--text-secondary); text-align: center; }
 .hd-bar button:active { background: var(--green-50); }
 .hd-bar button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
-.hd-bar strong { color: var(--poliland-green); font-family: var(--font-display); font-weight: 650; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
+.hd-bar strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 .hd-bar span { font-size: var(--text-xs); line-height: 1.3; }
-.hd-bar small { font-size: var(--text-2xs); line-height: 1.4; }
-.hd-bar__cash { width: 100%; padding: 12px 8px; }
-.hd-bar__cash strong { font-size: 1.75rem; line-height: 1.15; }
-.hd-bar__split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border-default); }
-.hd-bar__split button { min-height: 64px; padding: 10px 4px; }
-.hd-bar__split button + button { border-left: 1px solid var(--border-default); }
-.hd-bar__split strong { font-size: 1.125rem; }
+.hd-bar button + button { border-left: 1px solid var(--border-default); }
 
 .hd-calm { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--text-sm); }
 .hd-calm ion-icon { flex: none; color: var(--poliland-green); font-size: 1.5rem; }

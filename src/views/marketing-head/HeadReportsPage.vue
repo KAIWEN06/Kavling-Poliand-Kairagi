@@ -1,7 +1,7 @@
 <template>
   <MarketingPageLayout title="Laporan" tab-variant="head" @refresh="load()">
     <nav class="mk-tabs" role="tablist" aria-label="Jenis laporan">
-      <button type="button" role="tab" :aria-selected="tab === 'money'" @click="tab = 'money'">Uang</button>
+      <button type="button" role="tab" :aria-selected="tab === 'money'" @click="tab = 'money'">Transaksi</button>
       <button type="button" role="tab" :aria-selected="tab === 'sales'" @click="tab = 'sales'">Penjualan</button>
       <button type="button" role="tab" :aria-selected="tab === 'regions'" @click="tab = 'regions'">Wilayah</button>
       <button type="button" role="tab" :aria-selected="tab === 'performance'" @click="tab = 'performance'">Pemasar</button>
@@ -29,44 +29,20 @@
         :to="report.period.to"
         :marketing-id="selectedMemberId"
         :team="report.team"
-        :trend="cashTrend"
-        :bucket="report.period.bucket"
         :pending-count="Number(s.payments_pending_count)"
         :pending-amount="Number(s.payments_pending_amount)"
         :initial-flow="query.flow === 'out' ? 'out' : 'in'"
         @open-client="(id) => router.push(`/kepala-marketing/clients/${id}`)"
       />
 
-      <!-- STATISTIK PENJUALAN -->
-      <template v-else-if="tab === 'sales'">
-        <section class="mk-section">
-          <SectionHeader title="Nilai penjualan" />
-          <div class="mk-grid">
-            <StatCard label="Total nilai kontrak" :value="formatRupiahShort(s.contract_value)" accent />
-            <StatCard label="Kaveling terjual" :value="s.units_sold" :hint="`${s.units_booked} dipesan · ${s.units_paid_off} lunas`" />
-            <StatCard label="Kontrak tunai" :value="formatRupiahShort(s.cash_contract_value)" :hint="`${s.cash_units} kaveling`" />
-            <StatCard label="Kontrak cicilan" :value="formatRupiahShort(s.installment_contract_value)" :hint="`${s.installment_units} kaveling`" />
-          </div>
-          <p class="mk-muted">Nilai kontrak adalah harga kaveling yang dipesan, belum tentu sudah dibayar.</p>
-        </section>
-
-        <section class="mk-section">
-          <SectionHeader title="Prospek dan SPK" />
-          <div class="mk-grid">
-            <StatCard label="Semua klien tim" :value="s.total_clients" />
-            <StatCard label="Klien baru" :value="s.new_clients" />
-            <StatCard label="SPK diajukan" :value="s.spk_submitted" />
-            <StatCard label="SPK terkonfirmasi" :value="s.spk_approved" />
-          </div>
-        </section>
-
-        <section class="mk-charts">
-          <BarChart title="Nilai kontrak per periode" orientation="vertical" :items="trend('contract_value')" :formatter="formatRupiahShort" label-header="Periode" value-header="Nilai kontrak" />
-          <BarChart title="Kaveling terjual per periode" orientation="vertical" :items="trend('units_sold')" label-header="Periode" value-header="Kaveling" />
-          <BarChart title="SPK terkonfirmasi per periode" orientation="vertical" :items="trend('spk_approved')" label-header="Periode" value-header="SPK" />
-          <BarChart title="Nilai kontrak per pemasar" :items="teamBars('contract_value')" :formatter="formatRupiahShort" label-header="Pemasar" value-header="Nilai kontrak" />
-        </section>
-      </template>
+      <HeadSales
+        v-else-if="tab === 'sales'"
+        :from="report.period.from"
+        :to="report.period.to"
+        :marketing-id="selectedMemberId"
+        :team="report.team"
+        @open-client="(id) => router.push(`/kepala-marketing/clients/${id}`)"
+      />
 
       <!-- ASAL KONSUMEN -->
       <ConsumerOrigin
@@ -90,18 +66,14 @@ import Reveal from '@/components/ui/Reveal.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useIonRouter } from '@ionic/vue'
 import HeadMoney from '@/components/marketing/head/HeadMoney.vue'
-import SectionHeader from '@/components/ui/SectionHeader.vue'
+import HeadSales from '@/components/marketing/head/HeadSales.vue'
 import { useOwnRouteQuery } from '@/composables/useOwnRouteQuery'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
 import PeriodFilter from '@/components/marketing/shared/PeriodFilter.vue'
-import StatCard from '@/components/ui/StatCard.vue'
-import BarChart from '@/components/marketing/shared/BarChart.vue'
 import HeadTeamRanking from '@/components/marketing/head/HeadTeamRanking.vue'
 import ConsumerOrigin from '@/components/marketing/head/ConsumerOrigin.vue'
-import { bucketLabel, useMarketingReport } from '@/composables/useMarketingReport'
-import { useReportDetails } from '@/composables/useReportDetails'
+import { useMarketingReport } from '@/composables/useMarketingReport'
 import { getTeamMembers, type TeamMember } from '@/services/marketing/marketingCrmService'
-import { formatRupiahShort } from '@/utils/marketingStatus'
 
 const query = useOwnRouteQuery()
 type Tab = 'money' | 'sales' | 'regions' | 'performance'
@@ -112,7 +84,7 @@ const tab = ref<Tab>(tabFromQuery())
 /* Uang dan Penjualan berbagi filter, jadi pilihan tidak hilang saat berpindah. */
 const filterKind = computed(() => (tab.value === 'regions' || tab.value === 'performance' ? tab.value : 'report'))
 watch(query, () => (tab.value = tabFromQuery()))
-const { report, loading, error, load, s, range } = useMarketingReport()
+const { report, loading, error, load, s } = useMarketingReport()
 const members = ref<TeamMember[]>([])
 
 const selectedMemberId = ref<string | null>(null)
@@ -122,15 +94,7 @@ function onFilter(next: { from: string; to: string; marketingId: string | null }
   load(next)
 }
 
-const cashTrend = computed(() => {
-  const r = report.value
-  return r ? r.trend.map((t) => ({ label: bucketLabel(t.bucket, r.period.bucket), value: Number(t.cash_in), bucket: t.bucket })) : []
-})
-const { trend, memberDetails } = useReportDetails(report, () => range.value.marketingId)
 const ranked = computed(() => (report.value?.team ?? []).filter((m) => m.role === 'marketing'))
-function teamBars(key: 'contract_value') {
-  return ranked.value.map((m) => ({ label: m.full_name, value: Number(m[key]), details: memberDetails(m.id) })).sort((a, b) => b.value - a.value)
-}
 onMounted(async () => {
   try {
     members.value = (await getTeamMembers()).filter((m) => m.role === 'marketing')
@@ -143,8 +107,3 @@ useRealtimeRefresh(
 )
 
 </script>
-
-<style scoped>
-.mk-charts { display: grid; gap: 12px; }
-@media (min-width: 720px) { .mk-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-</style>

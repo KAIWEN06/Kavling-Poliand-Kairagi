@@ -1,17 +1,17 @@
 # Graph Report - poliland-mobile  (2026-12-12)
 
 ## Corpus Check
-- 689 files · ~696,718 words
+- 691 files · ~696,922 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 102 file(s) not represented in the graph (top: .csv 53, .xml 18, .css 12)
 
 ## Summary
-- 9318 nodes · 16638 edges · 388 communities (336 shown, 52 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 517 edges (avg confidence: 0.85)
+- 9344 nodes · 16668 edges · 384 communities (329 shown, 55 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 515 edges (avg confidence: 0.85)
 - Token cost: 314,439 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `24c25581`
+- Built from commit: `7f7e59ce`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,7 +39,7 @@
 - manage-team-user/index.ts
 - customNotification.ts
 - Customer Notes
-- generate-slide.py
+- marketingStatus.ts
 - Admin Buyer Detail
 - src/views/Admin/AdminDashboard.vue
 - siteplanScenery.ts
@@ -51,103 +51,103 @@
 - PhotoViewer.vue
 - vue
 - json
-- spkService.ts
+- AboutSection.vue
 - Admin SPK Service
 - KavlingMarketingPage.vue
-- ProgressPreview.vue
+- marketingCrmService.ts
 - test_design_system_mode.py
-- AdminMinatPembeli.vue
+- PenjualanOwnerPage.vue
 - CmsHomePanel.vue
 - PhoneVerifySheet.vue
 - 3. Fitur dan Hak Akses Owner
 - AppModal.vue
-- marketingCrmService.ts
+- HeroSection.vue
 - LotFacilities.vue
-- PenjualanOwnerPage.vue
+- CmsPanelModal.vue
 - AppPullRefresh.vue
 - financialCashflow.ts
-- LoginPageCanvasTest.vue
+- useGyroscope
 - DocumentViewer.vue
 - ClientDetailView.vue
 - AvatarCropModal.vue
 - ShadcnInstaller
 - gray
-- test_relevance_evaluator.py
+- TestWebStackFreshness
 - SpkRevisionModal.vue
 - PaymentSimulation.vue
 - PaymentMonitorView.vue
-- App.vue
+- ProfilePage.vue
 - siteplanCamera.ts
 - SpkProcessTimeline.vue
 - DirectCancelModal.vue
 - ArrearsPanel.vue
 - validate_data.py
-- ionicons
+- homeData.ts
 - scripts/core.py
 - BookingAddress.vue
-- BerandaMarketingPage.vue
+- LinkMarketing.vue
 - loadTransactions
 - package.json
 - stateRegistry.ts
 - KavlingMaket.vue
 - tsconfig Module
-- CommissionView.vue
-- vitest
+- loadPaymentData
+- guards.ts
 - ContactPage.vue
 - audit 001 2026 11 07 Module
 - useToast.ts
-- AboutSection.vue
+- TestDomainDetection
 - tsconfig.node Module
 - AkunClientPage.vue
-- FavoritKavlingPage.vue
+- useFavorites.ts
 - WelcomePage.vue
 - CustomNotificationPlugin
 - Tailwind CSS Utility Reference
 - FileSaverPlugin.kt
 - AdminGabungDataPage.vue
-- HomePage.vue
-- BerandaOwnerPage.vue
-- @ionic/vue
+- GalleryPage.vue
+- overdueSince
+- useClientProfileGate.ts
 - Brand Guidelines v1.0
 - clientSpkService.ts
 - DESIGN Module
 - SiteplanPage.vue
 - Design
-- useMascotAnimation
+- useRealtimeRefresh.ts
 - Canvas Design System
 - AdminSurveyRequestsPage.vue
 - Form & Input Components
-- roleNotificationService.ts
-- ProfilePage.vue
+- useNotifications.ts
+- notify
 - PolygonLayer.vue
 - src/components/common/SurveyAgendaCard.vue
 - modalAnimation.ts
 - BuyerRegions.vue
 - AdminReviewsPage.vue
 - Tailwind CSS Responsive Design
-- AdminContentPage.vue
-- ProgressPage.vue
+- runSave
+- MiniMap.vue
 - Laporan Pengujian Modul Marketing & Kepala Bagian Marketing
 - SlideToConfirm.vue
 - Typography Specifications
-- KavlingOwnerPage.vue
+- lotService.ts
 - slide_search_core.py
 - perintah Module
-- OwnerDataPage.vue
-- GalleryPage.vue
+- loadDetail
+- GalleryPreview.vue
 - AddressFields.vue
 - primitive
 - Animation Standards Reference
-- MascotHandle
-- CmsPanelModal.vue
+- spkService.ts
+- HeadMoney.vue
 - CLAUDE Module
 - MainActivity.java
 - button
 - MobileTabBar.vue
 - Animation Audit Playbook
 - Logo Usage Rules
-- ProgressDetailPage.vue
-- CmsCrudPanel.vue
+- siteplanService.ts
+- CmsItemFormModal.vue
 - Component Specifications
 - html-token-validator.py
 - shadcn/ui Accessibility Patterns
@@ -157,11 +157,11 @@
 - Package Fragment
 - .mcp.json
 - Logo AI Prompt Engineering
-- SettingsPage.vue
+- useConfirm.ts
 - formGuide.ts
-- SpkListView.vue
+- CommissionCard.vue
 - NotificationHelper
-- calculateFinanceBalance
+- MascotCanvas.vue
 - Color Palette Management
 - CIP Deliverable Guide
 - States and Variants
@@ -190,7 +190,7 @@
 - Design Principles
 - Design Principles
 - fontSize
-- ClientRefundList.vue
+- SpkListView.vue
 - extract-colors.cjs
 - CIP Design Reference
 - Icon Design Reference
@@ -207,12 +207,12 @@
 - radius
 - Layout Patterns
 - ClientSpkModal.vue
-- marketingStatus.ts
+- AddInterestForm.vue
 - update.md
 - Logo Design Reference
-- test_core.py
+- syncViewedBlock
 - Token Architecture
-- PoliLand Design
+- LoginPageCanvasTest.vue
 - design-tokens-starter.json
 - AppCalendar.vue
 - RecommendedLots.vue
@@ -234,37 +234,37 @@
 - CustomerReviewsSection.vue
 - duration
 - Slide Strategies
-- HeadCrmPage.vue
+- vue
 - devDependencies
-- TestWebStackFreshness
-- HeadReportsPage.vue
-- siteplanBlocks.ts
-- siteplanService.ts
-- guards.ts
-- HeadMoney.vue
+- galleryPhoto.ts
+- HeadSales.vue
+- onUp
+- BerandaMarketingPage.vue
+- detailMessage
+- logo/search.py
 - UI/UX Pro Max - Design Intelligence
 - The Fixes
 - Slides Reference
 - HTML Slide Template
 - HTML Slide Template
-- ClientForm.vue
+- AppInput.vue
 - Query Contract
 - Slides
 - Pre-Delivery Checklist
 - Prerequisites
-- useBackStack.ts
+- App.vue
 - useCoachMarks.ts
-- AppInput.vue
+- AdminMinatPembeli.vue
 - siteplanMovers.ts
 - Common Rules for Professional UI
 - Example Workflow
 - src/views/client/BerandaClientPage.vue
 - ReviewForm.vue
-- CmsItemFormModal.vue
+- SpkAddressSync.vue
 - Tips for Better Results
 - CommissionPercentField.vue
-- SplashVideoPage.vue
-- LegalPage.vue
+- WelcomePage.vue
+- AppButton.vue
 - contactService.ts
 - input
 - PoliLand — Laporan Audit UI/UX (Fase 1)
@@ -272,42 +272,42 @@
 - csv
 - ExampleInstrumentedTest.java
 - UlasanClientPage.vue
-- GallerySkeleton.vue
-- AppVideo.vue
+- LocationPicker.vue
+- formatCurrency
 - slides-create.md
 - create.md
 - DesignSystemGenerator
-- useMascotAnimation.ts
+- onPointerUp
 - fetch-background.py
 - Finding Animation Opportunities
-- supabase.ts
+- ProgressPreview.vue
 - TailwindConfigGenerator
-- useFavorites.ts
-- PanoramaPage.vue
+- siteplan.ts
+- friendlyError.ts
 - IdentityInfo.vue
 - inputValidation.ts
-- setup
+- toISODate
 - siteplanRoads.ts
 - Integrasi Database Modul Marketing
 - $type
 - SiteplanTraffic.vue
-- LocationPicker.vue
+- LoadOptions
 - send-phone-otp/index.ts
 - padding-y
 - radius
-- FAQSection.vue
-- loadSPKCustomers
-- LainnyaOwnerPage.vue
+- shareData
+- clientDraft.ts
+- HeadDashboardPage.vue
 - ReviewCard.vue
-- CommissionCard.vue
+- lucide-vue-next
 - AppSelect.vue
-- lotService.ts
+- useCelebration.ts
 - Illustration System & Mascot Guidelines
 - cip/generate.py
-- useNotifications.ts
+- transactionCustomer
 - src/components/client/PurchaseJourney.vue
-- What do Ionic, Capacitor and Android docs say about platform behaviour?
-- syncViewedBlock
+- useSiteplanNavigation
+- BarChart.vue
 - destructive
 - destructive-foreground
 - muted
@@ -316,62 +316,58 @@
 - ring
 - send-push/index.ts
 - AdminDataLamaPage.vue
-- useCelebration.ts
+- goTo
 - secondary-foreground
-- RegisterPage.vue
+- @ionic/vue
 - delete-account/index.ts
-- ReviewReportDialog.vue
+- What do Ionic, Capacitor and Android docs say about platform behaviour?
 - StarRating.vue
-- onPointerUp
-- AppButton.vue
+- blockLabel
+- UserMenu.vue
 - updateMember
-- CoachMarks.vue
-- realtimeHub.ts
-- funnelService.ts
-- currentMakassarDay
-- PoliLandMessagingService
-- MiniMap.vue
+- useMascotAnimation.ts
+- useRealtimeRefresh.ts
+- GallerySkeleton.vue
+- getClientSpkErrorMessage
+- Notifikasi Native Android
+- ownerReport.ts
 - MoneyField.vue
-- RecommendationSettings.vue
+- TestSearchDomains
 - $type
 - LegacyMarketingLink.vue
 - src/utils/installmentFormat.ts
-- LoginPage.vue
+- RegisterPage.vue
 - 50
 - useNetworkStatus.ts
 - 800
 - white
-- DateField.vue
 - filteredLots
-- reviewErrorMessage
-- AdminLainnya.vue
-- SpkAddressSync.vue
+- spkReviewService.ts
+- welcomeMascot.ts
+- currentMakassarDateTimeLocal
 - test_style_taxonomy.py
 - src/components/spk/InstallmentDpChoice.vue
-- overdueSince
-- spkReviewService.ts
+- AppVideo.vue
 - scripts
 - Cited Findings
 - SearchSelect.vue
 - vitest
 - build-scenery.mjs
-- friendlyError.ts
-- dateOnly
-- openRequestedSPKDetail
-- welcomeMascot.ts
-- Notifikasi Native Android
-- @capacitor/cli
-- LoadOptions
-- CancellationDesk.vue
-- MascotHandle
 - MyMarketingCard.vue
+- SplashVideoPage.vue
+- @capacitor/cli
+- changeSurveyStatus
+- createCustomerForAdminSPK
 - lotPaymentSummary
-- compareLotNumber
-- goTo
+- supabase
+- LoginPage.vue
 - .test_node_check_parses_generated_config
 - SiteplanScenery.vue
 - Pt
+- haptics.ts
 - shareLot.ts
+- setup
+- customerService.ts
 - RefundPanel.vue
 - src/services/Finance/paymentPlanService.ts
 - Rencana: Pembatalan Cicilan, Wanprestasi 90 Hari, dan Pengembalian 50%
@@ -380,28 +376,28 @@
 - Tunjukkan bukti dulu, baru minta kontak
 
 ## God Nodes (most connected - your core abstractions)
-1. `vue` - 242 edges
+1. `vue` - 244 edges
 2. `@ionic/vue` - 148 edges
-3. `ionicons` - 101 edges
-4. `useRealtimeRefresh()` - 77 edges
+3. `ionicons` - 100 edges
+4. `useRealtimeRefresh()` - 78 edges
 5. `vue-router` - 76 edges
 6. `supabase` - 74 edges
 7. `useToast()` - 68 edges
 8. `TailwindConfigGenerator` - 58 edges
 9. `LoadOptions` - 47 edges
-10. `resolveErrorVariant()` - 36 edges
+10. `resolveErrorVariant()` - 37 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Push saat aplikasi ditutup (FCM)` --references--> `PoliLandMessagingService`  [INFERRED]
-  docs/notifikasi-native.md → android/app/src/main/java/com/poliland/kairagi/PoliLandMessagingService.kt
 - `Checklist pengujian (perangkat fisik)` --references--> `resolveNotificationRoute()`  [INFERRED]
   docs/notifikasi-native.md → src/services/notification/notificationService.ts
+- `Cited Findings` --references--> `hide()`  [INFERRED]
+  research_notes/Aspek aplikasi kavling mudah dipakai/accessibility_hybrid.md → src/components/reviews/ReviewInvite.vue
 - `6. Accessibility` --references--> `useReducedMotion()`  [INFERRED]
   .claude/skills/improve-animations/AUDIT.md → src/composables/useReducedMotion.ts
 - `6. Rekomendasi arah (untuk disetujui sebelum Fase 2)` --references--> `useReducedMotion()`  [INFERRED]
   docs/UI_UX_AUDIT.md → src/composables/useReducedMotion.ts
-- `Cited Findings` --references--> `hide()`  [INFERRED]
-  research_notes/Aspek aplikasi kavling mudah dipakai/accessibility_hybrid.md → src/components/reviews/ReviewInvite.vue
+- `Push saat aplikasi ditutup (FCM)` --references--> `PoliLandMessagingService`  [INFERRED]
+  docs/notifikasi-native.md → android/app/src/main/java/com/poliland/kairagi/PoliLandMessagingService.kt
 
 ## Import Cycles
 - None detected.
@@ -414,7 +410,7 @@
 - **Cash ledger posting and double-entry flow** — docs_database_schema_financial_cash_ledger_migration, docs_database_schema_financial_transactions, docs_database_schema_financial_journals, docs_financial_business_rules_idempotent_posting, docs_financial_flow_consistency_principle, docs_financial_flow_booking_fee_refund_ledger_migration [INFERRED 0.85]
 - **Late penalty and 90-day default review** — docs_payment_business_rules_late_penalty_rule, docs_payment_business_rules_calculatelatepenalty, docs_database_schema_installment_penalties, docs_database_schema_calculate_installment_penalty, docs_database_schema_default_reviews [INFERRED 0.85]
 
-## Communities (388 total, 52 thin omitted)
+## Communities (384 total, 55 thin omitted)
 
 ### Community 0 - "Admin Finance Page"
 Cohesion: 0.01
@@ -422,7 +418,7 @@ Nodes (205): activeArea, activeAreaLabel, activeFilter, activeInstructionTab, ac
 
 ### Community 1 - "Bank & Payment Instructions"
 Cohesion: 0.02
-Nodes (77): getClientSpkDocumentUrl(), PaymentInstructionPayload, PaymentInstructionRecord, paymentInstructionService, accountEmail, activeBankAccounts, addressRef, availableBookingFees (+69 more)
+Nodes (75): PaymentInstructionPayload, PaymentInstructionRecord, paymentInstructionService, accountEmail, activeBankAccounts, addressRef, availableBookingFees, availableLots (+67 more)
 
 ### Community 2 - "Admin SPK Page"
 Cohesion: 0.02
@@ -434,23 +430,23 @@ Nodes (65): byNumber(), chips, clearSearch(), countOf(), focusSearch(), formatDa
 
 ### Community 4 - "Admin Lot Browser"
 Cohesion: 0.04
-Nodes (60): AdminKavlingPage(), byNumber(), chips, clearSearch(), countOf(), focusSearch(), formatDate(), formatRupiah() (+52 more)
+Nodes (59): AdminKavlingPage(), byNumber(), chips, clearSearch(), countOf(), focusSearch(), formatDate(), formatRupiah() (+51 more)
 
 ### Community 5 - "Client Payment Page"
 Cohesion: 0.02
-Nodes (115): formatRupiah(), formatRupiah(), activeTab, { alert: showDetail, confirm: askDetail }, ALLOWED_PROOF_TYPES, applyNotificationTarget(), cancellationModalOpen, cancellationPending (+107 more)
+Nodes (90): activeTab, { alert: showDetail, confirm: askDetail }, ALLOWED_PROOF_TYPES, cancellationModalOpen, cancellationPending, cancellationSubmitting, canRequestCancellation, canSubmitPayment (+82 more)
 
 ### Community 6 - "AdminDetailKavling.vue"
-Cohesion: 0.03
-Nodes (71): activeTab, ActivityLogRow, activityLogs, blockLabel, BlockOption, blockOptions, blocksLoading, bookingCustomer (+63 more)
+Cohesion: 0.04
+Nodes (42): activeTab, ActivityLogRow, activityLogs, BlockOption, blockOptions, blocksLoading, { confirm }, editDraft (+34 more)
 
 ### Community 7 - "Client Lot Detail"
 Cohesion: 0.03
-Nodes (67): activeTab, adminWhatsapp, allSurveySlots, availabilityLoading, blockLabel, bookedSurveySlots, canOrder, canRequestSurvey (+59 more)
+Nodes (59): activeTab, adminWhatsapp, allSurveySlots, availabilityLoading, blockLabel, bookedSurveySlots, canOrder, canRequestSurvey (+51 more)
 
 ### Community 8 - "SiteplanMap.vue"
 Cohesion: 0.06
-Nodes (52): Known Technical Debt (large SiteplanMap, window events), activePointers, camera, clamp(), commitCamera(), currentRotation, currentScale, dragState (+44 more)
+Nodes (53): Known Technical Debt (large SiteplanMap, window events), activePointers, camera, clamp(), commitCamera(), currentRotation, currentScale, dragState (+45 more)
 
 ### Community 9 - "Client SPK Page"
 Cohesion: 0.03
@@ -461,8 +457,8 @@ Cohesion: 0.04
 Nodes (38): PoliLand Project Architecture Skill, Composables (useSiteplan, useMascotAnimation, usePageLoading), Lot Status (Available, Booking, Sold), Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly), Interactive Siteplan Feature, Technology Stack (Vue 3, Ionic Vue, TypeScript, Vite, Supabase, Capacitor), Three Primary Roles (Admin/Kepala Bagian, Marketing, Client), ContactPage.vue (+30 more)
 
 ### Community 11 - "AboutPage.vue"
-Cohesion: 0.05
-Nodes (55): load(), ctaText, ctaTitle, editOpen, emit, handleWhatsapp(), hasWhatsapp, { isAdmin } (+47 more)
+Cohesion: 0.04
+Nodes (61): load(), loadAboutText(), refreshAboutContent(), cards, contacts, editOpen, hoursOpen, { isAdmin } (+53 more)
 
 ### Community 12 - "Financial Ledger Docs"
 Cohesion: 0.06
@@ -473,16 +469,16 @@ Cohesion: 0.23
 Nodes (8): PurchaseOverview, ClientSpkRecord, ACTIVE_SPK_STATUSES, buildPurchaseEntries(), PurchaseEntry, entries, keys(), NOW
 
 ### Community 14 - "TambahCalonPembeli.vue"
-Cohesion: 0.09
-Nodes (27): TambahCalonPembeliPage(), CreateCustomerPayload, createProspectiveCustomer(), Customer, CustomerInterest, getAvailableLots(), getCurrentMarketingProfile(), getPaymentPlans() (+19 more)
+Cohesion: 0.08
+Nodes (40): TambahCalonPembeliPage(), createCustomerForAdminSPK(), createProspectiveCustomer(), getAvailableLots(), getPaymentPlans(), AddressValue, emptyAddress(), missingBasicAddressFields() (+32 more)
 
 ### Community 15 - "Siteplan Detail Panel"
 Cohesion: 0.06
-Nodes (38): askMoreAboutLot(), close(), contactLoaded, continuePurchase(), deal, dealHasInstallment, dealMethodLabel, effectivePrice (+30 more)
+Nodes (37): askMoreAboutLot(), close(), contactLoaded, continuePurchase(), deal, dealHasInstallment, dealMethodLabel, effectivePrice (+29 more)
 
 ### Community 16 - "TinjauSPKPage.vue"
-Cohesion: 0.08
-Nodes (18): TinjauSPKPage(), activeCalendarId, data, dirtyCommissions, editableScheduleCount, errorMessage, HISTORY_LABELS, loading (+10 more)
+Cohesion: 0.07
+Nodes (26): TinjauSPKPage(), activeCalendarId, calendarOffset(), data, dateOnly(), daysInScheduleMonth(), dirtyCommissions, editableScheduleCount (+18 more)
 
 ### Community 17 - "Team Access & Roles"
 Cohesion: 0.03
@@ -490,11 +486,11 @@ Nodes (64): AdminAksesTimPage(), CreateTeamMemberInput, MarketingClient, Marketi
 
 ### Community 18 - "Admin Buyers List"
 Cohesion: 0.05
-Nodes (41): AdminPembeliPage(), clientDraftInterests(), addAvailableLots, addError, addForm, addLotsError, addLotsLoading, addModalOpen (+33 more)
+Nodes (39): AdminPembeliPage(), addAvailableLots, addError, addForm, addLotsError, addLotsLoading, addModalOpen, addPlans (+31 more)
 
 ### Community 19 - "PanoramaViewer.vue"
-Cohesion: 0.10
-Nodes (29): @photo-sphere-viewer/core@^5.15.1, @photo-sphere-viewer/gyroscope-plugin@^5.15.1, @photo-sphere-viewer/core, @photo-sphere-viewer/gyroscope-plugin, createViewer(), emit, {
+Cohesion: 0.13
+Nodes (17): @photo-sphere-viewer/core@^5.15.1, @photo-sphere-viewer/core, createViewer(), emit, {
   enabled: gyroEnabled,
   busy: gyroBusy,
   askingPermission,
@@ -504,7 +500,7 @@ Nodes (29): @photo-sphere-viewer/core@^5.15.1, @photo-sphere-viewer/gyroscope-pl
   stop: stopGyro,
   recenter,
   pauseOnDrag,
-}, handleBack() (+21 more)
+}, handleBack(), hasError, hint (+9 more)
 
 ### Community 20 - "manage-team-user/index.ts"
 Cohesion: 0.14
@@ -518,17 +514,17 @@ Nodes (6): ActiveContextOptions, CustomNotification, CustomNotificationOptions, 
 Cohesion: 0.06
 Nodes (33): categories, categoryFilter, closeEditor(), closeHistory(), editing, errorMessage, filteredNotes, form (+25 more)
 
-### Community 23 - "generate-slide.py"
-Cohesion: 0.13
-Nodes (10): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+2 more)
+### Community 23 - "marketingStatus.ts"
+Cohesion: 0.03
+Nodes (80): crmTimeline, BASE_CHIPS, chipBase, chipCount(), chips, emit, emptyFilters(), error (+72 more)
 
 ### Community 24 - "Admin Buyer Detail"
 Cohesion: 0.06
-Nodes (39): AdminPembeliDetailPage(), activeTab, addCustomerInterest(), availableLots, blockLabel(), canDelete, { celebrate }, closeEditor() (+31 more)
+Nodes (37): AdminPembeliDetailPage(), activeTab, addCustomerInterest(), availableLots, blockLabel(), canDelete, { celebrate }, closeInterestForm() (+29 more)
 
 ### Community 25 - "src/views/Admin/AdminDashboard.vue"
 Cohesion: 0.05
-Nodes (39): BerandaAdminPage(), ActionTask, actionTasks, activityPager, buyerDataError, buyerDataLoading, buyerStats, clientColumns (+31 more)
+Nodes (38): ActionTask, actionTasks, activityPager, buyerDataError, buyerDataLoading, buyerStats, clientColumns, { counts: badgeCounts } (+30 more)
 
 ### Community 26 - "siteplanScenery.ts"
 Cohesion: 0.07
@@ -543,12 +539,12 @@ Cohesion: 0.05
 Nodes (40): areaValue, closeBar(), closeFilter(), dimensionQuery, emit, executeFilterSearch(), expanded, filterOpen (+32 more)
 
 ### Community 29 - "re"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (13): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+5 more)
 
 ### Community 30 - "design_system.py"
-Cohesion: 0.06
-Nodes (16): ansi_ljust(), _detect_page_type(), format_ascii_box(), format_markdown(), format_master_md(), format_page_override_md(), generate_design_system(), _generate_intelligent_overrides() (+8 more)
+Cohesion: 0.04
+Nodes (19): ansi_ljust(), _detect_page_type(), format_ascii_box(), format_markdown(), format_master_md(), format_page_override_md(), generate_design_system(), _generate_intelligent_overrides() (+11 more)
 
 ### Community 31 - "iOS App Delegates"
 Cohesion: 0.09
@@ -556,47 +552,47 @@ Nodes (4): Capacitor, AppDelegate, SceneDelegate, UIKit
 
 ### Community 32 - "PhotoViewer.vue"
 Cohesion: 0.11
-Nodes (26): clamp(), current, dragging, emit, failed, image, index, last (+18 more)
+Nodes (18): current, dragging, emit, failed, image, index, last, Point (+10 more)
 
 ### Community 33 - "vue"
-Cohesion: 0.03
-Nodes (73): vue, emit, hasFooter, onRefresh(), props, useOwnRouteQuery(), isDetailOpen, isRolePage (+65 more)
+Cohesion: 0.04
+Nodes (66): emit, hasFooter, onRefresh(), props, useOwnRouteQuery(), AdminKavlingDetailPage(), AdminKeuanganPage(), BerandaAdminPage() (+58 more)
 
 ### Community 34 - "json"
-Cohesion: 0.06
-Nodes (15): test_sync_parses_bundled_starter_template(), generate_html(), get_deliverable_info(), get_image_base64(), main(), format_brief(), format_results(), main() (+7 more)
+Cohesion: 0.05
+Nodes (23): test_sync_parses_bundled_starter_template(), generate_html(), get_deliverable_info(), get_image_base64(), main(), format_brief(), format_results(), main() (+15 more)
 
-### Community 35 - "spkService.ts"
-Cohesion: 0.12
-Nodes (17): CreateSPKRequestInput, formatLotNumber(), getLotById(), getLotByNumber(), getLotInstallments(), getMyCustomersForSpk(), Lot, LotInstallment (+9 more)
+### Community 35 - "AboutSection.vue"
+Cohesion: 0.07
+Nodes (36): setVideoSource(), thumbSrc, aboutDescription, aboutPoints, aboutText, editTextOpen, fetchData(), formData (+28 more)
 
 ### Community 36 - "Admin SPK Service"
 Cohesion: 0.08
 Nodes (39): AdminSPKCustomer, AdminSPKRequest, ALLOWED_DOCUMENT_TYPES, approveSPKRequest(), CreateAdminSPKInput, createAdminSPKRequest(), CustomerSource, getAdminSPKRequests() (+31 more)
 
 ### Community 37 - "KavlingMarketingPage.vue"
-Cohesion: 0.03
-Nodes (63): REFRESH_SKELETON_MS, withRefreshSkeleton(), refreshTransactions(), byNumber(), chips, clearSearch(), countOf(), focusSearch() (+55 more)
+Cohesion: 0.04
+Nodes (60): byNumber(), chips, clearSearch(), countOf(), focusSearch(), formatRupiah(), hasSearchInput, heldLots (+52 more)
 
-### Community 38 - "ProgressPreview.vue"
-Cohesion: 0.10
-Nodes (16): confirmDelete(), deleteOpen, deleteTarget, deleting, editingItem, formOpen, handleRefresh(), { isAdmin } (+8 more)
+### Community 38 - "marketingCrmService.ts"
+Cohesion: 0.03
+Nodes (85): 1. Temuan utama: total cicilan tidak tersimpan, 2. Entitas, relasi, dan alur akses, 3. Kepatuhan terhadap aturan desain, 4. Audit kepemilikan kolom dan normalisasi, 5. Keamanan, 6. Menjalankan migrasi 032, Audit Database PoliLand, Fitur Marketing (setelah perbaikan) (+77 more)
 
 ### Community 39 - "test_design_system_mode.py"
 Cohesion: 0.07
 Nodes (14): _contrast_ratio(), _derive_dark_palette(), _filter_anti_patterns_for_mode(), _palette_is_dark(), _query_wants_dark(), _relative_luminance(), _resolve_color_mode(), _select_palette_for_mode() (+6 more)
 
-### Community 40 - "AdminMinatPembeli.vue"
-Cohesion: 0.05
-Nodes (59): AdminMinatPembeliPage(), getFunnelSummary(), getSpkIntake(), FinanceAdminPaymentRecord, FinanceBalance, FinanceCustomerRecord, FinanceLotRecord, FinancePaymentCategory (+51 more)
+### Community 40 - "PenjualanOwnerPage.vue"
+Cohesion: 0.06
+Nodes (45): txStatusLabel(), PenjualanOwnerPage(), buildReportPdf(), paymentCategoryLabel(), transactionStatusLabel(), buyersOfSales(), inRange(), periodOfYear() (+37 more)
 
 ### Community 41 - "CmsHomePanel.vue"
 Cohesion: 0.06
 Nodes (37): aboutDescription, aboutPoints, clearImage(), cta, CTA_PRESETS, ctaPreset, customCtaUrl, emit (+29 more)
 
 ### Community 42 - "PhoneVerifySheet.vue"
-Cohesion: 0.13
-Nodes (24): busy, code, codeInput, cooldown, emit, error, failureMessage(), maskedPhone (+16 more)
+Cohesion: 0.12
+Nodes (25): busy, code, codeInput, cooldown, emit, error, failureMessage(), maskedPhone (+17 more)
 
 ### Community 43 - "3. Fitur dan Hak Akses Owner"
 Cohesion: 0.04
@@ -606,37 +602,37 @@ Nodes (47): 10. Hasil Akhir yang Diharapkan, 11. Instruksi Utama untuk Codex, 1.
 Cohesion: 0.07
 Nodes (42): activateModal(), bodyRef, canStartDrag(), CloseReason, { confirm }, ConfirmVariant, deactivateModal(), dialogRef (+34 more)
 
-### Community 45 - "marketingCrmService.ts"
+### Community 45 - "HeroSection.vue"
 Cohesion: 0.08
-Nodes (46): load(), load(), load(), load(), load(), MarketingBadgeCounts, useMarketingTaskBadges(), load() (+38 more)
+Nodes (26): editOpen, features, { isAdmin }, contactWhatsapp(), ctaDisabled, ctaIsWhatsapp, ctaTarget, editOpen (+18 more)
 
 ### Community 46 - "LotFacilities.vue"
 Cohesion: 0.11
 Nodes (22): add(), all, { confirm }, distance, facility, formError, items, load() (+14 more)
 
-### Community 47 - "PenjualanOwnerPage.vue"
-Cohesion: 0.05
-Nodes (43): PenjualanOwnerPage(), fetchLedger(), fetchLedgerRows(), FinancialLedgerEntry, financialLedgerService, ReportPeriod, buildCashflowPdfInput(), buildReportPdf() (+35 more)
+### Community 47 - "CmsPanelModal.vue"
+Cohesion: 0.10
+Nodes (21): emit, FIELD_LABELS, FieldKey, form, isHttpUrl(), load(), loading, save() (+13 more)
 
 ### Community 48 - "AppPullRefresh.vue"
 Cohesion: 0.07
-Nodes (42): activePageElement(), anchor, animateTo(), applyContentShift(), claimGesture(), EXCLUDED_OVERLAYS, EXCLUDED_PATHS, findContext() (+34 more)
+Nodes (43): activePageElement(), anchor, animateTo(), frame(), applyContentShift(), claimGesture(), EXCLUDED_OVERLAYS, EXCLUDED_PATHS (+35 more)
 
 ### Community 49 - "financialCashflow.ts"
 Cohesion: 0.12
-Nodes (31): addDays(), addMonths(), assertUniqueSources(), BucketSpec, CashflowBucket, cashflowCsvRows(), CashflowEntry, CashflowTotals (+23 more)
+Nodes (32): addDays(), addMonths(), assertUniqueSources(), BucketSpec, CashflowBucket, cashflowCsvRows(), CashflowEntry, CashflowTotals (+24 more)
 
-### Community 50 - "LoginPageCanvasTest.vue"
-Cohesion: 0.10
-Nodes (11): canvasRef, mascot, email, errorMessage, googleLoading, loading, password, queryError (+3 more)
+### Community 50 - "useGyroscope"
+Cohesion: 0.27
+Nodes (12): @photo-sphere-viewer/gyroscope-plugin@^5.15.1, @photo-sphere-viewer/gyroscope-plugin, hasSensorData(), orientationApi(), PermissionedOrientation, useGyroscope(), allow(), pauseOnDrag() (+4 more)
 
 ### Community 51 - "DocumentViewer.vue"
-Cohesion: 0.09
-Nodes (33): animate(), animating, canvasRef, canvasSize(), clampPan(), computeFit(), dist(), downloading (+25 more)
+Cohesion: 0.07
+Nodes (40): animate(), animating, canvasRef, canvasSize(), clampPan(), computeFit(), dist(), download() (+32 more)
 
 ### Community 52 - "ClientDetailView.vue"
 Cohesion: 0.04
-Nodes (58): activeTab, addressBox, applyLots, blockName(), c, callNumber, describe(), detail (+50 more)
+Nodes (56): activeTab, addressBox, applyLots, blockName(), c, callNumber, describe(), detail (+48 more)
 
 ### Community 53 - "AvatarCropModal.vue"
 Cohesion: 0.09
@@ -650,9 +646,9 @@ Nodes (3): main(), ShadcnInstaller, TestShadcnInstaller
 Cohesion: 0.11
 Nodes (19): $type, $value, $type, $value, $type, $value, $type, $value (+11 more)
 
-### Community 56 - "test_relevance_evaluator.py"
-Cohesion: 0.07
-Nodes (6): TestFixtureValidation, TestMetricMath, TestThresholdGate, read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval
+### Community 56 - "TestWebStackFreshness"
+Cohesion: 0.05
+Nodes (7): _rows(), TestNativeDesktopStackFreshness, TestFixtureValidation, TestMetricMath, TestThresholdGate, _rows(), TestWebStackFreshness
 
 ### Community 57 - "SpkRevisionModal.vue"
 Cohesion: 0.07
@@ -663,76 +659,76 @@ Cohesion: 0.09
 Nodes (22): costRows, costTotal, downPayment, downPaymentText, downPaymentTooHigh, estimate, inputId, loadPlans() (+14 more)
 
 ### Community 59 - "PaymentMonitorView.vue"
-Cohesion: 0.06
-Nodes (36): detailPager, emit, error, { focusedId, focusRow }, isDueSoon(), isHead, isLate(), loaded (+28 more)
+Cohesion: 0.03
+Nodes (62): all, applyFocus(), byStatus(), error, { focusedId, focusRow }, isHead, loaded, loading (+54 more)
 
-### Community 60 - "App.vue"
-Cohesion: 0.16
-Nodes (14): @capacitor/app@^8.1.2, @capacitor/app, bootstrapApp(), dismissTopOverlay(), { goBack }, handleAndroidBackButton(), preloadApplicationData(), preloadCriticalAssets() (+6 more)
+### Community 60 - "ProfilePage.vue"
+Cohesion: 0.05
+Nodes (43): router, clear(), clearListeners, init(), loading, loadListeners, profile, refresh() (+35 more)
 
 ### Community 61 - "siteplanCamera.ts"
 Cohesion: 0.13
-Nodes (19): holes, props, shade, advanceClock(), Camera, cameraEase, clamp(), createFlight() (+11 more)
+Nodes (20): holes, props, shade, blockMarkers, advanceClock(), Camera, cameraEase, clamp() (+12 more)
 
 ### Community 62 - "SpkProcessTimeline.vue"
 Cohesion: 0.05
 Nodes (60): Action, actionError, allDone, { celebrate }, current, dateValue, dayFmt, doneCount (+52 more)
 
 ### Community 63 - "DirectCancelModal.vue"
-Cohesion: 0.05
-Nodes (45): agreed, { celebrate }, emit, error, needsRecipient, preview, props, quote (+37 more)
+Cohesion: 0.04
+Nodes (61): agreed, { celebrate }, emit, error, needsRecipient, preview, props, quote (+53 more)
 
 ### Community 64 - "ArrearsPanel.vue"
-Cohesion: 0.09
-Nodes (22): defaultOpen, defaultTarget, DUE_DAY, extensionReason, Form, form, formatDate(), formError (+14 more)
+Cohesion: 0.06
+Nodes (31): defaultOpen, defaultTarget, DUE_DAY, extensionReason, Form, form, formatDate(), formError (+23 more)
 
 ### Community 65 - "validate_data.py"
 Cohesion: 0.06
-Nodes (44): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, TestGeneratedCatalogContract, _catalog_date(), _check_app_interface_contract() (+36 more)
+Nodes (43): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, _catalog_date(), _check_app_interface_contract(), _check_catalog_contract() (+35 more)
 
-### Community 66 - "ionicons"
-Cohesion: 0.10
-Nodes (11): ionicons, FACTS, emit, props, toggleLegend(), faqsData, features, galleryImages (+3 more)
+### Community 66 - "homeData.ts"
+Cohesion: 0.12
+Nodes (10): ionicons, FACTS, emit, props, toggleLegend(), faqsData, features, galleryImages (+2 more)
 
 ### Community 67 - "scripts/core.py"
 Cohesion: 0.06
 Nodes (31): BM25, _contains_phrase(), detect_domain(), _domain_keywords(), _exact_match_diagnostic(), _exact_row_identity(), _exact_stack_identifier(), _file_signature() (+23 more)
 
 ### Community 68 - "BookingAddress.vue"
-Cohesion: 0.09
-Nodes (37): customerId, emit, loadError, loading, locked, publish(), refresh(), refreshIfOpen() (+29 more)
+Cohesion: 0.12
+Nodes (23): customerId, emit, loadError, loading, locked, publish(), refresh(), refreshIfOpen() (+15 more)
 
-### Community 69 - "BerandaMarketingPage.vue"
-Cohesion: 0.07
-Nodes (26): BerandaMarketingPage(), getMarketingNotifications(), MarketingNotification, formatRelative(), initials(), activities, activitiesLoaded, clientStats (+18 more)
+### Community 69 - "LinkMarketing.vue"
+Cohesion: 0.18
+Nodes (10): { confirm }, emit, error, loading, people, props, saving, selected (+2 more)
 
 ### Community 70 - "loadTransactions"
-Cohesion: 0.07
-Nodes (45): one(), applyRouteIntent(), clearPaymentProof(), closePaymentPage(), confirmDeleteBank(), copyPaymentReference(), deletePaymentPlan(), formatBankAccountNumber() (+37 more)
+Cohesion: 0.06
+Nodes (49): celebrate(), one(), REFRESH_SKELETON_MS, withRefreshSkeleton(), applyRouteIntent(), clearPaymentProof(), closePaymentPage(), confirmDeleteBank() (+41 more)
 
 ### Community 71 - "package.json"
 Cohesion: 0.06
-Nodes (34): dependencies, @capacitor/android@^8.5.2, @capacitor/ios@8.5.2, @capacitor/share@^8.0.3, @capacitor/splash-screen@^8.0.2, @fontsource/plus-jakarta-sans@^5.3.0, @fontsource-variable/fraunces@^5.3.0, @ionic/vue@^9.0.4 (+26 more)
+Nodes (45): dependencies, @capacitor/android@^8.5.2, @capacitor/app@^8.1.2, @capacitor/filesystem@^8.1.5, @capacitor/haptics@^8.0.2, @capacitor/ios@8.5.2, @capacitor/keyboard@^8.0.6, @capacitor/share@^8.0.3 (+37 more)
 
 ### Community 72 - "stateRegistry.ts"
-Cohesion: 0.07
-Nodes (16): EmptyKind, KIND_VARIANT, ALIASES, resolveVariant(), STATUS_REGISTRY, StatusDefinition, StatusVariant, StatusVariantAlias (+8 more)
+Cohesion: 0.03
+Nodes (46): EmptyKind, KIND_VARIANT, emit, ALIASES, resolveVariant(), STATUS_REGISTRY, StatusDefinition, StatusVariant (+38 more)
 
 ### Community 73 - "KavlingMaket.vue"
 Cohesion: 0.07
-Nodes (46): frame(), frontEls, groundEl, HEIGHTS, order, props, reduced, render() (+38 more)
+Nodes (46): frontEls, groundEl, HEIGHTS, lotById, order, props, reduced, render() (+38 more)
 
 ### Community 74 - "tsconfig Module"
 Cohesion: 0.12
 Nodes (15): compilerOptions, esModuleInterop, isolatedModules, jsx, lib, module, moduleResolution, noEmit (+7 more)
 
-### Community 75 - "CommissionView.vue"
-Cohesion: 0.07
-Nodes (30): all, applyFocus(), byStatus(), error, { focusedId, focusRow }, isHead, loaded, loading (+22 more)
+### Community 75 - "loadPaymentData"
+Cohesion: 0.13
+Nodes (15): applyNotificationTarget(), chooseLot(), getCategoryLabel(), getLotLabel(), getPaymentInstallmentNumbers(), loadCancellationStatus(), loadPaymentData(), mapPaymentStatus() (+7 more)
 
-### Community 76 - "vitest"
-Cohesion: 0.09
-Nodes (25): @capacitor/browser@^8.0.5, @capacitor/core@^8.5.2, @capacitor/browser, @capacitor/core, app, bootstrap(), AuthCallbackPage(), AUTH_CALLBACK_URL (+17 more)
+### Community 76 - "guards.ts"
+Cohesion: 0.06
+Nodes (44): @capacitor/browser@^8.0.5, @capacitor/core@^8.5.2, @capacitor/browser, @capacitor/core, isOwner, goToSurveyRequest(), useGoogleAuthSpinner(), app (+36 more)
 
 ### Community 77 - "ContactPage.vue"
 Cohesion: 0.11
@@ -743,12 +739,8 @@ Cohesion: 0.15
 Nodes (9): Vue 3 / Ionic / Capacitor / Vite / Vue Router stack, Admin route guard verification (/beranda-admin redirect to login), Anti-Slop Audit 001 (Admin Dashboard), R-17/R-38 hardcoded inventory and sample data, R-26 navigate() only logs to console, Anti-Slop Audit 002 (Admin Pembeli Detail), Searchable kavling picker (replaces native dropdown), index.html app shell (#app mount, /src/main.ts) (+1 more)
 
 ### Community 79 - "useToast.ts"
-Cohesion: 0.11
-Nodes (21): drag, dragStyle, endDrag(), held, ionRouter, { items, dismiss, pause, resume }, startDrag(), ENTRY_ROUTES (+13 more)
-
-### Community 80 - "AboutSection.vue"
-Cohesion: 0.07
-Nodes (35): setVideoSource(), thumbSrc, aboutDescription, aboutPoints, aboutText, editTextOpen, fetchData(), formData (+27 more)
+Cohesion: 0.12
+Nodes (22): emit, activate(), drag, dragStyle, endDrag(), held, ionRouter, { items, dismiss, pause, resume } (+14 more)
 
 ### Community 81 - "tsconfig.node Module"
 Cohesion: 0.14
@@ -756,15 +748,24 @@ Nodes (13): compilerOptions, esModuleInterop, isolatedModules, jsx, lib, module,
 
 ### Community 82 - "AkunClientPage.vue"
 Cohesion: 0.06
-Nodes (34): findRegisteredNumber(), addressLocked, authEmail, avatarInput, avatarUrl, canSubmit, { confirm }, cropFile (+26 more)
+Nodes (41): openEdit(), isMyAddressLocked(), addressFromRecord(), keepSavedAddress(), editCustomer(), addressLocked, addressValue, authEmail (+33 more)
 
-### Community 83 - "FavoritKavlingPage.vue"
-Cohesion: 0.10
-Nodes (20): alertsEnabled, alertsSaving, areaText(), compared, compareIds, compareRows, { ids, status, load }, isLoading (+12 more)
+### Community 83 - "useFavorites.ts"
+Cohesion: 0.14
+Nodes (18): Where to Hunt, justSaved, onClick(), props, saved, { status, load, toggle, isFavorite }, FavoritesStatus, fetchIds() (+10 more)
 
 ### Community 84 - "WelcomePage.vue"
-Cohesion: 0.10
-Nodes (19): canvasEl, draw(), frames, headlineLines, hills, interact(), leaving, lineIndex (+11 more)
+Cohesion: 0.21
+Nodes (22): canvas, {
+  isUnavailable,
+  attachCanvas,
+  setEmailFocus,
+  setPasswordFocus,
+  setPasswordVisible,
+  playError,
+  stopIntro,
+  dispose,
+}, frameUrl(), loadImage(), useMascotAnimation(), attachCanvas(), clearIntroTimer(), dispose() (+14 more)
 
 ### Community 86 - "Tailwind CSS Utility Reference"
 Cohesion: 0.05
@@ -774,25 +775,25 @@ Nodes (43): Arbitrary Values, Aspect Ratio, Background Colors, Border Color, Bor
 Cohesion: 0.07
 Nodes (27): AdminGabungDataPage(), customerMergeService, CustomerSummary, DuplicateCandidate, candidates, canMerge, { celebrate }, confirmMerge() (+19 more)
 
-### Community 89 - "HomePage.vue"
-Cohesion: 0.08
-Nodes (31): cards, contacts, editOpen, hoursOpen, { isAdmin }, loading, phoneHref, router (+23 more)
+### Community 89 - "GalleryPage.vue"
+Cohesion: 0.03
+Nodes (91): motion-v@^2.13.0, motion-v, current, el, format(), parsed, props, reduced (+83 more)
 
-### Community 90 - "BerandaOwnerPage.vue"
-Cohesion: 0.10
-Nodes (19): BerandaOwnerPage(), cashError, cashIn, { clients, sales, inventory, loading, loaded, error, load }, { firstName }, go(), latestSales, loadCash() (+11 more)
+### Community 90 - "overdueSince"
+Cohesion: 0.27
+Nodes (11): emit, shortDate, state(), isOverdue(), isPaidOff(), nextDueDate(), overdueSince(), rank() (+3 more)
 
-### Community 91 - "@ionic/vue"
-Cohesion: 0.07
-Nodes (35): @ionic/vue, { isAdmin, fromCms, backToCms }, visible, editOpen, features, { isAdmin }, contactWhatsapp(), ctaDisabled (+27 more)
+### Community 91 - "useClientProfileGate.ts"
+Cohesion: 0.26
+Nodes (9): check(), checked, filled(), markComplete(), needsCompletion, useClientProfileGate(), ENTRY_ROUTES, useClientProfileReminder() (+1 more)
 
 ### Community 92 - "Brand Guidelines v1.0"
 Cohesion: 0.05
 Nodes (37): 1. Color Palette, 2. Typography, 3. Logo Usage, 4. Voice & Tone, 5. Imagery Guidelines, 6. Design Components, Accessibility, AI Image Generation (+29 more)
 
 ### Community 93 - "clientSpkService.ts"
-Cohesion: 0.07
-Nodes (40): open(), AvailableBookingFeeReuse, ClientInstallmentSchedule, ClientSpkDocument, ClientSpkDocumentKey, ClientSpkNotaryStatus, ClientSpkStatus, createClientSpk() (+32 more)
+Cohesion: 0.10
+Nodes (25): AvailableBookingFeeReuse, ClientInstallmentSchedule, ClientSpkDocument, ClientSpkDocumentKey, ClientSpkNotaryStatus, ClientSpkStatus, createClientSpk(), CreateClientSpkInput (+17 more)
 
 ### Community 94 - "DESIGN Module"
 Cohesion: 0.12
@@ -800,7 +801,7 @@ Nodes (11): AppButton, AppFormSheet Standard, AppHeader, AppInput, AppModal, Det
 
 ### Community 95 - "SiteplanPage.vue"
 Cohesion: 0.12
-Nodes (19): reload(), SiteplanPage(), {
+Nodes (18): SiteplanPage(), {
   blocks,
   activeBlock,
   level,
@@ -809,24 +810,15 @@ Nodes (19): reload(), SiteplanPage(), {
   tapLot,
   showOverview,
   back
-}, currentRotation, handleRefresh(), handleRetry(), ionRouter, isClientRoute (+11 more)
+}, currentRotation, handleRefresh(), handleRetry(), ionRouter, isClientRoute, loadingProgress (+10 more)
 
 ### Community 96 - "Design"
 Cohesion: 0.06
 Nodes (35): Banner Design (Built-in), Banner: Design Rules, Banner: Quick Size Reference, Banner: Top Art Styles, Banner: Workflow, CIP Design (Built-in), CIP: Generate Brief, CIP: Generate Mockups (+27 more)
 
-### Community 97 - "useMascotAnimation"
-Cohesion: 0.24
-Nodes (19): canvas, {
-  isUnavailable,
-  attachCanvas,
-  setEmailFocus,
-  setPasswordFocus,
-  setPasswordVisible,
-  playError,
-  stopIntro,
-  dispose,
-}, useMascotAnimation(), attachCanvas(), clearIntroTimer(), dispose(), draw(), onEnded() (+11 more)
+### Community 97 - "useRealtimeRefresh.ts"
+Cohesion: 0.11
+Nodes (15): confirmDelete(), deleteOpen, deleteTarget, deleting, editingItem, faqs, formOpen, { isAdmin } (+7 more)
 
 ### Community 98 - "Canvas Design System"
 Cohesion: 0.06
@@ -834,31 +826,31 @@ Nodes (35): 1. Visual Communication First, 2. Minimal Text Integration, 3. Exper
 
 ### Community 99 - "AdminSurveyRequestsPage.vue"
 Cohesion: 0.06
-Nodes (32): AdminSurveyRequestsPage(), cancellationReason, cancelSurveyOpen, cancelSurveyTarget, { celebrate }, changeSurveyStatus(), confirmCancelSurvey(), confirmRejectSurvey() (+24 more)
+Nodes (24): AdminSurveyRequestsPage(), cancellationReason, cancelSurveyOpen, cancelSurveyTarget, { celebrate }, focusTargetSurvey(), ionRouter, loadSurveyRequests() (+16 more)
 
 ### Community 100 - "Form & Input Components"
 Cohesion: 0.06
 Nodes (32): Accordion, Alert, Alert Dialog, Avatar, Badge, Button, Card, Checkbox (+24 more)
 
-### Community 101 - "roleNotificationService.ts"
-Cohesion: 0.08
-Nodes (36): emit, ICONS, ionRouter, { items, unread, loading, error, reload, markRead, markAllRead }, open_(), { profile }, activate(), tapCard() (+28 more)
+### Community 101 - "useNotifications.ts"
+Cohesion: 0.06
+Nodes (52): ionRouter, notifOpen, { profile, displayName, firstName }, { unread, badgeLabel }, emit, ICONS, ionRouter, { items, unread, loading, error, reload, markRead, markAllRead } (+44 more)
 
-### Community 102 - "ProfilePage.vue"
-Cohesion: 0.04
-Nodes (47): router, ionRouter, { profile }, failed, initials, props, showImage, clear() (+39 more)
+### Community 102 - "notify"
+Cohesion: 0.20
+Nodes (12): recordLotView(), isSurveySlotConflict(), contactAdmin(), formatWhatsAppMessage(), handleDateChange(), loadDetail(), notify(), openWhatsApp() (+4 more)
 
 ### Community 103 - "PolygonLayer.vue"
-Cohesion: 0.18
-Nodes (24): lotById, updateColors(), applyFocus(), applyHover(), applyStyles(), bindEvents(), cleanupFunctions, emit (+16 more)
+Cohesion: 0.23
+Nodes (21): applyFocus(), applyHover(), applyStyles(), bindEvents(), cleanupFunctions, emit, getPolygon(), getSvg() (+13 more)
 
 ### Community 104 - "src/components/common/SurveyAgendaCard.vue"
-Cohesion: 0.06
-Nodes (31): pending, props, total, emit, hiddenCount, ionRouter, items, pendingCount (+23 more)
+Cohesion: 0.07
+Nodes (27): pending, props, total, emit, hiddenCount, ionRouter, items, pendingCount (+19 more)
 
 ### Community 105 - "modalAnimation.ts"
-Cohesion: 0.08
-Nodes (32): { confirm }, confirmLogout(), emit, go(), ionRouter, loggingOut, logout(), { profile, displayName, roleLabel } (+24 more)
+Cohesion: 0.11
+Nodes (24): emit, alertEnterAnimation(), alertLeaveAnimation(), build(), IonicAnimation, MODAL_ENTER_EASING, MODAL_LEAVE_EASING, modalEnterAnimation() (+16 more)
 
 ### Community 106 - "BuyerRegions.vue"
 Cohesion: 0.10
@@ -866,35 +858,35 @@ Nodes (25): current, depth, expanded, level, nextLevel, props, ranking, reset() 
 
 ### Community 107 - "AdminReviewsPage.vue"
 Cohesion: 0.04
-Nodes (48): action, AdminReviewsPage(), ACTION_LABEL, activeTermCount, addTerm(), busyId, CATEGORY_LABEL, { celebrate } (+40 more)
+Nodes (55): action, AdminReviewsPage(), resolveReviewPhotoUrls(), ACTION_LABEL, activeTermCount, addTerm(), busyId, CATEGORY_LABEL (+47 more)
 
 ### Community 108 - "Tailwind CSS Responsive Design"
 Cohesion: 0.06
 Nodes (32): 1. Mobile-First Design, 2. Consistent Breakpoint Usage, 3. Test at Breakpoint Boundaries, 4. Use Container for Content Width, 5. Progressive Enhancement, 6. Avoid Too Many Breakpoints, Best Practices, Breakpoint System (+24 more)
 
-### Community 109 - "AdminContentPage.vue"
-Cohesion: 0.07
-Nodes (23): { goBack: routerBack }, pageName, props, text, useBackLabel(), AdminContentPage(), ROUTE_LABELS, backTo (+15 more)
+### Community 109 - "runSave"
+Cohesion: 0.25
+Nodes (11): clearPromoPrice(), ensureFresh(), notify(), openPanorama(), removePanorama(), runSave(), saveInfo(), savePanorama() (+3 more)
 
-### Community 110 - "ProgressPage.vue"
-Cohesion: 0.07
-Nodes (31): el, props, reveal(), seen, shown, stop(), resolveErrorVariant(), ProgressPage() (+23 more)
+### Community 110 - "MiniMap.vue"
+Cohesion: 0.22
+Nodes (7): container, emit, handleClick(), props, updateColors(), viewportBoxStyle, worldStyle
 
 ### Community 111 - "Laporan Pengujian Modul Marketing & Kepala Bagian Marketing"
 Cohesion: 0.22
 Nodes (8): Fungsionalitas (perlu uji manual), Langkah verifikasi setelah migration diterapkan, Laporan Pengujian Modul Marketing & Kepala Bagian Marketing, Masalah yang belum terselesaikan, Ringkasan jujur, Role & hak akses, Sinkronisasi (perlu uji manual), Skenario yang dicakup skrip verifikasi
 
 ### Community 112 - "SlideToConfirm.vue"
-Cohesion: 0.10
-Nodes (23): @capacitor/haptics@^8.0.2, @capacitor/haptics, complete(), dragging, emit, handleRef, isUnavailable, maxOffset (+15 more)
+Cohesion: 0.15
+Nodes (16): complete(), dragging, emit, handleRef, isUnavailable, maxOffset, measure(), offset (+8 more)
 
 ### Community 113 - "Typography Specifications"
 Cohesion: 0.06
 Nodes (30): Accessibility, Base System, Best Practices, Clean & Modern, Common Font Pairings, Contrast Requirements, CSS Implementation, Editorial (+22 more)
 
-### Community 114 - "KavlingOwnerPage.vue"
-Cohesion: 0.06
-Nodes (33): blockName(), emit, filtered, loadError, loading, lotIds, lotMeta(), lots (+25 more)
+### Community 114 - "lotService.ts"
+Cohesion: 0.13
+Nodes (17): BOOKING_FEE_FIXED, LotInstallmentRecord, LotPaymentRecord, lotService, LotTransactionRecord, LotTransactionSummary, PaymentPlanRecord, calculateInstallment() (+9 more)
 
 ### Community 115 - "slide_search_core.py"
 Cohesion: 0.08
@@ -904,17 +896,17 @@ Nodes (17): format_context(), format_result(), main(), BM25, calculate_pattern_b
 Cohesion: 0.40
 Nodes (4): Development Workflow (Understand, Plan, Implement, Verify, Report), Seven Implementation Phases (Audit to Documentation), Supabase Database Audit via MCP Server, Required Marketing Documentation Files (MARKETING_MODULE.md etc.)
 
-### Community 117 - "OwnerDataPage.vue"
-Cohesion: 0.07
-Nodes (27): router, OwnerBuyerPage(), OwnerDataPage(), ClientDetail, paymentStatusLabel(), spkLabel(), spkTone(), isPendingSpk() (+19 more)
+### Community 117 - "loadDetail"
+Cohesion: 0.25
+Nodes (9): clearPanoramaDraft(), errorText(), fillEditDraft(), fillStatusDraft(), loadActivityLogs(), loadBlocks(), loadDetail(), loadHistory() (+1 more)
 
-### Community 118 - "GalleryPage.vue"
-Cohesion: 0.04
-Nodes (53): dateFormat, GalleryPhoto, GalleryRow, toGalleryPhoto(), ViewerPhoto, categories, confirmDelete(), deleteOpen (+45 more)
+### Community 118 - "GalleryPreview.vue"
+Cohesion: 0.10
+Nodes (18): categories, confirmDelete(), deleteOpen, deleteTarget, deleting, editingItem, fetchGallery(), filteredPhotos (+10 more)
 
 ### Community 119 - "AddressFields.vue"
-Cohesion: 0.11
-Nodes (20): cache, cities, countryOptions, districts, emit, error, fetchRegions(), isIndonesia (+12 more)
+Cohesion: 0.10
+Nodes (22): cache, cities, countryOptions, districts, emit, error, fetchRegions(), isIndonesia (+14 more)
 
 ### Community 121 - "primitive"
 Cohesion: 0.18
@@ -924,17 +916,21 @@ Nodes (19): $type, $value, $type, $value, 500, 600, blue, green (+11 more)
 Cohesion: 0.07
 Nodes (25): Aggressive Escalation Triggers, Initial Response, Operating Posture, Part 1 — Findings table (REQUIRED), Part 2 — Verdict (REQUIRED), Remedial Preference Hierarchy, Required Output Format, Reviewing Animations (+17 more)
 
-### Community 124 - "CmsPanelModal.vue"
+### Community 123 - "spkService.ts"
+Cohesion: 0.12
+Nodes (17): CreateSPKRequestInput, formatLotNumber(), getLotById(), getLotByNumber(), getLotInstallments(), getMyCustomersForSpk(), Lot, LotInstallment (+9 more)
+
+### Community 124 - "HeadMoney.vue"
 Cohesion: 0.10
-Nodes (21): emit, FIELD_LABELS, FieldKey, form, isHttpUrl(), load(), loading, save() (+13 more)
+Nodes (21): active, commissions, emit, error, flow, incoming, inPeriod(), inScope() (+13 more)
 
 ### Community 128 - "button"
 Cohesion: 0.20
 Nodes (10): fg, font-size, hover-bg, button, $type, $value, $type, $value (+2 more)
 
 ### Community 129 - "MobileTabBar.vue"
-Cohesion: 0.09
-Nodes (21): @capacitor/keyboard@^8.0.6, @capacitor/keyboard, detailOpen, handleInputBlur(), handleInputFocus(), headTabs, HOME_TABS, ionRouter (+13 more)
+Cohesion: 0.04
+Nodes (36): detailOpen, handleInputBlur(), handleInputFocus(), headTabs, HOME_TABS, ionRouter, isActive(), isDocked (+28 more)
 
 ### Community 130 - "Animation Audit Playbook"
 Cohesion: 0.08
@@ -944,13 +940,13 @@ Nodes (22): 1. Purpose & frequency, 2. Easing & duration, 3. Physicality & origi
 Cohesion: 0.07
 Nodes (28): Absolute Don'ts, Approved Backgrounds, Before Using Logo, Clear Space, Co-branding, Color Rules, Color Usage, Color Variants (+20 more)
 
-### Community 132 - "ProgressDetailPage.vue"
-Cohesion: 0.05
-Nodes (42): motion-v@^2.13.0, motion-v, current, el, format(), parsed, props, reduced (+34 more)
+### Community 132 - "siteplanService.ts"
+Cohesion: 0.21
+Nodes (12): useSiteplan(), loadLots(), reload(), syncSelectedLot(), clearLotsCache(), fetchLotsFromSupabase(), getCachedLots(), getLots() (+4 more)
 
-### Community 133 - "CmsCrudPanel.vue"
-Cohesion: 0.10
-Nodes (21): confirmOpen, editing, emit, items, itemSummary(), load(), loadError, loading (+13 more)
+### Community 133 - "CmsItemFormModal.vue"
+Cohesion: 0.06
+Nodes (52): confirmOpen, editing, emit, items, itemSummary(), load(), loadError, loading (+44 more)
 
 ### Community 134 - "Component Specifications"
 Cohesion: 0.07
@@ -970,7 +966,7 @@ Nodes (25): Accessibility, Archival, Asset Approval Checklist, Automation Suppor
 
 ### Community 138 - "parsePrice"
 Cohesion: 0.10
-Nodes (21): Dimension, dimensionDistance(), parseDimension(), parseDimensionPart(), parseNumber(), parsePrice(), areaTarget, dimensionTarget (+13 more)
+Nodes (22): Dimension, dimensionDistance(), parseDimension(), parseDimensionPart(), parseNumber(), parsePrice(), areaTarget, dimensionTarget (+14 more)
 
 ### Community 141 - ".mcp.json"
 Cohesion: 0.50
@@ -980,21 +976,17 @@ Nodes (3): npx, shadcn, supabase-poliland
 Cohesion: 0.08
 Nodes (25): Common Pitfalls, Core Prompt Structure, Detailed Brief, Eco/Sustainable, Effective Keywords by Style, Fashion Brand, Healthcare, Industry-Specific Prompts (+17 more)
 
-### Community 143 - "SettingsPage.vue"
-Cohesion: 0.07
-Nodes (31): { current, open, settle }, tone, alert(), confirm(), ConfirmOptions, ConfirmRequest, current, open (+23 more)
+### Community 143 - "useConfirm.ts"
+Cohesion: 0.10
+Nodes (24): logout(), { current, open, settle }, tone, alert(), confirm(), ConfirmOptions, ConfirmRequest, current (+16 more)
 
 ### Community 144 - "formGuide.ts"
 Cohesion: 0.19
 Nodes (16): boxOf(), collect(), Control, guideForm(), guideTo(), mark(), Missing, nativeProblem() (+8 more)
 
-### Community 145 - "SpkListView.vue"
-Cohesion: 0.08
-Nodes (28): summary, base, count(), emit, error, filtered, { focusedId, focusRow }, isHead (+20 more)
-
-### Community 147 - "calculateFinanceBalance"
-Cohesion: 0.11
-Nodes (16): 1. Temuan utama: total cicilan tidak tersimpan, 2. Entitas, relasi, dan alur akses, 3. Kepatuhan terhadap aturan desain, 4. Audit kepemilikan kolom dan normalisasi, 5. Keamanan, 6. Menjalankan migrasi 032, Audit Database PoliLand, Fitur Marketing (setelah perbaikan) (+8 more)
+### Community 145 - "CommissionCard.vue"
+Cohesion: 0.10
+Nodes (24): openProof(), emit, error, isBooking, note, onProof(), openProof(), paidDate (+16 more)
 
 ### Community 148 - "Color Palette Management"
 Cohesion: 0.08
@@ -1088,9 +1080,9 @@ Nodes (15): 22 Art Direction Styles, Banner Sizes & Art Direction Styles Referen
 Cohesion: 0.11
 Nodes (20): $type, $value, $type, $value, $type, $value, $type, $value (+12 more)
 
-### Community 192 - "ClientRefundList.vue"
-Cohesion: 0.11
-Nodes (20): formatDate(), formatMoment(), fromBookingFee(), fromPurchase(), load(), loadError, props, RefundCard (+12 more)
+### Community 192 - "SpkListView.vue"
+Cohesion: 0.08
+Nodes (28): summary, base, count(), emit, error, filtered, { focusedId, focusRow }, isHead (+20 more)
 
 ### Community 193 - "extract-colors.cjs"
 Cohesion: 0.20
@@ -1152,9 +1144,9 @@ Nodes (13): Card Styles, Component Variants, CSS Structures, Feature Grid (3 col
 Cohesion: 0.07
 Nodes (28): accountEmail, addressRef, buyer, canSubmit, downPayment, dpAmount, emit, error (+20 more)
 
-### Community 209 - "marketingStatus.ts"
-Cohesion: 0.04
-Nodes (63): crmTimeline, BASE_CHIPS, chipBase, chipCount(), chips, emit, emptyFilters(), error (+55 more)
+### Community 209 - "AddInterestForm.vue"
+Cohesion: 0.12
+Nodes (17): blockName(), emit, filtered, loadError, loading, lotIds, lotMeta(), lots (+9 more)
 
 ### Community 210 - "update.md"
 Cohesion: 0.15
@@ -1164,17 +1156,17 @@ Nodes (12): Color Presets, Examples, Files Modified, Important, Overview, Skills
 Cohesion: 0.15
 Nodes (12): Available Styles, Color Psychology, Commands, Design Brief (Start Here), Detailed References, Generate Logo, Industry Defaults, Logo Design Reference (+4 more)
 
-### Community 212 - "test_core.py"
-Cohesion: 0.04
-Nodes (5): TestBm25CoreBehavior, TestDiagnosticsContracts, TestDomainDetection, TestSearchDomains, TestTokenizer
+### Community 212 - "syncViewedBlock"
+Cohesion: 0.23
+Nodes (14): blockAtCenter(), boundsOf(), emit, focusCamera(), focusInsets(), frameBounds(), handleMiniMapClick(), hasZoomedOutOfBlock() (+6 more)
 
 ### Community 213 - "Token Architecture"
 Cohesion: 0.15
 Nodes (12): Categories, Dark Mode, File Organization, Layer 1: Primitive Tokens, Layer 2: Semantic Tokens, Layer 3: Component Tokens, Layer Overview, Migration from Flat Tokens (+4 more)
 
-### Community 214 - "PoliLand Design"
-Cohesion: 0.17
-Nodes (11): Dilarang, Gerak, Hemat token, Komponen (pakai ulang dulu), Pola layar, PoliLand Design, Proses, Sentuh dan keadaan (+3 more)
+### Community 214 - "LoginPageCanvasTest.vue"
+Cohesion: 0.15
+Nodes (9): email, errorMessage, googleLoading, loading, password, queryError, route, router (+1 more)
 
 ### Community 215 - "design-tokens-starter.json"
 Cohesion: 0.15
@@ -1185,12 +1177,12 @@ Cohesion: 0.11
 Nodes (15): dayFmt, days, emit, maxMonth, minMonth, month, monthIndex(), months (+7 more)
 
 ### Community 217 - "RecommendedLots.vue"
-Cohesion: 0.14
-Nodes (13): items, props, refresh(), router, isRecommendationUnavailable(), LotMatch, matchReason(), MatchTrait (+5 more)
+Cohesion: 0.10
+Nodes (19): change(), clearHistory(), { confirm }, saving, settings, toast, items, props (+11 more)
 
 ### Community 218 - "AppPagination.vue"
 Cohesion: 0.05
-Nodes (35): buyers, CHANNELS, largest, leader, pager, props, Region, rows (+27 more)
+Nodes (42): buyers, CHANNELS, largest, leader, pager, props, Region, rows (+34 more)
 
 ### Community 219 - "Primitive Tokens"
 Cohesion: 0.17
@@ -1221,8 +1213,8 @@ Cohesion: 0.18
 Nodes (10): Bold Dynamic, CIP Design Style Guide, Classic Traditional, Color Psychology, Corporate Minimal, Fresh Modern, Luxury Premium, Modern Tech (+2 more)
 
 ### Community 226 - "reviewService.ts"
-Cohesion: 0.13
-Nodes (18): reviewModerationService, ERROR_MESSAGES, PHOTO_EXT, photoCache, REVIEW_BUCKET, REVIEW_LIMITS, AdminReview, AdminReviewHistory (+10 more)
+Cohesion: 0.08
+Nodes (29): details, emit, error, props, reason, REASONS, submit(), submitting (+21 more)
 
 ### Community 227 - "Quick Reference"
 Cohesion: 0.18
@@ -1250,7 +1242,7 @@ Nodes (9): flattenTokens(), fs, generateCSS(), generateTailwind(), main(), parse
 
 ### Community 233 - "CustomerReviewsSection.vue"
 Cohesion: 0.06
-Nodes (27): deleteMyReview(), deleteOpen, deleting, editing, formKey, formOpen, formRef, loadError (+19 more)
+Nodes (29): deleteMyReview(), deleteOpen, deleting, editing, formKey, formOpen, formRef, loadError (+21 more)
 
 ### Community 234 - "duration"
 Cohesion: 0.20
@@ -1260,37 +1252,33 @@ Nodes (10): fast, normal, slow, $type, $value, $type, $value, duration (+2 more)
 Cohesion: 0.20
 Nodes (9): Common Structures, Duarte Sparkline Pattern, Matching Strategy to Context, Product Demo (6 slides), Sales Pitch (9 slides), Search Commands, Slide Strategies, Strategy Selection (+1 more)
 
-### Community 236 - "HeadCrmPage.vue"
-Cohesion: 0.08
-Nodes (25): emit, kindLabel, ActivityItem, activity, activityError, activityLoading, activityPager, clients (+17 more)
+### Community 236 - "vue"
+Cohesion: 0.03
+Nodes (71): vue, { isAdmin, fromCms, backToCms }, visible, MenuItem, props, publicItems, shownItems, MenuIllustrationName (+63 more)
 
 ### Community 237 - "devDependencies"
-Cohesion: 0.09
+Cohesion: 0.07
 Nodes (29): devDependencies, @capacitor/assets@^3.0.5, esbuild@^0.28.2, eslint@^8.35.0, eslint-plugin-vue@^9.9.0, jsdom@^22.1.0, shadcn@^4.23.0, terser@^5.16.0 (+21 more)
 
-### Community 238 - "TestWebStackFreshness"
-Cohesion: 0.08
-Nodes (4): _rows(), TestNativeDesktopStackFreshness, _rows(), TestWebStackFreshness
+### Community 238 - "galleryPhoto.ts"
+Cohesion: 0.29
+Nodes (7): dateFormat, GalleryPhoto, GalleryRow, toGalleryPhoto(), ViewerPhoto, photos, photos
 
-### Community 239 - "HeadReportsPage.vue"
-Cohesion: 0.04
-Nodes (53): BarItem, hover, max, props, showTable, sumLabel(), bucketLabel(), dayMonth (+45 more)
+### Community 239 - "HeadSales.vue"
+Cohesion: 0.13
+Nodes (17): emit, error, Kind, kind, load(), loaded, of(), one() (+9 more)
 
-### Community 240 - "siteplanBlocks.ts"
-Cohesion: 0.18
-Nodes (13): registerBackHandler(), SiteplanLevel, useSiteplanNavigation(), back(), onKeydown(), openBlock(), openLot(), tapLot() (+5 more)
+### Community 240 - "onUp"
+Cohesion: 0.36
+Nodes (8): clamp(), local(), onDown(), onMove(), onUp(), resetView(), toggleZoom(), zoomAt()
 
-### Community 241 - "siteplanService.ts"
-Cohesion: 0.22
-Nodes (11): useSiteplan(), loadLots(), syncSelectedLot(), clearLotsCache(), fetchLotsFromSupabase(), getCachedLots(), getLots(), LotInstallment (+3 more)
+### Community 241 - "BerandaMarketingPage.vue"
+Cohesion: 0.07
+Nodes (25): BerandaMarketingPage(), getMarketingNotifications(), formatRelative(), initials(), activities, activitiesLoaded, clientStats, { counts: badgeCounts } (+17 more)
 
-### Community 242 - "guards.ts"
-Cohesion: 0.15
-Nodes (18): @supabase/supabase-js, goToSurveyRequest(), canAccessRoute(), OWNER_ADMIN_ROUTES, setupAuthGuards(), sharedLotTarget(), SITEPLAN_BY_ROLE, forgetIdentity() (+10 more)
-
-### Community 243 - "HeadMoney.vue"
-Cohesion: 0.10
-Nodes (21): active, commissions, emit, error, flow, incoming, inPeriod(), inScope() (+13 more)
+### Community 242 - "detailMessage"
+Cohesion: 0.25
+Nodes (8): detailMessage(), filteredTransactions, formatCurrency(), formatDate(), getStatusLabel(), openProof(), openTransaction(), scheduleDateLabel()
 
 ### Community 244 - "UI/UX Pro Max - Design Intelligence"
 Cohesion: 0.25
@@ -1312,9 +1300,9 @@ Nodes (6): Animation Classes, Background Images, Base Structure, Chart.js Integr
 Cohesion: 0.29
 Nodes (6): Animation Classes, Background Images, Base Structure, Chart.js Integration, CSS Variables Reference, HTML Slide Template
 
-### Community 249 - "ClientForm.vue"
-Cohesion: 0.14
-Nodes (14): ClientFormLot, ClientFormPlan, emit, errorBox, filteredLots, lotPickerOpen, lotSearch, patch() (+6 more)
+### Community 249 - "AppInput.vue"
+Cohesion: 0.15
+Nodes (12): attrs, describedBy, effectiveType, emit, errorId, hasError, inputAttrs, passwordVisible (+4 more)
 
 ### Community 250 - "Query Contract"
 Cohesion: 0.29
@@ -1332,17 +1320,17 @@ Nodes (6): Accessibility, Interaction, Layout, Light/Dark Mode, Pre-Delivery Che
 Cohesion: 0.33
 Nodes (6): Available Domains, Available Stacks, How to Use This Skill, Output Formats, Prerequisites, Search Reference
 
-### Community 254 - "useBackStack.ts"
-Cohesion: 0.24
-Nodes (7): emit, props, BackHandler, handlers, useBackToClose(), page, setup()
+### Community 254 - "App.vue"
+Cohesion: 0.20
+Nodes (11): bootstrapApp(), dismissTopOverlay(), { goBack }, handleAndroidBackButton(), preloadApplicationData(), preloadCriticalAssets(), preloadImage(), preloadSvg() (+3 more)
 
 ### Community 255 - "useCoachMarks.ts"
 Cohesion: 0.04
-Nodes (70): vue-router, progress, refresh(), router, steps, tourSeen, visible, { ids: favoriteIds, status: favoriteStatus, load: loadFavorites } (+62 more)
+Nodes (76): progress, refresh(), router, steps, tourSeen, visible, { ids: favoriteIds, status: favoriteStatus, load: loadFavorites }, { needsCompletion, checked: profileChecked, check: checkProfile } (+68 more)
 
-### Community 256 - "AppInput.vue"
-Cohesion: 0.15
-Nodes (12): attrs, describedBy, effectiveType, emit, errorId, hasError, inputAttrs, passwordVisible (+4 more)
+### Community 256 - "AdminMinatPembeli.vue"
+Cohesion: 0.09
+Nodes (25): AdminMinatPembeliPage(), FUNNEL_STAGES, FunnelStage, getFunnelSummary(), getSpkIntake(), randomSessionKey(), send(), sent (+17 more)
 
 ### Community 257 - "siteplanMovers.ts"
 Cohesion: 0.13
@@ -1364,9 +1352,9 @@ Nodes (32): BerandaClientPage(), bankAccounts, banksState, checklist, clientName
 Cohesion: 0.12
 Nodes (19): addFiles(), agreed, content, dragging, emit, errors, onDrop(), onPick() (+11 more)
 
-### Community 262 - "CmsItemFormModal.vue"
-Cohesion: 0.10
-Nodes (28): blankForm(), buildPayload(), CmsItemType, emit, file, fill(), form, formError (+20 more)
+### Community 262 - "SpkAddressSync.vue"
+Cohesion: 0.18
+Nodes (11): { confirm }, error, load(), props, rows, saving, SpkRow, stale (+3 more)
 
 ### Community 263 - "Tips for Better Results"
 Cohesion: 0.50
@@ -1376,17 +1364,17 @@ Nodes (4): Common Sticking Points, Pre-Delivery Checklist, Query Strategy, Tips 
 Cohesion: 0.22
 Nodes (10): emit, error, inputId, props, save(), saving, text, valid (+2 more)
 
-### Community 265 - "SplashVideoPage.vue"
-Cohesion: 0.22
-Nodes (9): currentFrame, currentFrameIndex, finishSplash(), frameReady, frames, preloadFrames(), router, startAnimation() (+1 more)
+### Community 265 - "WelcomePage.vue"
+Cohesion: 0.10
+Nodes (19): canvasEl, draw(), frames, headlineLines, hills, interact(), leaving, lineIndex (+11 more)
 
-### Community 266 - "LegalPage.vue"
-Cohesion: 0.15
-Nodes (12): Crumb, ACCOUNT_DELETION, LEGAL_UPDATED, LegalDoc, LegalSection, PRIVACY, TERMS, LegalPage() (+4 more)
+### Community 266 - "AppButton.vue"
+Cohesion: 0.05
+Nodes (40): ButtonFill, ButtonSize, ButtonType, ButtonVariant, effectiveFill, effectiveVariant, emit, handleClick() (+32 more)
 
 ### Community 267 - "contactService.ts"
 Cohesion: 0.06
-Nodes (43): emit, hours, load(), loading, save(), saving, emit, load() (+35 more)
+Nodes (44): emit, hours, load(), loading, save(), saving, emit, load() (+36 more)
 
 ### Community 268 - "input"
 Cohesion: 0.29
@@ -1401,28 +1389,28 @@ Cohesion: 0.11
 Nodes (17): aliases, components, composables, lib, ui, utils, iconLibrary, registries (+9 more)
 
 ### Community 271 - "csv"
-Cohesion: 0.05
-Nodes (15): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), BM25 (+7 more)
+Cohesion: 0.04
+Nodes (18): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), BM25 (+10 more)
 
 ### Community 273 - "UlasanClientPage.vue"
 Cohesion: 0.12
-Nodes (16): BadgeTone, ReviewStatus, { confirm }, deleting, editing, failed, formKey, ionRouter (+8 more)
+Nodes (15): ReviewStatus, { confirm }, deleting, editing, failed, formKey, ionRouter, load() (+7 more)
 
-### Community 274 - "GallerySkeleton.vue"
-Cohesion: 0.10
-Nodes (11): categories, CategoryId, compactView, filteredPhotos, GalleryPhoto, handleRefresh(), isLoading, photos (+3 more)
+### Community 274 - "LocationPicker.vue"
+Cohesion: 0.12
+Nodes (20): addressLabel, choose(), emit, locating, mapEl, onType(), Place, Point (+12 more)
 
-### Community 275 - "AppVideo.vue"
-Cohesion: 0.22
-Nodes (7): handleVisibilityChange(), Props, tryPlay(), videoEl, normalizedProgress, Props, props
+### Community 275 - "formatCurrency"
+Cohesion: 0.40
+Nodes (5): validateSelectionOrder(), formatCompactCurrency(), formatCurrency(), monthlyChartDescription, paymentErrors
 
 ### Community 278 - "DesignSystemGenerator"
 Cohesion: 0.06
-Nodes (12): DesignSystemGenerator, apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows(), split_values() (+4 more)
+Nodes (13): DesignSystemGenerator, apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action(), TestReasoningMatch, read_rows(), split_values() (+5 more)
 
-### Community 279 - "useMascotAnimation.ts"
-Cohesion: 0.21
-Nodes (12): FRAME_COUNTS, frameUrl(), IntroClip, loadImage(), poseClip, Transition, TransitionClip, loadClipFrames() (+4 more)
+### Community 279 - "onPointerUp"
+Cohesion: 0.50
+Nodes (8): continueWithMultiPointerGesture(), continueWithRemainingPointer(), isLotTarget(), onLostPointerCapture(), onPointerCancel(), onPointerUp(), releasePointer(), resetGestureState()
 
 ### Community 280 - "fetch-background.py"
 Cohesion: 0.16
@@ -1432,25 +1420,29 @@ Nodes (9): generate_css_for_background(), get_background_image(), get_curated_im
 Cohesion: 0.12
 Nodes (15): 1. Frequency — how often will a user see this?, 2. Purpose — why does this animate?, 3. Speed — can it stay inside budget?, 4. Function — does motion help or hinder here?, Finding Animation Opportunities, Hard Rules, Initial Response, Operating Posture (+7 more)
 
-### Community 283 - "supabase.ts"
-Cohesion: 0.15
-Nodes (17): authStorage, getRememberedEmail(), getRememberMe(), guardedFetch(), isNative, jsonError(), safe(), supabase (+9 more)
+### Community 283 - "ProgressPreview.vue"
+Cohesion: 0.11
+Nodes (15): confirmDelete(), deleteOpen, deleteTarget, deleting, editingItem, formOpen, handleRefresh(), { isAdmin } (+7 more)
 
-### Community 285 - "useFavorites.ts"
-Cohesion: 0.13
-Nodes (19): Where to Hunt, justSaved, onClick(), props, saved, { status, load, toggle, isFavorite }, FavoritesStatus, fetchIds() (+11 more)
+### Community 285 - "siteplan.ts"
+Cohesion: 0.09
+Nodes (30): legend, looks, buyLabel, clientLotAvailable, isBooked, isSold, lotDescription, closeOnEscape() (+22 more)
 
-### Community 286 - "PanoramaPage.vue"
-Cohesion: 0.07
-Nodes (37): legend, looks, buyLabel, clientLotAvailable, isBooked, isSold, lotDescription, closeOnEscape() (+29 more)
+### Community 286 - "friendlyError.ts"
+Cohesion: 0.29
+Nodes (9): DENIED_MESSAGE, friendlyError(), isNetworkError(), isOffline(), messageOf(), OFFLINE_MESSAGE, SERVER_MESSAGE, SESSION_MESSAGE (+1 more)
 
 ### Community 288 - "IdentityInfo.vue"
-Cohesion: 0.08
-Nodes (41): emit, noteId, props, today, update(), available, draft, editing (+33 more)
+Cohesion: 0.10
+Nodes (34): emit, noteId, props, today, update(), available, draft, editing (+26 more)
 
 ### Community 289 - "inputValidation.ts"
-Cohesion: 0.14
-Nodes (23): AddressValue, missingBasicAddressFields(), ClientDraft, validateClientDraft(), installInputGuard(), NAME_AUTOCOMPLETE, onInput(), onKeydown() (+15 more)
+Cohesion: 0.19
+Nodes (15): installInputGuard(), NAME_AUTOCOMPLETE, onInput(), onKeydown(), readAttr(), resolveKind(), SKIPPED_TYPES, INPUT_LIMITS (+7 more)
+
+### Community 290 - "toISODate"
+Cohesion: 0.40
+Nodes (5): getDateInTimeZone(), moveSurveyDay(), quickDateChips, todayISO, toISODate()
 
 ### Community 291 - "siteplanRoads.ts"
 Cohesion: 0.10
@@ -1468,9 +1460,9 @@ Nodes (5): $type, $value, border, border, border
 Cohesion: 0.21
 Nodes (9): camera, canvas, draw(), props, resize(), SPRITES, sync(), tick() (+1 more)
 
-### Community 295 - "LocationPicker.vue"
-Cohesion: 0.12
-Nodes (20): addressLabel, choose(), emit, locating, mapEl, onType(), Place, Point (+12 more)
+### Community 295 - "LoadOptions"
+Cohesion: 0.29
+Nodes (7): CATEGORY_LABEL, OverviewPayment, OverviewSchedule, toOverview(), useClientPurchaseOverview(), load(), LoadOptions
 
 ### Community 296 - "send-phone-otp/index.ts"
 Cohesion: 0.18
@@ -1484,33 +1476,29 @@ Nodes (4): padding-y, padding-y, $type, $value
 Cohesion: 0.60
 Nodes (5): radius, radius, radius, $type, $value
 
-### Community 299 - "FAQSection.vue"
-Cohesion: 0.10
-Nodes (15): confirmDelete(), deleteOpen, deleteTarget, deleting, editingItem, faqs, formOpen, { isAdmin } (+7 more)
+### Community 299 - "shareData"
+Cohesion: 0.67
+Nodes (4): formatArea(), formatAuditValue(), rupiah(), shareData
 
-### Community 300 - "loadSPKCustomers"
-Cohesion: 0.33
-Nodes (7): createCustomerForAdminSPK(), createClient(), changeCustomerSource(), loadSPKCustomers(), openCreateForm(), resetNewCustomerForm(), saveNewCustomerForSPK()
+### Community 300 - "clientDraft.ts"
+Cohesion: 0.14
+Nodes (14): ClientFormLot, ClientFormPlan, emit, errorBox, filteredLots, lotPickerOpen, lotSearch, patch() (+6 more)
 
-### Community 301 - "LainnyaOwnerPage.vue"
-Cohesion: 0.11
-Nodes (17): MenuItem, props, publicItems, shownItems, MenuIllustrationName, LainnyaOwnerPage(), LainnyaPage(), groups (+9 more)
+### Community 301 - "HeadDashboardPage.vue"
+Cohesion: 0.05
+Nodes (40): load(), sumLabel(), dayMonth, monthShort, useMarketingReport(), load(), witaDay, HeadDashboardPage() (+32 more)
 
 ### Community 302 - "ReviewCard.vue"
 Cohesion: 0.14
 Nodes (11): failed, initial, props, formattedDate, paragraphs, photoUrls, props, viewerIndex (+3 more)
 
-### Community 303 - "CommissionCard.vue"
-Cohesion: 0.10
-Nodes (20): openProof(), emit, error, isBooking, note, openProof(), paidDate, pay() (+12 more)
-
 ### Community 304 - "AppSelect.vue"
 Cohesion: 0.14
 Nodes (15): close(), dialog, Item, items, [model], onBack(), open(), opened (+7 more)
 
-### Community 305 - "lotService.ts"
-Cohesion: 0.12
-Nodes (18): BOOKING_FEE_FIXED, LotInstallmentRecord, LotPaymentRecord, LotRecord, lotService, LotTransactionRecord, LotTransactionSummary, PaymentPlanRecord (+10 more)
+### Community 305 - "useCelebration.ts"
+Cohesion: 0.09
+Nodes (23): Dilarang, Gerak, Hemat token, Komponen (pakai ulang dulu), Pola layar, PoliLand Design, Proses, Sentuh dan keadaan (+15 more)
 
 ### Community 306 - "Illustration System & Mascot Guidelines"
 Cohesion: 0.22
@@ -1520,21 +1508,21 @@ Nodes (8): 1. Cara pakai, 2. Kapan tidak memakai ilustrasi, 3. Varian, 4. Aset y
 Cohesion: 0.19
 Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
 
-### Community 308 - "useNotifications.ts"
-Cohesion: 0.17
-Nodes (18): ionRouter, notifOpen, { profile, displayName, firstName }, { unread, badgeLabel }, onProfileCleared(), onProfileLoaded(), error, items (+10 more)
+### Community 308 - "transactionCustomer"
+Cohesion: 0.67
+Nodes (3): bookingCustomer, buyerCustomer, transactionCustomer()
 
 ### Community 309 - "src/components/client/PurchaseJourney.vue"
 Cohesion: 0.12
 Nodes (17): current, loadSteps(), marked, note, pending, props, router, STAGES (+9 more)
 
-### Community 310 - "What do Ionic, Capacitor and Android docs say about platform behaviour?"
-Cohesion: 0.12
-Nodes (16): Accessibility and platform feel for an Ionic Vue + Capacitor Android app (broad audience, including older users), Cited Findings, Cited Findings, Cited Findings, Gaps, Gaps, Gaps, Inferences (+8 more)
+### Community 310 - "useSiteplanNavigation"
+Cohesion: 0.18
+Nodes (13): SiteplanLevel, useSiteplanNavigation(), back(), onKeydown(), openBlock(), openLot(), tapLot(), SiteplanLot (+5 more)
 
-### Community 311 - "syncViewedBlock"
-Cohesion: 0.22
-Nodes (15): blockAtCenter(), blockMarkers, boundsOf(), emit, focusCamera(), focusInsets(), frameBounds(), handleMiniMapClick() (+7 more)
+### Community 311 - "BarChart.vue"
+Cohesion: 0.11
+Nodes (13): BarDetail, BarItem, detail, detailLabel, detailOpen, max, picked, props (+5 more)
 
 ### Community 312 - "destructive"
 Cohesion: 0.67
@@ -1568,69 +1556,65 @@ Nodes (7): accessToken(), admin, b64url(), CATEGORY_LABEL, NotificationRow, serv
 Cohesion: 0.04
 Nodes (59): loadLegacyOptions(), saveLegacySale(), addMonths(), emptyDraft(), LEGACY_BOOKING_FEE, LEGACY_MAX_PENALTY, LegacyCategory, LegacyCommission (+51 more)
 
-### Community 320 - "useCelebration.ts"
-Cohesion: 0.19
-Nodes (13): { current, close }, dismissByBackdrop(), follow(), particles, router, celebrate(), CelebrateOptions, CelebrationAction (+5 more)
+### Community 320 - "goTo"
+Cohesion: 1.00
+Nodes (3): goTo(), openMenu(), openPayments()
 
 ### Community 321 - "secondary-foreground"
 Cohesion: 0.67
 Nodes (3): secondary-foreground, $type, $value
 
-### Community 322 - "RegisterPage.vue"
-Cohesion: 0.05
-Nodes (42): ForgotPasswordPage(), RegisterPage(), ResetPasswordPage(), AUTH_MESSAGES, authErrorMessage(), emailInputError(), RULES, sendReset() (+34 more)
+### Community 322 - "@ionic/vue"
+Cohesion: 0.03
+Nodes (67): @ionic/vue, vue-router, ionRouter, { profile }, { goBack: routerBack }, pageName, props, text (+59 more)
 
 ### Community 323 - "delete-account/index.ts"
 Cohesion: 0.25
 Nodes (7): admin, corsHeaders(), origins, reply(), SELF_DELETE_ROLES, serviceRoleKey, supabaseUrl
 
-### Community 324 - "ReviewReportDialog.vue"
-Cohesion: 0.18
-Nodes (11): details, emit, error, props, reason, REASONS, submit(), submitting (+3 more)
+### Community 324 - "What do Ionic, Capacitor and Android docs say about platform behaviour?"
+Cohesion: 0.12
+Nodes (16): Accessibility and platform feel for an Ionic Vue + Capacitor Android app (broad audience, including older users), Cited Findings, Cited Findings, Cited Findings, Gaps, Gaps, Gaps, Inferences (+8 more)
 
 ### Community 325 - "StarRating.vue"
 Cohesion: 0.17
 Nodes (8): hasReviews, props, recommendPercent, emit, hover, props, step(), ReviewStats
 
-### Community 326 - "onPointerUp"
-Cohesion: 0.50
-Nodes (8): continueWithMultiPointerGesture(), continueWithRemainingPointer(), isLotTarget(), onLostPointerCapture(), onPointerCancel(), onPointerUp(), releasePointer(), resetGestureState()
-
-### Community 327 - "AppButton.vue"
-Cohesion: 0.09
-Nodes (21): { confirm }, emit, error, loading, people, props, saving, selected (+13 more)
+### Community 327 - "UserMenu.vue"
+Cohesion: 0.17
+Nodes (13): failed, initials, props, showImage, { confirm }, confirmLogout(), emit, go() (+5 more)
 
 ### Community 328 - "updateMember"
 Cohesion: 0.28
 Nodes (9): corsHeaders(), getAuthUser(), isActive(), isUserBanned(), listMembers(), mayManage(), reply(), setMemberActive() (+1 more)
 
-### Community 329 - "CoachMarks.vue"
-Cohesion: 0.18
-Nodes (11): { active, index, step, total, isLast, next, back, skip }, cardStyle, findTarget(), { firstName }, greeting, measure(), nextBtn, rect (+3 more)
+### Community 329 - "useMascotAnimation.ts"
+Cohesion: 0.27
+Nodes (9): FRAME_COUNTS, IntroClip, poseClip, Transition, TransitionClip, mascotAnimations, MascotClip, MascotInputState (+1 more)
 
-### Community 330 - "realtimeHub.ts"
+### Community 330 - "useRealtimeRefresh.ts"
 Cohesion: 0.23
 Nodes (13): applyUser(), channels, dispatch(), droppedTopics, enqueue(), join(), leave(), queue (+5 more)
 
-### Community 331 - "funnelService.ts"
-Cohesion: 0.18
-Nodes (14): FUNNEL_STAGES, FunnelStage, randomSessionKey(), send(), sent, trackFunnel(), isSurveySlotConflict(), handleDateChange() (+6 more)
+### Community 331 - "GallerySkeleton.vue"
+Cohesion: 0.14
+Nodes (11): categories, CategoryId, compactView, filteredPhotos, GalleryPhoto, handleRefresh(), isLoading, photos (+3 more)
 
-### Community 332 - "currentMakassarDay"
-Cohesion: 0.08
-Nodes (25): @capacitor/filesystem@^8.1.5, @capacitor/filesystem, openNotice(), isLate(), openRecord(), download(), blobToBase64(), downloadName() (+17 more)
+### Community 332 - "getClientSpkErrorMessage"
+Cohesion: 0.13
+Nodes (22): open(), askNotificationPermission(), markAsked(), recentlyAsked(), getAvailableClientSpkBookingFees(), getClientSpkErrorMessage(), trackFunnel(), roleNotificationService (+14 more)
 
-### Community 334 - "MiniMap.vue"
-Cohesion: 0.25
-Nodes (6): container, emit, handleClick(), props, viewportBoxStyle, worldStyle
+### Community 333 - "Notifikasi Native Android"
+Cohesion: 0.14
+Nodes (8): PoliLandMessagingService, Catatan penting, Checklist pengujian (perangkat fisik), Contoh pemakaian di komponen, File yang terlibat, Notifikasi Native Android, Push saat aplikasi ditutup (FCM), Sinkronisasi & build
+
+### Community 334 - "ownerReport.ts"
+Cohesion: 0.15
+Nodes (19): BlockInventory, blockInventory(), buildPayments(), buildSales(), countBy(), DateRange, makassarDay(), MONTH_NAMES (+11 more)
 
 ### Community 335 - "MoneyField.vue"
 Cohesion: 0.83
 Nodes (3): emit, format(), onInput()
-
-### Community 336 - "RecommendationSettings.vue"
-Cohesion: 0.19
-Nodes (11): change(), clearHistory(), { confirm }, saving, settings, toast, askNotificationPermission(), markAsked() (+3 more)
 
 ### Community 337 - "$type"
 Cohesion: 0.60
@@ -1641,12 +1625,12 @@ Cohesion: 0.14
 Nodes (17): { confirm }, load(), loadError, marketingId, matches, name, names, picked (+9 more)
 
 ### Community 340 - "src/utils/installmentFormat.ts"
-Cohesion: 0.07
-Nodes (33): formatInstallmentRange(), formatProgressLine(), InstallmentProgress, isPending(), nextSelection(), normalizeInstallmentNumbers(), numberOf(), openBeforePpjb() (+25 more)
+Cohesion: 0.05
+Nodes (45): ReportPeriod, buildCashflowPdfInput(), CATEGORY_LABELS, Cell, formatPdfRupiah(), PdfReportInput, PdfSection, shortDate() (+37 more)
 
-### Community 341 - "LoginPage.vue"
+### Community 341 - "RegisterPage.vue"
 Cohesion: 0.06
-Nodes (29): useGoogleAuthSpinner(), LoginPage(), clearPostLoginRedirect(), setRememberMe(), backTo, email, entered, errorMessage (+21 more)
+Nodes (36): RegisterPage(), ResetPasswordPage(), AUTH_MESSAGES, authErrorMessage(), emailInputError(), RULES, sendReset(), sendResetLink() (+28 more)
 
 ### Community 342 - "50"
 Cohesion: 0.67
@@ -1664,37 +1648,29 @@ Nodes (4): $type, $value, 800, 800
 Cohesion: 0.67
 Nodes (3): white, $type, $value
 
-### Community 346 - "DateField.vue"
-Cohesion: 0.21
-Nodes (12): clear(), close(), commit(), date, dialog, emit, opened, pick() (+4 more)
-
 ### Community 347 - "filteredLots"
 Cohesion: 0.22
 Nodes (13): areaDistance(), canExecuteFilterSearch, dimensionDistance(), filteredLots, formatArea(), getAreaTarget(), getPrice(), getPriceTarget() (+5 more)
 
-### Community 348 - "reviewErrorMessage"
-Cohesion: 0.25
-Nodes (9): toggleHelpful(), resolveReviewPhotoUrls(), reviewErrorMessage(), confirmNote(), goTo(), load(), moderate(), onSearchInput() (+1 more)
+### Community 348 - "spkReviewService.ts"
+Cohesion: 0.24
+Nodes (10): fail(), getSPKReview(), PROOF_TYPES, SPKReviewData, updateInstallmentSchedule(), deleteClientSpk(), ensureAffected(), STALE_MESSAGE (+2 more)
 
-### Community 349 - "AdminLainnya.vue"
-Cohesion: 0.17
-Nodes (8): AdminBadgeCounts, useAdminTaskBadges(), AdminLainnyaPage(), { counts: badgeCounts }, groups, MenuAction, menuPlay, router
+### Community 349 - "welcomeMascot.ts"
+Cohesion: 0.33
+Nodes (8): images, loadClip(), loadFrame(), loadPosterFrame(), warmWelcomeMascot(), WelcomeClipName, welcomeClips, preload()
 
-### Community 350 - "SpkAddressSync.vue"
-Cohesion: 0.18
-Nodes (11): { confirm }, error, load(), props, rows, saving, SpkRow, stale (+3 more)
+### Community 350 - "currentMakassarDateTimeLocal"
+Cohesion: 0.29
+Nodes (8): approvalBlockReason(), bookingPaymentStatusLabel(), canApproveSPK(), commissionMissing(), isPending(), openApprove(), openDetail(), openRequestedSPKDetail()
 
 ### Community 352 - "src/components/spk/InstallmentDpChoice.vue"
 Cohesion: 0.50
 Nodes (4): choose(), emit, options, props
 
-### Community 353 - "overdueSince"
-Cohesion: 0.27
-Nodes (11): emit, shortDate, state(), isOverdue(), isPaidOff(), nextDueDate(), overdueSince(), rank() (+3 more)
-
-### Community 354 - "spkReviewService.ts"
-Cohesion: 0.27
-Nodes (10): onProof(), fail(), getSPKReview(), payMarketingCommission(), PROOF_TYPES, SPKReviewData, todayWita(), updateInstallmentSchedule() (+2 more)
+### Community 354 - "AppVideo.vue"
+Cohesion: 0.22
+Nodes (7): handleVisibilityChange(), Props, tryPlay(), videoEl, normalizedProgress, Props, props
 
 ### Community 355 - "scripts"
 Cohesion: 0.29
@@ -1709,68 +1685,60 @@ Cohesion: 0.20
 Nodes (9): emit, matches, opened, Option, pick(), props, query, selected (+1 more)
 
 ### Community 358 - "vitest"
-Cohesion: 0.22
-Nodes (8): vitest@^4.0.0, @vue/test-utils@^2.3.0, vitest, @vue/test-utils, HomePage(), getContacts, mountHome(), push
+Cohesion: 0.23
+Nodes (8): emit, props, BackHandler, handlers, registerBackHandler(), useBackToClose(), page, setup()
 
 ### Community 359 - "build-scenery.mjs"
-Cohesion: 0.12
-Nodes (10): @tailwindcss/vite@^4.3.4, vite@^8.0.0, @vitejs/plugin-vue@^6.0.0, @tailwindcss/vite, vite, @vitejs/plugin-vue, browser, folder (+2 more)
+Cohesion: 0.14
+Nodes (8): @tailwindcss/vite@^4.3.4, vite@^8.0.0, @vitejs/plugin-vue@^6.0.0, @tailwindcss/vite, vite, @vitejs/plugin-vue, browser, folder
 
-### Community 360 - "friendlyError.ts"
-Cohesion: 0.29
-Nodes (9): DENIED_MESSAGE, friendlyError(), isNetworkError(), isOffline(), messageOf(), OFFLINE_MESSAGE, SERVER_MESSAGE, SESSION_MESSAGE (+1 more)
-
-### Community 361 - "dateOnly"
+### Community 362 - "SplashVideoPage.vue"
 Cohesion: 0.22
-Nodes (10): calendarOffset(), dateOnly(), daysInScheduleMonth(), generatedScheduleDates, hasScheduleChanges, hasUnsavedSchedule, load(), monthYear() (+2 more)
-
-### Community 362 - "openRequestedSPKDetail"
-Cohesion: 0.25
-Nodes (9): currentMakassarDateTimeLocal(), approvalBlockReason(), bookingPaymentStatusLabel(), canApproveSPK(), commissionMissing(), isPending(), openApprove(), openDetail() (+1 more)
-
-### Community 363 - "welcomeMascot.ts"
-Cohesion: 0.33
-Nodes (8): images, loadClip(), loadFrame(), loadPosterFrame(), warmWelcomeMascot(), WelcomeClipName, welcomeClips, preload()
-
-### Community 364 - "Notifikasi Native Android"
-Cohesion: 0.25
-Nodes (7): Catatan penting, Checklist pengujian (perangkat fisik), Contoh pemakaian di komponen, File yang terlibat, Notifikasi Native Android, Push saat aplikasi ditutup (FCM), Sinkronisasi & build
+Nodes (9): currentFrame, currentFrameIndex, finishSplash(), frameReady, frames, preloadFrames(), router, startAnimation() (+1 more)
 
 ### Community 366 - "@capacitor/cli"
 Cohesion: 0.50
 Nodes (3): config, @capacitor/cli@^8.5.2, @capacitor/cli
 
-### Community 367 - "LoadOptions"
-Cohesion: 0.29
-Nodes (7): CATEGORY_LABEL, OverviewPayment, OverviewSchedule, toOverview(), useClientPurchaseOverview(), load(), LoadOptions
+### Community 367 - "changeSurveyStatus"
+Cohesion: 0.25
+Nodes (8): changeSurveyStatus(), confirmCancelSurvey(), confirmRejectSurvey(), filteredSurveyRequests, formatSurveyDay(), formatSurveyTime(), requesterName(), requestLotNumber()
 
-### Community 368 - "CancellationDesk.vue"
-Cohesion: 0.33
-Nodes (6): directOpen, emit, onDirectCancel(), refundVersion, Tab, tab
+### Community 369 - "createCustomerForAdminSPK"
+Cohesion: 0.50
+Nodes (5): changeCustomerSource(), loadSPKCustomers(), openCreateForm(), resetNewCustomerForm(), saveNewCustomerForSPK()
 
 ### Community 371 - "lotPaymentSummary"
 Cohesion: 0.43
 Nodes (8): canSubmitCreate, lotDp(), lotDpInvalid(), lotPaymentSummary(), lotPrice(), setLotDp(), submitAdminSPK(), updateLotDp()
 
-### Community 372 - "compareLotNumber"
-Cohesion: 0.50
-Nodes (3): compareLotNumber(), filteredAvailableLots, rows
+### Community 372 - "supabase"
+Cohesion: 0.19
+Nodes (12): TABLES, useOwnerData(), load(), supabase, fetchLedger(), fetchLedgerRows(), FinancialLedgerEntry, loadPaymentInstallmentInfo() (+4 more)
 
-### Community 373 - "goTo"
-Cohesion: 1.00
-Nodes (3): goTo(), openMenu(), openPayments()
+### Community 373 - "LoginPage.vue"
+Cohesion: 0.05
+Nodes (36): LoginPage(), authStorage, getRememberedEmail(), getRememberMe(), guardedFetch(), isNative, jsonError(), safe() (+28 more)
 
 ### Community 377 - "Pt"
 Cohesion: 0.50
 Nodes (3): Path, Pt, mulberry32()
 
+### Community 378 - "haptics.ts"
+Cohesion: 0.40
+Nodes (5): haptic(), HapticKind, NATIVE_TYPES, PATTERNS, vibrateWeb()
+
 ### Community 381 - "shareLot.ts"
 Cohesion: 0.22
 Nodes (15): { share, copy }, useShareLot(), copy(), share(), copyText(), isCancel(), lotShareContent(), LotShareInput (+7 more)
 
+### Community 383 - "customerService.ts"
+Cohesion: 0.14
+Nodes (15): CreateCustomerPayload, Customer, CustomerInterest, getCurrentMarketingProfile(), FinanceAdminPaymentRecord, FinanceBalance, FinanceCustomerRecord, FinanceLotRecord (+7 more)
+
 ### Community 389 - "RefundPanel.vue"
-Cohesion: 0.08
-Nodes (20): { celebrate }, formError, load(), loadError, loading, proof, ready, reference (+12 more)
+Cohesion: 0.05
+Nodes (42): openNotice(), { celebrate }, formError, isLate(), load(), loadError, loading, openRecord() (+34 more)
 
 ### Community 390 - "src/services/Finance/paymentPlanService.ts"
 Cohesion: 0.32
@@ -1796,22 +1764,22 @@ Nodes (7): Fondasi teknis tidak boleh memutus alur, Kesimpulan, Legalitas, harga
 
 ## Knowledge Gaps
 - **43 isolated node(s):** `PackageDescription`, `npx`, `Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly)`, `contacts Supabase Table`, `Panorama 360 & Storage Audit` (+38 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5355 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **52 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5377 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **55 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vue` connect `vue` to `Admin Finance Page`, `Bank & Payment Instructions`, `Admin SPK Page`, `Client Lot Browser`, `Admin Lot Browser`, `Client Payment Page`, `AdminDetailKavling.vue`, `Client Lot Detail`, `SiteplanMap.vue`, `Client SPK Page`, `AboutPage.vue`, `TambahCalonPembeli.vue`, `Siteplan Detail Panel`, `TinjauSPKPage.vue`, `Team Access & Roles`, `Admin Buyers List`, `PanoramaViewer.vue`, `Customer Notes`, `Admin Buyer Detail`, `src/views/Admin/AdminDashboard.vue`, `Marketing SPK Submission`, `Siteplan Search Box`, `PhotoViewer.vue`, `KavlingMarketingPage.vue`, `ProgressPreview.vue`, `AdminMinatPembeli.vue`, `CmsHomePanel.vue`, `PhoneVerifySheet.vue`, `AppModal.vue`, `marketingCrmService.ts`, `LotFacilities.vue`, `PenjualanOwnerPage.vue`, `AppPullRefresh.vue`, `LoginPageCanvasTest.vue`, `DocumentViewer.vue`, `ClientDetailView.vue`, `AvatarCropModal.vue`, `SpkRevisionModal.vue`, `PaymentSimulation.vue`, `PaymentMonitorView.vue`, `App.vue`, `siteplanCamera.ts`, `SpkProcessTimeline.vue`, `DirectCancelModal.vue`, `ArrearsPanel.vue`, `BookingAddress.vue`, `BerandaMarketingPage.vue`, `package.json`, `stateRegistry.ts`, `KavlingMaket.vue`, `CommissionView.vue`, `vitest`, `ContactPage.vue`, `useToast.ts`, `AboutSection.vue`, `AkunClientPage.vue`, `FavoritKavlingPage.vue`, `WelcomePage.vue`, `AdminGabungDataPage.vue`, `HomePage.vue`, `BerandaOwnerPage.vue`, `@ionic/vue`, `SiteplanPage.vue`, `useMascotAnimation`, `AdminSurveyRequestsPage.vue`, `ProfilePage.vue`, `PolygonLayer.vue`, `src/components/common/SurveyAgendaCard.vue`, `modalAnimation.ts`, `BuyerRegions.vue`, `AdminReviewsPage.vue`, `AdminContentPage.vue`, `ProgressPage.vue`, `SlideToConfirm.vue`, `KavlingOwnerPage.vue`, `OwnerDataPage.vue`, `GalleryPage.vue`, `AddressFields.vue`, `CmsPanelModal.vue`, `MobileTabBar.vue`, `ProgressDetailPage.vue`, `CmsCrudPanel.vue`, `SettingsPage.vue`, `SpkListView.vue`, `ReviewInvite.vue`, `ClientRefundList.vue`, `ClientSpkModal.vue`, `marketingStatus.ts`, `AppCalendar.vue`, `RecommendedLots.vue`, `AppPagination.vue`, `CustomerReviewsSection.vue`, `HeadCrmPage.vue`, `devDependencies`, `HeadReportsPage.vue`, `siteplanBlocks.ts`, `siteplanService.ts`, `HeadMoney.vue`, `ClientForm.vue`, `useBackStack.ts`, `useCoachMarks.ts`, `AppInput.vue`, `src/views/client/BerandaClientPage.vue`, `ReviewForm.vue`, `CmsItemFormModal.vue`, `CommissionPercentField.vue`, `SplashVideoPage.vue`, `LegalPage.vue`, `contactService.ts`, `UlasanClientPage.vue`, `GallerySkeleton.vue`, `AppVideo.vue`, `useMascotAnimation.ts`, `useFavorites.ts`, `PanoramaPage.vue`, `IdentityInfo.vue`, `SiteplanTraffic.vue`, `LocationPicker.vue`, `FAQSection.vue`, `LainnyaOwnerPage.vue`, `ReviewCard.vue`, `CommissionCard.vue`, `AppSelect.vue`, `useNotifications.ts`, `src/components/client/PurchaseJourney.vue`, `AdminDataLamaPage.vue`, `useCelebration.ts`, `RegisterPage.vue`, `ReviewReportDialog.vue`, `StarRating.vue`, `AppButton.vue`, `CoachMarks.vue`, `MiniMap.vue`, `RecommendationSettings.vue`, `LegacyMarketingLink.vue`, `LoginPage.vue`, `useNetworkStatus.ts`, `DateField.vue`, `AdminLainnya.vue`, `SpkAddressSync.vue`, `SearchSelect.vue`, `vitest`, `build-scenery.mjs`, `LoadOptions`, `CancellationDesk.vue`, `MyMarketingCard.vue`, `RefundPanel.vue`?**
-  _High betweenness centrality (0.174) - this node is a cross-community bridge._
+- **Why does `vue` connect `vue` to `Admin Finance Page`, `Bank & Payment Instructions`, `Admin SPK Page`, `Client Lot Browser`, `Admin Lot Browser`, `Client Payment Page`, `AdminDetailKavling.vue`, `Client Lot Detail`, `SiteplanMap.vue`, `Client SPK Page`, `AboutPage.vue`, `TambahCalonPembeli.vue`, `Siteplan Detail Panel`, `TinjauSPKPage.vue`, `Team Access & Roles`, `Admin Buyers List`, `PanoramaViewer.vue`, `Customer Notes`, `marketingStatus.ts`, `Admin Buyer Detail`, `src/views/Admin/AdminDashboard.vue`, `Marketing SPK Submission`, `Siteplan Search Box`, `PhotoViewer.vue`, `vue`, `AboutSection.vue`, `KavlingMarketingPage.vue`, `marketingCrmService.ts`, `PenjualanOwnerPage.vue`, `CmsHomePanel.vue`, `PhoneVerifySheet.vue`, `AppModal.vue`, `HeroSection.vue`, `LotFacilities.vue`, `CmsPanelModal.vue`, `AppPullRefresh.vue`, `useGyroscope`, `DocumentViewer.vue`, `ClientDetailView.vue`, `AvatarCropModal.vue`, `SpkRevisionModal.vue`, `PaymentSimulation.vue`, `PaymentMonitorView.vue`, `ProfilePage.vue`, `siteplanCamera.ts`, `SpkProcessTimeline.vue`, `DirectCancelModal.vue`, `ArrearsPanel.vue`, `BookingAddress.vue`, `LinkMarketing.vue`, `loadTransactions`, `package.json`, `stateRegistry.ts`, `KavlingMaket.vue`, `guards.ts`, `ContactPage.vue`, `useToast.ts`, `AkunClientPage.vue`, `useFavorites.ts`, `WelcomePage.vue`, `AdminGabungDataPage.vue`, `GalleryPage.vue`, `useClientProfileGate.ts`, `SiteplanPage.vue`, `useRealtimeRefresh.ts`, `AdminSurveyRequestsPage.vue`, `useNotifications.ts`, `PolygonLayer.vue`, `src/components/common/SurveyAgendaCard.vue`, `BuyerRegions.vue`, `AdminReviewsPage.vue`, `MiniMap.vue`, `SlideToConfirm.vue`, `GalleryPreview.vue`, `AddressFields.vue`, `HeadMoney.vue`, `MobileTabBar.vue`, `siteplanService.ts`, `CmsItemFormModal.vue`, `useConfirm.ts`, `CommissionCard.vue`, `MascotCanvas.vue`, `ReviewInvite.vue`, `SpkListView.vue`, `ClientSpkModal.vue`, `AddInterestForm.vue`, `LoginPageCanvasTest.vue`, `AppCalendar.vue`, `RecommendedLots.vue`, `AppPagination.vue`, `reviewService.ts`, `CustomerReviewsSection.vue`, `devDependencies`, `HeadSales.vue`, `BerandaMarketingPage.vue`, `AppInput.vue`, `App.vue`, `useCoachMarks.ts`, `AdminMinatPembeli.vue`, `src/views/client/BerandaClientPage.vue`, `ReviewForm.vue`, `SpkAddressSync.vue`, `CommissionPercentField.vue`, `WelcomePage.vue`, `AppButton.vue`, `contactService.ts`, `UlasanClientPage.vue`, `LocationPicker.vue`, `ProgressPreview.vue`, `siteplan.ts`, `IdentityInfo.vue`, `SiteplanTraffic.vue`, `LoadOptions`, `clientDraft.ts`, `HeadDashboardPage.vue`, `ReviewCard.vue`, `AppSelect.vue`, `useCelebration.ts`, `src/components/client/PurchaseJourney.vue`, `useSiteplanNavigation`, `BarChart.vue`, `AdminDataLamaPage.vue`, `@ionic/vue`, `StarRating.vue`, `UserMenu.vue`, `useMascotAnimation.ts`, `GallerySkeleton.vue`, `LegacyMarketingLink.vue`, `RegisterPage.vue`, `useNetworkStatus.ts`, `AppVideo.vue`, `SearchSelect.vue`, `vitest`, `MyMarketingCard.vue`, `SplashVideoPage.vue`, `supabase`, `LoginPage.vue`, `RefundPanel.vue`?**
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `npx`, `Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly)` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Finance Page` be split into smaller, more focused modules?**
   _Cohesion score 0.008996800301148127 - nodes in this community are weakly interconnected._
-- **Why does `resolveNotificationRoute()` connect `roleNotificationService.ts` to `Notifikasi Native Android`?**
-  _High betweenness centrality (0.152) - this node is a cross-community bridge._
+- **Why does `resolveNotificationRoute()` connect `useNotifications.ts` to `Notifikasi Native Android`?**
+  _High betweenness centrality (0.147) - this node is a cross-community bridge._
 - **Should `Bank & Payment Instructions` be split into smaller, more focused modules?**
-  _Cohesion score 0.021584158415841583 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.021851164708307565 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

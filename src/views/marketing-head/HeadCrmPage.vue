@@ -1,7 +1,7 @@
 <template>
   <MarketingPageLayout title="Progres klien" tab-variant="head" @refresh="load">
     <nav class="mk-tabs" role="tablist" aria-label="Isi halaman progres">
-      <button type="button" role="tab" :aria-selected="tab === 'clients'" @click="tab = 'clients'">Klien</button>
+      <button type="button" role="tab" :aria-selected="tab === 'clients'" @click="tab = 'clients'">Perlu dihubungi ({{ stale.length }})</button>
       <button type="button" role="tab" :aria-selected="tab === 'activity'" @click="tab = 'activity'">Aktivitas tim</button>
     </nav>
 
@@ -14,14 +14,6 @@
         </AppSelect>
       </label>
       <label v-if="tab === 'clients'" class="mk-field">
-        <span>Tampilkan</span>
-        <AppSelect v-model="view" class="mk-input">
-          <option value="stale">Perlu dihubungi ({{ stale.length }})</option>
-          <option value="">Semua klien ({{ scoped.length }})</option>
-          <option v-for="st in usedStatuses" :key="st" :value="st">{{ crmStatusLabel(st) }} ({{ scoped.filter((c) => c.crm_status === st).length }})</option>
-        </AppSelect>
-      </label>
-      <label v-if="tab === 'clients' && view === 'stale'" class="mk-field">
         <span>Tidak dihubungi selama</span>
         <AppSelect v-model.number="staleDays" class="mk-input">
           <option :value="3">3 hari atau lebih</option>
@@ -42,15 +34,14 @@
     <section v-else-if="tab === 'clients'" class="mk-section">
       <template v-if="!shown.length">
         <StatusIllustration v-if="search" variant="no-result" size="sm" title="Klien tidak ditemukan" description="Coba nama lain." />
-        <StatusIllustration v-else-if="view === 'stale'" variant="success" size="sm" title="Tidak ada yang tertinggal" :description="`Semua klien aktif sudah dihubungi dalam ${staleDays} hari terakhir.`" />
-        <StatusIllustration v-else variant="empty-people" size="sm" title="Belum ada klien" description="Tidak ada klien pada pilihan ini." />
+        <StatusIllustration v-else variant="success" size="sm" title="Tidak ada yang tertinggal" :description="`Semua klien aktif sudah dihubungi dalam ${staleDays} hari terakhir.`" />
       </template>
       <ul v-else class="crm-list">
         <li v-for="c in pager.items" :key="c.id">
           <button type="button" class="crm-row" @click="openClient(c.id)">
             <b>{{ c.full_name }}</b>
             <StatusBadge :label="crmStatusLabel(c.crm_status)" :tone="CRM_TONE[c.crm_status]" />
-            <small>Pemasar: {{ c.marketing_name || 'Belum ada' }}<template v-if="c.latest_spk_status"> · SPK: {{ spkLabel(c.latest_spk_status) }}</template></small>
+            <small>Pemasar: {{ c.marketing_name || 'Belum ada' }}</small>
             <small class="crm-row__last" :class="{ 'mk-danger-text': isStale(c) }">
               {{ c.last_contacted_at ? `Terakhir dihubungi ${formatRelative(c.last_contacted_at)}` : `Belum pernah dihubungi, terdaftar ${formatDate(c.created_at)}` }}
             </small>
@@ -88,7 +79,7 @@ import {
 } from '@/services/marketing/marketingCrmService'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
-import { CRM_STATUSES, CRM_TONE, crmStatusLabel, formatDate, formatRelative, spkLabel, spkTone } from '@/utils/marketingStatus'
+import { CRM_TONE, crmStatusLabel, formatDate, formatRelative } from '@/utils/marketingStatus'
 
 const router = useIonRouter()
 const clients = ref<ClientListItem[]>([])
@@ -101,16 +92,10 @@ const activityLoading = ref(false)
 const activityError = ref('')
 const marketingId = ref('')
 const tab = ref<'clients' | 'activity'>('clients')
-/* 'stale', '' (semua), atau nama status. */
-const view = ref('stale')
 const search = ref('')
 const staleDays = ref(7)
 
 const scoped = computed(() => clients.value.filter((c) => !marketingId.value || c.marketing_id === marketingId.value))
-/* Hanya status yang berisi; yang sedang dipilih tetap ada walau kosong. */
-const usedStatuses = computed(() =>
-  CRM_STATUSES.filter((st) => st === view.value || scoped.value.some((c) => c.crm_status === st)),
-)
 const lastTouch = (c: ClientListItem) => String(c.last_contacted_at || c.created_at)
 const isStale = (c: ClientListItem) =>
   c.crm_status !== 'Berhasil' &&
@@ -118,12 +103,11 @@ const isStale = (c: ClientListItem) =>
   new Date(lastTouch(c)).getTime() < Date.now() - staleDays.value * 86400000
 const stale = computed(() => scoped.value.filter(isStale).sort((a, b) => lastTouch(a).localeCompare(lastTouch(b))))
 const shown = computed(() => {
-  const rows = view.value === 'stale' ? stale.value : scoped.value.filter((c) => !view.value || c.crm_status === view.value)
   const q = search.value.toLowerCase()
-  return q ? rows.filter((c) => c.full_name.toLowerCase().includes(q)) : rows
+  return q ? stale.value.filter((c) => c.full_name.toLowerCase().includes(q)) : stale.value
 })
 
-const pager = usePagination(shown, { pageSize: 8, resetOn: [marketingId, view, staleDays, search] })
+const pager = usePagination(shown, { pageSize: 8, resetOn: [marketingId, staleDays, search] })
 const activityPager = usePagination(activity, { pageSize: 8, resetOn: marketingId })
 
 function openClient(id: number) {

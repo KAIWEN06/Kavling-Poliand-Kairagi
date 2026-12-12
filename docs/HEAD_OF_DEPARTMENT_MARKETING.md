@@ -10,14 +10,14 @@ Tab bawah: **Beranda · Client · Perkembangan · Laporan · Lainnya**.
 
 | Halaman | Route | Isi |
 |---|---|---|
-| Dashboard | `/beranda-kepala-marketing` | Filter Hari ini/Minggu/Bulan/Tahun/Rentang + Marketing. Panel kas masuk (SPK terkonfirmasi, kavling terjual, komisi), **Perlu perhatian** (hanya yang berjumlah > 0: cicilan terlambat, tanpa follow-up > 7 hari, jatuh tempo ≤ 7 hari, SPK dan pembayaran menunggu Admin), Perjalanan klien per tahap, grafik nilai kontrak, 5 aktivitas terbaru. |
+| Dashboard | `/beranda-kepala-marketing` | Filter Hari ini/Minggu/Bulan/Tahun/Rentang + Marketing. Bar angka (SPK terkonfirmasi, kavling terjual, komisi); uang masuk ada di Laporan, **Perlu perhatian** (hanya yang berjumlah > 0: cicilan terlambat, tanpa follow-up > 7 hari, jatuh tempo ≤ 7 hari, SPK dan pembayaran menunggu Admin), Perjalanan klien per tahap. Grafik ada di Laporan, aktivitas di Perkembangan. |
 | Data client | `/kepala-marketing/clients` | Kolom: nama, WhatsApp, email, alamat, wilayah, Marketing, minat, metode & tenor, status perkembangan, SPK, pembayaran, terakhir follow-up. Search, filter Marketing/status/SPK/pembayaran/tanggal, pagination. |
 | Detail client | `/kepala-marketing/clients/:id` | Baca saja, kecuali **Beri arahan** (hanya bila klien punya pemasar). Seksi A Informasi, B Minat kavling (+panorama), C Perkembangan (riwayat + pelaku), D SPK (riwayat pemeriksaan, alasan tolak), E Pembayaran, F Jadwal (tenor, cicilan, denda, sisa), G Catatan (Marketing vs arahan Kepala Bagian), H Komisi. |
-| Monitoring perkembangan | `/kepala-marketing/perkembangan` | Client tanpa follow-up (3/7/14/30 hari) di atas, lalu client per status (status kosong disembunyikan), aktivitas per Marketing. Arahan diberikan dari detail client. |
-| Pengajuan client (SPK) | `/kepala-marketing/spk` | Nama, Marketing, kavling, tanggal, nominal SPK, status (Menunggu/Ditolak/Terkonfirmasi), status pembayaran SPK, catatan/alasan Admin. |
+| Monitoring perkembangan | `/kepala-marketing/perkembangan` | Client tanpa follow-up (3/7/14/30 hari) dan aktivitas per Marketing. Saring per status ada di Data client. Arahan diberikan dari detail client. |
+| Pengajuan client (SPK) | `/kepala-marketing/spk` | Nama, Marketing, kavling, tanggal, nomor SPK, status (Menunggu/Ditolak/Terkonfirmasi), tahapan proses, status tanda jadi, catatan/alasan Admin. Nominal ada di Laporan dan Pembayaran. |
 | Pembayaran & cicilan | `/kepala-marketing/pembayaran` | Menunggu/terkonfirmasi/ditolak; jadwal jatuh tempo ≤ 7 hari, terlambat (hari & denda), belum jatuh tempo, lunas. |
-| Laporan | `/kepala-marketing/laporan` | Tab *Statistik penjualan* (prospek, SPK, terjual, nilai kontrak, tunai vs cicilan, kas per kategori, komisi — **tiga blok terpisah**), *Asal konsumen* (client, pembeli, konversi per kab/kota), *Performa Marketing* (11 metrik + ranking). |
-| Komisi tim | `/kepala-marketing/komisi` | Per Marketing: jumlah transaksi berkomisi, total, menunggu, disetujui, dibayarkan; riwayat. |
+| Laporan | `/kepala-marketing/laporan` | Tab *Uang* (uang masuk dan komisi dibayar, dengan daftar transaksi), *Penjualan* (total, tunai, cicilan, dengan daftar kaveling terjual), *Wilayah* (konsumen dan pembeli per kab/kota), *Pemasar* (peringkat, klien, konversi, komisi). |
+| Komisi tim | `/kepala-marketing/komisi` | Total, menunggu, diproses, dibayarkan; riwayat per transaksi, saring per Marketing. Perbandingan antar Marketing ada di Laporan, tab Pemasar. |
 | Lainnya | `/kepala-marketing/lainnya` | Menu, batas kewenangan, siteplan (baca saja), keluar. |
 
 ## Definisi metrik (RPC `get_marketing_report`, zona waktu WITA)
@@ -70,3 +70,4 @@ dari teks alamat; lengkapi lewat *Ubah informasi* di detail client.
 
 Kepala Bagian dapat membaca identitas (NIK, tempat dan tanggal lahir) klien milik timnya saja,
 tanpa bisa mengubahnya.
+Izin baca ini ada di database, tetapi halaman detail klien Kepala Bagian tidak menampilkannya.

@@ -1,7 +1,7 @@
 <template>
   <section class="mk-section">
     <nav class="mk-tabs" role="tablist" aria-label="Pembayaran dan jadwal">
-      <button type="button" role="tab" :aria-selected="tab === 'payments'" @click="tab = 'payments'">{{ isHead ? 'Pembayaran' : 'Riwayat' }}</button>
+      <button type="button" role="tab" :aria-selected="tab === 'payments'" @click="tab = 'payments'">Riwayat</button>
       <button type="button" role="tab" :aria-selected="tab === 'schedules'" @click="tab = 'schedules'">Jadwal cicilan</button>
     </nav>
 
@@ -48,7 +48,7 @@
         </table>
       </div>
       <AppPagination v-model:page="paymentPager.page" :total-pages="paymentPager.totalPages" :total="paymentPager.total" :page-size="paymentPager.pageSize" label="Halaman daftar pembayaran" />
-      <p class="mk-muted">Admin yang memverifikasi. Hanya yang terkonfirmasi dihitung sebagai kas.</p>
+      <p v-if="!isHead" class="mk-muted">Admin yang memverifikasi. Hanya yang terkonfirmasi dihitung sebagai kas.</p>
     </template>
 
     <!-- Jadwal: satu baris per klien, rincian cicilan dibuka bila diketuk. -->
@@ -84,7 +84,7 @@
         </li>
       </ul>
       <AppPagination v-model:page="peoplePager.page" :total-pages="peoplePager.totalPages" :total="peoplePager.total" :page-size="peoplePager.pageSize" label="Halaman daftar klien" />
-      <p class="mk-muted">Jadwal dibuat saat Admin mengonfirmasi SPK.</p>
+      <p v-if="!isHead" class="mk-muted">Jadwal dibuat saat Admin mengonfirmasi SPK.</p>
     </template>
   </section>
 </template>

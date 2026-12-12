@@ -1,6 +1,6 @@
 <template>
   <section class="mk-section">
-    <p class="mk-muted">Diurutkan dari SPK terkonfirmasi, lalu nilai penjualan, lalu konversi.</p>
+    <p class="mk-muted">Diurutkan dari penjualan terbanyak.</p>
 
     <p v-if="!members.length" class="mk-card mk-muted">Belum ada anggota pemasaran.</p>
 
@@ -17,7 +17,6 @@
             </header>
 
             <dl class="rank-main">
-              <div><dt>SPK terkonfirmasi</dt><dd>{{ m.spk_approved }}</dd></div>
               <div><dt>Kaveling terjual</dt><dd>{{ m.units_sold }}</dd></div>
               <div><dt>Nilai penjualan</dt><dd>{{ formatRupiahShort(m.contract_value) }}</dd></div>
             </dl>
@@ -26,16 +25,11 @@
               <summary>Rincian klien dan komisi</summary>
               <dl>
                 <div><dt>Total klien</dt><dd>{{ m.total_clients }}</dd></div>
-                <div><dt>Klien baru</dt><dd>{{ m.new_clients }}</dd></div>
-                <div><dt>Sudah dihubungi</dt><dd>{{ m.contacted }}</dd></div>
-                <div><dt>Tindak lanjut</dt><dd>{{ m.followup }}</dd></div>
                 <div><dt>Berminat</dt><dd>{{ m.interested }}</dd></div>
-                <div><dt>Negosiasi</dt><dd>{{ m.negotiation }}</dd></div>
-                <div><dt>Tidak berlanjut</dt><dd>{{ m.lost }}</dd></div>
                 <div><dt>Konversi</dt><dd>{{ m.conversion_rate }}%</dd></div>
                 <div><dt>Komisi</dt><dd>{{ formatRupiah(m.commission_total) }}</dd></div>
               </dl>
-              <p>Jumlah per status adalah kondisi saat ini. SPK, penjualan, dan komisi mengikuti periode.</p>
+              <p>Penjualan dan komisi mengikuti periode. Data klien adalah kondisi saat ini.</p>
             </details>
           </article>
         </ScrollReveal>
@@ -71,7 +65,7 @@ const pager = usePagination(computed(() => props.members), { pageSize: 6 })
 .rank-number { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-muted); font-weight: 800; font-variant-numeric: tabular-nums; }
 .rank-number.is-first { background: var(--gold-100); color: var(--ink); }
 
-.rank-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.rank-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
 .rank-main div { display: grid; align-content: space-between; gap: 4px; min-width: 0; }
 .rank-main dt { color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.3; }
 .rank-main dd { margin: 0; font-size: 1.125rem; font-weight: 800; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }

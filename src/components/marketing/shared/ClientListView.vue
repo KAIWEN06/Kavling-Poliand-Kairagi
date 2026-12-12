@@ -112,9 +112,9 @@
     />
 
     <template v-else>
-      <div class="cl-list-head">
-        <h2>{{ isHead ? 'Semua klien' : 'Daftar klien' }}</h2>
-        <span aria-live="polite">{{ filtered.length }}<template v-if="!isHead"> klien</template></span>
+      <div v-if="!isHead" class="cl-list-head">
+        <h2>Daftar klien</h2>
+        <span aria-live="polite">{{ filtered.length }} klien</span>
       </div>
 
       <div id="client-list-top" class="cl-list" role="list" aria-label="Daftar klien">
@@ -144,7 +144,7 @@
             <small v-if="isHead" class="cl-owner">{{ ownerLabel(row) }}</small>
           </div>
           <ion-icon class="cl-chevron" :icon="chevronForwardOutline" aria-hidden="true" />
-          <div class="cl-contact" @click.stop @keydown.enter.stop>
+          <div v-if="!isHead" class="cl-contact" @click.stop @keydown.enter.stop>
             <span>{{ row.whatsapp_phone || row.phone || 'Nomor belum diisi' }}</span>
             <WhatsAppButton compact :phone="row.whatsapp_phone" :fallback-phone="row.phone" :client-name="row.full_name" :sender-name="senderName" />
           </div>

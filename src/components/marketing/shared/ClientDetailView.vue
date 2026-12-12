@@ -78,8 +78,8 @@
           <div><dt>Terakhir dihubungi</dt><dd>{{ c.last_contacted_at ? formatDate(c.last_contacted_at) : 'Belum pernah' }}</dd></div>
           <div v-if="c.notes"><dt>Catatan awal</dt><dd>{{ c.notes }}</dd></div>
         </dl>
-        <!-- Kepala pemasaran hanya punya akses ke identitas klien milik timnya. -->
-        <IdentityInfo v-if="!isHead || c.marketing_id" :customer-id="Number(customerId)" :editable="!isHead" />
+        <!-- Kepala Marketing hanya memantau, jadi dokumen identitas tidak ditampilkan. -->
+        <IdentityInfo v-if="!isHead" :customer-id="Number(customerId)" editable />
       </section>
 
       <!-- Kaveling: minat, transaksi, pembayaran, jadwal -->
@@ -165,7 +165,7 @@
                     </div>
                   </li>
                 </ul>
-                <p class="cd-foot">Denda Rp20.000 per hari, maksimal Rp1.800.000 per cicilan. Dihitung Admin saat verifikasi.</p>
+                <p v-if="!isHead" class="cd-foot">Denda Rp20.000 per hari, maksimal Rp1.800.000 per cicilan. Dihitung Admin saat verifikasi.</p>
               </details>
             </article>
           </div>
@@ -187,7 +187,7 @@
             </li>
           </ul>
           <AppPagination v-model:page="paymentPager.page" :total-pages="paymentPager.totalPages" :total="paymentPager.total" :page-size="paymentPager.pageSize" label="Halaman riwayat pembayaran" />
-          <p class="cd-foot">Hanya pembayaran terkonfirmasi yang dihitung.</p>
+          <p v-if="!isHead" class="cd-foot">Hanya pembayaran terkonfirmasi yang dihitung.</p>
         </section>
       </template>
 
@@ -233,7 +233,7 @@
           </div>
           <AppNotice v-if="spk.status === 'Rejected'" tone="error" title="Alasan penolakan">
             <p>{{ spk.rejection_reason || 'Tidak dicantumkan' }}</p>
-            <p>Bantu klien memperbaiki data, lalu ajukan ulang.</p>
+            <p v-if="!isHead">Bantu klien memperbaiki data, lalu ajukan ulang.</p>
           </AppNotice>
           <div v-if="spk.status === 'Approved'" class="cd-sub">
             <h4>Tahapan proses</h4>
@@ -271,8 +271,8 @@
         <section class="cd-card">
           <div class="cd-card-head">
             <h3>Catatan dan arahan</h3>
-            <button v-if="!isHead || c.marketing_id" type="button" class="cd-btn-soft" @click="openNote">
-              <ion-icon :icon="addOutline" aria-hidden="true" /> {{ role === 'head' ? 'Arahan' : 'Tambah' }}
+            <button v-if="!isHead" type="button" class="cd-btn-soft" @click="openNote">
+              <ion-icon :icon="addOutline" aria-hidden="true" /> Tambah
             </button>
           </div>
           <StatusIllustration v-if="!detail.notes.length" variant="empty-history" size="sm" title="Belum ada catatan" :description="!isHead ? 'Tambahkan catatan pertama.' : c.marketing_id ? 'Arahan untuk pemasar akan tampil di sini.' : 'Klien ini belum punya pemasar untuk diberi arahan.'" />
@@ -288,7 +288,7 @@
           </div>
           <AppPagination v-model:page="notePager.page" :total-pages="notePager.totalPages" :total="notePager.total" :page-size="notePager.pageSize" label="Halaman catatan" />
         </section>
-        <section class="cd-card">
+        <section v-if="!isHead" class="cd-card">
           <div class="cd-card-head"><h3>Riwayat tindak lanjut</h3></div>
           <p v-if="!detail.followups.length" class="cd-foot">Belum ada tindak lanjut.</p>
           <ol v-else class="mk-timeline">
@@ -325,7 +325,7 @@
       </template>
     </div>
 
-    <p class="cd-readonly">Admin mengonfirmasi SPK serta mengurus pembayaran, jadwal, dan pengembalian dana.</p>
+    <p v-if="!isHead" class="cd-readonly">Admin mengonfirmasi SPK serta mengurus pembayaran, jadwal, dan pengembalian dana.</p>
 
     <!-- Modal: status perkembangan -->
     <AppModal guard-unsaved v-model="statusModal" title="Ubah status klien" confirm-text="Simpan status" :loading="saving" @confirm="saveStatus">

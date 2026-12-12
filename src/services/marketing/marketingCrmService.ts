@@ -586,7 +586,7 @@ export async function listInstallmentSchedules() {
 export async function listTeamTransactions() {
   const { data, error } = await supabase
     .from('lot_transactions')
-    .select('id, final_price, booking_date, status, customers (full_name, marketing_id), lots (lot_number)')
+    .select('id, final_price, booking_date, status, payment_type, customers (id, full_name, marketing_id), lots (lot_number)')
     .neq('status', 'Cancelled')
     .order('booking_date', { ascending: false })
   if (error) fail(error)

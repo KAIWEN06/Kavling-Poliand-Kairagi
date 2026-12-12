@@ -37,7 +37,7 @@
         <thead>
           <tr>
             <th>Klien</th><th v-if="isHead">Pemasar</th><th>Kaveling</th><th>Diajukan</th>
-            <th class="num">Nominal SPK</th><th>Status SPK</th><th>Tahapan proses</th><th>Tanda jadi</th><th>Pembayaran klien</th><th>Catatan Admin</th>
+            <th v-if="!isHead" class="num">Nominal SPK</th><th>Status SPK</th><th>Tahapan proses</th><th>Tanda jadi</th><th v-if="!isHead">Pembayaran klien</th><th>Catatan Admin</th>
           </tr>
         </thead>
         <tbody>
@@ -45,12 +45,12 @@
             <td class="mk-cell-main">
               <button v-if="row.customer_id" type="button" class="mk-cell-link" @click.stop="emit('open-client', row.customer_id)">{{ row.customer_name }}</button>
               <template v-else>{{ row.customer_name }}</template>
-              <span class="mk-muted mk-block">{{ row.spk_number }} · {{ row.submission_source }}</span>
+              <span class="mk-muted mk-block">{{ row.spk_number }}<template v-if="!isHead"> · {{ row.submission_source }}</template></span>
             </td>
             <td v-if="isHead" class="mk-spk-owner" data-label="Pemasar">{{ memberName(row.owner_id) }}</td>
             <td data-label="Kaveling">{{ row.lot?.lot_number || '-' }}</td>
             <td data-label="Diajukan">{{ formatDate(row.submitted_at) }}</td>
-            <td data-label="Nominal SPK" class="num">{{ formatRupiah(row.booking_fee_snapshot) }}</td>
+            <td v-if="!isHead" data-label="Nominal SPK" class="num">{{ formatRupiah(row.booking_fee_snapshot) }}</td>
             <td data-label="Status SPK"><StatusBadge :label="spkLabel(row.status)" :tone="spkTone(row.status)" /></td>
             <td data-label="Tahapan proses" :class="{ 'is-empty': !spkStage(row.status, row.notary_status) }">
               <StatusBadge v-if="spkStage(row.status, row.notary_status)" :label="SPK_STAGE_LABEL[spkStage(row.status, row.notary_status)!]" :tone="SPK_STAGE_TONE[spkStage(row.status, row.notary_status)!]" />
@@ -60,7 +60,7 @@
               <StatusBadge v-if="row.booking_payment_status" :label="paymentStatusLabel(row.booking_payment_status)" :tone="paymentStatusTone(row.booking_payment_status)" />
               <span v-else class="mk-muted">Belum ada</span>
             </td>
-            <td data-label="Pembayaran klien" :class="{ 'is-empty': !row.progress }">
+            <td v-if="!isHead" data-label="Pembayaran klien" :class="{ 'is-empty': !row.progress }">
               <span v-if="row.progress" class="spk-progress">
                 <strong>{{ row.progress.percent }}%</strong>
                 <progress :value="row.progress.percent" max="100" :aria-label="`Terbayar ${row.progress.percent}%`" />
@@ -77,7 +77,7 @@
       </table>
     </div>
     <AppPagination v-if="!loading && !error" v-model:page="pager.page" :total-pages="pager.totalPages" :total="pager.total" :page-size="pager.pageSize" label="Halaman daftar SPK" />
-    <p class="mk-muted">SPK dikonfirmasi atau ditolak oleh Admin.</p>
+    <p v-if="!isHead" class="mk-muted">SPK dikonfirmasi atau ditolak oleh Admin.</p>
   </section>
 </template>
 

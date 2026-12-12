@@ -68,7 +68,6 @@
               <p class="origin-region__buyers">
                 {{ row.buyers ? `${row.buyers} sudah membeli (${row.conversion_rate ?? 0}%)` : 'Belum ada yang membeli' }}
               </p>
-              <p v-if="row.city === UNKNOWN" class="origin-region__buyers">Lengkapi lewat Ubah informasi di detail klien.</p>
             </article>
           </ScrollReveal>
         </li>
