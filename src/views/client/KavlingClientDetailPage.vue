@@ -73,6 +73,7 @@
                     Kunjungan survei telah selesai. Terima kasih telah mengunjungi PoliLand Kairagi.
                   </p>
                   <p v-else-if="request.status === 'cancelled'">
+                    <template v-if="request.rejection_reason"><b>Alasan:</b> {{ request.rejection_reason }}<br /></template>
                     Pengajuan dibatalkan dan jam tersebut kembali tersedia.
                   </p>
                 </article>

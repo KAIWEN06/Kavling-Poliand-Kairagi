@@ -54,7 +54,7 @@
                 <span><strong>{{ formatSurveyDay(request.scheduled_at) }}</strong> pukul {{ formatSurveyTime(request.scheduled_at) }}</span>
               </div>
               <p v-if="request.note" class="survey-request-note">{{ request.note }}</p>
-              <p v-if="request.status === 'rejected' && request.rejection_reason" class="survey-rejection-reason"><strong>Alasan:</strong> {{ request.rejection_reason }}</p>
+              <p v-if="(request.status === 'rejected' || request.status === 'cancelled') && request.rejection_reason" class="survey-rejection-reason"><strong>{{ request.status === 'cancelled' ? 'Alasan pembatalan:' : 'Alasan:' }}</strong> {{ request.rejection_reason }}</p>
               <small class="survey-submitted">Diajukan {{ formatSurveyDate(request.created_at) }}</small>
               <div v-if="request.status === 'pending'" class="survey-request-slides">
                 <SlideToConfirm
@@ -110,17 +110,23 @@
       <small class="survey-rejection-count">{{ rejectionReason.length }}/500 karakter</small>
     </AppModal>
     <AppModal
+      guard-unsaved
       v-model="cancelSurveyOpen"
       title="Batalkan jadwal survei?"
       variant="dialog"
       cancel-text="Kembali"
       confirm-variant="danger"
       slide-confirm
-      slide-label="Geser untuk membatalkan"
+      :slide-label="cancellationReason.trim() ? 'Geser untuk membatalkan' : 'Isi alasan dulu'"
+      :confirm-disabled="!cancellationReason.trim()"
       :loading="updatingSurveyId !== null"
       @confirm="confirmCancelSurvey"
     >
       <p v-if="cancelSurveyTarget" class="survey-cancel-text">{{ requestLotNumber(cancelSurveyTarget) }} atas nama {{ requesterName(cancelSurveyTarget) }}, {{ formatSurveyDay(cancelSurveyTarget.scheduled_at) }} pukul {{ formatSurveyTime(cancelSurveyTarget.scheduled_at) }}.</p>
+      <label class="survey-rejection-field">Alasan pembatalan *
+        <textarea v-model="cancellationReason" rows="3" maxlength="500" placeholder="Contoh: pembeli berhalangan hadir." />
+      </label>
+      <small class="survey-rejection-count">{{ cancellationReason.length }}/500 karakter</small>
     </AppModal>
   </ion-page>
 </template>
@@ -160,6 +166,7 @@ const rejectSurveyTarget = ref<AdminSurveyRequest | null>(null)
 const rejectionReason = ref('')
 const cancelSurveyOpen = ref(false)
 const cancelSurveyTarget = ref<AdminSurveyRequest | null>(null)
+const cancellationReason = ref('')
 
 function requestLotNumber(request: AdminSurveyRequest) {
   const raw = request.lots
@@ -272,7 +279,7 @@ async function changeSurveyStatus(request: AdminSurveyRequest, status: keyof typ
   try {
     await surveyService.updateAdminRequestStatus(request.id, status, reason)
     request.status = status
-    request.rejection_reason = status === 'rejected' ? reason : null
+    request.rejection_reason = status === 'rejected' || status === 'cancelled' ? reason?.trim() || null : null
     const released = status === 'rejected' || status === 'cancelled'
     celebrate({
       tone: released ? 'rejected' : 'success',
@@ -292,12 +299,13 @@ async function changeSurveyStatus(request: AdminSurveyRequest, status: keyof typ
 
 function openCancelSurvey(request: AdminSurveyRequest) {
   cancelSurveyTarget.value = request
+  cancellationReason.value = ''
   cancelSurveyOpen.value = true
 }
 
 async function confirmCancelSurvey() {
-  if (!cancelSurveyTarget.value) return
-  if (!await changeSurveyStatus(cancelSurveyTarget.value, 'cancelled')) return
+  if (!cancelSurveyTarget.value || !cancellationReason.value.trim()) return
+  if (!await changeSurveyStatus(cancelSurveyTarget.value, 'cancelled', cancellationReason.value)) return
   cancelSurveyOpen.value = false
 }
 
@@ -395,7 +403,7 @@ button.survey-buyer .survey-buyer-name { text-decoration: underline; text-decora
 .request-status.confirmed { color: var(--poliland-green); }
 .request-status.rejected, .request-status.cancelled { color: var(--text-secondary); }
 .request-status.completed { color: var(--poliland-green); background: var(--status-success-bg); }
-.survey-cancel-text { margin: 0; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5; }
+.survey-cancel-text { margin: 0 0 14px; color: var(--text-secondary); font-size: 0.875rem; line-height: 1.5; }
 .survey-rejection-reason { margin: 0; color: var(--status-danger); font-size: 0.75rem; line-height: 1.45; }
 .survey-rejection-field { display: grid !important; gap: 6px; color: var(--text-primary); font-size: 0.75rem; font-weight: 700; }
 .survey-rejection-field textarea { resize: vertical; }

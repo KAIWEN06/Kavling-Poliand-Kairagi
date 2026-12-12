@@ -39,9 +39,9 @@ const steps = computed<StartStep[]>(() => {
     {
       key: 'followup',
       title: 'Catat tindak lanjut',
-      hint: 'Simpan hasil telepon atau kunjungan agar jadwal berikutnya teringat.',
+      hint: 'Buka detail klien, lalu ketuk Tindak lanjut.',
       done: p ? p.hasFollowup : null,
-      run: () => void router.push('/marketing/tindak-lanjut'),
+      run: () => void router.push('/marketing/clients'),
     },
     {
       key: 'spk',

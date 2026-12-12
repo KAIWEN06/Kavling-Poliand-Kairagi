@@ -410,3 +410,23 @@ textarea.mk-input { min-height: 96px; resize: vertical; }
   .pl-marketing .mk-table-wrap:has(> .mk-table--stack) { border: 0; border-radius: 0; }
   .pl-marketing .mk-table--stack tr { padding: 14px 0; }
 }
+
+/* Daftar ringkas di ponsel: tanpa label per baris. Tiap halaman mengatur grid-template-areas sendiri. */
+@media (max-width: 719px) {
+  .mk-compact.mk-table--stack tr { align-items: center; column-gap: 6px; row-gap: 4px; }
+  .mk-compact.mk-table--stack td { display: block; padding: 0; color: var(--text-secondary); font-size: 0.8125rem; text-align: left; }
+  .mk-compact.mk-table--stack td::before { content: none; font-size: inherit; color: inherit; }
+  .mk-compact.mk-table--stack td.mk-cell-main { grid-area: name; color: var(--text-primary); }
+  .mk-compact.mk-table--stack td.is-empty { display: none; }
+}
+
+/* Kepala Marketing: angka ringkasan satu bar, sama dengan halaman Admin. */
+.mk-head .mk-grid { gap: 1px; overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--border-default); }
+.mk-head .mk-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mk-head .mk-grid > .ui-stat { min-height: 72px; align-content: center; justify-items: center; gap: 2px; padding: 10px 6px; border: 0; border-radius: 0; background: var(--surface-primary); color: var(--text-primary); text-align: center; box-shadow: none; transform: none; }
+.mk-head .mk-grid > .ui-stat .ui-stat__value { order: -1; color: var(--poliland-green); font-size: 1.25rem; }
+.mk-head .mk-grid > .ui-stat :is(.ui-stat__label, .ui-stat__hint) { color: var(--text-secondary); }
+.mk-head .mk-grid > .ui-stat--accent:not(.ui-stat--clickable),
+.mk-head .mk-grid > .ui-stat.is-selected { background: var(--green-50); }
+.mk-head .mk-grid > .ui-stat.is-selected { box-shadow: inset 0 -3px 0 var(--poliland-green); }
+.mk-head .mk-grid > .ui-stat:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }

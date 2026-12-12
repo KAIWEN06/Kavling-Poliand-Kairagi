@@ -101,7 +101,7 @@ useRealtimeRefresh(['survey_requests'], () => load({ silent: true }))
                     <StatusBadge size="sm" :tone="STATUS[request.status].tone" :label="STATUS[request.status].label" />
                   </span>
                   <span class="srv__when">{{ formatSurveyWhen(request.scheduled_at) }}</span>
-                  <span v-if="request.status === 'rejected' && request.rejection_reason" class="srv__reason">
+                  <span v-if="(request.status === 'rejected' || request.status === 'cancelled') && request.rejection_reason" class="srv__reason">
                     Alasan: {{ request.rejection_reason }}
                   </span>
                 </button>

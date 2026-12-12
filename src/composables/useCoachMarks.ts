@@ -38,7 +38,7 @@ const STEPS: Record<Role, CoachStep[]> = {
     { title: 'Selamat datang', body: 'Kenali menu utama pemasar.' },
     { target: tab(2), title: 'Kaveling', body: 'Cek ketersediaan sebelum menawarkan.' },
     { target: tab(3), title: 'Klien', body: 'Daftar calon pembeli yang Anda tangani.' },
-    { target: tab(4), title: 'Tindak lanjut', body: 'Jadwal menghubungi klien hari ini.' },
+    { target: tab(4), title: 'Pembayaran', body: 'Pembayaran dan jadwal cicilan klien Anda.' },
     { target: tab(5), title: 'Lainnya', body: 'Komisi, laporan, dan akun Anda.' },
   ],
   marketing_head: [

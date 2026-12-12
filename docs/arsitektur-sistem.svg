@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10" fill="none" stroke="#12432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="orang">
+      <circle r="27" fill="#DCE6DD"/>
+      <circle cy="-8" r="9" fill="#12432F"/>
+      <path d="M-15 18c0-10 7-15 15-15s15 5 15 15z" fill="#12432F"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="900" fill="#EFEADC"/>
+
+  <!-- Judul -->
+  <path d="M0 40H560a50 50 0 0 1 0 100H0z" fill="#12432F"/>
+  <rect x="42" y="60" width="12" height="60" rx="4" fill="#D9A93C"/>
+  <text x="76" y="108" font-family="Georgia, serif" font-size="52" font-weight="700" fill="#FFFFFF">Arsitektur Sistem</text>
+
+  <!-- Kartu -->
+  <g fill="#FBF8EF" stroke="#D8D0BA" stroke-width="2">
+    <rect x="40" y="190" width="270" height="450" rx="24"/>
+    <rect x="450" y="190" width="290" height="450" rx="24"/>
+    <rect x="880" y="190" width="300" height="450" rx="24"/>
+    <rect x="1310" y="190" width="250" height="450" rx="24"/>
+  </g>
+
+  <g font-family="Georgia, serif" font-size="30" font-weight="700" fill="#12432F" text-anchor="middle">
+    <text x="175" y="238">Pengguna</text>
+    <text x="595" y="238">Frontend</text>
+    <text x="1030" y="238">Backend / API</text>
+    <text x="1435" y="238">Database</text>
+  </g>
+
+  <!-- Pengguna -->
+  <use href="#orang" x="98" y="300"/>
+  <use href="#orang" x="98" y="374"/>
+  <use href="#orang" x="98" y="448"/>
+  <use href="#orang" x="98" y="522"/>
+  <use href="#orang" x="98" y="596"/>
+  <g font-size="23" fill="#12432F">
+    <text x="142" y="308">Admin</text>
+    <text x="142" y="382">Marketing</text>
+    <text x="142" y="444">Kepala</text>
+    <text x="142" y="470">Marketing</text>
+    <text x="142" y="530">Owner</text>
+    <text x="142" y="604">Klien</text>
+  </g>
+
+  <!-- Frontend: ponsel -->
+  <rect x="530" y="266" width="130" height="240" rx="22" fill="#1F2421"/>
+  <rect x="540" y="280" width="110" height="212" rx="12" fill="#FFFFFF"/>
+  <rect x="575" y="270" width="40" height="5" rx="2.5" fill="#FFFFFF"/>
+  <path d="M555 308h22l18 31 18-31h22l-40 69z" fill="#41B883"/>
+  <path d="M577 308h11l7 12 7-12h11l-18 31z" fill="#34495E"/>
+  <g fill="#DCE6DD">
+    <rect x="555" y="398" width="80" height="14" rx="5"/>
+    <rect x="555" y="420" width="80" height="14" rx="5"/>
+  </g>
+  <rect x="555" y="450" width="80" height="24" rx="12" fill="#D9A93C"/>
+  <g text-anchor="middle" fill="#12432F">
+    <text x="595" y="548" font-size="25" font-weight="700">Vue.js + Ionic Vue</text>
+    <text x="595" y="582" font-size="22">Capacitor</text>
+    <text x="595" y="616" font-size="20">Aplikasi Android</text>
+  </g>
+
+  <!-- Backend -->
+  <rect x="898" y="260" width="264" height="362" rx="18" fill="#12432F"/>
+  <text x="1030" y="297" text-anchor="middle" font-size="26" font-weight="700" fill="#FFFFFF">Supabase</text>
+  <g fill="#FBF8EF">
+    <rect x="912" y="314" width="236" height="50" rx="12"/>
+    <rect x="912" y="374" width="236" height="50" rx="12"/>
+    <rect x="912" y="434" width="236" height="50" rx="12"/>
+    <rect x="912" y="494" width="236" height="50" rx="12"/>
+    <rect x="912" y="554" width="236" height="50" rx="12"/>
+  </g>
+  <g text-anchor="middle" font-size="22" fill="#12432F">
+    <text x="1030" y="347">Auth</text>
+    <text x="1030" y="407">Database API + RPC</text>
+    <text x="1030" y="467">Realtime</text>
+    <text x="1030" y="527">Storage</text>
+    <text x="1030" y="587">Edge Functions</text>
+  </g>
+
+  <!-- Database -->
+  <g fill="#2E9E6B" stroke="#12432F" stroke-width="5">
+    <path d="M1380 296v132c0 14 25 26 55 26s55-12 55-26V296"/>
+    <path d="M1380 340c0 14 25 26 55 26s55-12 55-26M1380 384c0 14 25 26 55 26s55-12 55-26" fill="none"/>
+    <ellipse cx="1435" cy="296" rx="55" ry="26"/>
+  </g>
+  <g text-anchor="middle" fill="#12432F">
+    <text x="1435" y="500" font-size="24" font-weight="700">Supabase</text>
+    <text x="1435" y="530" font-size="24" font-weight="700">PostgreSQL</text>
+    <text x="1435" y="576" font-size="20">Row Level Security</text>
+    <text x="1435" y="606" font-size="20">Database Functions</text>
+  </g>
+
+  <!-- Panah mendatar -->
+  <g stroke="#12432F" stroke-width="4" fill="none" marker-end="url(#head)">
+    <path d="M322 385H436"/>
+    <path d="M438 455H324"/>
+    <path d="M752 385H866"/>
+    <path d="M868 455H754"/>
+    <path d="M1192 385H1296"/>
+    <path d="M1298 455H1194"/>
+  </g>
+  <g text-anchor="middle" font-size="20" fill="#12432F">
+    <text x="380" y="368">Request</text>
+    <text x="380" y="486">Response</text>
+    <text x="810" y="368">Request</text>
+    <text x="810" y="486">Response /</text>
+    <text x="810" y="512">Realtime</text>
+    <text x="1245" y="368">Query / RPC</text>
+    <text x="1245" y="486">Data</text>
+  </g>
+
+  <!-- Layanan eksternal -->
+  <rect x="450" y="710" width="730" height="120" rx="20" fill="#FBF8EF" stroke="#12432F" stroke-width="2" stroke-dasharray="9 7"/>
+  <text x="1204" y="764" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#12432F">Layanan</text>
+  <text x="1204" y="800" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#12432F">Eksternal</text>
+  <g fill="#FFFFFF" stroke="#D9A93C" stroke-width="3">
+    <rect x="475" y="728" width="240" height="84" rx="14"/>
+    <rect x="880" y="728" width="136" height="84" rx="14"/>
+    <rect x="1030" y="728" width="136" height="84" rx="14"/>
+  </g>
+  <g text-anchor="middle" fill="#12432F">
+    <g font-size="22" font-weight="700">
+      <text x="595" y="764">Nominatim (OSM)</text>
+      <text x="948" y="764">Fonnte</text>
+      <text x="1098" y="764">FCM</text>
+    </g>
+    <g font-size="18">
+      <text x="595" y="793">Pencarian lokasi</text>
+      <text x="948" y="793">OTP WhatsApp</text>
+      <text x="1098" y="793">Notifikasi push</text>
+    </g>
+  </g>
+  <g stroke="#12432F" stroke-width="4" fill="none" marker-end="url(#head)">
+    <path d="M595 642V714" marker-start="url(#head)"/>
+    <path d="M948 642V714"/>
+    <path d="M1098 642V714"/>
+  </g>
+
+  <!-- Footer -->
+  <rect y="854" width="1600" height="46" fill="#12432F"/>
+  <text x="42" y="884" font-size="20" font-weight="700" fill="#FFFFFF">POLILAND Kairagi Android Kavling-Marketing Project</text>
+  <path d="M560 877H1560" stroke="#D9A93C" stroke-width="3"/>
+</svg>

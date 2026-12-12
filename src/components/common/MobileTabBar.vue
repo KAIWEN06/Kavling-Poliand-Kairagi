@@ -296,11 +296,9 @@ import {
   documentTextOutline,
   documentsOutline,
   personOutline,
-  checkmarkDoneOutline,
   menuOutline,
   walletOutline,
   peopleOutline,
-  checkmarkDone,
   documentText,
   documents,
   person,
@@ -329,7 +327,7 @@ const marketingTabs = [
   { path: '/beranda-marketing', label: 'Beranda', icon: homeOutline, activeIcon: home },
   { path: '/kavling', label: 'Kaveling', icon: gridOutline, activeIcon: grid },
   { path: '/marketing/clients', label: 'Klien', icon: peopleOutline, activeIcon: people },
-  { path: '/marketing/tindak-lanjut', label: 'Tindak lanjut', icon: checkmarkDoneOutline, activeIcon: checkmarkDone },
+  { path: '/marketing/pembayaran', label: 'Pembayaran', icon: walletOutline, activeIcon: wallet },
   { path: '/marketing/more', label: 'Lainnya', icon: menuOutline, activeIcon: menu },
 ]
 
@@ -338,9 +336,9 @@ const TAB_CHILDREN: Record<string, string[]> = {
   '/beranda-marketing': [],
   '/kavling': ['/marketing/siteplan', '/marketing/spk'],
   '/marketing/clients': [],
-  '/marketing/tindak-lanjut': [],
+  '/marketing/pembayaran': [],
   '/marketing/more': [
-    '/marketing/lainnya', '/marketing/pengajuan', '/marketing/pembayaran',
+    '/marketing/lainnya', '/marketing/pengajuan', '/marketing/tindak-lanjut',
     '/marketing/komisi', '/akun', '/pengaturan',
   ],
   '/beranda-owner': [],

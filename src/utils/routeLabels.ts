@@ -46,7 +46,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   CalonPembeli: 'Daftar klien',
   TambahCalonPembeli: 'Tambah klien',
   DetailCalonPembeli: 'Detail klien',
-  TindakLanjutMarketing: 'Tindak lanjut',
+  TindakLanjutMarketing: 'Riwayat tindak lanjut',
   LainnyaMarketing: 'Lainnya',
   MarketingSpkStatus: 'Status SPK',
   MarketingPayments: 'Pembayaran',

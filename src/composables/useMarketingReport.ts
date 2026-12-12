@@ -12,6 +12,18 @@ export function bucketLabel(bucket: string, unit: 'day' | 'week' | 'month') {
   return dayMonth.format(date)
 }
 
+const witaDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar' })
+
+/** Kunci bucket laporan (sama dengan date_trunc di database) untuk satu tanggal atau waktu, zona WITA. */
+export function bucketKey(value: string, unit: 'day' | 'week' | 'month') {
+  const day = value.length > 10 ? witaDay.format(new Date(value)) : value
+  if (unit === 'month') return `${day.slice(0, 7)}-01`
+  if (unit === 'day') return day
+  const date = new Date(`${day}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7))
+  return date.toISOString().slice(0, 10)
+}
+
 /** Memuat laporan RPC get_marketing_report untuk rentang & Marketing tertentu. */
 export function useMarketingReport() {
   const report = ref<MarketingReport | null>(null)

@@ -46,8 +46,8 @@
           <button type="button" class="mk-chip" :aria-pressed="metric === 'units'" @click="metric = 'units'">Jumlah transaksi</button>
           <button type="button" class="mk-chip" :aria-pressed="metric === 'value'" @click="metric = 'value'">Nilai rupiah</button>
         </div>
-        <BarChart v-if="metric === 'units'" :title="`Per bulan, ${year}`" orientation="vertical" :items="monthlySeries(sales, year)" label-header="Bulan" value-header="Transaksi" show-values />
-        <BarChart v-else :title="`Per bulan, ${year}`" :items="monthlySeries(sales, year, (sale) => sale.contractValue)" :formatter="formatRupiahShort" label-header="Bulan" value-header="Nilai kontrak" />
+        <BarChart v-if="metric === 'units'" :title="`Per bulan, ${year}`" orientation="vertical" :items="salesSeries(sales, year)" label-header="Bulan" value-header="Transaksi" show-values />
+        <BarChart v-else :title="`Per bulan, ${year}`" :items="salesSeries(sales, year, (sale) => sale.contractValue)" :formatter="formatRupiahShort" label-header="Bulan" value-header="Nilai kontrak" />
       </section>
 
       <BuyerRegions v-if="tab === 'sales'" :buyers="periodBuyers" :period-label="periodLabel" />
@@ -73,7 +73,7 @@
               <tr v-for="payment in paymentPager.items" :key="payment.id">
                 <td>
                   <strong>{{ payment.customerName }}</strong>
-                  <small>{{ paymentCategoryLabel(payment.category) }} · Kaveling {{ payment.lotNumber }}</small>
+                  <small>{{ payment.installmentLabel || paymentCategoryLabel(payment.category) }} · Kaveling {{ payment.lotNumber }}</small>
                   <small>{{ formatDate(payment.date) }}</small>
                   <StatusBadge size="sm" :tone="paymentTone(payment.status)" :label="paymentStatusLabel(payment.status)" />
                 </td>
@@ -114,7 +114,7 @@ import { currentMakassarDay, summarizeCashflow, type CashflowTotals } from '@/ut
 import { saveBlobAsFile } from '@/utils/fileDownload'
 import { buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
 import { formatDate, formatRupiah, formatRupiahShort, paymentCategoryLabel, paymentStatusLabel, transactionStatusLabel } from '@/utils/marketingStatus'
-import { availableYears, buyersOfSales, inRange, MONTH_NAMES, monthlySeries, periodName, periodOfYear, summarizeSales } from '@/utils/ownerReport'
+import { availableYears, buyersOfSales, inRange, MONTH_NAMES, periodName, periodOfYear, salesSeries, summarizeSales } from '@/utils/ownerReport'
 
 type Tab = 'sales' | 'payments'
 const TABS: Array<{ value: Tab; label: string }> = [
@@ -217,7 +217,7 @@ function pdfInput(isPayments: boolean): PdfReportInput {
       sections: [{
         title: 'Riwayat pembayaran',
         head: ['Tanggal', 'Pembeli', 'Kaveling', 'Jenis', 'Status', 'Nominal'],
-        body: rows.map((p) => [formatDate(p.date), p.customerName, p.lotNumber, paymentCategoryLabel(p.category), paymentStatusLabel(p.status), formatPdfRupiah(p.amount)]),
+        body: rows.map((p) => [formatDate(p.date), p.customerName, p.lotNumber, p.installmentLabel || paymentCategoryLabel(p.category), paymentStatusLabel(p.status), formatPdfRupiah(p.amount)]),
         rightAlign: [5],
       }],
     }

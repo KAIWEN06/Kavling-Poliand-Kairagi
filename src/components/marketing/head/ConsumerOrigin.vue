@@ -40,7 +40,7 @@
       </div>
 
       <ol class="origin-list">
-        <li v-for="(row, index) in visibleRows" :key="row.province + row.city">
+        <li v-for="(row, index) in pager.items" :key="row.province + row.city">
           <ScrollReveal :delay="Math.min(index, 8) * 60">
             <article class="origin-region">
               <header>
@@ -74,14 +74,14 @@
         </li>
       </ol>
 
-      <button v-if="rows.length > LIMIT" type="button" class="mk-chip origin-more" :aria-expanded="showAll" @click="showAll = !showAll">
-        {{ showAll ? 'Ringkas daftar' : `Tampilkan ${rows.length - LIMIT} wilayah lainnya` }}
-      </button>
+      <AppPagination v-model:page="pager.page" :total-pages="pager.totalPages" :total="pager.total" :page-size="pager.pageSize" />
     </section>
   </template>
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/ui/AppPagination.vue'
+import { usePagination } from '@/composables/usePagination'
 import { computed, ref } from 'vue'
 import CountUp from '@/components/ui/CountUp.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
@@ -102,7 +102,6 @@ const props = withDefaults(
 )
 
 const UNKNOWN = 'Belum diisi'
-const LIMIT = 8
 const CHANNELS = [
   { source: 'Marketing', label: 'Lewat pemasar', short: 'lewat pemasar', key: 'via_marketing' },
   { source: 'Admin', label: 'Lewat Admin', short: 'lewat Admin', key: 'via_admin' },
@@ -110,7 +109,6 @@ const CHANNELS = [
 ] as const
 
 const sortBy = ref<'clients' | 'buyers'>('clients')
-const showAll = ref(false)
 
 const total = computed(() => props.regions.reduce((sum, r) => sum + Number(r.clients), 0))
 const buyers = computed(() => props.regions.reduce((sum, r) => sum + Number(r.buyers), 0))
@@ -139,7 +137,7 @@ const rows = computed(() =>
       a.city.localeCompare(b.city),
   ),
 )
-const visibleRows = computed(() => (showAll.value ? rows.value : rows.value.slice(0, LIMIT)))
+const pager = usePagination(rows, { pageSize: 8, resetOn: sortBy })
 const largest = computed(() => Math.max(1, ...props.regions.map((r) => Number(r.clients))))
 
 /** Hanya disebut bila ada satu wilayah yang unggul sendirian. */

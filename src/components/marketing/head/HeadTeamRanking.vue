@@ -5,11 +5,11 @@
     <p v-if="!members.length" class="mk-card mk-muted">Belum ada anggota pemasaran.</p>
 
     <ol v-else class="rank-list">
-      <li v-for="(m, index) in members" :key="m.id">
+      <li v-for="(m, index) in pager.items" :key="m.id">
         <ScrollReveal :delay="Math.min(index, 8) * 60">
           <article class="rank-card">
             <header>
-              <span :class="['rank-number', { 'is-first': index === 0 }]" :aria-label="`Peringkat ${index + 1}`">{{ index + 1 }}</span>
+              <span :class="['rank-number', { 'is-first': pager.from + index === 1 }]" :aria-label="`Peringkat ${pager.from + index}`">{{ pager.from + index }}</span>
               <div>
                 <h3>{{ m.full_name }}</h3>
                 <p>{{ m.last_activity_at ? `Aktif ${formatRelative(m.last_activity_at)}` : 'Belum ada aktivitas' }}</p>
@@ -41,15 +41,21 @@
         </ScrollReveal>
       </li>
     </ol>
+
+    <AppPagination v-model:page="pager.page" :total-pages="pager.totalPages" :total="pager.total" :page-size="pager.pageSize" />
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import AppPagination from '@/components/ui/AppPagination.vue'
+import { usePagination } from '@/composables/usePagination'
 import ScrollReveal from '@/components/ui/ScrollReveal.vue'
 import type { MarketingReport } from '@/services/marketing/marketingCrmService'
 import { formatRelative, formatRupiah, formatRupiahShort } from '@/utils/marketingStatus'
 
-defineProps<{ members: MarketingReport['team'] }>()
+const props = defineProps<{ members: MarketingReport['team'] }>()
+const pager = usePagination(computed(() => props.members), { pageSize: 6 })
 </script>
 
 <style scoped>

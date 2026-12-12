@@ -1,15 +1,16 @@
 <template>
   <MarketingPageLayout title="Laporan" tab-variant="head" @refresh="load()">
     <nav class="mk-tabs" role="tablist" aria-label="Jenis laporan">
+      <button type="button" role="tab" :aria-selected="tab === 'money'" @click="tab = 'money'">Uang</button>
       <button type="button" role="tab" :aria-selected="tab === 'sales'" @click="tab = 'sales'">Penjualan</button>
-      <button type="button" role="tab" :aria-selected="tab === 'regions'" @click="tab = 'regions'">Asal konsumen</button>
-      <button type="button" role="tab" :aria-selected="tab === 'performance'" @click="tab = 'performance'">Performa</button>
+      <button type="button" role="tab" :aria-selected="tab === 'regions'" @click="tab = 'regions'">Wilayah</button>
+      <button type="button" role="tab" :aria-selected="tab === 'performance'" @click="tab = 'performance'">Pemasar</button>
     </nav>
 
     <Reveal :order="1">
-      <!-- Asal konsumen punya filter sendiri: mencakup seluruh perusahaan dan rentang panjang. -->
+      <!-- Wilayah mencakup seluruh perusahaan; peringkat pemasar tidak disaring per orang. -->
       <PeriodFilter
-        :key="tab === 'regions' ? 'origin' : 'report'"
+        :key="filterKind"
         :members="tab === 'performance' ? [] : members"
         :initial="tab === 'regions' ? 'all' : 'month'"
         :with-all="tab === 'regions'"
@@ -22,54 +23,48 @@
     <StatusIllustration v-else-if="error" :variant="resolveErrorVariant(error)" title="Laporan belum dapat dimuat" :on-action="() => load()" />
 
     <template v-else-if="report">
+      <HeadMoney
+        v-if="tab === 'money'"
+        :from="report.period.from"
+        :to="report.period.to"
+        :marketing-id="selectedMemberId"
+        :team="report.team"
+        :trend="cashTrend"
+        :bucket="report.period.bucket"
+        :pending-count="Number(s.payments_pending_count)"
+        :pending-amount="Number(s.payments_pending_amount)"
+        :initial-flow="query.flow === 'out' ? 'out' : 'in'"
+        @open-client="(id) => router.push(`/kepala-marketing/clients/${id}`)"
+      />
+
       <!-- STATISTIK PENJUALAN -->
-      <template v-if="tab === 'sales'">
+      <template v-else-if="tab === 'sales'">
         <section class="mk-section">
-          <div class="mk-section-head"><div><h2>Prospek & SPK</h2></div></div>
+          <SectionHeader title="Nilai penjualan" />
           <div class="mk-grid">
-            <StatCard label="Total prospek" :value="s.total_clients" hint="klien tim pemasaran" />
-            <StatCard label="Prospek baru" :value="s.new_clients" hint="pada periode" />
-            <StatCard label="SPK diajukan" :value="s.spk_submitted" />
-            <StatCard label="SPK terkonfirmasi" :value="s.spk_approved" accent />
-          </div>
-        </section>
-
-        <section class="mk-section">
-          <div class="mk-section-head"><div><h2>Nilai kontrak</h2></div></div>
-          <div class="mk-grid">
+            <StatCard label="Total nilai kontrak" :value="formatRupiahShort(s.contract_value)" accent />
             <StatCard label="Kaveling terjual" :value="s.units_sold" :hint="`${s.units_booked} dipesan · ${s.units_paid_off} lunas`" />
-            <StatCard label="Total nilai penjualan" :value="formatRupiahShort(s.contract_value)" accent />
-            <StatCard label="Penjualan tunai" :value="formatRupiahShort(s.cash_contract_value)" :hint="`${s.cash_units} kaveling`" />
-            <StatCard label="Penjualan cicilan" :value="formatRupiahShort(s.installment_contract_value)" :hint="`${s.installment_units} kaveling`" />
+            <StatCard label="Kontrak tunai" :value="formatRupiahShort(s.cash_contract_value)" :hint="`${s.cash_units} kaveling`" />
+            <StatCard label="Kontrak cicilan" :value="formatRupiahShort(s.installment_contract_value)" :hint="`${s.installment_units} kaveling`" />
           </div>
+          <p class="mk-muted">Nilai kontrak adalah harga kaveling yang dipesan, belum tentu sudah dibayar.</p>
         </section>
 
         <section class="mk-section">
-          <div class="mk-section-head"><div><h2>Kas masuk</h2><p>Sudah dikonfirmasi Admin</p></div></div>
+          <SectionHeader title="Prospek dan SPK" />
           <div class="mk-grid">
-            <StatCard label="Pembayaran terkonfirmasi" :value="formatRupiahShort(s.cash_in)" accent />
-            <StatCard label="SPK (tanda jadi)" :value="formatRupiahShort(cat('Booking'))" />
-            <StatCard label="Uang muka" :value="formatRupiahShort(cat('Down Payment'))" />
-            <StatCard label="Cicilan & pelunasan" :value="formatRupiahShort(cat('Installment') + cat('Cash Purchase'))" />
-          </div>
-          <p class="mk-muted">Belum dihitung: {{ formatRupiah(s.payments_pending_amount) }} dari {{ s.payments_pending_count }} pembayaran yang menunggu verifikasi.</p>
-        </section>
-
-        <section class="mk-section">
-          <div class="mk-section-head"><div><h2>Komisi</h2></div></div>
-          <div class="mk-grid mk-grid--3">
-            <StatCard label="Total komisi" :value="formatRupiahShort(s.commission_total)" />
-            <StatCard label="Belum dibayarkan" :value="formatRupiahShort(s.commission_pending)" />
-            <StatCard label="Dibayarkan" :value="formatRupiahShort(s.commission_paid)" />
+            <StatCard label="Semua klien tim" :value="s.total_clients" />
+            <StatCard label="Klien baru" :value="s.new_clients" />
+            <StatCard label="SPK diajukan" :value="s.spk_submitted" />
+            <StatCard label="SPK terkonfirmasi" :value="s.spk_approved" />
           </div>
         </section>
 
         <section class="mk-charts">
-          <BarChart title="Nilai penjualan per periode" orientation="vertical" :items="trend('contract_value')" :formatter="formatRupiahShort" label-header="Periode" value-header="Nilai kontrak" />
-          <BarChart title="Penerimaan kas per periode" orientation="vertical" :items="trend('cash_in')" :formatter="formatRupiahShort" label-header="Periode" value-header="Kas terkonfirmasi" />
+          <BarChart title="Nilai kontrak per periode" orientation="vertical" :items="trend('contract_value')" :formatter="formatRupiahShort" label-header="Periode" value-header="Nilai kontrak" />
           <BarChart title="Kaveling terjual per periode" orientation="vertical" :items="trend('units_sold')" label-header="Periode" value-header="Kaveling" />
           <BarChart title="SPK terkonfirmasi per periode" orientation="vertical" :items="trend('spk_approved')" label-header="Periode" value-header="SPK" />
-          <BarChart title="Penjualan per pemasar" :items="teamBars('contract_value')" :formatter="formatRupiahShort" label-header="Pemasar" value-header="Nilai kontrak" />
+          <BarChart title="Nilai kontrak per pemasar" :items="teamBars('contract_value')" :formatter="formatRupiahShort" label-header="Pemasar" value-header="Nilai kontrak" />
         </section>
       </template>
 
@@ -93,6 +88,9 @@ import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import Reveal from '@/components/ui/Reveal.vue'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useIonRouter } from '@ionic/vue'
+import HeadMoney from '@/components/marketing/head/HeadMoney.vue'
+import SectionHeader from '@/components/ui/SectionHeader.vue'
 import { useOwnRouteQuery } from '@/composables/useOwnRouteQuery'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
 import PeriodFilter from '@/components/marketing/shared/PeriodFilter.vue'
@@ -101,15 +99,20 @@ import BarChart from '@/components/marketing/shared/BarChart.vue'
 import HeadTeamRanking from '@/components/marketing/head/HeadTeamRanking.vue'
 import ConsumerOrigin from '@/components/marketing/head/ConsumerOrigin.vue'
 import { bucketLabel, useMarketingReport } from '@/composables/useMarketingReport'
+import { useReportDetails } from '@/composables/useReportDetails'
 import { getTeamMembers, type TeamMember } from '@/services/marketing/marketingCrmService'
-import { formatRupiah, formatRupiahShort } from '@/utils/marketingStatus'
+import { formatRupiahShort } from '@/utils/marketingStatus'
 
 const query = useOwnRouteQuery()
-const tabFromQuery = () =>
-  query.value.tab === 'performance' ? 'performance' : query.value.tab === 'regions' ? 'regions' : 'sales'
-const tab = ref<'sales' | 'regions' | 'performance'>(tabFromQuery())
+type Tab = 'money' | 'sales' | 'regions' | 'performance'
+const tabFromQuery = (): Tab =>
+  (['sales', 'regions', 'performance'] as const).find((t) => t === query.value.tab) ?? 'money'
+const router = useIonRouter()
+const tab = ref<Tab>(tabFromQuery())
+/* Uang dan Penjualan berbagi filter, jadi pilihan tidak hilang saat berpindah. */
+const filterKind = computed(() => (tab.value === 'regions' || tab.value === 'performance' ? tab.value : 'report'))
 watch(query, () => (tab.value = tabFromQuery()))
-const { report, loading, error, load, s } = useMarketingReport()
+const { report, loading, error, load, s, range } = useMarketingReport()
 const members = ref<TeamMember[]>([])
 
 const selectedMemberId = ref<string | null>(null)
@@ -119,14 +122,14 @@ function onFilter(next: { from: string; to: string; marketingId: string | null }
   load(next)
 }
 
-const cat = (key: string) => Number(s.value.cash_in_by_category?.[key] ?? 0)
-function trend(key: 'contract_value' | 'cash_in' | 'units_sold' | 'spk_approved') {
+const cashTrend = computed(() => {
   const r = report.value
-  return r ? r.trend.map((t) => ({ label: bucketLabel(t.bucket, r.period.bucket), value: Number(t[key]) })) : []
-}
+  return r ? r.trend.map((t) => ({ label: bucketLabel(t.bucket, r.period.bucket), value: Number(t.cash_in), bucket: t.bucket })) : []
+})
+const { trend, memberDetails } = useReportDetails(report, () => range.value.marketingId)
 const ranked = computed(() => (report.value?.team ?? []).filter((m) => m.role === 'marketing'))
 function teamBars(key: 'contract_value') {
-  return ranked.value.map((m) => ({ label: m.full_name, value: Number(m[key]) })).sort((a, b) => b.value - a.value)
+  return ranked.value.map((m) => ({ label: m.full_name, value: Number(m[key]), details: memberDetails(m.id) })).sort((a, b) => b.value - a.value)
 }
 onMounted(async () => {
   try {

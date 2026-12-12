@@ -43,7 +43,7 @@ const groups: { title: string; items: MenuAction[] }[] = [
     title: 'Penjualan',
     items: [
       { id: 'spk', label: 'Status SPK', gold: true, route: '/marketing/pengajuan' },
-      { id: 'pembayaran', label: 'Pembayaran', route: '/marketing/pembayaran' },
+      { id: 'ulasan', label: 'Tindak lanjut', route: '/marketing/tindak-lanjut' },
       { id: 'minat', label: 'Komisi', gold: true, route: '/marketing/komisi' },
     ],
   },

@@ -7,7 +7,7 @@
       <button type="button" class="hd-banner__cta" @click="go('/kepala-marketing/siteplan')">Lihat denah</button>
     </section>
 
-    <HomeMenu class="hd-menu" :play="menuPlay" :items="MENU" label="Menu Kepala Marketing" @select="openMenu" />
+    <HomeMenu class="hd-menu" :play="menuPlay" :items="menuItems" label="Menu Kepala Marketing" @select="openMenu" />
 
     <HeadStartChecklist class="hd-start" />
 
@@ -24,16 +24,16 @@
     <template v-else-if="report">
       <Reveal :order="2">
         <section class="hd-bar" aria-label="Penjualan pada periode">
-          <button type="button" class="hd-bar__cash" @click="go('/kepala-marketing/pembayaran')">
+          <button type="button" class="hd-bar__cash" @click="go('/kepala-marketing/laporan')">
             <strong><CountUp :value="formatRupiahShort(s.cash_in)" :duration="900" /></strong>
-            <span>Kas masuk</span>
-            <small>Dikonfirmasi Admin, {{ formatDate(report.period.from) }} sampai {{ formatDate(report.period.to) }}</small>
+            <span>Uang masuk</span>
+            <small>Ketuk untuk melihat asal transaksinya</small>
           </button>
           <div class="hd-bar__split">
             <button type="button" @click="go('/kepala-marketing/spk')">
               <strong>{{ s.spk_approved }}</strong><span>SPK terkonfirmasi</span>
             </button>
-            <button type="button" @click="go('/kepala-marketing/laporan')">
+            <button type="button" @click="go('/kepala-marketing/laporan', { tab: 'sales' })">
               <strong>{{ s.units_sold }}</strong><span>Kaveling terjual</span>
             </button>
             <button type="button" @click="go('/kepala-marketing/komisi')">
@@ -121,9 +121,11 @@ import CountUp from '@/components/ui/CountUp.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
 import BarChart from '@/components/marketing/shared/BarChart.vue'
 import ActivityFeed from '@/components/marketing/shared/ActivityFeed.vue'
-import { bucketLabel, useMarketingReport } from '@/composables/useMarketingReport'
+import { useMarketingTaskBadges } from '@/composables/useMarketingTaskBadges'
+import { useMarketingReport } from '@/composables/useMarketingReport'
+import { useReportDetails } from '@/composables/useReportDetails'
 import { getMarketingActivity, getTeamMembers, type ActivityItem, type TeamMember } from '@/services/marketing/marketingCrmService'
-import { formatDate, formatRupiahShort } from '@/utils/marketingStatus'
+import { formatRupiahShort } from '@/utils/marketingStatus'
 
 const router = useIonRouter()
 const { report, loading, error, load, s, crm, range } = useMarketingReport()
@@ -132,10 +134,8 @@ const activity = ref<ActivityItem[]>([])
 const activityLoading = ref(false)
 const activityError = ref('')
 
-const salesTrend = computed(() => {
-  const r = report.value
-  return r ? r.trend.map((t) => ({ label: bucketLabel(t.bucket, r.period.bucket), value: Number(t.contract_value) })) : []
-})
+const { trend } = useReportDetails(report, () => range.value.marketingId)
+const salesTrend = computed(() => trend('contract_value'))
 
 /* Hanya yang berjumlah di atas nol, diurutkan dari yang paling mendesak. */
 const alerts = computed(() =>
@@ -169,7 +169,7 @@ const MENU: Array<{ id: MenuIllustrationName; label: string; gold?: boolean }> =
   { id: 'pembayaran', label: 'Pembayaran', gold: true },
   { id: 'komisi', label: 'Komisi' },
   { id: 'minat', label: 'Laporan', gold: true },
-  { id: 'lokasi', label: 'Wilayah' },
+  { id: 'lokasi', label: 'Asal konsumen' },
 ]
 const MENU_ROUTES: Partial<Record<MenuIllustrationName, string>> = {
   denah: '/kepala-marketing/siteplan',
@@ -181,6 +181,10 @@ const MENU_ROUTES: Partial<Record<MenuIllustrationName, string>> = {
   minat: '/kepala-marketing/laporan',
   lokasi: '/kepala-marketing/laporan?tab=regions',
 }
+const { counts: badgeCounts } = useMarketingTaskBadges()
+const menuItems = computed(() =>
+  MENU.map((item) => ({ ...item, badge: badgeCounts.value[item.id as keyof typeof badgeCounts.value] })),
+)
 const menuPlay = ref(false)
 function openMenu(id: MenuIllustrationName) {
   const path = MENU_ROUTES[id]

@@ -6,6 +6,8 @@
  * - dipesan = status Booking, lunas = status Sold;
  * - sisa tagihan = calculateFinanceBalance, sama dengan Keuangan Admin.
  */
+import type { PaymentInstallmentInfo } from '@/services/Finance/paymentInstallmentInfo'
+import { formatInstallmentRange } from '@/utils/installmentFormat'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import type { FinanceCustomerRecord, FinancePaymentRecord, FinanceTransactionRecord } from '@/types/finance'
 
@@ -30,6 +32,8 @@ export interface OwnerPaymentRow {
   customerName: string
   lotNumber: string
   category: string
+  /** "Cicilan ke-2 dari 12"; kosong untuk pembayaran selain cicilan. */
+  installmentLabel: string
   status: string
   amount: number
   /** YYYY-MM-DD */
@@ -115,19 +119,24 @@ export function makassarDay(value: string): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
 }
 
-export function buildPayments(customers: FinanceCustomerRecord[]): OwnerPaymentRow[] {
+export function buildPayments(
+  customers: FinanceCustomerRecord[],
+  installments: Map<number, PaymentInstallmentInfo> = new Map(),
+): OwnerPaymentRow[] {
   return customers
     .flatMap((customer) =>
       (customer.payments ?? []).map((payment) => {
         const lot = one((payment as { lots?: { lot_number?: string } | null }).lots)
         const verifiedAt = (payment as { verified_at?: string | null }).verified_at
         const occurredAt = (payment.status === 'Confirmed' && verifiedAt) || payment.created_at
+        const installment = installments.get(Number(payment.id))
         return {
           id: Number(payment.id),
           customerId: Number(customer.id),
           customerName: customer.full_name || 'Tanpa nama',
           lotNumber: lot?.lot_number || '-',
           category: payment.payment_category || 'Other',
+          installmentLabel: installment ? formatInstallmentRange(installment.numbers, installment.total) : '',
           status: payment.status,
           amount: Number(payment.amount ?? 0),
           date: makassarDay(occurredAt),
@@ -158,6 +167,24 @@ export function monthlySeries<T extends { date: string }>(rows: T[], year: numbe
     return {
       label,
       value: rows.filter((row) => row.date.startsWith(key)).reduce((total, row) => total + pick(row), 0),
+    }
+  })
+}
+
+/** Penjualan per bulan, tiap bulan membawa rincian transaksinya. */
+export function salesSeries(sales: OwnerSale[], year: number, pick?: (sale: OwnerSale) => number) {
+  return monthlySeries(sales, year, pick).map((month, index) => {
+    const key = `${year}-${String(index + 1).padStart(2, '0')}`
+    return {
+      ...month,
+      details: sales
+        .filter((sale) => sale.date.startsWith(key))
+        .map((sale) => ({
+          key: `s${sale.id}`,
+          title: sale.customerName,
+          meta: `Kaveling ${sale.lotNumber} · ${sale.date.split('-').reverse().join('-')}`,
+          amount: `Rp ${sale.contractValue.toLocaleString('id-ID')}`,
+        })),
     }
   })
 }

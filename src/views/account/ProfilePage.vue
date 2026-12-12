@@ -6,7 +6,7 @@
       <div class="account-wrap">
       <main class="account-page">
         <PageBackButton :fallback="backFallback" class="account-back" />
-        <section v-if="loading && !profile" class="account-card" aria-label="Memuat profil akun">
+        <section v-if="!profile && (loading || loggingOut)" class="account-card" aria-label="Memuat profil akun">
           <div class="skeleton-profile">
             <ion-skeleton-text :animated="true" class="skeleton-avatar" />
             <div class="skeleton-meta">
@@ -191,6 +191,7 @@ import {
   IonPage,
   IonSkeletonText,
   IonSpinner,
+  onIonViewDidLeave,
   useIonRouter,
 } from '@ionic/vue'
 import {
@@ -257,10 +258,16 @@ async function logout() {
     // Sesi lokal tetap dibersihkan walau jaringan gagal.
     console.error('[Logout] Gagal keluar di server:', error)
   } finally {
-    loggingOut.value = false
     ionRouter.replace('/login')
   }
 }
+
+/* Direset setelah halaman hilang: sesi sudah kosong selama transisi, dan tanpa
+   penanda ini pesan "Profil tidak dapat dimuat" sempat terlihat. */
+onIonViewDidLeave(() => {
+  loggingOut.value = false
+  showLogoutConfirm.value = false
+})
 
 const form = reactive({ fullName: '', phone: '' })
 const saving = ref(false)

@@ -190,6 +190,9 @@ export async function listClients(): Promise<ClientListItem[]> {
   })
 }
 
+/* Tanggal WITA, sama dengan zona yang dipakai get_marketing_report. */
+const witaDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar' })
+
 export function filterClients(rows: ClientListItem[], f: ClientListFilters): ClientListItem[] {
   const keyword = (f.search ?? '').trim().toLowerCase()
   const digits = keyword.replace(/\D/g, '')
@@ -213,7 +216,7 @@ export function filterClients(rows: ClientListItem[], f: ClientListFilters): Cli
       const p = row.latest_payment_status
       if (f.paymentStatus === 'none' ? !!p : p !== f.paymentStatus && !(f.paymentStatus === 'Rejected' && p === 'Needs Reupload')) return false
     }
-    const day = row.created_at.slice(0, 10)
+    const day = witaDay.format(new Date(row.created_at))
     if (f.from && day < f.from) return false
     if (f.to && day > f.to) return false
     return true
@@ -577,6 +580,17 @@ export async function listInstallmentSchedules() {
       penalty,
     }
   }).filter((row: any) => row.transaction?.status !== 'Cancelled')
+}
+
+/** Transaksi kaveling yang tidak batal; cakupan tim dibatasi RLS. */
+export async function listTeamTransactions() {
+  const { data, error } = await supabase
+    .from('lot_transactions')
+    .select('id, final_price, booking_date, status, customers (full_name, marketing_id), lots (lot_number)')
+    .neq('status', 'Cancelled')
+    .order('booking_date', { ascending: false })
+  if (error) fail(error)
+  return data ?? []
 }
 
 export async function listCommissions() {

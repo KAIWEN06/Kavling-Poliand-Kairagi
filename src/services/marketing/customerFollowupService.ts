@@ -99,6 +99,7 @@ export async function getMarketingFollowups(userId: string) {
     .from('customer_followups')
     .select(`
       id,
+      customer_id,
       followup_date,
       created_at,
       method,

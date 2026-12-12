@@ -16,9 +16,11 @@
       <div class="cd-hero-copy">
         <h2>{{ c.full_name }}</h2>
         <p>Ditambahkan {{ formatDate(c.created_at) }}</p>
-        <StatusBadge class="cd-hero-spk" :label="`SPK: ${spkLabel(detail.spks[0]?.status)}`" :tone="spkTone(detail.spks[0]?.status)" />
+        <div class="cd-hero-badges">
+          <StatusBadge :label="crmStatusLabel(c.crm_status)" :tone="CRM_TONE[c.crm_status as CrmStatus] || 'neutral'" />
+          <StatusBadge :label="`SPK: ${spkLabel(detail.spks[0]?.status)}`" :tone="spkTone(detail.spks[0]?.status)" />
+        </div>
       </div>
-      <StatusBadge class="cd-hero-status" :label="crmStatusLabel(c.crm_status)" :tone="CRM_TONE[c.crm_status as CrmStatus] || 'neutral'" />
     </section>
 
     <div :class="['cd-actions', { 'cd-actions--head': isHead }]">
@@ -66,8 +68,8 @@
           </button>
         </div>
         <dl class="cd-info">
-          <div><dt>Nomor telepon</dt><dd>{{ c.phone || 'Belum tercatat' }}</dd></div>
-          <div><dt>WhatsApp</dt><dd>{{ c.whatsapp_phone || c.phone || 'Belum tercatat' }}</dd></div>
+          <div><dt>{{ sameNumber ? 'Telepon / WA' : 'Telepon' }}</dt><dd>{{ c.phone || 'Belum tercatat' }}</dd></div>
+          <div v-if="!sameNumber"><dt>WhatsApp</dt><dd>{{ c.whatsapp_phone || c.phone || 'Belum tercatat' }}</dd></div>
           <div><dt>Email</dt><dd>{{ c.email || 'Belum tercatat' }}</dd></div>
           <div><dt>Alamat</dt><dd>{{ c.address || c.street_address || 'Belum tercatat' }}</dd></div>
           <div><dt>Wilayah</dt><dd>{{ [c.city_name, c.province_name].filter(Boolean).join(', ') || 'Belum tercatat' }}</dd></div>
@@ -172,7 +174,7 @@
         <section v-if="detail.payments.length" class="cd-card" aria-labelledby="cd-pay-title">
           <div class="cd-card-head"><h3 id="cd-pay-title">Riwayat pembayaran</h3></div>
           <ul class="cd-rows">
-            <li v-for="p in detail.payments" :key="p.id">
+            <li v-for="p in paymentPager.items" :key="p.id">
               <div>
                 <strong>{{ p.installment_label || paymentCategoryLabel(p.payment_category) }}</strong>
                 <span>Transfer {{ formatDate(p.transfer_date || p.payment_date || p.submitted_at) }}</span>
@@ -184,6 +186,7 @@
               </div>
             </li>
           </ul>
+          <AppPagination v-model:page="paymentPager.page" :total-pages="paymentPager.totalPages" :total="paymentPager.total" :page-size="paymentPager.pageSize" label="Halaman riwayat pembayaran" />
           <p class="cd-foot">Hanya pembayaran terkonfirmasi yang dihitung.</p>
         </section>
       </template>
@@ -253,13 +256,14 @@
       <section v-else-if="activeTab === 'crm'" class="cd-card">
         <div class="cd-card-head"><h3>Riwayat</h3></div>
         <ol v-if="crmTimeline.length" class="mk-timeline">
-          <li v-for="item in crmTimeline" :key="item.key">
+          <li v-for="item in timelinePager.items" :key="item.key">
             <strong>{{ item.title }}</strong>
             <span class="mk-muted">{{ formatDate(item.at, true) }} · {{ actorName(item.actor) }}</span>
             <p v-if="item.body">{{ item.body }}</p>
           </li>
         </ol>
         <p v-else class="cd-foot">Belum ada riwayat.</p>
+        <AppPagination v-model:page="timelinePager.page" :total-pages="timelinePager.totalPages" :total="timelinePager.total" :page-size="timelinePager.pageSize" label="Halaman riwayat klien" />
       </section>
 
       <!-- Catatan -->
@@ -273,7 +277,7 @@
           </div>
           <StatusIllustration v-if="!detail.notes.length" variant="empty-history" size="sm" title="Belum ada catatan" :description="!isHead ? 'Tambahkan catatan pertama.' : c.marketing_id ? 'Arahan untuk pemasar akan tampil di sini.' : 'Klien ini belum punya pemasar untuk diberi arahan.'" />
           <div v-else class="cd-stack">
-            <article v-for="note in detail.notes" :key="note.id" :class="['cd-lot', 'cd-note-card', { 'is-head': actorRole(note.created_by) === 'marketing_head' }]">
+            <article v-for="note in notePager.items" :key="note.id" :class="['cd-lot', 'cd-note-card', { 'is-head': actorRole(note.created_by) === 'marketing_head' }]">
               <div class="cd-lot-head">
                 <strong>{{ note.title || followupLabel(note.category) }}</strong>
                 <StatusBadge :label="actorRole(note.created_by) === 'marketing_head' ? 'Kepala Bagian' : actorRole(note.created_by) === 'admin' ? 'Admin' : 'Pemasar'" :tone="actorRole(note.created_by) === 'marketing_head' ? 'gold' : 'neutral'" />
@@ -282,37 +286,42 @@
               <span class="cd-meta">{{ followupLabel(note.category) }} · {{ actorName(note.created_by) }} · {{ formatDate(note.created_at, true) }}</span>
             </article>
           </div>
+          <AppPagination v-model:page="notePager.page" :total-pages="notePager.totalPages" :total="notePager.total" :page-size="notePager.pageSize" label="Halaman catatan" />
         </section>
         <section class="cd-card">
           <div class="cd-card-head"><h3>Riwayat tindak lanjut</h3></div>
           <p v-if="!detail.followups.length" class="cd-foot">Belum ada tindak lanjut.</p>
           <ol v-else class="mk-timeline">
-            <li v-for="f in detail.followups" :key="f.id">
+            <li v-for="f in followupPager.items" :key="f.id">
               <strong>{{ followupLabel(f.method) }} · {{ followupLabel(f.status) }}</strong>
               <span class="mk-muted">{{ formatDate(f.followup_date) }} · {{ actorName(f.user_id) }}<template v-if="f.next_followup_date"> · jadwal berikut {{ formatDate(f.next_followup_date) }}</template></span>
               <p v-if="f.notes">{{ f.notes }}</p>
             </li>
           </ol>
+          <AppPagination v-model:page="followupPager.page" :total-pages="followupPager.totalPages" :total="followupPager.total" :page-size="followupPager.pageSize" label="Halaman tindak lanjut" />
         </section>
       </template>
 
       <!-- Komisi -->
       <template v-else-if="activeTab === 'commission'">
         <StatusIllustration v-if="!detail.commissions.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Muncul setelah SPK klien disetujui Admin." />
-        <article v-for="cm in detail.commissions" :key="cm.id" class="cd-card">
-          <div class="cd-lot-head cd-lot-head--line">
-            <div class="cd-tx-title">
-              <strong>{{ formatRupiah(cm.commission_amount) }}</strong>
-              <span>{{ actorName(cm.marketing_id) }}</span>
-            </div>
-            <StatusBadge :label="commissionStatusLabel(cm.status)" :tone="commissionStatusTone(cm.status)" />
-          </div>
-          <div class="cd-grid">
-            <div><span>Jenis</span><strong>{{ cm.commission_type }}<template v-if="cm.commission_rate != null"> ({{ Number(cm.commission_rate) }}%)</template></strong></div>
-            <div><span>Dasar perhitungan</span><strong>{{ formatRupiah(cm.base_amount) }}</strong></div>
-            <div><span>Dibayarkan</span><strong>{{ cm.paid_at ? formatDate(cm.paid_at) : 'Belum' }}</strong></div>
-          </div>
-        </article>
+        <section v-else class="cd-card" aria-labelledby="cd-commission-title">
+          <div class="cd-card-head"><h3 id="cd-commission-title">Komisi</h3></div>
+          <ul class="cd-rows cd-commission">
+            <li v-for="cm in detail.commissions" :key="cm.id">
+              <div>
+                <strong>{{ cm.commission_type === 'Booking Fee' ? 'Tanda jadi' : 'Penjualan' }}</strong>
+                <span>{{ cm.commission_rate != null ? `${Number(cm.commission_rate)}% dari ${formatRupiah(cm.base_amount)}` : 'Nominal tetap' }}</span>
+                <span>{{ cm.paid_at ? `Dibayar ${formatDate(cm.paid_at)}` : 'Belum dibayar' }}</span>
+                <span v-if="isHead">Pemasar: {{ actorName(cm.marketing_id) }}</span>
+              </div>
+              <div class="cd-row-end">
+                <strong class="cd-commission__amount">{{ formatRupiah(cm.commission_amount) }}</strong>
+                <StatusBadge :label="commissionStatusLabel(cm.status)" :tone="commissionStatusTone(cm.status)" />
+              </div>
+            </li>
+          </ul>
+        </section>
       </template>
     </div>
 
@@ -398,6 +407,8 @@
 </template>
 
 <script setup lang="ts">
+import AppPagination from '@/components/ui/AppPagination.vue'
+import { usePagination } from '@/composables/usePagination'
 import { STALE_MESSAGE } from '@/utils/ensureAffected'
 import { guideTo } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
@@ -502,6 +513,12 @@ const crmTimeline = computed(() => {
   }))
   return [...crm, ...fu].sort((a, b) => String(b.at).localeCompare(String(a.at)))
 })
+
+const paymentPager = usePagination(computed(() => detail.value?.payments ?? []), { pageSize: 5 })
+const timelinePager = usePagination(crmTimeline, { pageSize: 10 })
+const notePager = usePagination(computed(() => detail.value?.notes ?? []), { pageSize: 5 })
+const followupPager = usePagination(computed(() => detail.value?.followups ?? []), { pageSize: 5 })
+const sameNumber = computed(() => !c.value?.whatsapp_phone || c.value.whatsapp_phone === c.value.phone)
 
 function actorName(id?: string | null) {
   if (!id) return 'Sistem'
@@ -810,8 +827,7 @@ useRealtimeRefresh(
 .cd-hero-copy { display: grid; justify-items: start; gap: 3px; min-width: 0; flex: 1; }
 .cd-hero-copy h2 { margin: 0; font-size: 1.125rem; font-weight: var(--font-weight-extrabold); overflow-wrap: anywhere; }
 .cd-hero-copy p { margin: 0; color: var(--text-secondary); font-size: 0.75rem; }
-.cd-hero-spk { margin-top: 3px; }
-.cd-hero-status { align-self: flex-start; flex: none; }
+.cd-hero-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 
 .cd-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
 .cd-actions--head { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
@@ -895,13 +911,13 @@ useRealtimeRefresh(
 .cd-apply-more:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; }
 
 .cd-info { display: grid; margin: 0; overflow: hidden; border: 1px solid var(--border-default); border-radius: var(--radius-control); }
-.cd-info > div { display: grid; gap: 5px; min-width: 0; padding: 12px 13px; border-bottom: 1px solid var(--border-default); }
+.cd-info > div { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: baseline; gap: 12px; min-width: 0; padding: 11px 13px; border-bottom: 1px solid var(--border-default); }
 .cd-info > div:last-child { border-bottom: 0; }
 .cd-info dt { color: var(--text-secondary); font-size: 0.6875rem; font-weight: var(--font-weight-medium); }
 .cd-info dd { margin: 0; color: var(--text-primary); font-size: 0.8125rem; font-weight: var(--font-weight-semibold); line-height: 1.55; overflow-wrap: anywhere; }
 
 .cd-stack { display: grid; gap: 10px; }
-.cd-lot { display: grid; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-muted); }
+.cd-lot { display: grid; gap: 12px; min-width: 0; padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); }
 .cd-lot-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cd-lot-head--line { padding-bottom: 11px; border-bottom: 1px solid var(--border-default); }
 .cd-lot-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -918,9 +934,9 @@ useRealtimeRefresh(
 .cd-chip.is-sold { border-color: color-mix(in srgb, var(--status-danger) 30%, var(--border-default)); background: #fdf0ef; color: #a8322d; }
 .cd-chip.is-cancelled, .cd-chip.is-unknown { background: var(--surface-muted); }
 
-.cd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; padding: 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
+.cd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .cd-grid > div { display: grid; gap: 3px; min-width: 0; }
-.cd-grid span { color: var(--text-secondary); font-size: 0.6875rem; }
+.cd-grid span { color: var(--text-secondary); font-size: 0.75rem; }
 .cd-grid strong { color: var(--text-primary); font-size: 0.8125rem; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
 .cd-ok { color: var(--poliland-green) !important; }
 
@@ -933,19 +949,21 @@ useRealtimeRefresh(
 .cd-more summary::after { content: ''; width: 7px; height: 7px; margin-left: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform var(--dur-fast) var(--ease-out); }
 .cd-more[open] summary::after { transform: rotate(225deg) translateY(-2px); }
 .cd-more summary:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: 2px; border-radius: 4px; }
-.cd-dl { display: grid; gap: 6px; margin: 0; padding: 10px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); }
+.cd-dl { display: grid; gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--border-default); }
 .cd-dl div { display: flex; justify-content: space-between; gap: 8px; font-size: 0.75rem; }
 .cd-dl dt { color: var(--text-secondary); }
 .cd-dl dd { margin: 0; font-weight: var(--font-weight-semibold); text-align: right; }
 
-.cd-rows { display: grid; margin: 0; padding: 0; list-style: none; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); overflow: hidden; }
-.cd-rows li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 12px; border-bottom: 1px solid var(--border-default); }
+.cd-rows { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border-default); }
+.cd-rows li { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border-default); }
 .cd-rows li:last-child { border-bottom: 0; }
 .cd-rows li > div { display: grid; gap: 2px; min-width: 0; }
 .cd-rows strong { font-size: 0.8125rem; overflow-wrap: anywhere; }
-.cd-rows span { color: var(--text-secondary); font-size: 0.6875rem; overflow-wrap: anywhere; }
+.cd-rows span { color: var(--text-secondary); font-size: 0.75rem; overflow-wrap: anywhere; }
 .cd-rows .cd-note { color: var(--text-primary); }
 .cd-row-end { justify-items: end; text-align: right; flex: none; }
+
+.cd-commission .cd-commission__amount { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 
 .cd-foot { margin: 0; color: var(--text-secondary); font-size: 0.75rem; }
 
@@ -1002,5 +1020,4 @@ useRealtimeRefresh(
 .pl-marketing .cd-tx-title strong { font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; }
 .pl-marketing .cd-pill { border: 0; border-radius: 999px; background: var(--green-50); font-size: 0.75rem; }
 .pl-marketing .cd-chip { border-radius: 999px; font-size: 0.6875rem; }
-.pl-marketing .cd-grid span { font-size: 0.75rem; }
 </style>

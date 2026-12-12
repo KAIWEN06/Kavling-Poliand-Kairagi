@@ -13,19 +13,17 @@
 
         <!-- 2. Bar komisi -->
         <button type="button" class="commission" aria-label="Lihat detail komisi" @click="goToCommission">
-          <span class="commission__total">
-            <strong>{{ formattedCommission }}</strong>
+          <span>
+            <strong>{{ formatRupiahShort(Number(s.commission_total ?? 0)) }}</strong>
             <small>Komisi bulan ini</small>
           </span>
-          <span class="commission__split">
-            <span>
-              <b>{{ formatRupiahShort(s.commission_pending) }}</b>
-              <small>Menunggu</small>
-            </span>
-            <span>
-              <b>{{ formatRupiahShort(s.commission_paid) }}</b>
-              <small>Dibayarkan</small>
-            </span>
+          <span>
+            <strong>{{ formatRupiahShort(s.commission_pending) }}</strong>
+            <small>Menunggu</small>
+          </span>
+          <span>
+            <strong>{{ formatRupiahShort(s.commission_paid) }}</strong>
+            <small>Dibayarkan</small>
           </span>
         </button>
 
@@ -106,12 +104,12 @@
               <li v-for="activity in activities" :key="activity.id" class="activity">
                 <span class="activity__avatar" aria-hidden="true">{{ activity.initials }}</span>
                 <span class="activity__copy">
-                  <strong>{{ activity.name }}</strong>
+                  <span class="activity__top">
+                    <strong>{{ activity.name }}</strong>
+                    <time class="t-num">{{ activity.time }}</time>
+                  </span>
                   <small>{{ activity.description }}</small>
-                </span>
-                <span class="activity__meta">
-                  <StatusBadge size="sm" :tone="activityTone(activity.statusType)" :label="activity.status" />
-                  <time class="t-num">{{ activity.time }}</time>
+                  <StatusBadge class="activity__badge" size="sm" :tone="activityTone(activity.statusType)" :label="activity.status" />
                 </span>
               </li>
             </ul>
@@ -167,6 +165,7 @@ import StatusBadge, { type BadgeTone } from '@/components/ui/StatusBadge.vue'
 
 import { supabase } from '@/services/config/supabase'
 import { useMarketingReport } from '@/composables/useMarketingReport'
+import { useMarketingTaskBadges } from '@/composables/useMarketingTaskBadges'
 import {
   getMarketingActivity,
   getMarketingNotifications,
@@ -246,15 +245,6 @@ async function loadMarketingName() {
 
 // Data dari RPC get_marketing_report / get_marketing_activity yang dibatasi ke Marketing login.
 const { load: loadReport, report, loading: reportLoading, s, crm, error: reportError } = useMarketingReport()
-const totalCommission = computed(() => Number(s.value.commission_total ?? 0))
-
-const formattedCommission = computed(() =>
-  new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(totalCommission.value),
-)
 
 
 /* =====================================================
@@ -274,22 +264,29 @@ const funnelDescription = computed(() =>
   `Sebaran klien: ${pipelineStages.value.map((stage) => `${stage.label} ${stage.value}`).join(', ')}.`,
 )
 
-const monthRange = periodRange('month')
-const newClientsPath = `/marketing/clients?from=${monthRange.from}&to=${monthRange.to}`
+// Dihitung tiap muat, agar "bulan ini" ikut berganti saat aplikasi dibiarkan terbuka.
+const loadMonthReport = (silent = false) => loadReport({ ...periodRange('month'), marketingId: null }, { silent })
+
+// Rentang tautan diambil dari laporan yang tampil, jadi isi daftar sama dengan angkanya.
+const newClientsPath = computed(() => {
+  const { from, to } = report.value?.period ?? periodRange('month')
+  return `/marketing/clients?from=${from}&to=${to}`
+})
 
 const clientStats = computed(() => [
   { label: 'Total', value: s.value.total_clients ?? '–', path: '/marketing/clients' },
-  { label: 'Baru bulan ini', value: s.value.new_clients ?? '–', path: newClientsPath },
+  { label: 'Baru bulan ini', value: s.value.new_clients ?? '–', path: newClientsPath.value },
   { label: 'Belum dihubungi', value: crm('Baru') + crm('Belum Dihubungi'), path: '/marketing/clients?crm=group:uncontacted' },
   { label: 'Ditindak\u00adlanjuti', value: crm('Sudah Dihubungi') + crm('Follow-up'), path: '/marketing/clients?crm=group:followup' },
   { label: 'Berminat', value: crm('Berminat') + crm('Survey Lokasi') + crm('Negosiasi'), path: '/marketing/clients?crm=group:interested' },
   { label: 'Pengajuan', value: crm('Pengajuan'), path: '/marketing/clients?crm=Pengajuan' },
   { label: 'Berhasil', value: crm('Berhasil'), path: '/marketing/clients?crm=Berhasil' },
   { label: 'Tidak lanjut', value: crm('Tidak Lanjut'), path: '/marketing/clients?crm=Tidak%20Lanjut' },
-])
+// Laporan gagal dimuat: tampilkan "–", bukan 0 yang terlihat seperti data asli.
+].map((item) => (report.value ? item : { ...item, value: '–' })))
 
 /* ---------- menu ikon ---------- */
-const menuItems: { id: MenuIllustrationName; label: string; gold?: boolean }[] = [
+const MENU: { id: MenuIllustrationName; label: string; gold?: boolean }[] = [
   { id: 'denah', label: 'Denah' },
   { id: 'lokasi', label: 'Kaveling', gold: true },
   { id: 'tim', label: 'Klien' },
@@ -299,6 +296,15 @@ const menuItems: { id: MenuIllustrationName; label: string; gold?: boolean }[] =
   { id: 'minat', label: 'Komisi', gold: true },
   { id: 'ulasan', label: 'Tindak lanjut' },
 ]
+const { counts: badgeCounts } = useMarketingTaskBadges()
+const menuItems = computed(() => {
+  const badges: Partial<Record<MenuIllustrationName, number | undefined>> = {
+    tim: report.value ? crm('Baru') + crm('Belum Dihubungi') : undefined,
+    spk: badgeCounts.value.spk,
+    pembayaran: badgeCounts.value.pembayaran,
+  }
+  return MENU.map((item) => ({ ...item, badge: badges[item.id] }))
+})
 const menuRoutes: Partial<Record<MenuIllustrationName, string>> = {
   denah: '/marketing/siteplan',
   lokasi: '/kavling',
@@ -397,7 +403,7 @@ onMounted(() => {
   // Dua frame agar menu punya keadaan awal untuk dianimasikan.
   requestAnimationFrame(() => requestAnimationFrame(() => { menuPlay.value = true }))
   loadMarketingName()
-  void loadReport({ ...monthRange, marketingId: null })
+  void loadMonthReport()
   void loadActivities()
   void loadDueNotices()
 })
@@ -417,7 +423,7 @@ function goToCommission() {
 
 useRealtimeRefresh(
   ['customers', 'customer_followups', 'customer_crm_status_history', 'lot_transactions', 'spk_requests', 'payments', 'installment_schedules', 'marketing_commissions', 'survey_requests', 'lots'],
-  () => Promise.all([loadReport(undefined, { silent: true }), loadActivities(), loadDueNotices(), startChecklist.value?.refresh()]),
+  () => Promise.all([loadMonthReport(true), loadActivities(), loadDueNotices(), startChecklist.value?.refresh()]),
 )
 
 </script>
@@ -458,7 +464,6 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
 
 /* ---------- bar komisi: nilai di atas label ---------- */
 .commission {
-  display: block;
   width: calc(100% + 16px);
   margin: 10px -8px 0;
   padding: 0;
@@ -471,16 +476,11 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
   text-align: center;
   cursor: pointer;
 }
-.commission span { display: block; min-width: 0; }
-.commission small { display: block; font-size: 0.75rem; }
-.commission strong,
-.commission b { display: block; color: var(--poliland-green); font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.commission .commission__total { padding: 12px 8px; }
-.commission strong { font-size: 1.625rem; line-height: 1.15; }
-.commission .commission__split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-default); }
-.commission__split > span { padding: 10px 6px; }
-.commission__split > span + span { border-left: 1px solid var(--border-default); }
-.commission b { font-size: 1.125rem; }
+.commission { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.commission > span { display: block; min-width: 0; padding: 12px 6px; }
+.commission > span + span { border-left: 1px solid var(--border-default); }
+.commission strong { display: block; color: var(--poliland-green); font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.commission small { display: block; margin-top: 2px; font-size: 0.6875rem; line-height: 1.3; }
 .commission:active { transform: scale(0.99); }
 
 .dash__menu { margin: 0 -12px 8px; }
@@ -522,13 +522,14 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
 .skel-list { display: grid; gap: 12px; }
 
 /* ---------- aktivitas ---------- */
-.activity { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 0; }
+.activity { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px 0; }
 .activity__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--green-50); color: var(--poliland-green); font-size: 0.8125rem; font-weight: 700; }
-.activity__copy { display: grid; min-width: 0; gap: 2px; }
-.activity__copy strong { overflow: hidden; font-size: 0.875rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.activity__copy small { overflow: hidden; color: var(--text-secondary); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
-.activity__meta { display: grid; justify-items: end; gap: 4px; }
-.activity__meta time { color: var(--text-secondary); font-size: 0.75rem; white-space: nowrap; }
+.activity__copy { display: grid; justify-items: start; min-width: 0; gap: 3px; }
+.activity__top { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; }
+.activity__top strong { min-width: 0; font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+.activity__top time { flex: none; color: var(--text-secondary); font-size: 0.75rem; white-space: nowrap; }
+.activity__copy small { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+.activity__badge { margin-top: 2px; }
 
 /* ---------- footer: sama dengan beranda ---------- */
 .dash-footer { position: relative; height: calc(200px + var(--safe-bottom)); overflow: hidden; background: linear-gradient(180deg, var(--surface-primary) 0%, var(--pl-paper) 55%); }

@@ -641,14 +641,29 @@
             <template v-else>
               <template v-if="activeReportTab === 'summary'">
                 <section class="money-card" aria-label="Ringkasan uang">
-                  <dl class="money-flow">
-                    <div class="money-flow__row"><dt>Uang masuk</dt><dd class="amount--in">{{ formatCurrency(monthlyIncome) }}</dd></div>
-                    <div class="money-flow__sub"><dt>Tanda jadi ({{ monthlyBookingCount }})</dt><dd>{{ formatCurrency(monthlyBookingIncome) }}</dd></div>
-                    <div class="money-flow__sub"><dt>Pembayaran lainnya ({{ monthlyOtherCount }})</dt><dd>{{ formatCurrency(monthlyOtherIncome) }}</dd></div>
-                    <div class="money-flow__row"><dt>Uang keluar</dt><dd class="amount--out">{{ formatCurrency(monthlyTotalExpenses) }}</dd></div>
-                    <div v-if="monthlyRefundExpenses > 0" class="money-flow__sub"><dt>Dikembalikan ke pembeli</dt><dd>{{ formatCurrency(monthlyRefundExpenses) }}</dd></div>
-                    <div class="money-flow__row money-flow__total"><dt>Selisih</dt><dd>{{ formatCurrency(monthlyNetCashFlow) }}</dd></div>
-                  </dl>
+                  <div class="money-flow">
+                    <button type="button" class="money-flow__row" :disabled="!monthlyInflowEntries.length" @click="openMoneyDetail(selectedMonthLabel, monthlyInflowEntries)">
+                      <span>Uang masuk</span><span class="money-flow__value amount--in">{{ formatCurrency(monthlyIncome) }}</span>
+                      <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
+                    </button>
+                    <button type="button" class="money-flow__sub" :disabled="!monthlyBookingPayments.length" @click="openMoneyDetail(selectedMonthLabel, monthlyBookingPayments)">
+                      <span>Tanda jadi ({{ monthlyBookingCount }})</span><span class="money-flow__value">{{ formatCurrency(monthlyBookingIncome) }}</span>
+                      <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
+                    </button>
+                    <button type="button" class="money-flow__sub" :disabled="!monthlyOtherPayments.length" @click="openMoneyDetail(selectedMonthLabel, monthlyOtherPayments)">
+                      <span>Pembayaran lainnya ({{ monthlyOtherCount }})</span><span class="money-flow__value">{{ formatCurrency(monthlyOtherIncome) }}</span>
+                      <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
+                    </button>
+                    <button type="button" class="money-flow__row" :disabled="!monthlyOutflowEntries.length" @click="openMoneyDetail(selectedMonthLabel, monthlyOutflowEntries)">
+                      <span>Uang keluar</span><span class="money-flow__value amount--out">{{ formatCurrency(monthlyTotalExpenses) }}</span>
+                      <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
+                    </button>
+                    <button type="button" v-if="monthlyRefundExpenses > 0" class="money-flow__sub" :disabled="!monthlyRefundEntries.length" @click="openMoneyDetail(selectedMonthLabel, monthlyRefundEntries)">
+                      <span>Dikembalikan ke pembeli</span><span class="money-flow__value">{{ formatCurrency(monthlyRefundExpenses) }}</span>
+                      <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
+                    </button>
+                    <div class="money-flow__total"><span>Selisih</span><span class="money-flow__value">{{ formatCurrency(monthlyNetCashFlow) }}</span></div>
+                  </div>
                   <p>Uang masuk {{ previousRange.label }}: <strong>{{ formatCurrency(previousMonthIncome) }}</strong></p>
                   <p>Hanya pembayaran yang sudah diverifikasi.</p>
                 </section>
@@ -669,13 +684,16 @@
                     </div>
                   </div>
                   <details class="report-breakdown">
-                    <summary>Lihat angka lengkap</summary>
+                    <summary>Rincian {{ trendUnit }}</summary>
                     <ul>
-                      <li v-for="month in monthlyReport" :key="month.key">
-                        <strong>{{ month.label }}</strong>
-                        <span>Masuk {{ formatCompactCurrency(month.grossIncome) }}</span>
-                        <span>Keluar {{ formatCompactCurrency(month.totalExpenses) }}</span>
-                        <span>Selisih {{ formatCompactCurrency(month.netCashFlow) }}</span>
+                      <li v-for="month in trendRows" :key="month.key">
+                        <button type="button" :disabled="!month.entries.length" @click="openMoneyDetail(month.title, month.entries)">
+                          <strong>{{ month.title }}</strong>
+                          <span v-if="month.grossIncome > 0" class="amount--in">Masuk {{ formatCompactCurrency(month.grossIncome) }}</span>
+                          <span v-if="month.totalExpenses > 0" class="amount--out">Keluar {{ formatCompactCurrency(month.totalExpenses) }}</span>
+                          <span v-if="!month.entries.length">Belum ada transaksi</span>
+                          <ion-icon v-else :icon="chevronForwardOutline" aria-hidden="true" />
+                        </button>
                       </li>
                     </ul>
                   </details>
@@ -689,7 +707,7 @@
                     </div>
                     <div class="report-recent-main">
                       <strong>{{ payment.customerName }}</strong>
-                      <p>{{ payment.detail }}</p>
+                      <p v-if="payment.detail">{{ payment.detail }}</p>
                       <small>{{ formatShortDate(payment.date) }}</small>
                     </div>
                     <div class="report-recent-amount">
@@ -822,8 +840,8 @@
                 <li v-for="entry in ledgerPager.items" :key="entry.id" class="ledger-item">
                   <div class="ledger-item__top">
                     <div class="ledger-item__title">
-                      <strong>{{ ledgerEntryTitle(entry) }}</strong>
-                      <small>{{ ledgerSourceLabel(entry) }} · {{ formatShortDate(entry.occurred_on) }}</small>
+                      <strong>{{ describeEntry(entry).title }}</strong>
+                      <small>{{ [...describeEntry(entry).meta, formatShortDate(entry.occurred_on)].join(' · ') }}</small>
                     </div>
                     <strong class="ledger-item__amount" :class="entry.flow_direction === 'inflow' ? 'amount--in' : 'amount--out'">{{ entry.flow_direction === 'inflow' ? '+' : '-' }}{{ formatCurrency(entry.amount) }}</strong>
                   </div>
@@ -969,6 +987,18 @@
           <ion-icon :icon="addCircleOutline" aria-hidden="true" />
           Catat Pembayaran
         </button>
+
+        <AppModal v-model="moneyDetailOpen" :title="moneyDetail.title" variant="bottom-sheet" :show-footer="false">
+          <section v-for="group in moneyDetail.groups" :key="group.label" class="money-detail">
+            <h3><span>{{ group.label }} ({{ group.items.length }})</span><span :class="group.tone">{{ formatCurrency(group.total) }}</span></h3>
+            <ul>
+              <li v-for="item in group.items" :key="item.id">
+                <span><strong>{{ item.customerName }}</strong><small>{{ item.detail }}</small><small>{{ formatShortDate(item.date) }}</small></span>
+                <span class="money-detail__amount">{{ formatCurrency(item.amount) }}</span>
+              </li>
+            </ul>
+          </section>
+        </AppModal>
 
         <AppModal v-model="paymentPickerOpen" title="Pilih Kaveling" variant="bottom-sheet" :show-footer="false">
           <div class="payment-picker">
@@ -1230,7 +1260,7 @@ import { paymentInstructionService } from '@/services/Finance/paymentInstruction
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import { paymentPlanService, type PaymentPlanRecord } from '@/services/Finance/paymentPlanService'
 import { financialLedgerService, type FinancialLedgerEntry } from '@/services/Finance/financialLedgerService'
-import { cashflowTrendForPeriod, currentMakassarDateTimeLocal, currentMakassarDay, isoToMakassarDateTimeLocal, makassarDateTimeLocalToIso, postedCashflowForRange, reportLoadRange, reportPeriod, shiftReportAnchor, summarizeCashflow, type ReportGranularity } from '@/utils/financialCashflow'
+import { cashflowTrendForPeriod, currentMakassarDateTimeLocal, currentMakassarDay, isoToMakassarDateTimeLocal, makassarDateTimeLocalToIso, postedCashflowForRange, reportLoadRange, reportPeriod, shiftReportAnchor, summarizeCashflow, type CashflowEntry, type ReportGranularity } from '@/utils/financialCashflow'
 import { buildCashflowPdfInput, buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
 import { saveBlobAsFile } from '@/utils/fileDownload'
 import { purchaseCancellationService, type CancellationQuote, type PurchaseCancellationRequest } from '@/services/Finance/purchaseCancellationService'
@@ -1811,23 +1841,68 @@ const trendSubtitle = computed(() => reportGranularity.value === 'week'
     : `6 bulan sampai ${selectedMonthLabel.value}`)
 const monthlyMax = computed(() => Math.max(...monthlyReport.value.flatMap((month) => [month.grossIncome, month.totalExpenses]), 1))
 const monthlyChartDescription = computed(() => monthlyReport.value.map((month) => `${month.label}: uang masuk ${formatCurrency(month.grossIncome)}, uang keluar ${formatCurrency(month.totalExpenses)}, selisih ${formatCurrency(month.netCashFlow)}`).join('. '))
-const recentReportPayments = computed(() => selectedMonthCashflowEntries.value.map((entry) => {
+const monthlyInflowEntries = computed(() => selectedMonthCashflowEntries.value.filter((entry) => entry.flow_direction === 'inflow'))
+const monthlyOutflowEntries = computed(() => selectedMonthCashflowEntries.value.filter((entry) => entry.flow_direction === 'outflow'))
+const monthlyRefundEntries = computed(() => monthlyOutflowEntries.value.filter((entry) => entry.source_table === 'booking_fee_refunds' || entry.source_table === 'purchase_refunds'))
+const trendUnit = computed(() => reportGranularity.value === 'week' ? 'per hari' : 'per bulan')
+/** Baris rincian tren: kunci bucket adalah YYYY-MM (bulan) atau YYYY-MM-DD (hari). */
+const trendRows = computed(() => monthlyReport.value.map((bucket) => {
+  const daily = bucket.key.length > 7
+  return {
+    ...bucket,
+    title: new Intl.DateTimeFormat('id-ID', daily ? { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' })
+      .format(new Date(daily ? bucket.key : `${bucket.key}-01`)),
+    entries: reportLedgerEntries.value.filter((entry) => entry.status === 'posted' && entry.occurred_on.startsWith(bucket.key)),
+  }
+}))
+const moneyDetailOpen = ref(false)
+const moneyDetailSource = ref<{ title: string; entries: CashflowEntry[] }>({ title: '', entries: [] })
+const moneyDetail = computed(() => ({
+  title: moneyDetailSource.value.title,
+  groups: ([['inflow', 'Uang masuk', 'amount--in'], ['outflow', 'Uang keluar', 'amount--out']] as const)
+    .map(([direction, label, tone]) => {
+      const items = moneyDetailSource.value.entries
+        .filter((entry) => entry.flow_direction === direction)
+        .sort((a, b) => b.occurred_on.localeCompare(a.occurred_on))
+        .map(toReportTransaction)
+      return { label, tone, items, total: items.reduce((sum, item) => sum + item.amount, 0) }
+    })
+    .filter((group) => group.items.length),
+}))
+function openMoneyDetail(title: string, entries: CashflowEntry[]) {
+  moneyDetailSource.value = { title, entries }
+  moneyDetailOpen.value = true
+}
+const recentReportPayments = computed(() => selectedMonthCashflowEntries.value.map(toReportTransaction))
+/** Dari siapa atau kepada siapa uang berpindah, dan untuk apa. */
+function describeEntry(entry: CashflowEntry) {
   const payment = entry.source_table === 'payments'
     ? allReportPayments.value.find((item) => item.id === String(entry.source_id))
     : undefined
-  const kind = entry.source_table === 'payments' ? ledgerEntryTitle(entry) : ledgerSourceName(entry.source_table)
-  const reference = entry.bank_reference ? `Ref. ${entry.bank_reference}` : ''
+  const party = entryParties.value.get(`${entry.source_table}:${entry.source_id}`)
+  const refundPayment = party?.paymentId ? allReportPayments.value.find((item) => item.id === party.paymentId) : undefined
+  const name = payment?.customerName ?? refundPayment?.customerName ?? party?.name
+  const lotCode = payment?.lotCode ?? refundPayment?.lotCode ?? party?.lotCode
+  const kind = entry.source_table === 'payments' ? ledgerEntryTitle(entry) : party?.kind ?? ledgerSourceName(entry.source_table)
+  return {
+    title: name ? (entry.flow_direction === 'outflow' ? `Kepada ${name}` : name) : kind,
+    meta: [name ? kind : '', lotCode, party?.buyerName ? `pembeli ${party.buyerName}` : ''].filter(Boolean),
+  }
+}
+function toReportTransaction(entry: CashflowEntry) {
+  const { title, meta } = describeEntry(entry)
+  const detail = [...meta, entry.bank_reference ? `Ref. ${entry.bank_reference}` : ''].filter(Boolean).join(' · ')
   return {
     id: String(entry.id),
-    customerName: payment?.customerName ?? kind,
-    detail: (payment ? [kind, payment.lotCode, reference] : [reference || ledgerSourceLabel(entry)]).filter(Boolean).join(' · '),
+    customerName: title,
+    detail,
     date: entry.occurred_on,
     amount: entry.amount,
     statusTone: entry.flow_direction === 'inflow' ? 'confirmed' : 'rejected',
     statusLabel: entry.flow_direction === 'inflow' ? 'Masuk' : 'Keluar',
     flowDirection: entry.flow_direction,
   }
-}))
+}
 const filteredReportLots = computed(() => {
   const term = reportQuery.value.trim().toLowerCase()
   return reportLots.value.filter((lot) => !term || `${lot.lotCode} ${lot.blockName} ${lot.customerName}`.toLowerCase().includes(term))
@@ -1953,6 +2028,35 @@ function stepReportPeriod(delta: -1 | 1) {
 }
 function resetReportPeriod() { reportAnchor.value = currentMakassarDay() }
 
+/** Orang di balik baris buku kas selain pembayaran; kuncinya `source_table:source_id`. */
+type EntryParty = { paymentId?: string; name?: string; lotCode?: string; buyerName?: string; kind?: string }
+const entryParties = ref(new Map<string, EntryParty>())
+async function loadEntryParties(entries: CashflowEntry[]) {
+  const idsOf = (table: string) => entries.filter((entry) => entry.source_table === table).map((entry) => entry.source_id)
+  const bookingIds = idsOf('booking_fee_refunds')
+  const purchaseIds = idsOf('purchase_refunds')
+  const commissionIds = idsOf('marketing_commissions')
+  const [booking, purchase, commission] = await Promise.all([
+    bookingIds.length ? supabase.from('booking_fee_refunds').select('id,payment_id').in('id', bookingIds) : { data: [] as any[] },
+    purchaseIds.length ? supabase.from('purchase_refunds').select('id,customers(full_name),lot_transactions(lots(lot_number))').in('id', purchaseIds) : { data: [] as any[] },
+    commissionIds.length ? supabase.from('marketing_commissions').select('id,commission_type,profiles:marketing_id(full_name),lot_transactions(customers(full_name),lots(lot_number))').in('id', commissionIds) : { data: [] as any[] },
+  ])
+  const one = (value: any) => Array.isArray(value) ? value[0] : value
+  // Gagal memuat nama tidak menggagalkan laporan: baris tetap tampil dengan jenis transaksinya.
+  // Digabung dengan isi lama karena Ringkasan dan Riwayat Uang memuat rentang berbeda.
+  entryParties.value = new Map<string, EntryParty>([
+    ...entryParties.value,
+    ...(booking.data ?? []).map((row: any) => [`booking_fee_refunds:${row.id}`, { paymentId: String(row.payment_id) }] as const),
+    ...(purchase.data ?? []).map((row: any) => [`purchase_refunds:${row.id}`, { name: one(row.customers)?.full_name, lotCode: one(one(row.lot_transactions)?.lots)?.lot_number }] as const),
+    ...(commission.data ?? []).map((row: any) => [`marketing_commissions:${row.id}`, {
+      kind: row.commission_type === 'Booking Fee' ? 'Komisi tanda jadi' : 'Komisi penjualan',
+      name: one(row.profiles)?.full_name,
+      lotCode: one(one(row.lot_transactions)?.lots)?.lot_number,
+      buyerName: one(one(row.lot_transactions)?.customers)?.full_name,
+    }] as const),
+  ])
+}
+
 async function loadReportLedger({ silent = false }: LoadOptions = {}) {
   const requestId = ++reportLedgerRequestId
   if (!silent) {
@@ -1965,6 +2069,7 @@ async function loadReportLedger({ silent = false }: LoadOptions = {}) {
     if (requestId === reportLedgerRequestId) {
       reportLedgerEntries.value = entries
       reportLedgerError.value = ''
+      void loadEntryParties(entries)
     }
   } catch (error: any) {
     if (!silent && requestId === reportLedgerRequestId) {
@@ -1987,6 +2092,7 @@ async function loadFinancialLedger({ silent = false }: LoadOptions = {}) {
   }
   try {
     ledgerEntries.value = await financialLedgerService.listRecent()
+    void loadEntryParties(ledgerEntries.value)
   } catch (error: any) {
     if (!silent) ledgerError.value = error?.message || 'Riwayat uang tidak dapat dimuat. Periksa koneksi lalu coba lagi.'
   } finally {
@@ -2111,11 +2217,9 @@ function ledgerSourceName(source: string) {
   if (source === 'payments') return 'Pembayaran'
   if (source === 'booking_fee_refunds') return 'Pengembalian tanda jadi'
   if (source === 'purchase_refunds') return 'Pengembalian pembelian'
+  if (source === 'marketing_commissions') return 'Komisi marketing'
   if (source === 'financial_reversal') return 'Pembayaran dibatalkan'
   return 'Transaksi lain'
-}
-function ledgerSourceLabel(entry: Pick<FinancialLedgerEntry, 'source_table' | 'source_id'>) {
-  return `${ledgerSourceName(entry.source_table)} #${entry.source_id}`
 }
 function formatDate(value: string) { return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' }).format(new Date(value)) }
 function formatMakassarDateTime(value: string) {
@@ -2137,7 +2241,7 @@ function formatShortDate(value: string) {
 function buildPdfInput(): PdfReportInput {
   const generatedAt = formatMakassarDateTime(new Date().toISOString())
   if (activeReportTab.value === 'summary') {
-    return buildCashflowPdfInput(selectedMonthCashflowEntries.value, monthlyCashflowTotals.value, reportRange.value, generatedAt)
+    return buildCashflowPdfInput(selectedMonthCashflowEntries.value, monthlyCashflowTotals.value, reportRange.value, generatedAt, (entry) => describeEntry(entry).title.replace(/^Kepada /, ''))
   }
   if (activeReportTab.value === 'lots') {
     const lots = filteredReportLots.value
@@ -2181,8 +2285,10 @@ async function exportReport() {
   pdfError.value = ''
   try {
     const blob = await buildReportPdf(buildPdfInput())
-    const suffix = activeReportTab.value === 'summary' ? `${reportGranularity.value}-${reportRange.value.start}_${reportRange.value.end}` : currentMakassarDay()
-    toast.success(await saveBlobAsFile(blob, `laporan-${activeReportTab.value}-poliland-${suffix}.pdf`))
+    const granularity = { week: 'mingguan', month: 'bulanan', year: 'tahunan' }[reportGranularity.value]
+    const name = { summary: 'ringkasan', lots: 'kaveling', buyers: 'pembeli' }[activeReportTab.value]
+    const suffix = activeReportTab.value === 'summary' ? `${granularity}-${reportRange.value.start}_${reportRange.value.end}` : currentMakassarDay()
+    toast.success(await saveBlobAsFile(blob, `laporan-${name}-poliland-${suffix}.pdf`))
   } catch (error: any) {
     pdfError.value = error?.message || 'PDF gagal dibuat. Coba lagi.'
   } finally {
@@ -3728,9 +3834,18 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .report-breakdown { margin-top: 12px; border-top: 1px solid var(--border-default); }
 .report-breakdown summary { display: flex; min-height: 44px; align-items: center; color: var(--poliland-gold-text); font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
 .report-breakdown ul { display: grid; gap: 8px; margin: 0; padding: 0 0 4px; list-style: none; }
-.report-breakdown li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; padding: 10px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: 0.75rem; }
-.report-breakdown li strong { grid-column: 1 / -1; }
-.report-breakdown li span { color: var(--text-secondary); }
+.report-breakdown li button { display: grid; width: 100%; min-height: 56px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-primary); font: inherit; font-size: 0.75rem; text-align: left; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.report-breakdown li button > :not(ion-icon) { grid-column: 1; }
+.report-breakdown li ion-icon { grid-column: 2; grid-row: 1 / span 3; color: var(--text-secondary); font-size: 1.125rem; }
+.report-breakdown li button:disabled { cursor: default; color: var(--text-secondary); }
+.report-breakdown li button:active:not(:disabled) { transform: scale(.97); }
+.money-detail + .money-detail { margin-top: 20px; }
+.money-detail h3 { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.money-detail ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.money-detail li { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-default); }
+.money-detail li > span:first-child { display: grid; min-width: 0; gap: 2px; font-size: 0.8125rem; overflow-wrap: anywhere; }
+.money-detail small { color: var(--text-secondary); font-size: 0.75rem; }
+.money-detail__amount { flex: 0 0 auto; font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .payment-plan-add-button { position: sticky; bottom: calc(76px + var(--safe-bottom)); z-index: 4; box-shadow: 0 6px 16px rgb(35 35 35 / 14%); }
 @media (min-width: 700px) { .finance-nav { margin-inline: 0; padding-inline: 0; } }
 @media (prefers-reduced-motion: reduce) { .finance-area, .finance-subnav button { transition: none; } }
@@ -3868,17 +3983,20 @@ ion-content { --padding-bottom: 0px; }
 .money-card p { margin: 6px 0 0; color: var(--text-secondary); font-size: 0.75rem; }
 .money-card p strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
 .money-flow { margin: 0 0 12px; }
-.money-flow > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
-.money-flow dt { color: var(--text-secondary); font-size: 0.75rem; }
-.money-flow dd { margin: 0 0 0 auto; font-variant-numeric: tabular-nums; }
-.money-flow__row { padding: 12px 0 4px; border-top: 1px solid var(--border-default); }
-.money-flow__row:first-child { border-top: 0; }
-.money-flow__row dt { color: var(--text-primary); font-size: 0.875rem; font-weight: var(--font-weight-semibold); }
-.money-flow__row dd { font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 1.25rem; font-weight: 650; }
-.money-flow__sub { padding: 2px 0 2px 12px; }
-.money-flow__sub dd { color: var(--text-primary); font-size: 0.8125rem; }
-.money-flow__total { margin-top: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--border-default); }
-.money-flow__total dd { color: var(--text-primary); font-size: 1.5rem; }
+.money-flow > * { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) auto 18px; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.75rem; text-align: left; font-variant-numeric: tabular-nums; }
+.money-flow > button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.money-flow > button:disabled { cursor: default; }
+.money-flow > button:disabled ion-icon { visibility: hidden; }
+.money-flow > button:active:not(:disabled) { transform: scale(.98); }
+.money-flow__value { color: var(--text-primary); font-size: 0.8125rem; }
+.money-flow > .money-flow__row { border-top: 1px solid var(--border-default); color: var(--text-primary); font-size: 0.875rem; font-weight: var(--font-weight-semibold); }
+.money-flow > .money-flow__row:first-child { border-top: 0; }
+.money-flow__row .money-flow__value { font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 1.25rem; font-weight: 650; }
+.money-flow__row .money-flow__value.amount--in { color: var(--poliland-green); }
+.money-flow__row .money-flow__value.amount--out { color: var(--status-danger); }
+.money-flow > .money-flow__sub { padding-left: 12px; }
+.money-flow > .money-flow__total { margin-top: 8px; border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); color: var(--text-primary); font-size: 0.875rem; font-weight: var(--font-weight-semibold); }
+.money-flow__total .money-flow__value { font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 1.5rem; }
 .report-stepper .report-stepper__label { display: grid; align-content: center; justify-items: center; margin: 0; text-align: center; }
 .report-stepper__label strong { color: var(--text-primary); font-size: 0.875rem; }
 .report-stepper__label small { color: var(--text-secondary); font-size: 0.6875rem; }

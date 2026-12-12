@@ -6,6 +6,14 @@
     hapus data, dan klien baru otomatis tercatat atas nama Marketing yang menambahkan.
   -->
   <section class="cl">
+    <label v-if="isHead" class="mk-field cl-member">
+      <span>Pemasar</span>
+      <AppSelect v-model="filters.marketingId" class="mk-input">
+        <option :value="null">Semua pemasar</option>
+        <option v-for="m in members" :key="m.id" :value="m.id">{{ m.full_name }}</option>
+      </AppSelect>
+    </label>
+
     <div class="cl-chips" role="group" aria-label="Filter perkembangan klien">
       <button
         v-for="chip in chips"
@@ -47,13 +55,6 @@
     </div>
 
     <div v-show="filtersOpen" id="client-filters" class="cl-filters">
-      <label v-if="isHead" class="mk-field">
-        <span>Pemasar</span>
-        <AppSelect v-model="filters.marketingId" class="mk-input">
-          <option :value="null">Semua</option>
-          <option v-for="m in members" :key="m.id" :value="m.id">{{ m.full_name }}</option>
-        </AppSelect>
-      </label>
       <label class="mk-field">
         <span>Status SPK</span>
         <AppSelect v-model="filters.spkStatus" class="mk-input">
@@ -129,18 +130,24 @@
         >
           <div :class="['cl-avatar', avatarTone(row)]" aria-hidden="true">{{ initials(row.full_name) }}</div>
           <div class="cl-details">
-            <h3>{{ row.full_name }}</h3>
-            <p>{{ row.whatsapp_phone || row.phone || 'Nomor belum diisi' }}</p>
-            <small v-if="row.interests.length">Kaveling {{ row.interests.map((i) => i.lot_number).join(', ') }} · {{ interestPlan(row) }}</small>
-            <small>SPK: {{ spkLabel(row.latest_spk_status) }}<template v-if="row.latest_payment_status"> · Bayar: {{ paymentStatusLabel(row.latest_payment_status) }}</template></small>
+            <div class="cl-top">
+              <h3>{{ row.full_name }}</h3>
+              <StatusBadge size="sm" :label="crmStatusLabel(row.crm_status)" :tone="CRM_TONE[row.crm_status] || 'neutral'" />
+            </div>
+            <p v-if="row.interests.length" class="cl-lot">Kaveling {{ row.interests.map((i) => i.lot_number).join(', ') }} · {{ interestPlan(row) }}</p>
+            <small v-if="row.latest_spk_status || row.latest_payment_status">
+              <template v-if="row.latest_spk_status">SPK {{ spkLabel(row.latest_spk_status).toLowerCase() }}</template>
+              <template v-if="row.latest_spk_status && row.latest_payment_status"> · </template>
+              <template v-if="row.latest_payment_status">Bayar {{ paymentStatusLabel(row.latest_payment_status).toLowerCase() }}</template>
+            </small>
             <small>{{ row.last_contacted_at ? `Dihubungi ${formatDate(row.last_contacted_at)}` : 'Belum pernah dihubungi' }}</small>
             <small v-if="isHead" class="cl-owner">{{ ownerLabel(row) }}</small>
           </div>
-          <div class="cl-side" @click.stop @keydown.enter.stop>
-            <StatusBadge :label="crmStatusLabel(row.crm_status)" :tone="CRM_TONE[row.crm_status] || 'neutral'" />
+          <ion-icon class="cl-chevron" :icon="chevronForwardOutline" aria-hidden="true" />
+          <div class="cl-contact" @click.stop @keydown.enter.stop>
+            <span>{{ row.whatsapp_phone || row.phone || 'Nomor belum diisi' }}</span>
             <WhatsAppButton compact :phone="row.whatsapp_phone" :fallback-phone="row.phone" :client-name="row.full_name" :sender-name="senderName" />
           </div>
-          <ion-icon class="cl-chevron" :icon="chevronForwardOutline" aria-hidden="true" />
         </article>
       </div>
 
@@ -243,7 +250,7 @@ function chipCount(value: string | null) {
 const pager = usePagination(filtered, { pageSize: PAGE_SIZE, resetOn: () => JSON.stringify(filters) })
 const hasFilter = computed(() => Object.entries(filters).some(([, v]) => v !== null && v !== ''))
 const extraFilterCount = computed(() =>
-  Object.entries(filters).filter(([k, v]) => k !== 'search' && k !== 'crmStatus' && v !== null && v !== '').length,
+  Object.entries(filters).filter(([k, v]) => k !== 'search' && k !== 'crmStatus' && !(isHead.value && k === 'marketingId') && v !== null && v !== '').length,
 )
 /* Filter dari tautan (kartu ringkasan) langsung terlihat agar jelas mengapa daftar tersaring. */
 const filtersOpen = ref(extraFilterCount.value > 0)
@@ -370,7 +377,7 @@ useRealtimeRefresh(
 
 .cl-list { display: grid; gap: 12px; }
 .cl-card {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 12px; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 16px; align-items: center; column-gap: 12px; row-gap: 10px;
   padding: 14px; border: 1px solid var(--border-default); border-radius: var(--radius-card);
   background: var(--surface-primary); cursor: pointer; touch-action: manipulation;
   /* backwards, bukan both: setelah selesai transform dilepas agar kartu tidak membuat stacking context
@@ -390,18 +397,20 @@ useRealtimeRefresh(
   to { opacity: 1; transform: none; }
 }
 
-.cl-avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-size: 0.8125rem; font-weight: var(--font-weight-bold); }
+.cl-avatar { display: grid; place-items: center; align-self: start; width: 44px; height: 44px; border-radius: 14px; font-size: 0.875rem; font-weight: var(--font-weight-bold); }
 .cl-avatar.mint { background: var(--status-success-bg); color: var(--poliland-green); }
 .cl-avatar.gold { background: var(--poliland-gold-soft); color: var(--poliland-gold-text-soft); }
 .cl-avatar.rose { background: color-mix(in srgb, var(--status-danger) 11%, white); color: var(--status-danger); }
 .cl-avatar.blue { background: color-mix(in srgb, var(--poliland-green) 10%, white); color: var(--poliland-green); }
 
-.cl-details { min-width: 0; }
-.cl-details h3 { margin: 0 0 2px; font-size: 0.875rem; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
-.cl-details p, .cl-details small { display: block; margin: 0; color: var(--text-secondary); font-size: 0.6875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cl-details { display: grid; min-width: 0; gap: 2px; }
+.cl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; margin-bottom: 2px; }
+.cl-details h3 { margin: 0; font-size: 0.9375rem; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+.cl-lot { margin: 0; color: var(--text-primary); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
+.cl-details small { display: block; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; overflow-wrap: anywhere; }
 .cl-owner { color: var(--poliland-gold-text-soft) !important; }
 
-.cl-side { display: grid; justify-items: end; align-self: start; gap: 8px; cursor: default; }
+.cl-contact { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-default); color: var(--text-secondary); font-size: 0.8125rem; font-variant-numeric: tabular-nums; cursor: default; }
 .cl-chevron { color: var(--text-secondary); font-size: 1.125rem; }
 
 .cl-fab {
@@ -420,8 +429,6 @@ useRealtimeRefresh(
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 360px) {
-  .cl-card { grid-template-columns: 40px minmax(0, 1fr) 12px; gap: 8px; }
-  .cl-side { grid-column: 2; grid-row: 2; justify-items: start; grid-auto-flow: column; align-items: center; }
   .cl-fab { right: 12px; }
   .cl-filters { grid-template-columns: 1fr; }
 }
@@ -433,6 +440,7 @@ useRealtimeRefresh(
 @keyframes cl-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* Marketing: mengikuti halaman Klien admin (AdminPembeli.vue). Kepala Marketing tidak terkena. */
+.pl-marketing .cl-member { order: -4; margin-bottom: 12px; }
 .pl-marketing .cl-search-row { order: -3; grid-template-columns: minmax(0, 1fr) 52px; }
 .pl-marketing .cl-search { min-height: 52px; }
 .pl-marketing .cl-search button { width: 44px; height: 44px; }
@@ -452,15 +460,7 @@ useRealtimeRefresh(
 .pl-marketing .cl-list-head h2::after { content: ''; display: block; width: 40px; height: 3px; margin-top: 8px; border-radius: 999px; background: var(--poliland-gold); }
 .pl-marketing .cl-list-head span { font-size: 0.8125rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* Kartu: avatar, isi, panah; status dan WhatsApp di baris bawah. */
-.pl-marketing .cl-card { grid-template-columns: 44px minmax(0, 1fr) 18px; column-gap: 12px; row-gap: 8px; box-shadow: var(--shadow-sm); }
-.pl-marketing .cl-avatar { grid-column: 1; grid-row: 1; align-self: start; width: 44px; height: 44px; border-radius: 14px; font-size: 0.875rem; }
-.pl-marketing .cl-details { grid-column: 2; grid-row: 1; }
-.pl-marketing .cl-details h3 { margin-bottom: 3px; font-size: 0.9375rem; }
-.pl-marketing .cl-details p,
-.pl-marketing .cl-details small { font-size: 0.75rem; line-height: 1.55; }
-.pl-marketing .cl-side { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.pl-marketing .cl-chevron { grid-column: 3; grid-row: 1 / span 2; }
+.pl-marketing .cl-card { box-shadow: var(--shadow-sm); }
 
 .pl-marketing .cl-no-result { display: grid; justify-items: center; gap: 8px; padding: 32px 0; text-align: center; }
 .pl-marketing .cl-no-result__mascot { color: var(--poliland-green); font-size: 2.5rem; }

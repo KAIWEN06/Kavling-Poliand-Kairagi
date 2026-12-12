@@ -1,5 +1,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
+import { loadPaymentInstallmentInfo, type PaymentInstallmentInfo } from '@/services/Finance/paymentInstallmentInfo'
 import { customerService } from '@/services/marketing/customerService'
 import { listClients, type ClientListItem } from '@/services/marketing/marketingCrmService'
 import { getLots, type SiteplanLot } from '@/services/siteplanService'
@@ -14,6 +15,7 @@ export function useOwnerData() {
   const lots = ref<SiteplanLot[]>([])
   const clients = ref<ClientListItem[]>([])
   const records = ref<FinanceCustomerRecord[]>([])
+  const installments = ref(new Map<number, PaymentInstallmentInfo>())
   const loading = ref(true)
   const loaded = ref(false)
   const error = ref('')
@@ -29,6 +31,11 @@ export function useOwnerData() {
         listClients(),
         customerService.getAdminCustomers(),
       ])
+      installments.value = await loadPaymentInstallmentInfo(
+        customerRows.flatMap((customer) => (customer.payments ?? [])
+          .filter((payment) => payment.payment_category === 'Installment')
+          .map((payment) => Number(payment.id))),
+      )
       lots.value = lotRows
       clients.value = clientRows
       records.value = customerRows
@@ -50,7 +57,7 @@ export function useOwnerData() {
     return counts
   })
   const sales = computed(() => buildSales(records.value))
-  const payments = computed(() => buildPayments(records.value))
+  const payments = computed(() => buildPayments(records.value, installments.value))
 
   onMounted(() => void load())
   useRealtimeRefresh(TABLES, () => load({ silent: true }))

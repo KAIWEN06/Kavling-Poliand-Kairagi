@@ -25,6 +25,17 @@
     </div>
     <AppButton v-else-if="commission.status === 'Paid' && commission.proof_path" size="small" variant="secondary" @click="openProof">Lihat bukti</AppButton>
     <AppNotice v-if="error" tone="error">{{ error }}</AppNotice>
+    <DocumentViewerModal
+      :open="viewing"
+      :url="viewUrl"
+      :file-name="`Bukti-komisi-${commission.id}.${commission.proof_path?.split('.').pop() ?? 'jpg'}`"
+      :subtitle="`${commission.profiles?.full_name ?? 'Pemasar'}, ${formatRupiah(commission.commission_amount)}`"
+      :loading="viewLoading"
+      :error="viewError"
+      can-retry
+      @close="viewing = false"
+      @retry="openProof"
+    />
   </article>
 </template>
 
@@ -33,6 +44,7 @@ import { computed, ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import DateField from '@/components/ui/DateField.vue'
+import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { getCommissionProofUrl, payMarketingCommission, todayWita, validateCommissionProof } from '@/services/Admin/spkReviewService'
 import { commissionStatusLabel, commissionStatusTone, formatDate, formatRupiah } from '@/utils/marketingStatus'
@@ -64,11 +76,21 @@ function onProof(event: Event) {
   if (!proof.value) input.value = ''
 }
 
+const viewing = ref(false)
+const viewUrl = ref('')
+const viewLoading = ref(false)
+const viewError = ref('')
 async function openProof() {
+  viewing.value = true
+  viewUrl.value = ''
+  viewError.value = ''
+  viewLoading.value = true
   try {
-    window.open(await getCommissionProofUrl(props.commission.proof_path), '_blank', 'noopener')
-  } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Bukti tidak dapat dibuka.'
+    viewUrl.value = await getCommissionProofUrl(props.commission.proof_path)
+  } catch {
+    viewError.value = 'Bukti belum bisa dibuka. Coba lagi.'
+  } finally {
+    viewLoading.value = false
   }
 }
 

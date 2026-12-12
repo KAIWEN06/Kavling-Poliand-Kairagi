@@ -112,7 +112,7 @@ import { financialLedgerService } from '@/services/Finance/financialLedgerServic
 import { getLotStatusColor } from '@/utils/siteplan'
 import { currentMakassarDay, summarizeCashflow } from '@/utils/financialCashflow'
 import { formatRupiahShort } from '@/utils/marketingStatus'
-import { inRange, isPendingSpk, monthlySeries, periodOfYear, summarizeSales } from '@/utils/ownerReport'
+import { inRange, isPendingSpk, periodOfYear, salesSeries, summarizeSales } from '@/utils/ownerReport'
 
 const router = useIonRouter()
 const { firstName } = useCurrentUser()
@@ -122,7 +122,7 @@ const { clients, sales, inventory, loading, loaded, error, load } = useOwnerData
 const year = Number(currentMakassarDay().slice(0, 4))
 const yearRange = periodOfYear(year)
 const yearSummary = computed(() => summarizeSales(sales.value.filter((sale) => inRange(sale.date, yearRange))))
-const monthlySales = computed(() => monthlySeries(sales.value, year))
+const monthlySales = computed(() => salesSeries(sales.value, year))
 const outstanding = computed(() => summarizeSales(sales.value).remaining)
 const pendingSpk = computed(() => clients.value.reduce((total, client) => total + (client.spks?.filter((spk) => isPendingSpk(spk.status)).length ?? 0), 0))
 const latestSales = computed(() => sales.value.slice(0, 5))

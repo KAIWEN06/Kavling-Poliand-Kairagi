@@ -203,7 +203,7 @@ export const surveyService = {
 
   /**
    * Status hanya boleh diubah melalui RPC yang memeriksa role di server.
-   * Penolakan wajib menyertakan alasan.
+   * Penolakan dan pembatalan wajib menyertakan alasan.
    */
   async updateAdminRequestStatus(
     id: string,
@@ -213,6 +213,9 @@ export const surveyService = {
     if (!id) throw new Error("Data pengajuan survei tidak ditemukan. Muat ulang halaman.");
     if (status === "rejected" && !rejectionReason?.trim()) {
       throw new Error("Alasan penolakan wajib diisi.");
+    }
+    if (status === "cancelled" && !rejectionReason?.trim()) {
+      throw new Error("Alasan pembatalan wajib diisi.");
     }
 
     const { error } = await supabase.rpc("admin_update_survey_request_status", {

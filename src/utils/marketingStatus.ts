@@ -288,12 +288,13 @@ export function defaultWhatsappMessage(clientName?: string | null, marketingName
 // Periode laporan
 // ---------------------------------------------------------------------
 
-export type PeriodPreset = 'today' | 'week' | 'month' | 'year' | 'custom' | 'all'
+export type PeriodPreset = 'today' | 'week' | 'month' | 'lastMonth' | 'year' | 'custom' | 'all'
 
 export const PERIOD_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
   { value: 'today', label: 'Hari ini' },
   { value: 'week', label: 'Minggu ini' },
   { value: 'month', label: 'Bulan ini' },
+  { value: 'lastMonth', label: 'Bulan lalu' },
   { value: 'year', label: 'Tahun ini' },
   { value: 'custom', label: 'Rentang tanggal' },
 ]
@@ -312,6 +313,9 @@ export function periodRange(preset: PeriodPreset, customFrom?: string, customTo?
     const day = (start.getDay() + 6) % 7 // Senin = 0
     start.setDate(start.getDate() - day)
     return { from: iso(start), to: today }
+  }
+  if (preset === 'lastMonth') {
+    return { from: iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: iso(new Date(now.getFullYear(), now.getMonth(), 0)) }
   }
   if (preset === 'all') {
     const start = new Date(now)

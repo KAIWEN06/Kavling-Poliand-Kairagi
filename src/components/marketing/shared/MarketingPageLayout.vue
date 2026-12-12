@@ -1,5 +1,5 @@
 <template>
-  <ion-page class="mk-page pl-marketing">
+  <ion-page class="mk-page pl-marketing" :class="{ 'mk-head': tabVariant === 'head' }">
     <AppHeader variant="marketing" />
     <AppPullRefresh v-if="refreshable" scoped :refresh-handler="onRefresh" />
     <ion-content class="mk-content" :fullscreen="false">
