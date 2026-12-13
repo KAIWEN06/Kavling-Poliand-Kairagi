@@ -38,8 +38,8 @@ import {
   addressColumns, addressFromRecord, composeFullAddress, emptyAddress, missingAddressFields,
 } from '@/utils/address'
 
-defineProps<{ modelValue: string }>()
-const emit = defineEmits<{ 'update:modelValue': [value: string]; openAccount: [] }>()
+const props = defineProps<{ modelValue: string; draft?: ReturnType<typeof emptyAddress> | null }>()
+const emit = defineEmits<{ 'update:modelValue': [value: string]; openAccount: []; 'update:draft': [value: ReturnType<typeof emptyAddress>] }>()
 
 const value = ref(emptyAddress())
 const customerId = ref<number | null>(null)
@@ -71,6 +71,8 @@ async function refresh() {
     value.value = data ? addressFromRecord(data) : emptyAddress()
     locked.value = data ? await isMyAddressLocked(data) : false
     storedAddress = data?.address || composeFullAddress(value.value)
+    // Isian yang belum tersimpan menimpa data akun, kecuali alamat sudah dikunci.
+    if (data && !locked.value && props.draft) value.value = { ...props.draft }
   } catch (error) {
     console.error('[SPK Klien] Gagal memuat alamat:', error)
     customerId.value = null
@@ -98,7 +100,10 @@ function refreshIfOpen() {
   if (!loading.value && !locked.value) void refresh()
 }
 
-watch(value, publish, { deep: true })
+watch(value, () => {
+  publish()
+  if (!loading.value && !locked.value) emit('update:draft', { ...value.value })
+}, { deep: true })
 onMounted(refresh)
 defineExpose({ save, refreshIfOpen })
 </script>

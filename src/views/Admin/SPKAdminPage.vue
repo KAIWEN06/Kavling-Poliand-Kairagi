@@ -313,10 +313,13 @@
       confirm-text="Simpan Pengajuan"
       cancel-text="Batal"
       max-height="92dvh"
+      :unsaved="draftRestored"
+      @close="spkDraft.clear()"
       @confirm="submitAdminSPK"
       @cancel="closeCreateForm"
     >
       <form class="spk-create-form" novalidate @submit.prevent="submitAdminSPK">
+          <AppNotice v-if="draftRestored" tone="info">Isian sebelumnya dipulihkan.</AppNotice>
           <section class="spk-form-section">
             <h3>1. Pilih Klien</h3>
             <template v-if="selectedCustomer">
@@ -375,7 +378,7 @@
             <label class="spk-lot-search">Cari kaveling
               <input data-discard-ignore v-model.trim="lotSearchQuery" type="search" placeholder="Cari nomor kaveling atau blok" />
             </label>
-            <div class="spk-lot-list" role="group" aria-label="Pilih beberapa kaveling"
+            <div class="spk-lot-list" role="group" aria-label="Pilih satu kaveling"
               :data-missing="selectedLotIds.length ? null : 'Belum ada kaveling dipilih'">
               <button v-for="lot in filteredAvailableLots" :key="lot.id" type="button"
                 class="spk-lot-option" :class="{ selected: selectedLotIds.includes(lot.id) }"
@@ -389,7 +392,6 @@
               </button>
               <p v-if="!filteredAvailableLots.length" class="spk-lot-empty">Kaveling tersedia tidak ditemukan.</p>
             </div>
-            <p v-if="selectedCreateLots.length" class="spk-selected-lot">{{ selectedCreateLots.length }} kaveling dipilih. Setiap kaveling akan dibuatkan satu SPK terpisah.</p>
           </section>
 
           <section class="spk-form-section">
@@ -398,7 +400,6 @@
               <label :class="{ chosen: createForm.payment_method === 'Cash' }"><input v-model="createForm.payment_method" type="radio" value="Cash" /> Tunai</label>
               <label :class="{ chosen: createForm.payment_method === 'Installment' }"><input v-model="createForm.payment_method" type="radio" value="Installment" /> Cicilan</label>
             </div>
-            <p class="spk-required-note">Perhitungan dilakukan terpisah untuk setiap kaveling.</p>
             <div v-for="lot in selectedCreateLots" :key="lot.id" class="spk-lot-payment-card">
               <strong>{{ lot.lot_number }} · {{ formatCurrency(lotPrice(lot)) }}</strong>
               <template v-if="createForm.payment_method === 'Installment'">
@@ -436,16 +437,24 @@
 
           <section class="spk-form-section">
             <h3>4. Dokumen Wajib</h3>
-            <p class="spk-required-note">KTP, KK, dan bukti tanda jadi wajib disertakan. Uang muka, bila dipakai, dibayar terpisah dari tanda jadi.</p>
+            <p class="spk-required-note">KTP dan KK wajib. NPWP opsional.</p>
             <label class="spk-upload-field">KTP <b>*</b><FileInput :selected="!!createFiles.KTP" accept="image/*,.pdf" required @change="onCreateFileChange('KTP', $event)" /><small>{{ createFiles.KTP?.name || 'Belum ada file dipilih' }}</small></label>
             <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><FileInput :selected="!!createFiles.KK" accept="image/*,.pdf" required @change="onCreateFileChange('KK', $event)" /><small>{{ createFiles.KK?.name || 'Belum ada file dipilih' }}</small></label>
-            <label class="spk-upload-field">Bukti Pembayaran <b>*</b><FileInput :selected="!!createFiles['Payment Proof']" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="onCreateFileChange('Payment Proof', $event)" /><small>{{ createFiles['Payment Proof']?.name || 'Belum ada file dipilih' }}</small></label>
             <label class="spk-upload-field">NPWP <span>(opsional)</span><FileInput :selected="!!createFiles.NPWP" accept="image/*,.pdf" @change="onCreateFileChange('NPWP', $event)" /><small>{{ createFiles.NPWP?.name || 'Belum ada file dipilih' }}</small></label>
           </section>
 
           <section class="spk-form-section">
             <h3>5. Catatan</h3>
             <textarea v-model.trim="createForm.notes" rows="3" placeholder="Catatan tambahan (opsional)" />
+          </section>
+
+          <section class="spk-form-section">
+            <h3>6. Tanda Jadi</h3>
+            <p class="spk-required-note">Uang muka, bila dipakai, dibayar terpisah dari tanda jadi.</p>
+            <div v-if="selectedCreateLots.length" class="spk-payment-result">
+              <div class="spk-total-row"><span>Tanda jadi yang harus sudah ditransfer</span><strong>{{ formatCurrency(DEFAULT_SPK_BOOKING_FEE) }}</strong></div>
+            </div>
+            <label class="spk-upload-field">Bukti transfer tanda jadi <b>*</b><FileInput :selected="!!createFiles['Payment Proof']" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="onCreateFileChange('Payment Proof', $event)" /><small>{{ createFiles['Payment Proof']?.name || 'Belum ada file dipilih' }}</small></label>
           </section>
 
           <AppNotice v-if="createError" tone="error">
@@ -483,7 +492,7 @@ import { modalEnterAnimation, modalLeaveAnimation } from '@/utils/modalAnimation
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
-import { IonContent, IonIcon, IonModal, IonPage, IonSpinner } from '@ionic/vue'
+import { IonContent, IonIcon, IonModal, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   addOutline, alertCircleOutline, cardOutline, chevronForwardOutline,
@@ -518,6 +527,9 @@ import {
   type AdminLotInstallmentOption, type AdminSPKRequest, type SPKDocument, type SPKStatus, type CreateAdminSPKInput, type CustomerSource, type SPKDocumentType,
 } from '@/services/Admin/spkAdminService'
 import { useCelebration } from '@/composables/useCelebration'
+import { useSpkDraft } from '@/composables/useSpkDraft'
+import { spkLotPrice } from '@/utils/spkLot'
+import { DEFAULT_SPK_BOOKING_FEE } from '@/services/Finance/paymentService'
 
 const { celebrate } = useCelebration()
 type AdminAvailableLot = Awaited<ReturnType<typeof getAvailableLotsForAdmin>>[number]
@@ -954,13 +966,54 @@ function sourceLabel(source?: string | null) {
   if (source === 'Admin' || source === 'Client' || source === 'Marketing') return source
   return 'Tidak diketahui'
 }
+/** false selama formulir masih dimuat, supaya draf lama tidak tertimpa isian kosong. */
+const draftReady = ref(false)
+const draftRestored = ref(false)
+const spkDraft = useSpkDraft(
+  () => 'admin',
+  () => createOpen.value && draftReady.value,
+  () => ({
+    fields: {
+      source: selectedCustomerSource.value, customerId: selectedCustomerId.value,
+      lotIds: [...selectedLotIds.value], form: { ...createForm }, planIds: { ...lotPlanIds },
+      dpInputs: { ...dpInputs }, dpAmounts: { ...dpAmounts }, useDp: { ...lotUseDp },
+      showNew: showNewCustomerForm.value, newCustomer: { ...newCustomer.value },
+    },
+    files: { ...createFiles },
+  }),
+)
+
+function applyDraft(draft: NonNullable<Awaited<ReturnType<typeof spkDraft.read>>>) {
+  const d: any = draft.fields
+  const customer = customers.value.find(item => item.id === d.customerId)
+  if (customer) selectCustomer(customer)
+  selectedLotIds.value = d.lotIds.filter((id: number) => availableLots.value.some(lot => lot.id === id)).slice(0, 1)
+  Object.assign(lotPlanIds, d.planIds)
+  Object.assign(dpInputs, d.dpInputs)
+  Object.assign(dpAmounts, d.dpAmounts)
+  Object.assign(lotUseDp, d.useDp)
+  Object.assign(createForm, d.form)
+  showNewCustomerForm.value = d.showNew
+  newCustomer.value = { ...newCustomer.value, ...d.newCustomer }
+  Object.assign(createFiles, draft.files)
+  draftRestored.value = true
+}
+
+/* Aplikasi dimuat ulang, atau kembali dari melengkapi alamat: buka lagi formulirnya. */
+onIonViewWillEnter(async () => {
+  if (!createOpen.value && !route.query.spkId && await spkDraft.read()) await openCreateForm()
+})
+
 async function openCreateForm() {
+  draftReady.value = false
+  draftRestored.value = false
+  const draft = await spkDraft.read()
   createError.value = ''
   createOpen.value = true
   lotSearchQuery.value = ''
   customerSearchQuery.value = ''
   selectedCustomerId.value = null
-  selectedCustomerSource.value = 'Admin'
+  selectedCustomerSource.value = (draft?.fields as any)?.source ?? 'Admin'
   selectedLotIds.value = []
   showNewCustomerForm.value = false
   customers.value = []
@@ -979,7 +1032,7 @@ async function openCreateForm() {
   ])
 
   if (lotsResult.status === 'fulfilled') {
-    availableLots.value = lotsResult.value
+    availableLots.value = lotsResult.value.filter(lot => spkLotPrice(lot) !== null)
   } else {
     availableLots.value = []
     createError.value = lotsResult.reason instanceof Error ? lotsResult.reason.message : 'Daftar kaveling gagal dimuat.'
@@ -989,6 +1042,10 @@ async function openCreateForm() {
     const message = customersResult.reason instanceof Error ? customersResult.reason.message : 'Daftar klien gagal dimuat.'
     createError.value = createError.value ? `${createError.value} ${message}` : message
   }
+  // Gagal memuat daftar: draf dibiarkan utuh untuk dicoba lagi.
+  if (lotsResult.status === 'rejected' || customersResult.status === 'rejected') return
+  if (draft) applyDraft(draft)
+  draftReady.value = true
 }
 async function loadSPKCustomers() {
   customersLoading.value = true
@@ -1022,7 +1079,7 @@ function selectCustomer(customer: AdminSPKCustomer) {
   selectedCustomerId.value = customer.id
   customerSearchQuery.value = customer.full_name
   selectedLotIds.value = [...new Set(customer.interests.map(i => i.lot_id)
-    .filter(id => availableLots.value.some(lot => lot.id === id)))]
+    .filter(id => availableLots.value.some(lot => lot.id === id)))].slice(0, 1)
 }
 function openCustomerAddress(id: number) {
   closeCreateForm()
@@ -1052,10 +1109,9 @@ async function saveNewCustomerForSPK() {
     newCustomerError.value = error instanceof Error ? error.message : 'Klien gagal disimpan.'
   } finally { creating.value = false }
 }
+// Satu pengajuan untuk satu kaveling dan satu tanda jadi.
 function toggleLot(lotId: number) {
-  selectedLotIds.value = selectedLotIds.value.includes(lotId)
-    ? selectedLotIds.value.filter(id => id !== lotId)
-    : [...selectedLotIds.value, lotId]
+  selectedLotIds.value = selectedLotIds.value.includes(lotId) ? [] : [lotId]
 }
 async function loadPlansForLot(lotId: number) {
   if (lotPlans[lotId] || loadingLotPlanIds.value.includes(lotId)) return
@@ -1107,9 +1163,7 @@ function lotPaymentSummary(lotId: number) {
 }
 
 function lotPrice(lot: AdminAvailableLot) {
-  const promoPrice = Number(lot.promo_price || 0)
-  const selectedPrice = promoPrice > 0 ? promoPrice : lot.cash_price
-  return Number(selectedPrice ?? 0)
+  return spkLotPrice(lot) ?? 0
 }
 function closeCreateForm() {
   if (creating.value) return
@@ -1131,7 +1185,7 @@ function onCreateFileChange(type: SPKDocumentType, event: Event) {
 async function submitAdminSPK() {
   if (creating.value) return
   if (!canSubmitCreate.value || !selectedCustomer.value) {
-    createError.value = 'Pilih klien, minimal satu kaveling, lengkapi pembayaran tiap kaveling, serta unggah KTP, KK, dan bukti pembayaran.'
+    createError.value = 'Pilih klien dan kaveling, lengkapi pembayaran, serta unggah KTP, KK, dan bukti pembayaran.'
     return
   }
   creating.value = true
@@ -1162,8 +1216,11 @@ async function submitAdminSPK() {
       }
       const created = await createAdminSPKRequest(payload, docs)
       createdIds.push(created.id)
+      // Yang sudah jadi dikeluarkan dari pilihan agar tidak terbuat dua kali.
+      selectedLotIds.value = selectedLotIds.value.filter(id => id !== lot.id)
     }
     createOpen.value = false
+    await spkDraft.clear()
     selectedCustomerId.value = null
     selectedLotIds.value = []
     customerSearchQuery.value = ''
@@ -1378,7 +1435,6 @@ useRealtimeRefresh(
 .spk-payment-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .spk-payment-options label { display:flex; align-items:center; gap:8px; border:1px solid #e2e8de; border-radius:10px; padding:11px; }
 .spk-payment-options label.chosen { border-color:#55784b; background:#f1f6ee; color:#355a2c; }
-.spk-selected-lot { margin:0; color:#6d786c; font-size:0.6875rem; }
 .spk-required-note { margin:0; color:var(--text-secondary,#5F5F66); font-size:0.6875rem; line-height:1.5; }
 .spk-dp-warning { margin:0; color:#A12C22; font-size:0.6875rem; font-weight:700; line-height:1.4; }
 .spk-upload-field { border:1px dashed #cfd8ca; border-radius:11px; padding:11px; }

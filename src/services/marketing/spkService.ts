@@ -1,5 +1,6 @@
 
 import { spkAddressGaps } from '@/utils/address'
+import { spkLotPrice } from '@/utils/spkLot'
 import { supabase } from '@/services/config/supabase'
 
 // =========================================================
@@ -130,7 +131,7 @@ export async function getAvailableLots(): Promise<Lot[]> {
 
   if (error) throw error
 
-  return (data ?? []) as Lot[]
+  return ((data ?? []) as Lot[]).filter((lot) => spkLotPrice(lot) !== null)
 }
 
 // =========================================================

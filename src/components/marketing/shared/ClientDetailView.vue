@@ -203,7 +203,7 @@
             <li v-for="item in applyLots" :key="item.id">
               <div class="cd-apply-lot">
                 <strong>{{ item.lotNumber }}</strong>
-                <span>{{ item.block }} · {{ item.payment }} · {{ formatRupiah(item.price) }}</span>
+                <span>{{ item.block }} · {{ item.payment }}<template v-if="spkLotPrice({ cash_price: item.price }) !== null"> · {{ formatRupiah(item.price) }}</template></span>
                 <span v-if="item.holdNote" class="cd-apply-hold">{{ item.holdNote }}</span>
               </div>
               <button v-if="!item.holdNote" type="button" class="cd-btn-soft" :aria-label="`Ajukan SPK kaveling ${item.lotNumber}`" @click="openSpkForm(item.id)">
@@ -466,6 +466,7 @@ import {
 } from '@/utils/marketingStatus'
 import { formatPaymentPlanName } from '@/utils/paymentPlan'
 import { getLotsHeldBySpkSafe, lotHoldNote, type HeldLots } from '@/services/lotHoldService'
+import { spkLotPrice } from '@/utils/spkLot'
 
 const props = withDefaults(defineProps<{ customerId: number; role: 'marketing' | 'head'; viewerName?: string }>(), { viewerName: '' })
 const router = useIonRouter()
@@ -578,7 +579,9 @@ const applyLots = computed(() => {
       block: blockName(interest.lot),
       payment: interest.payment_type === 'Installment' ? 'Cicilan' : 'Tunai',
       price: lotPrice(interest.lot),
-      holdNote: lotHoldNote(heldLots.value, Number(interest.lot.id)),
+      holdNote: spkLotPrice(interest.lot) === null
+        ? 'Harga belum diatur'
+        : lotHoldNote(heldLots.value, Number(interest.lot.id)),
     }))
 })
 function openSpkForm(lotId: number) {

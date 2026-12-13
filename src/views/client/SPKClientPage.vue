@@ -45,6 +45,8 @@ import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
 import SpkOrderTerms from '@/components/spk/SpkOrderTerms.vue'
 import { askNotificationPermission } from '@/composables/useNotificationPrompt'
 import { trackFunnel } from '@/services/funnelService'
+import { useSpkDraft } from '@/composables/useSpkDraft'
+import { isSpkLotSelectable, spkLotPrice } from '@/utils/spkLot'
 import SpkFeeSummary from '@/components/spk/SpkFeeSummary.vue'
 import { estimateInstallment } from '@/services/payment/paymentCalculator'
 import IdentityFields from '@/components/identity/IdentityFields.vue'
@@ -122,7 +124,7 @@ const documentFields: Array<{
   { key: 'npwp', label: 'NPWP', icon: documentTextOutline, required: false },
   {
     key: 'paymentProof',
-    label: 'Bukti Pembayaran',
+    label: 'Bukti transfer tanda jadi',
     icon: walletOutline,
     required: true,
   },
@@ -175,16 +177,7 @@ const showTransferAccount = computed(() =>
   && !selectedReusePaymentId.value,
 )
 
-const lotPrice = computed(() => {
-  if (!lot.value) return null
-
-  const promoPrice = Number(lot.value.promo_price)
-  const cashPrice = Number(lot.value.cash_price)
-  const hasPromo = promoPrice > 0 && (cashPrice <= 0 || promoPrice < cashPrice)
-  const price = hasPromo ? promoPrice : cashPrice
-
-  return Number.isFinite(price) && price > 0 ? price : null
-})
+const lotPrice = computed(() => (lot.value ? spkLotPrice(lot.value) : null))
 
 const lotName = computed(() =>
   lot.value ? `${getBlockLabel(lot.value)} - No. ${lot.value.lot_number}` : '',
@@ -261,7 +254,7 @@ async function loadLot() {
 
   try {
     lot.value = await lotService.getLotById(lotId)
-    if (!lotAvailable.value) {
+    if (!isSpkLotSelectable(lot.value)) {
       lotError.value = 'Kaveling ini sudah tidak tersedia untuk pengajuan.'
       return
     }
@@ -536,12 +529,76 @@ async function saveSpk() {
   }
 }
 
+/** Draf baru disimpan setelah pengguna sendiri mengisi sesuatu. */
+const touched = ref(false)
+const draftReady = ref(false)
+const draftRestored = ref(false)
+const addressDraft = ref<any>(null)
+const spkDraft = useSpkDraft(
+  () => `lot:${getRouteLotId()}`,
+  () => draftReady.value && touched.value && !submissionComplete.value,
+  () => ({
+    fields: {
+      form: { ...form }, address: addressDraft.value, identity: { ...identity.value },
+      scheme: paymentScheme.value, planId: selectedPlanId.value, downPayment: downPaymentInput.value,
+      useDp: useDownPayment.value, dpManual: downPaymentManual.value, dpPreset: downPaymentPreset.value,
+      terms: termsAccepted.value, reuseId: selectedReusePaymentId.value,
+    },
+    files: { ...documents },
+  }),
+)
+watch(submissionComplete, (done) => { if (done) void spkDraft.clear() })
+
+async function loadWithDraft() {
+  const saved = spkDraft.read().then((draft) => {
+    addressDraft.value = draft ? (draft.fields as any).address : null
+    return draft
+  })
+  const [draft] = await Promise.all([
+    saved, loadLot(), loadBuyerProfile(), identityForm.load(), loadAvailableBookingFees(),
+  ])
+  if (draft) {
+    const d: any = draft.fields
+    Object.assign(form, d.form, { email: form.email, address: form.address })
+    if (identityAvailable.value) identity.value = { ...identity.value, ...d.identity }
+    paymentScheme.value = d.scheme
+    selectedPlanId.value = d.planId
+    useDownPayment.value = d.useDp
+    downPaymentManual.value = d.dpManual
+    downPaymentPreset.value = d.dpPreset
+    downPaymentInput.value = d.downPayment
+    termsAccepted.value = d.terms
+    selectedReusePaymentId.value = availableBookingFees.value.some((fee) => fee.paymentId === d.reuseId) ? d.reuseId : null
+    Object.assign(documents, draft.files)
+    addressRef.value?.refreshIfOpen()
+    touched.value = true
+    draftRestored.value = true
+  }
+  draftReady.value = true
+}
+
+async function discardDraft() {
+  draftReady.value = false
+  draftRestored.value = false
+  addressDraft.value = null
+  await spkDraft.clear()
+  Object.assign(form, { fullName: '', phone: '', whatsappPhone: '', email: '' })
+  Object.assign(documents, { ktp: null, kk: null, npwp: null, paymentProof: null })
+  paymentScheme.value = ''
+  selectedPlanId.value = null
+  setUseDownPayment(false)
+  termsAccepted.value = false
+  selectedReusePaymentId.value = null
+  addressRef.value?.refreshIfOpen()
+  await Promise.all([loadBuyerProfile(), identityForm.load()])
+  // Ketukan "Buang" ikut naik ke <main>, jadi penandanya dikosongkan paling akhir.
+  touched.value = false
+  draftReady.value = true
+}
+
 onMounted(() => {
   trackFunnel('spk_form_open')
-  void loadLot()
-  void loadBuyerProfile()
-  void identityForm.load()
-  void loadAvailableBookingFees()
+  void loadWithDraft()
   void loadBankAccounts()
 })
 
@@ -582,7 +639,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
 
     <ion-content class="client-spk-content" :fullscreen="true">
       <AdminPageFill>
-      <main class="spk-shell">
+      <main @input="touched = true" @change="touched = true" @click="touched = true" class="spk-shell">
         <PageBackButton fallback="/client/kavling" label="Kaveling" />
         <header class="spk-page-heading">
           <div>
@@ -615,6 +672,14 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
         </section>
 
         <template v-else-if="lot">
+          <AppNotice
+            v-if="draftRestored"
+            tone="info"
+            message="Isian sebelumnya dipulihkan."
+            action-label="Buang"
+            @action="discardDraft"
+          />
+
           <section class="spk-card" aria-labelledby="buyer-title">
             <div class="spk-card-heading">
               <h2 id="buyer-title">Informasi pembeli</h2>
@@ -682,7 +747,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
               </div>
 
               <div class="spk-field">
-                <BookingAddress ref="addressRef" v-model="form.address" @open-account="ionRouter.push('/akun?lengkapi=1')" />
+                <BookingAddress ref="addressRef" v-model="form.address" v-model:draft="addressDraft" @open-account="ionRouter.push('/akun?lengkapi=1')" />
               </div>
 
               <template v-if="identityAvailable">
@@ -895,51 +960,63 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                 </div>
               </div>
 
-              <SpkFeeSummary />
-
-              <section v-if="showTransferAccount" class="spk-transfer-card" aria-labelledby="transfer-account-title">
-                <div class="spk-transfer-heading">
-                  <h3 id="transfer-account-title">Rekening tujuan transfer</h3>
-                </div>
-
-                <p v-if="banksState === 'loading'" class="spk-plan-message" role="status">
-                  Memuat rekening tujuan...
-                </p>
-                <AppNotice
-                  v-else-if="banksState === 'error'"
-                  tone="error"
-                  message="Rekening belum dapat dimuat. Jangan mentransfer sebelum nomornya tampil."
-                  action-label="Coba lagi"
-                  @action="loadBankAccounts()"
-                />
-                <AppNotice v-else-if="!bankAccounts.length" tone="warning">
-                  Admin belum mencantumkan rekening. Tanyakan dulu sebelum mentransfer.
-                </AppNotice>
-                <template v-else>
-                  <div v-for="account in bankAccounts" :key="account.id" class="spk-bank-card">
-                    <div class="spk-bank-name-row">
-                      <div>
-                        <strong>{{ account.bank_name }}</strong>
-                        <span>a.n. {{ account.account_holder }}</span>
-                        <span v-if="account.description">{{ account.description }}</span>
-                      </div>
-                    </div>
-                    <div class="spk-account-number-row">
-                      <strong>{{ formatAccountNumber(account.account_number) }}</strong>
-                      <button
-                        type="button"
-                        :aria-label="`Salin nomor rekening ${account.bank_name}`"
-                        @click="copyBankAccount(account)"
-                      >
-                        <ion-icon :icon="copiedAccountId === account.id ? checkmarkOutline : copyOutline" aria-hidden="true" />
-                        {{ copiedAccountId === account.id ? 'Tersalin' : 'Salin' }}
-                      </button>
-                    </div>
-                  </div>
-                </template>
-              </section>
             </div>
           </section>
+
+          <section class="spk-card" aria-labelledby="documents-title">
+            <div class="spk-card-heading spk-documents-heading">
+              <div>
+                <h2 id="documents-title">Dokumen pendukung</h2>
+                <p>KTP dan KK wajib. NPWP opsional.</p>
+              </div>
+            </div>
+
+            <div class="spk-card-body">
+              <p class="spk-upload-note">
+                Format JPG, PNG, atau PDF. Ukuran maksimal 5 MB per berkas.
+                Berkas asli akan diunggah ke penyimpanan privat Supabase.
+              </p>
+              <div class="spk-document-grid">
+                <article
+                  v-for="field in documentFields.filter((item) => item.key !== 'paymentProof')"
+                  :key="field.key"
+                  class="spk-document-field"
+                >
+                  <div class="spk-document-heading">
+                    <span class="spk-document-icon">
+                      <ion-icon :icon="field.icon" aria-hidden="true" />
+                    </span>
+                    <span>
+                      <strong>{{ field.label }}<em v-if="field.required">*</em></strong>
+                      <small>{{ field.required ? 'Wajib' : 'Opsional' }} · Maks. 5 MB</small>
+                    </span>
+                  </div>
+                  <label class="spk-file-picker">
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.pdf"
+                      :required="field.key === 'paymentProof' ? !selectedReusePaymentId : field.required"
+                      :aria-label="`Unggah ${field.label}`"
+                      @change="updateDocument(field.key, $event)"
+                    />
+                    <ion-icon :icon="cloudUploadOutline" aria-hidden="true" />
+                    {{ documents[field.key] ? 'Ganti berkas' : 'Pilih berkas' }}
+                  </label>
+                  <span v-if="documents[field.key]" class="spk-file-name">
+                    {{ documents[field.key]?.name }}
+                  </span>
+                </article>
+              </div>
+              <AppNotice v-if="documentError" tone="error">
+                {{ documentError }}
+              </AppNotice>
+            </div>
+          </section>
+
+          <SpkOrderTerms
+            v-if="lot && lotAvailable && !lotLoading && !lotError && !submissionComplete"
+            v-model="termsAccepted"
+          />
 
           <section
             v-if="availableBookingFees.length || bookingFeesLoading || bookingFeesError"
@@ -998,25 +1075,61 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
             </div>
           </section>
 
-          <section class="spk-card" aria-labelledby="documents-title">
-            <div class="spk-card-heading spk-documents-heading">
+          <section class="spk-card" aria-labelledby="booking-title">
+            <div class="spk-card-heading">
               <div>
-                <h2 id="documents-title">Dokumen pendukung</h2>
-                <p>KTP dan KK wajib. NPWP opsional. Bukti transfer tanda jadi wajib kecuali menggunakan tanda jadi sebelumnya.</p>
+                <h2 id="booking-title">Transfer tanda jadi</h2>
               </div>
             </div>
+            <div class="spk-card-body spk-payment-body">
+              <SpkFeeSummary :reused="selectedReusePaymentId !== null" />
 
-            <div class="spk-card-body">
-              <p class="spk-upload-note">
-                Format JPG, PNG, atau PDF. Ukuran maksimal 5 MB per berkas.
-                Berkas asli akan diunggah ke penyimpanan privat Supabase.
-              </p>
-              <div class="spk-document-grid">
+              <section v-if="showTransferAccount" class="spk-transfer-card" aria-labelledby="transfer-account-title">
+                <div class="spk-transfer-heading">
+                  <h3 id="transfer-account-title">Rekening tujuan transfer</h3>
+                </div>
+
+                <p v-if="banksState === 'loading'" class="spk-plan-message" role="status">
+                  Memuat rekening tujuan...
+                </p>
+                <AppNotice
+                  v-else-if="banksState === 'error'"
+                  tone="error"
+                  message="Rekening belum dapat dimuat. Jangan mentransfer sebelum nomornya tampil."
+                  action-label="Coba lagi"
+                  @action="loadBankAccounts()"
+                />
+                <AppNotice v-else-if="!bankAccounts.length" tone="warning">
+                  Admin belum mencantumkan rekening. Tanyakan dulu sebelum mentransfer.
+                </AppNotice>
+                <template v-else>
+                  <div v-for="account in bankAccounts" :key="account.id" class="spk-bank-card">
+                    <div class="spk-bank-name-row">
+                      <div>
+                        <strong>{{ account.bank_name }}</strong>
+                        <span>a.n. {{ account.account_holder }}</span>
+                        <span v-if="account.description">{{ account.description }}</span>
+                      </div>
+                    </div>
+                    <div class="spk-account-number-row">
+                      <strong>{{ formatAccountNumber(account.account_number) }}</strong>
+                      <button
+                        type="button"
+                        :aria-label="`Salin nomor rekening ${account.bank_name}`"
+                        @click="copyBankAccount(account)"
+                      >
+                        <ion-icon :icon="copiedAccountId === account.id ? checkmarkOutline : copyOutline" aria-hidden="true" />
+                        {{ copiedAccountId === account.id ? 'Tersalin' : 'Salin' }}
+                      </button>
+                    </div>
+                  </div>
+                </template>
+              </section>
                 <article
-                  v-for="field in documentFields.filter((item) => !(item.key === 'paymentProof' && selectedReusePaymentId))"
+                  v-show="!selectedReusePaymentId"
+                  v-for="field in documentFields.filter((item) => item.key === 'paymentProof')"
                   :key="field.key"
                   class="spk-document-field"
-                  :class="{ 'spk-document-wide': field.key === 'paymentProof' }"
                 >
                   <div class="spk-document-heading">
                     <span class="spk-document-icon">
@@ -1042,17 +1155,8 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                     {{ documents[field.key]?.name }}
                   </span>
                 </article>
-              </div>
-              <AppNotice v-if="documentError" tone="error">
-                {{ documentError }}
-              </AppNotice>
             </div>
           </section>
-
-          <SpkOrderTerms
-            v-if="lot && lotAvailable && !lotLoading && !lotError && !submissionComplete"
-            v-model="termsAccepted"
-          />
 
           <AppNotice v-if="saveError" tone="error">
             {{ saveError }}

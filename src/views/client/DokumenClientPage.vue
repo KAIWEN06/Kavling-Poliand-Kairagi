@@ -8,6 +8,8 @@ import AppNotice from '@/components/ui/AppNotice.vue'
 import SpkOrderTerms from '@/components/spk/SpkOrderTerms.vue'
 import { askNotificationPermission } from '@/composables/useNotificationPrompt'
 import { trackFunnel } from '@/services/funnelService'
+import { useSpkDraft } from '@/composables/useSpkDraft'
+import { isSpkLotSelectable, spkLotPrice } from '@/utils/spkLot'
 import SpkFeeSummary from '@/components/spk/SpkFeeSummary.vue'
 import { estimateInstallment } from '@/services/payment/paymentCalculator'
 import IdentityFields from '@/components/identity/IdentityFields.vue'
@@ -26,7 +28,7 @@ import {
 } from '@ionic/vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  addOutline, alertCircleOutline, chevronForwardOutline,
+  addOutline, alertCircleOutline, chevronDownOutline, chevronForwardOutline,
   closeOutline, copyOutline, documentTextOutline, eyeOutline, mapOutline, peopleOutline,
   searchOutline,
 } from 'ionicons/icons'
@@ -43,7 +45,7 @@ import { supabase } from '@/services/config/supabase'
 import { lotService, type LotRecord } from '@/services/lotService'
 import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import { paymentInstructionService, type PaymentInstructionRecord } from '@/services/Finance/paymentInstructionService'
-import { paymentService } from '@/services/Finance/paymentService'
+import { DEFAULT_SPK_BOOKING_FEE, paymentService } from '@/services/Finance/paymentService'
 import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
 import {
   createClientSpk,
@@ -239,13 +241,6 @@ function formatArea(value: number | string | null) {
   return Number.isFinite(area) && area > 0 ? `${area.toLocaleString('id-ID')} m²` : 'Belum tersedia'
 }
 
-function selectedCreateLotPriceForLot(lot: LotRecord) {
-  const promoPrice = Number(lot.promo_price || 0)
-  const cashPrice = Number(lot.cash_price || 0)
-  const price = promoPrice > 0 && (cashPrice <= 0 || promoPrice < cashPrice) ? promoPrice : cashPrice
-  return Number.isSafeInteger(price) && price > 0 ? price : null
-}
-
 function getCreateLotBlockName(lot: LotRecord) {
   const block = lot.block as { code?: string; name?: string } | null
   return block?.name || block?.code || 'Tanpa blok'
@@ -284,7 +279,7 @@ function lotHoldNote(lotId: number) {
   return buildLotHoldNote(heldLots.value, lotId)
 }
 const selectedCreateLotPrice = computed(() =>
-  selectedCreateLot.value ? selectedCreateLotPriceForLot(selectedCreateLot.value) : null,
+  selectedCreateLot.value ? spkLotPrice(selectedCreateLot.value) : null,
 )
 const selectedPlan = computed(() =>
   paymentPlans.value.find(plan => plan.plan_id === selectedPlanId.value) || null,
@@ -392,7 +387,48 @@ async function loadBookingFeesWithTimeout() {
   }
 }
 
+/** false selama formulir masih dimuat, supaya draf lama tidak tertimpa isian kosong. */
+const draftReady = ref(false)
+const draftRestored = ref(false)
+const addressDraft = ref<any>(null)
+const spkDraft = useSpkDraft(
+  () => 'dokumen',
+  () => createOpen.value && draftReady.value,
+  () => ({
+    fields: {
+      buyer: { ...createBuyer }, address: addressDraft.value, identity: { ...identity.value },
+      lotId: selectedLotId.value, scheme: paymentScheme.value, planId: selectedPlanId.value,
+      downPayment: downPaymentInput.value, useDp: useDownPayment.value,
+      terms: termsAccepted.value, reuseId: selectedReusePaymentId.value,
+    },
+    files: { ...createDocuments },
+  }),
+)
+
+async function applyDraft(draft: Awaited<ReturnType<typeof spkDraft.read>>, preferredLotId: number | null) {
+  if (!draft) return
+  const d: any = draft.fields
+  Object.assign(createBuyer, d.buyer, { email: createBuyer.email })
+  if (identityAvailable.value) identity.value = { ...identity.value, ...d.identity }
+  const lot = availableLots.value.find(item => item.id === d.lotId)
+  if (lot && (preferredLotId === null || preferredLotId === lot.id)) {
+    paymentScheme.value = d.scheme
+    await selectCreateLot(lot)
+    selectedPlanId.value = d.planId
+    useDownPayment.value = d.useDp
+    downPaymentInput.value = d.downPayment
+  }
+  termsAccepted.value = d.terms
+  selectedReusePaymentId.value = availableBookingFees.value.some(fee => fee.paymentId === d.reuseId) ? d.reuseId : null
+  Object.assign(createDocuments, draft.files)
+  draftRestored.value = true
+}
+
 async function openCreateForm(preferredLotId: number | null = null) {
+  draftReady.value = false
+  draftRestored.value = false
+  const draft = await spkDraft.read()
+  addressDraft.value = draft ? (draft.fields as any).address : null
   createOpen.value = true
   trackFunnel('spk_form_open', preferredLotId)
   createError.value = ''
@@ -471,10 +507,7 @@ async function openCreateForm(preferredLotId: number | null = null) {
       getLotsHeldBySpkSafe(),
     ])
     heldLots.value = held
-    availableLots.value = lots.filter(lot => {
-      const status = (lot.status || '').toLocaleLowerCase('id-ID')
-      return status === 'available' || status === 'tersedia'
-    })
+    availableLots.value = lots.filter(isSpkLotSelectable)
     const preferredLot = preferredLotId === null
       ? null
       : availableLots.value.find(lot => lot.id === preferredLotId)
@@ -482,6 +515,8 @@ async function openCreateForm(preferredLotId: number | null = null) {
       createError.value = `Kaveling ${preferredLot.lot_number} sedang diproses pengajuan SPK lain. Silakan pilih kaveling lain.`
     } else if (preferredLot) {
       await selectCreateLot(preferredLot)
+    } else if (lots.some(lot => lot.id === preferredLotId && lot.status?.toLowerCase() === 'available' && spkLotPrice(lot) === null)) {
+      createError.value = 'Harga kaveling yang Anda pilih belum diatur. Silakan pilih kaveling lain.'
     } else if (preferredLotId !== null) {
       createError.value = 'Kaveling yang Anda pilih sudah tidak tersedia. Silakan pilih kaveling lain.'
     }
@@ -504,6 +539,9 @@ async function openCreateForm(preferredLotId: number | null = null) {
   activeBankAccounts.value = banksResult.status === 'fulfilled' ? banksResult.value : []
   paymentInstruction.value = instructionResult.status === 'fulfilled' ? instructionResult.value : null
   paymentInfoLoading.value = false
+  await identityReady
+  await applyDraft(draft, preferredLotId)
+  draftReady.value = true
 }
 
 function closeCreateForm() {
@@ -680,6 +718,7 @@ async function submitCreateSPK() {
     })
     trackFunnel('spk_submitted', selectedCreateLot.value?.id)
     createOpen.value = false
+    await spkDraft.clear()
     await loadSpkRecords()
     void askNotificationPermission('Supaya Anda tahu hasil pemeriksaan pengajuan SPK.')
   } catch (error) {
@@ -791,7 +830,11 @@ function openSpkFromNotification() {
 async function handleRouteIntent() {
   await loadSpkRecords()
   const createRequested = String(route.query.create || '') === '1'
-  if (!createRequested) return
+  if (!createRequested) {
+    // Aplikasi dimuat ulang saat formulir masih terbuka: buka lagi.
+    if (!createOpen.value && await spkDraft.read()) await openCreateForm()
+    return
+  }
 
   const rawLotId = Array.isArray(route.query.lot_id) ? route.query.lot_id[0] : route.query.lot_id
   const lotId = Number(rawLotId)
@@ -982,17 +1025,20 @@ useRealtimeRefresh(
       confirm-text="Simpan Pengajuan"
       cancel-text="Batal"
       max-height="92dvh"
+      :unsaved="draftRestored"
+      @close="spkDraft.clear()"
       @confirm="submitCreateSPK"
       @cancel="closeCreateForm"
     >
       <form class="spk-create-form" novalidate @submit.prevent="submitCreateSPK">
+        <AppNotice v-if="draftRestored" tone="info">Isian sebelumnya dipulihkan.</AppNotice>
         <section class="spk-form-section">
           <h3>1. Informasi Pembeli</h3>
           <label>Nama lengkap <b>*</b><input v-model.trim="createBuyer.fullName" data-input="name" required placeholder="Nama sesuai KTP" /></label>
           <label>Nomor kontak <b>*</b><input v-model.trim="createBuyer.phone" inputmode="tel" required placeholder="Nomor telepon" /></label>
           <label>Nomor WhatsApp<input v-model.trim="createBuyer.whatsappPhone" inputmode="tel" placeholder="Nomor WhatsApp" /></label>
           <label>Email<input v-model.trim="createBuyer.email" type="email" placeholder="email@contoh.com" :readonly="Boolean(accountEmail)" required /></label>
-          <BookingAddress ref="addressRef" v-model="createBuyer.address" @open-account="openAddressCompletion" />
+          <BookingAddress ref="addressRef" v-model="createBuyer.address" v-model:draft="addressDraft" @open-account="openAddressCompletion" />
           <template v-if="identityAvailable">
             <p v-if="identityLoading" class="spk-lot-empty" role="status" data-missing="Data identitas masih dimuat">Memuat data identitas...</p>
             <div v-else-if="identityLoadError" class="spk-reuse-error" role="alert" data-missing="Data identitas belum termuat">
@@ -1021,7 +1067,7 @@ useRealtimeRefresh(
                 <small v-if="lot.id === preferredCreateLotId && selectedLotId === lot.id" class="spk-lot-picked" role="status">Pilihan Anda</small>
                 <small v-if="heldLots.has(lot.id)" class="spk-lot-hold" role="note">{{ lotHoldNote(lot.id) }}</small>
               </span>
-              <b>{{ formatCurrency(selectedCreateLotPriceForLot(lot)) }}</b>
+              <b>{{ formatCurrency(spkLotPrice(lot)) }}</b>
             </button>
             <p v-if="!filteredCreateLots.length" class="spk-lot-empty">Kaveling tersedia tidak ditemukan.</p>
           </div>
@@ -1059,44 +1105,19 @@ useRealtimeRefresh(
             <div class="spk-total-row"><span>Harga kaveling (pelunasan setelah SPK disetujui)</span><strong>{{ formatCurrency(selectedCreateLotPrice) }}</strong></div>
           </div>
 
-          <SpkFeeSummary />
-
-          <div v-if="paymentMethod === 'Transfer Bank'" class="spk-payment-guidance">
-            <p v-if="paymentInfoLoading" class="spk-lot-empty">Memuat instruksi pembayaran...</p>
-            <template v-else>
-              <section v-if="activeBankAccounts.length" class="spk-bank-list" aria-label="Rekening tujuan transfer">
-                <h4>Rekening Tujuan Transfer</h4>
-                <article v-for="account in activeBankAccounts" :key="account.id" class="spk-bank-account">
-                  <div class="spk-bank-main">
-                    <strong>{{ account.bank_name }}</strong>
-                    <span>{{ account.account_holder }}</span>
-                    <b>{{ formatBankAccountNumber(account.account_number) }}</b>
-                    <small v-if="account.description">{{ account.description }}</small>
-                  </div>
-                  <button type="button" :aria-label="`Salin nomor rekening ${account.bank_name}`" @click="copyBankAccount(account)">
-                    <ion-icon :icon="copyOutline" aria-hidden="true" />
-                    {{ copiedAccountId === account.id ? 'Tersalin' : 'Salin' }}
-                  </button>
-                </article>
-              </section>
-              <section v-if="paymentInstruction" class="spk-instruction-list" aria-label="Instruksi pembayaran">
-                <h4>{{ paymentInstruction.title }}</h4>
-                <p>{{ paymentInstruction.intro }}</p>
-                <ol>
-                  <li v-for="(step, index) in instructionSteps(paymentInstruction)" :key="index">{{ step }}</li>
-                </ol>
-                <ul v-if="paymentInstruction.important_notes.length">
-                  <li v-for="note in paymentInstruction.important_notes" :key="note">{{ note }}</li>
-                </ul>
-              </section>
-            </template>
-          </div>
         </section>
 
         <section class="spk-form-section">
           <h3>4. Dokumen Wajib</h3>
           <label class="spk-upload-field">KTP <b>*</b><FileInput :selected="!!createDocuments.ktp" accept="image/*,.pdf" required @change="handleCreateFile('ktp', $event)" /><small>{{ createDocuments.ktp?.name || 'Belum ada file dipilih' }}</small></label>
           <label class="spk-upload-field">Kartu Keluarga (KK) <b>*</b><FileInput :selected="!!createDocuments.kk" accept="image/*,.pdf" required @change="handleCreateFile('kk', $event)" /><small>{{ createDocuments.kk?.name || 'Belum ada file dipilih' }}</small></label>
+          <label class="spk-upload-field">NPWP <span>(opsional)</span><FileInput :selected="!!createDocuments.npwp" accept="image/*,.pdf" @change="handleCreateFile('npwp', $event)" /><small>{{ createDocuments.npwp?.name || 'Belum ada file dipilih' }}</small></label>
+        </section>
+
+        <SpkOrderTerms v-model="termsAccepted" title="5. Ketentuan Pemesanan" />
+
+        <section class="spk-form-section">
+          <h3>6. Transfer Tanda Jadi</h3>
           <div v-if="reuseFeesLoading" class="spk-reuse-info" role="status" data-missing="Tunggu sampai pemeriksaan selesai">Memeriksa tanda jadi yang tersedia...</div>
           <div v-else-if="reuseFeesError" class="spk-reuse-error" role="alert" data-missing="Tanda jadi belum bisa dipastikan">
             {{ reuseFeesError }} Tutup lalu buka kembali formulir untuk mencoba lagi. Jangan kirim tanda jadi baru sebelum status pembayaran sebelumnya dipastikan.
@@ -1114,12 +1135,44 @@ useRealtimeRefresh(
             </label>
             <p v-if="selectedReusePaymentId">Tanda jadi lama akan dipindahkan ke SPK pengganti. Bukti pembayaran lama tetap tersimpan.</p>
           </div>
-          <label v-if="selectedReusePaymentId === null" class="spk-upload-field">Bukti transfer tanda jadi <b>*</b><FileInput :selected="!!createDocuments.paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="handleCreateFile('paymentProof', $event)" /><small>{{ createDocuments.paymentProof?.name || 'Belum ada file dipilih' }}</small></label>
-          <div v-else class="spk-reuse-info">Bukti tanda jadi tidak perlu diunggah ulang karena menggunakan pembayaran terverifikasi sebelumnya.</div>
-          <label class="spk-upload-field">NPWP <span>(opsional)</span><FileInput :selected="!!createDocuments.npwp" accept="image/*,.pdf" @change="handleCreateFile('npwp', $event)" /><small>{{ createDocuments.npwp?.name || 'Belum ada file dipilih' }}</small></label>
-        </section>
+          <SpkFeeSummary :reused="selectedReusePaymentId !== null" />
 
-        <SpkOrderTerms v-model="termsAccepted" title="5. Ketentuan Pemesanan" />
+          <div v-if="paymentMethod === 'Transfer Bank' && selectedReusePaymentId === null" class="spk-payment-guidance">
+            <p v-if="paymentInfoLoading" class="spk-lot-empty">Memuat instruksi pembayaran...</p>
+            <template v-else>
+              <section v-if="activeBankAccounts.length" class="spk-bank-list" aria-label="Rekening tujuan transfer">
+                <h4>Rekening Tujuan Transfer</h4>
+                <article v-for="account in activeBankAccounts" :key="account.id" class="spk-bank-account">
+                  <div class="spk-bank-main">
+                    <strong>{{ account.bank_name }}</strong>
+                    <span>{{ account.account_holder }}</span>
+                    <b>{{ formatBankAccountNumber(account.account_number) }}</b>
+                    <small v-if="account.description">{{ account.description }}</small>
+                  </div>
+                  <button type="button" :aria-label="`Salin nomor rekening ${account.bank_name}`" @click="copyBankAccount(account)">
+                    <ion-icon :icon="copyOutline" aria-hidden="true" />
+                    {{ copiedAccountId === account.id ? 'Tersalin' : 'Salin' }}
+                  </button>
+                </article>
+              </section>
+              <details v-if="paymentInstruction" class="spk-instruction-list">
+                <summary>
+                  <span>{{ paymentInstruction.title }}<small>Ketuk untuk membaca langkahnya</small></span>
+                  <ion-icon :icon="chevronDownOutline" aria-hidden="true" />
+                </summary>
+                <p>{{ paymentInstruction.intro }}</p>
+                <ol>
+                  <li v-for="(step, index) in instructionSteps(paymentInstruction)" :key="index">{{ step }}</li>
+                </ol>
+                <ul v-if="paymentInstruction.important_notes.length">
+                  <li v-for="note in paymentInstruction.important_notes" :key="note">{{ note }}</li>
+                </ul>
+              </details>
+            </template>
+          </div>
+          <label v-if="selectedReusePaymentId === null" class="spk-upload-field">Bukti transfer tanda jadi {{ formatCurrency(DEFAULT_SPK_BOOKING_FEE) }} <b>*</b><FileInput :selected="!!createDocuments.paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="handleCreateFile('paymentProof', $event)" /><small>{{ createDocuments.paymentProof?.name || 'Belum ada file dipilih' }}</small></label>
+          <div v-else class="spk-reuse-info">Bukti tanda jadi tidak perlu diunggah ulang karena menggunakan pembayaran terverifikasi sebelumnya.</div>
+        </section>
 
         <AppNotice v-if="createError" tone="error">
           {{ createError }}
@@ -1591,4 +1644,13 @@ input[type='email']:read-only { border-style: dashed; }
   margin: 0;
   color: var(--ion-color-medium, #737373);
   font-size: 0.875rem;
-}</style>
+}
+.spk-instruction-list summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.spk-instruction-list summary::-webkit-details-marker { display: none; }
+.spk-instruction-list summary:focus-visible { outline: 2px solid var(--poliland-green); outline-offset: 2px; }
+.spk-instruction-list summary:active { opacity: 0.7; }
+.spk-instruction-list summary small { display: block; margin-top: 2px; color: var(--poliland-green); font-size: 0.8125rem; font-weight: 600; }
+.spk-instruction-list summary ion-icon { flex: 0 0 auto; color: var(--poliland-green); font-size: 1.25rem; }
+.spk-instruction-list[open] summary ion-icon { rotate: 180deg; }
+.spk-instruction-list[open] summary small { display: none; }
+</style>

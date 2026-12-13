@@ -139,7 +139,7 @@
             <div class="spec-card" :class="{ 'spec-card--wide': !hasPromo }">
               <small>Harga tunai</small>
               <strong>
-                {{ formatCurrency(lot.cash_price) }}
+                {{ Number(lot.cash_price) > 0 ? formatCurrency(lot.cash_price) : 'Belum diatur' }}
               </strong>
             </div>
 
@@ -234,6 +234,7 @@
 
       <!-- FOOTER ACTION -->
       <footer v-if="props.variant !== 'admin' && !isSold && !isMarketingStaff" class="detail-footer">
+        <p v-if="priceUnset" class="price-unset-note" role="note">Harga belum diatur.</p>
         <div class="action-grid">
           <!-- SURVEI -->
           <AppButton
@@ -250,7 +251,7 @@
             class="buy-button"
             type="button"
             expand="block"
-            :disabled="!clientLotAvailable"
+            :disabled="!clientLotAvailable || priceUnset"
             @click="startPurchase"
           >
             {{ buyLabel }}
@@ -294,6 +295,7 @@ import { useRouter } from 'vue-router'
 import { panoramaTransition } from '@/utils/panoramaTransition'
 import { setPostLoginRedirect } from '@/services/auth/postLoginRedirect'
 import AppButton from '../ui/AppButton.vue'
+import { spkLotPrice } from '@/utils/spkLot'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 
 import {
@@ -564,11 +566,15 @@ const clientLotAvailable = computed(() =>
   normalizeLotStatus(props.lot?.status) === 'available',
 )
 
+/* Harga 0, kosong, atau tidak wajar: kaveling belum bisa dipesan. */
+const priceUnset = computed(() => clientLotAvailable.value && spkLotPrice(props.lot ?? {}) === null)
+
 /* Hanya kavling berstatus tersedia yang bisa dibeli; yang sudah dipesan tertutup untuk semua. */
 const buyLabel = computed(() => {
   if (!clientLotAvailable.value) {
     return normalizeLotStatus(props.lot?.status) === 'booking' ? 'Sudah Dipesan' : 'Tidak Tersedia'
   }
+  if (priceUnset.value) return 'Belum Bisa Dipesan'
   return props.clientMode ? 'Beli Kaveling' : 'Beli'
 })
 
@@ -1976,4 +1982,5 @@ function getBlockCode(
     transform: none;
   }
 }
+.price-unset-note { margin: 0 0 8px; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600; text-align: center; }
 </style>

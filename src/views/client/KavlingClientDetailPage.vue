@@ -301,6 +301,9 @@
                 <span>{{ orderLabel }}</span>
               </AppButton>
             </div>
+            <p v-if="priceUnset && !isSold && !isBooked" class="order-hold-note" role="note">
+              Harga belum diatur, jadi kaveling ini belum bisa dipesan.
+            </p>
             <p v-if="isHeldBySpk" class="order-hold-note" role="note">
               {{ heldNote }}. Kaveling ini sedang punya pengajuan SPK aktif, jadi belum bisa dipesan. Coba cek lagi nanti atau hubungi Admin.
             </p>
@@ -420,6 +423,7 @@ import AppHeader from '@/components/common/AppHeader.vue'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import { spkLotPrice } from '@/utils/spkLot'
 import LegalAssurance from '@/components/payment/LegalAssurance.vue'
 import FavoriteButton from '@/components/client/FavoriteButton.vue'
 import LotShareActions from '@/components/siteplan/LotShareActions.vue'
@@ -534,10 +538,13 @@ const isOwnLot = ref(false)
 const hideSoldInfo = computed(() => isSold.value && !isOwnLot.value)
 const isBooked = computed(() => ['booking', 'booked', 'dipesan'].includes(String(lot.value?.status || '').toLowerCase()))
 /** Hanya kavling Tersedia yang bisa dipesan; yang sudah dipesan tertutup untuk semua client. */
-const canOrder = computed(() => !isSold.value && !isBooked.value && !isHeldBySpk.value)
+/* Harga 0, kosong, atau tidak wajar: kaveling belum bisa dipesan. */
+const priceUnset = computed(() => spkLotPrice(lot.value ?? {}) === null)
+const canOrder = computed(() => !isSold.value && !isBooked.value && !isHeldBySpk.value && !priceUnset.value)
 const orderLabel = computed(() => {
   if (isBooked.value) return 'Sudah Dipesan'
   if (isHeldBySpk.value) return 'Sedang Diproses'
+  if (priceUnset.value) return 'Belum Bisa Dipesan'
   return 'Pesan kaveling'
 })
 const effectivePrice = computed(() => Number(

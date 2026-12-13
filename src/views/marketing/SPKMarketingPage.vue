@@ -437,6 +437,7 @@ import {
   type SPKDocumentFile,
 } from '@/services/marketing/spkService'
 import { getLotsHeldBySpkSafe } from '@/services/lotHoldService'
+import { isSpkLotSelectable, spkLotPrice } from '@/utils/spkLot'
 
 
 
@@ -559,11 +560,7 @@ const selectedPlan = computed(() => {
 })
 
 // Harga yang dipakai database saat membuat SPK (promo hanya bila lebih murah).
-const effectiveLotPrice = computed(() => {
-  const cash = Number(lot.cash_price ?? 0)
-  const promo = Number(lot.promo_price ?? 0)
-  return promo > 0 && (cash <= 0 || promo < cash) ? promo : cash
-})
+const effectiveLotPrice = computed(() => spkLotPrice(lot) ?? 0)
 
 const downPaymentAmount = computed(() =>
   form.useDownPayment ? Number(form.downPayment) || 0 : 0,
@@ -615,13 +612,7 @@ const selectedInstallment = computed(() => {
 })
 
 
-const selectedPrice = computed(() => {
-  return (
-    lot.promo_price ??
-    lot.cash_price ??
-    null
-  )
-})
+const selectedPrice = computed(() => spkLotPrice(lot))
 
 
 const formattedLotPrice = computed(() => {
@@ -796,6 +787,12 @@ async function loadLot() {
     if (!data) {
       lotError.value =
         'Kaveling tidak ditemukan atau sudah tidak tersedia.'
+      return
+    }
+
+    if (!isSpkLotSelectable(data)) {
+      lotError.value =
+        'Kaveling ini sudah tidak tersedia atau harganya belum benar. Silakan pilih kaveling lain.'
       return
     }
 
@@ -1075,7 +1072,7 @@ onIonViewWillEnter(async () => {
 async function checkLotStillOpen() {
   if (!lot.id || lotError.value) return
   const [latest, held] = await Promise.all([getLotById(Number(lot.id)), getLotsHeldBySpkSafe()])
-  if (!latest) {
+  if (!latest || !isSpkLotSelectable(latest)) {
     lotError.value = 'Kaveling tidak ditemukan atau sudah tidak tersedia.'
   } else if (held.has(Number(lot.id))) {
     lotError.value =

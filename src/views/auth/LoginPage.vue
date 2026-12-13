@@ -392,10 +392,10 @@ async function loginWithGoogle() {
 
           <ion-card-content>
             <AppNotice v-if="surveyPending && !queryError && !errorMessage" tone="info">
-              Survei lokasi perlu akun. Setelah masuk, Anda kembali ke kaveling tadi.
+              Untuk melakukan survei lokasi, Anda perlu masuk terlebih dahulu.
             </AppNotice>
             <AppNotice v-if="orderPending && !queryError && !errorMessage" tone="info">
-              Pemesanan perlu akun. Setelah masuk, formulir SPK terbuka dengan kaveling tadi.
+              Untuk melakukan pemesanan, Anda perlu masuk terlebih dahulu.
             </AppNotice>
             <AppNotice v-if="queryError" tone="error">
               {{ queryError }}

@@ -9,6 +9,7 @@ import {
   type AdminAvailableLot,
   type AdminLotInstallmentOption,
 } from '@/services/Admin/spkAdminService'
+import { spkLotPrice } from '@/utils/spkLot'
 import { spkRevisionService, type RevisionQuote, type RevisionTerms } from '@/services/spkRevisionService'
 import { formatRupiah } from '@/utils/installmentFormat'
 import { useCelebration } from '@/composables/useCelebration'
@@ -71,7 +72,7 @@ watch(() => props.open, async (open) => {
   quote.value = null
   quoteError.value = ''
   try {
-    lots.value = await getAvailableLotsForAdmin()
+    lots.value = (await getAvailableLotsForAdmin()).filter(lot => spkLotPrice(lot) !== null)
   } catch (cause) {
     quoteError.value = cause instanceof Error ? cause.message : 'Daftar kaveling gagal dimuat.'
   }

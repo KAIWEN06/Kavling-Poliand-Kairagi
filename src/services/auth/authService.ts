@@ -1,3 +1,4 @@
+import { clearAllSpkDrafts } from '@/composables/useSpkDraft'
 
 import { supabase } from '@/services/config/supabase'
 import { clearStalePkceVerifier } from '@/services/auth/authUrlError'
@@ -163,6 +164,7 @@ export const authService = {
     } catch {
       // Logout tidak boleh gagal karena push.
     }
+    await clearAllSpkDrafts()
     const { error } = await supabase.auth.signOut()
     forgetIdentity()
 

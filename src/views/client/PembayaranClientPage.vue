@@ -33,6 +33,7 @@ import { paymentService } from '@/services/Finance/paymentService'
 import { formatInstallmentRange, formatProgressLine, formatRupiah, summarizeInstallmentProgress } from '@/utils/installmentFormat'
 import DateField from '@/components/ui/DateField.vue'
 import PenaltyDetails from '@/components/payment/PenaltyDetails.vue'
+import TransferAccounts from '@/components/payment/TransferAccounts.vue'
 import { buildPenaltyRows } from '@/utils/penalty'
 import { currentMakassarDay } from '@/utils/financialCashflow'
 import { currentStep, getSpkProcessSteps, spkPaymentPlan, spkStepInfo, stepIsDone, type SpkProcessStep } from '@/services/spkProcessService'
@@ -1327,9 +1328,11 @@ useRealtimeRefresh(
                     <dd>{{ formatCurrency(row.amount) }}</dd>
                   </div>
                 </dl>
+                <TransferAccounts :refresh-key="refundRefreshKey" />
                 <div class="payment-total">
                   <span>{{ paymentCategory === 'Cash Purchase' ? 'Pelunasan tunai' : paymentCategory === 'Down Payment' ? 'Pembayaran uang muka' : selectedPenalty ? 'Total yang ditransfer' : 'Total pembayaran cicilan' }}</span>
                   <strong>{{ formatCurrency(paymentAmount + selectedPenalty) }}</strong>
+                  <small>Transfer persis sejumlah ini.</small>
                 </div>
                 <SlideToConfirm
                   class="submit-payment-slide"
@@ -2004,6 +2007,7 @@ useRealtimeRefresh(
 .schedule-row-amount small { display:block; color:var(--text-secondary); font-size:0.6875rem; }
 .payment-total { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 12px; padding:14px; border:1px solid var(--border-default); border-radius:var(--radius-card); box-shadow:var(--shadow-sm); }
 .payment-total span { color:var(--text-secondary,#717178); font-size:0.75rem; }
+.payment-total small { flex-basis:100%; color:var(--text-primary,#252525); font-size:0.75rem; }
 .payment-total strong { margin-left:auto; white-space:nowrap; color:var(--poliland-green); font-family:var(--font-display, Georgia, serif); font-size:1.25rem; font-weight:650; font-variant-numeric:tabular-nums; }
 .proof-input { display:grid; gap:8px; padding:14px; border:1px dashed var(--border-default,#c9c9c9); border-radius:12px; }
 .proof-name { color:var(--poliland-green,#355a2c); font-size:0.75rem; overflow-wrap:anywhere; }
