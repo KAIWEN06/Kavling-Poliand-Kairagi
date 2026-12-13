@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
@@ -213,16 +214,16 @@ watch(() => props.error, async (message) => {
 
       <div class="mk-field">
         <span>Metode pembayaran</span>
-        <div class="cf-options">
+        <div v-choice-group aria-label="Metode pembayaran" role="radiogroup" class="cf-options">
           <button
             type="button" class="cf-option" data-discard-change
-            :aria-pressed="modelValue.payment_type === 'Cash'" @click="selectPayment('Cash')"
+            role="radio" :aria-checked="modelValue.payment_type === 'Cash'" @click="selectPayment('Cash')"
           >
             <strong>Tunai</strong><small>Sekali bayar</small>
           </button>
           <button
             type="button" class="cf-option" data-discard-change
-            :aria-pressed="modelValue.payment_type === 'Installment'" @click="selectPayment('Installment')"
+            role="radio" :aria-checked="modelValue.payment_type === 'Installment'" @click="selectPayment('Installment')"
           >
             <strong>Cicilan</strong><small>Bayar bertahap</small>
           </button>
@@ -233,11 +234,17 @@ watch(() => props.error, async (message) => {
         <span>Rencana tenor <em>(opsional)</em></span>
         <p v-if="plansLoading" class="cf-state" role="status">Memuat pilihan tenor...</p>
         <p v-else-if="!plans.length" class="cf-state">Belum ada pilihan tenor.</p>
-        <div v-else class="cf-options cf-options--plans">
+        <div v-choice-group aria-label="Rencana tenor" role="radiogroup" v-else class="cf-options cf-options--plans">
+          <button
+            type="button" class="cf-option" data-discard-change
+            role="radio" :aria-checked="modelValue.plan_id === null" @click="patch({ plan_id: null })"
+          >
+            <strong>Belum pasti</strong><small>Ditentukan nanti</small>
+          </button>
           <button
             v-for="plan in plans" :key="plan.id" type="button" class="cf-option" data-discard-change
-            :aria-pressed="modelValue.plan_id === plan.id"
-            @click="patch({ plan_id: modelValue.plan_id === plan.id ? null : plan.id })"
+            role="radio" :aria-checked="modelValue.plan_id === plan.id"
+            @click="patch({ plan_id: plan.id })"
           >
             <strong>{{ plan.months }} bulan</strong>
             <small>{{ formatPaymentPlanName(plan.plan_name, plan.months) }}</small>
@@ -348,7 +355,7 @@ watch(() => props.error, async (message) => {
 }
 .cf-lot { display: flex; align-items: center; gap: var(--space-3); }
 .cf-lot[aria-pressed='true'],
-.cf-option[aria-pressed='true'] {
+.cf-option[aria-checked='true'] {
   border-color: var(--green-700);
   background: var(--status-success-bg);
   box-shadow: inset 0 0 0 1px var(--green-700);

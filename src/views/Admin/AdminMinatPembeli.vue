@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, ref, watch } from 'vue'
 import BuyerRegions from '@/components/owner/BuyerRegions.vue'
@@ -102,8 +103,8 @@ onIonViewWillEnter(() => {
             <h2 id="funnel-title">Tahap pembelian</h2>
             <p class="mnt__help">Jumlah sesi aplikasi pembeli yang sampai di tiap tahap. Tidak menyimpan nama atau akun.</p>
 
-            <div class="mnt__periods" role="group" aria-label="Rentang waktu">
-              <button v-for="period in PERIODS" :key="period" type="button" :aria-pressed="days === period" @click="days = period">
+            <div v-choice-group class="mnt__periods" role="radiogroup" aria-label="Rentang waktu">
+              <button v-for="period in PERIODS" :key="period" type="button" role="radio" :aria-checked="days === period" @click="days = period">
                 {{ period }} hari
               </button>
             </div>
@@ -160,8 +161,8 @@ onIonViewWillEnter(() => {
           </div>
           <BuyerRegions v-else :buyers="periodBuyers" :period-label="periodName(year, month)">
             <template #filter>
-              <div class="mk-chips" role="group" aria-label="Tahun">
-                <button v-for="option in years" :key="option" type="button" class="mk-chip" :aria-pressed="year === option" @click="year = option">{{ option }}</button>
+              <div v-choice-group class="mk-chips" role="radiogroup" aria-label="Tahun">
+                <button v-for="option in years" :key="option" type="button" class="mk-chip" role="radio" :aria-checked="year === option" @click="year = option">{{ option }}</button>
               </div>
               <label class="mk-field">
                 <span>Bulan</span>
@@ -286,7 +287,7 @@ onIonViewWillEnter(() => {
   font: 700 13px/1 inherit;
 }
 
-.mnt__periods button[aria-pressed='true'] {
+.mnt__periods button[aria-checked='true'] {
   border-color: var(--poliland-green, #355a2c);
   background: var(--status-success-bg, #eef5ec);
   color: var(--poliland-green, #355a2c);

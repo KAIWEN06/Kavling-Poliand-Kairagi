@@ -7,8 +7,8 @@
 
     <slot name="filter" />
 
-    <div class="regions__levels" role="group" aria-label="Rincian wilayah">
-      <button v-for="(item, index) in REGION_LEVELS" :key="item.value" type="button" :aria-pressed="level === item.value" @click="showLevel(index)">
+    <div v-choice-group class="regions__levels" role="radiogroup" aria-label="Rincian wilayah">
+      <button v-for="(item, index) in REGION_LEVELS" :key="item.value" type="button" role="radio" :aria-checked="level === item.value" @click="showLevel(index)">
         {{ item.label }}
       </button>
     </div>
@@ -65,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, ref } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { chevronForwardOutline } from 'ionicons/icons'
@@ -149,7 +150,7 @@ function reset() {
   -webkit-user-select: none;
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.regions__levels button[aria-pressed='true'] { background: var(--green-700); color: #fff; }
+.regions__levels button[aria-checked='true'] { background: var(--green-700); color: #fff; }
 .regions__levels button:active { transform: scale(0.97); }
 
 .regions__scope { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }

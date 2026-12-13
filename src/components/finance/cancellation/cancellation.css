@@ -66,7 +66,7 @@
 
 .pc-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .pc-tabs .pc-btn { flex: 1 1 auto; }
-.pc-tabs .pc-btn[aria-pressed='true'] { border-color: var(--poliland-green); background: var(--poliland-green); color: #fff; }
+.pc-tabs .pc-btn[aria-checked='true'] { border-color: var(--poliland-green); background: var(--poliland-green); color: #fff; }
 
 .pc-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .pc-card { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--surface-primary); color: var(--text-primary); font-size: 0.8125rem; line-height: 1.55; }

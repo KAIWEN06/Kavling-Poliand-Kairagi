@@ -135,9 +135,9 @@
         <div class="video-field">
           <div class="video-head">
             <h4>Video profil</h4>
-            <div class="seg" role="group" aria-label="Sumber video">
-              <button type="button" :class="{ on: videoSource === 'youtube' }" :aria-pressed="videoSource === 'youtube'" data-discard-change @click="setVideoSource('youtube')">YouTube</button>
-              <button type="button" :class="{ on: videoSource === 'upload' }" :aria-pressed="videoSource === 'upload'" data-discard-change @click="setVideoSource('upload')">Unggah file</button>
+            <div v-choice-group class="seg" role="radiogroup" aria-label="Sumber video">
+              <button type="button" :class="{ on: videoSource === 'youtube' }" role="radio" :aria-checked="videoSource === 'youtube'" data-discard-change @click="setVideoSource('youtube')">YouTube</button>
+              <button type="button" :class="{ on: videoSource === 'upload' }" role="radio" :aria-checked="videoSource === 'upload'" data-discard-change @click="setVideoSource('upload')">Unggah file</button>
             </div>
           </div>
 
@@ -199,6 +199,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'

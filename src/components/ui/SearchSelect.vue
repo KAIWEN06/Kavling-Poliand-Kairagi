@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 // Pengganti <select> untuk daftar panjang: ketuk, ketik, pilih.
 import { computed, ref } from 'vue'
 import { IonIcon } from '@ionic/vue'
@@ -54,9 +55,9 @@ function pick(value: Value) {
           <!-- Enter tidak boleh ikut mengirim formulir di belakangnya. -->
           <input v-model="query" type="search" enterkeyhint="search" autocomplete="off" :aria-label="searchPlaceholder ?? 'Cari'" :placeholder="searchPlaceholder ?? 'Cari'" @keydown.enter.prevent />
         </label>
-        <ul v-if="matches.length">
+        <ul v-choice-group.manual aria-label="Pilihan" role="radiogroup" v-if="matches.length">
           <li v-for="option in matches.slice(0, LIMIT)" :key="String(option.value)">
-            <button type="button" :aria-pressed="option.value === modelValue" @click="pick(option.value)">
+            <button type="button" role="radio" :aria-checked="option.value === modelValue" @click="pick(option.value)">
               <span><strong>{{ option.label }}</strong><small v-if="option.hint">{{ option.hint }}</small></span>
               <ion-icon v-if="option.value === modelValue" :icon="checkmark" aria-hidden="true" />
             </button>

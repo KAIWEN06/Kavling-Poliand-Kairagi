@@ -375,30 +375,31 @@
 
           <section class="spk-form-section">
             <h3>2. Minat Kaveling</h3>
-            <label class="spk-lot-search">Cari kaveling
+            <label v-if="!lotCollapsed" class="spk-lot-search">Cari kaveling
               <input data-discard-ignore v-model.trim="lotSearchQuery" type="search" placeholder="Cari nomor kaveling atau blok" />
             </label>
-            <div class="spk-lot-list" role="group" aria-label="Pilih satu kaveling"
+            <div v-choice-group.manual class="spk-lot-list" role="radiogroup" aria-label="Pilih satu kaveling"
               :data-missing="selectedLotIds.length ? null : 'Belum ada kaveling dipilih'">
-              <button v-for="lot in filteredAvailableLots" :key="lot.id" type="button"
+              <button v-for="lot in shownLots" :key="lot.id" type="button"
                 class="spk-lot-option" :class="{ selected: selectedLotIds.includes(lot.id) }"
-                :aria-pressed="selectedLotIds.includes(lot.id)" data-discard-change @click="toggleLot(lot.id)">
-                <span class="spk-lot-check" aria-hidden="true">{{ selectedLotIds.includes(lot.id) ? '✓' : '' }}</span>
+                role="radio" :aria-checked="selectedLotIds.includes(lot.id)" data-discard-change @click="pickLot(lot.id)">
+                <span class="spk-lot-check" aria-hidden="true"></span>
                 <span>
                   <strong>{{ lot.lot_number }} <em v-if="isInterestedLot(lot.id)" class="spk-interest-badge">Minat klien</em></strong>
                   <small>{{ lot.block_name || lot.block_code || (lot.block_id ? `Blok ID ${lot.block_id}` : 'Tanpa blok') }}</small>
                 </span>
                 <b>{{ formatCurrency(lotPrice(lot)) }}</b>
               </button>
-              <p v-if="!filteredAvailableLots.length" class="spk-lot-empty">Kaveling tersedia tidak ditemukan.</p>
+              <p v-if="!shownLots.length" class="spk-lot-empty">Kaveling tersedia tidak ditemukan.</p>
             </div>
+            <button v-if="lotCollapsed" type="button" class="spk-lot-change" data-discard-change @click="changingLot = true">Ganti kaveling</button>
           </section>
 
           <section class="spk-form-section">
             <h3>3. Konfirmasi Pembayaran</h3>
             <div class="spk-payment-options">
-              <label :class="{ chosen: createForm.payment_method === 'Cash' }"><input v-model="createForm.payment_method" type="radio" value="Cash" /> Tunai</label>
-              <label :class="{ chosen: createForm.payment_method === 'Installment' }"><input v-model="createForm.payment_method" type="radio" value="Installment" /> Cicilan</label>
+              <label :class="{ chosen: createForm.payment_method === 'Cash' }"><input v-model="createForm.payment_method" type="radio" name="spk-admin-payment" value="Cash" /> Tunai</label>
+              <label :class="{ chosen: createForm.payment_method === 'Installment' }"><input v-model="createForm.payment_method" type="radio" name="spk-admin-payment" value="Installment" /> Cicilan</label>
             </div>
             <div v-for="lot in selectedCreateLots" :key="lot.id" class="spk-lot-payment-card">
               <strong>{{ lot.lot_number }} · {{ formatCurrency(lotPrice(lot)) }}</strong>
@@ -478,6 +479,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { guideForm } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
@@ -621,6 +623,8 @@ const createForm = reactive({
   notes: '',
 })
 const lotSearchQuery = ref('')
+/** Daftar diringkas jadi satu kartu setelah dipilih; true selama pengguna mengganti pilihan. */
+const changingLot = ref(false)
 const selectedCustomer = computed(() => customers.value.find(c => c.id === selectedCustomerId.value) || null)
 const filteredCustomers = computed(() => {
   const q = customerSearchQuery.value.trim().toLocaleLowerCase('id-ID')
@@ -1110,8 +1114,15 @@ async function saveNewCustomerForSPK() {
   } finally { creating.value = false }
 }
 // Satu pengajuan untuk satu kaveling dan satu tanda jadi.
-function toggleLot(lotId: number) {
-  selectedLotIds.value = selectedLotIds.value.includes(lotId) ? [] : [lotId]
+const lotCollapsed = computed(() => !changingLot.value && selectedCreateLots.value.length > 0)
+const shownLots = computed(() => lotCollapsed.value ? selectedCreateLots.value : filteredAvailableLots.value)
+function pickLot(lotId: number) {
+  if (selectedLotIds.value.includes(lotId)) {
+    changingLot.value = !changingLot.value
+    return
+  }
+  selectedLotIds.value = [lotId]
+  changingLot.value = false
 }
 async function loadPlansForLot(lotId: number) {
   if (lotPlans[lotId] || loadingLotPlanIds.value.includes(lotId)) return
@@ -1225,6 +1236,7 @@ async function submitAdminSPK() {
     selectedLotIds.value = []
     customerSearchQuery.value = ''
     lotSearchQuery.value = ''
+    changingLot.value = false
     Object.keys(lotPlans).forEach(key => delete lotPlans[Number(key)])
     Object.keys(lotPlanIds).forEach(key => delete lotPlanIds[Number(key)])
     Object.keys(dpInputs).forEach(key => delete dpInputs[Number(key)])
@@ -1422,8 +1434,11 @@ useRealtimeRefresh(
 .spk-lot-option small { color:var(--text-secondary); font-size:0.6875rem; }
 .spk-lot-option > b { color:var(--text-primary); font-size:0.6875rem; text-align:right; white-space:nowrap; }
 .spk-interest-badge { display:inline-flex; align-items:center; min-height:20px; margin-left:4px; padding:2px 7px; border-radius:999px; background:var(--poliland-gold-soft); color:var(--poliland-gold-text); font-size:0.6875rem; font-style:normal; vertical-align:1px; }
-.spk-lot-check { display:grid; width:24px; height:24px; place-items:center; border:1px solid var(--border-default); border-radius:7px; background:var(--surface-primary); color:var(--poliland-green); font-weight:800; }
-.spk-lot-option.selected .spk-lot-check { border-color:var(--poliland-green); background:var(--poliland-green); color:#fff; }
+.spk-lot-check { width:20px; height:20px; border:2px solid var(--text-secondary); border-radius:50%; background:var(--surface-primary); }
+.spk-lot-option.selected .spk-lot-check { border:6px solid var(--poliland-green); }
+.spk-lot-change { justify-self:end; min-height:44px; padding:0 14px; border:1px solid var(--border-default); border-radius:var(--radius-control); background:var(--surface-primary); color:var(--poliland-green); font:inherit; font-size:0.75rem; font-weight:700; cursor:pointer; touch-action:manipulation; }
+.spk-lot-change:active { transform:scale(0.96); }
+.spk-lot-change:focus-visible { outline:3px solid var(--poliland-green); outline-offset:2px; }
 .spk-lot-empty { margin:0; padding:16px; color:var(--text-secondary); font-size:0.6875rem; text-align:center; }
 .spk-form-section h3 { margin:0; font-size:0.8125rem; font-weight:800; color:#2e3b2e; }
 .spk-form-section label { display:grid; gap:6px; color:#485448; font-size:0.6875rem; font-weight:700; }

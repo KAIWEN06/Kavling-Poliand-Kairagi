@@ -15,7 +15,7 @@
         </AppSelect>
       </label>
 
-      <div class="mk-grid">
+      <div v-choice-group class="mk-grid" :role="isHead ? 'radiogroup' : undefined" :aria-label="isHead ? 'Status komisi' : undefined">
         <StatCard
           v-for="opt in STATUS_CARDS"
           :key="opt.value"
@@ -24,7 +24,7 @@
           :hint="`${byStatus(opt.value).length} komisi`"
           :accent="!isHead && opt.value === ''"
           :clickable="isHead"
-          v-bind="isHead ? { 'aria-pressed': status === opt.value, class: { 'is-selected': status === opt.value } } : {}"
+          v-bind="isHead ? { role: 'radio', 'aria-checked': status === opt.value, class: { 'is-selected': status === opt.value } } : {}"
           @open="status = opt.value"
         />
       </div>
@@ -78,6 +78,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

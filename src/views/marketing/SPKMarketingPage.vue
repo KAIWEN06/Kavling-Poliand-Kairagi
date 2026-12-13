@@ -150,11 +150,11 @@
 
           <fieldset class="spk-fieldset">
             <legend>Metode pembayaran <b aria-hidden="true">*</b></legend>
-            <div class="spk-choice-row">
+            <div v-choice-group aria-label="Cara bayar" role="radiogroup" class="spk-choice-row">
               <button
                 type="button"
                 class="spk-choice"
-                :aria-pressed="form.paymentMethod === 'Cash'"
+                role="radio" :aria-checked="form.paymentMethod === 'Cash'"
                 @click="selectPaymentMethod('Cash')"
               >
                 <ion-icon :icon="cashOutline" aria-hidden="true" />
@@ -167,7 +167,7 @@
               <button
                 type="button"
                 class="spk-choice"
-                :aria-pressed="form.paymentMethod === 'Installment'"
+                role="radio" :aria-checked="form.paymentMethod === 'Installment'"
                 @click="selectPaymentMethod('Installment')"
               >
                 <ion-icon :icon="cardOutline" aria-hidden="true" />
@@ -225,13 +225,13 @@
                 </div>
               </div>
 
-              <div v-else-if="paymentPlans.length" class="spk-tenors">
+              <div v-choice-group aria-label="Tenor" role="radiogroup" v-else-if="paymentPlans.length" class="spk-tenors">
                 <button
                   v-for="plan in paymentPlans"
                   :key="plan.id"
                   type="button"
                   class="spk-tenor"
-                  :aria-pressed="form.paymentPlanId === plan.id"
+                  role="radio" :aria-checked="form.paymentPlanId === plan.id"
                   @click="selectPlan(plan)"
                 >
                   <span class="spk-radio" aria-hidden="true" />
@@ -381,6 +381,7 @@
 
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -1757,8 +1758,8 @@ export default defineComponent({
   outline-offset: 2px;
 }
 
-.spk-choice[aria-pressed='true'],
-.spk-tenor[aria-pressed='true'] {
+.spk-choice[aria-checked='true'],
+.spk-tenor[aria-checked='true'] {
   border-color: var(--green-700);
   background: var(--green-50);
 }
@@ -1817,8 +1818,8 @@ export default defineComponent({
   transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast) var(--ease-out);
 }
 
-[aria-pressed='true'] > .spk-radio { border-color: var(--green-700); }
-[aria-pressed='true'] > .spk-radio::after { transform: scale(1); opacity: 1; }
+[aria-checked='true'] > .spk-radio { border-color: var(--green-700); }
+[aria-checked='true'] > .spk-radio::after { transform: scale(1); opacity: 1; }
 
 .spk-installment {
   display: grid;

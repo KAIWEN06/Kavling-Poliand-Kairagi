@@ -14,13 +14,13 @@
       </AppSelect>
     </label>
 
-    <div class="cl-chips" role="group" aria-label="Filter perkembangan klien">
+    <div v-choice-group class="cl-chips" role="radiogroup" aria-label="Filter perkembangan klien">
       <button
         v-for="chip in chips"
         :key="chip.key"
         type="button"
         :class="['cl-chip', { active: filters.crmStatus === chip.value }]"
-        :aria-pressed="filters.crmStatus === chip.value"
+        role="radio" :aria-checked="filters.crmStatus === chip.value"
         @click="filters.crmStatus = chip.value"
       >
         {{ chip.label }} <span>{{ chipCount(chip.value) }}</span>
@@ -168,6 +168,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

@@ -1,6 +1,6 @@
 <template>
   <MarketingPageLayout title="Progres klien" tab-variant="head" @refresh="load">
-    <nav class="mk-tabs" role="tablist" aria-label="Isi halaman progres">
+    <nav v-choice-group class="mk-tabs" role="tablist" aria-label="Isi halaman progres">
       <button type="button" role="tab" :aria-selected="tab === 'clients'" @click="tab = 'clients'">Perlu dihubungi ({{ stale.length }})</button>
       <button type="button" role="tab" :aria-selected="tab === 'activity'" @click="tab = 'activity'">Aktivitas tim</button>
     </nav>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'

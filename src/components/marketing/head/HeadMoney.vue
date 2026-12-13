@@ -1,13 +1,13 @@
 <template>
   <section class="mk-section">
     <!-- Dua angka sekaligus pemilih daftar di bawahnya. -->
-    <div class="money-flow" role="group" aria-label="Pilih arus uang">
-      <button type="button" :aria-pressed="flow === 'in'" @click="flow = 'in'">
+    <div v-choice-group class="money-flow" role="radiogroup" aria-label="Pilih arus uang">
+      <button type="button" role="radio" :aria-checked="flow === 'in'" @click="flow = 'in'">
         <strong>{{ loaded ? formatRupiah(totalIn) : '…' }}</strong>
         <span>Uang masuk</span>
         <small>{{ incoming.length }} pembayaran</small>
       </button>
-      <button type="button" :aria-pressed="flow === 'out'" @click="flow = 'out'">
+      <button type="button" role="radio" :aria-checked="flow === 'out'" @click="flow = 'out'">
         <strong>{{ loaded ? formatRupiah(totalOut) : '…' }}</strong>
         <span>Uang keluar</span>
         <small>{{ outgoing.length }} komisi dibayar</small>
@@ -24,9 +24,9 @@
     <StatusIllustration v-else-if="error" :variant="resolveErrorVariant(error)" title="Transaksi belum dapat dimuat" :on-action="() => load()" />
 
     <template v-else>
-      <div v-if="kinds.length > 1" class="mk-chips" role="group" aria-label="Saring jenis transaksi">
-        <button type="button" class="mk-chip" :aria-pressed="kind === ''" @click="kind = ''">Semua</button>
-        <button v-for="k in kinds" :key="k.label" type="button" class="mk-chip" :aria-pressed="kind === k.label" @click="kind = k.label">
+      <div v-choice-group v-if="kinds.length > 1" class="mk-chips" role="radiogroup" aria-label="Saring jenis transaksi">
+        <button type="button" class="mk-chip" role="radio" :aria-checked="kind === ''" @click="kind = ''">Semua</button>
+        <button v-for="k in kinds" :key="k.label" type="button" class="mk-chip" role="radio" :aria-checked="kind === k.label" @click="kind = k.label">
           {{ k.label }} {{ formatRupiahShort(k.total) }}
         </button>
       </div>
@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, onMounted, ref, watch } from 'vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
@@ -179,7 +180,7 @@ useRealtimeRefresh(['payments', 'marketing_commissions'], () => load({ silent: t
 <style scoped>
 .money-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--border-default); border-radius: 12px; }
 .money-flow button { display: flex; min-width: 0; min-height: 88px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
-.money-flow button[aria-pressed='true'] { background: var(--green-50); box-shadow: inset 0 -3px 0 var(--poliland-green); }
+.money-flow button[aria-checked='true'] { background: var(--green-50); box-shadow: inset 0 -3px 0 var(--poliland-green); }
 .money-flow strong { color: var(--poliland-green); font-family: var(--font-display); font-size: clamp(1rem, 4.6vw, 1.5rem); font-weight: 650; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 .money-flow span { color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; }
 .money-flow small { font-size: var(--text-xs); }

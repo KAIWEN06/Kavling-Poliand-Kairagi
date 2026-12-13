@@ -133,7 +133,7 @@
             <article><span>Nonaktif</span><strong>{{ number(inactiveCount) }}</strong></article>
           </section>
 
-          <div v-if="currentRole !== 'owner'" class="team-tabs" role="tablist" aria-label="Jenis anggota">
+          <div v-choice-group v-if="currentRole !== 'owner'" class="team-tabs" role="tablist" aria-label="Jenis anggota">
             <button type="button" role="tab" :aria-selected="activeTab === 'owner'" :class="{ selected: activeTab === 'owner' }" @click="activeTab = 'owner'">
               Pemilik <span>{{ ownerMembers.length }}</span>
             </button>
@@ -271,6 +271,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

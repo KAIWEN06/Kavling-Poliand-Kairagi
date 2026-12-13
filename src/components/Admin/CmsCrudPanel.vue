@@ -8,14 +8,14 @@
       <button class="btn btn-primary" type="button" @click="openNew">{{ meta.addLabel }}</button>
     </header>
 
-    <div v-if="type === 'progress' && !loading && !loadError && items.length" class="filter-row" role="group" aria-label="Filter status">
+    <div v-choice-group v-if="type === 'progress' && !loading && !loadError && items.length" class="filter-row" role="radiogroup" aria-label="Filter status">
       <button
         v-for="option in statusFilters"
         :key="option.value"
         type="button"
         class="btn filter-chip"
         :class="{ 'btn-primary': statusFilter === option.value }"
-        :aria-pressed="statusFilter === option.value"
+        role="radio" :aria-checked="statusFilter === option.value"
         @click="statusFilter = option.value"
       >
         {{ option.label }} <span class="filter-count">{{ option.count }}</span>
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

@@ -44,13 +44,13 @@
               <Skeleton v-for="(width, i) in ['96px', '112px', '128px', '104px']" :key="`category-skeleton-${i}`"
                 :width="width" height="44px" border-radius="999px" />
             </template>
-            <template v-else>
+            <template v-choice-group aria-label="Kategori foto" role="radiogroup" v-else>
               <button
                 v-for="category in categories"
                 :key="category.id"
                 class="category-chip"
                 :class="{ active: selectedCategory === category.id }"
-                :aria-pressed="selectedCategory === category.id"
+                role="radio" :aria-checked="selectedCategory === category.id"
                 type="button"
                 @click="selectedCategory = category.id"
               >
@@ -155,6 +155,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

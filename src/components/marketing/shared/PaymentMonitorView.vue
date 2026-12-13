@@ -1,6 +1,6 @@
 <template>
   <section class="mk-section">
-    <nav class="mk-tabs" role="tablist" aria-label="Pembayaran dan jadwal">
+    <nav v-choice-group class="mk-tabs" role="tablist" aria-label="Pembayaran dan jadwal">
       <button type="button" role="tab" :aria-selected="tab === 'payments'" @click="tab = 'payments'">Riwayat</button>
       <button type="button" role="tab" :aria-selected="tab === 'schedules'" @click="tab = 'schedules'">Jadwal cicilan</button>
     </nav>
@@ -24,7 +24,7 @@
 
     <!-- Pembayaran -->
     <template v-else-if="tab === 'payments'">
-      <div class="mk-grid">
+      <div v-choice-group class="mk-grid" role="radiogroup" aria-label="Status pembayaran">
         <StatCard label="Menunggu verifikasi" :value="sumLabel(paymentsBy('Pending'))" :hint="`${paymentsBy('Pending').length} pembayaran`" clickable v-bind="picked(payStatus === 'Pending')" @open="payStatus = 'Pending'" />
         <StatCard label="Terkonfirmasi" :value="sumLabel(paymentsBy('Confirmed'))" :hint="`${paymentsBy('Confirmed').length} pembayaran`" accent clickable v-bind="picked(payStatus === 'Confirmed')" @open="payStatus = 'Confirmed'" />
         <StatCard label="Ditolak atau unggah ulang" :value="String(paymentsBy('Rejected').length)" clickable v-bind="picked(payStatus === 'Rejected')" @open="payStatus = 'Rejected'" />
@@ -53,8 +53,8 @@
 
     <!-- Jadwal: satu baris per klien, rincian cicilan dibuka bila diketuk. -->
     <template v-else>
-      <div class="mk-chips" role="group" aria-label="Saring klien">
-        <button v-for="opt in schedOptions" :key="opt.value" type="button" class="mk-chip" :aria-pressed="schedFilter === opt.value" @click="schedFilter = opt.value">{{ opt.label }} ({{ peopleBy[opt.value].length }})</button>
+      <div v-choice-group class="mk-chips" role="radiogroup" aria-label="Saring klien">
+        <button v-for="opt in schedOptions" :key="opt.value" type="button" class="mk-chip" role="radio" :aria-checked="schedFilter === opt.value" @click="schedFilter = opt.value">{{ opt.label }} ({{ peopleBy[opt.value].length }})</button>
       </div>
       <StatusIllustration v-if="!visiblePeople.length" variant="no-result" size="sm" title="Tidak ada klien" :description="search ? 'Coba kata kunci lain.' : 'Pilih filter lain.'" />
       <ul v-else class="pm-people">
@@ -90,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
@@ -119,7 +120,7 @@ const { focusedId, focusRow } = useRowFocus()
 const emit = defineEmits<{ 'open-client': [id: number] }>()
 const isHead = computed(() => props.role === 'head')
 
-const picked = (on: boolean) => ({ 'aria-pressed': on, class: { 'is-selected': on } })
+const picked = (on: boolean) => ({ role: 'radio', 'aria-checked': on, class: { 'is-selected': on } })
 
 const tab = ref(props.initialTab)
 watch(() => props.initialTab, (value) => (tab.value = value))

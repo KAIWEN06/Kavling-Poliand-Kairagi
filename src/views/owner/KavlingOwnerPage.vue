@@ -49,13 +49,18 @@
 
       <Reveal :order="2">
         <section class="mk-section" aria-label="Daftar kaveling">
-          <div class="mk-section-head"><div><h2>Daftar kaveling</h2></div></div>
+          <div class="mk-section-head">
+            <div><h2>Daftar kaveling</h2></div>
+            <button type="button" class="mk-btn mk-btn--ghost ow-pdf" :disabled="!rows.length || exporting" @click="exportPdf">
+              <IonIcon :icon="downloadOutline" aria-hidden="true" />{{ exporting ? 'Menyiapkan…' : 'Unduh PDF' }}
+            </button>
+          </div>
           <label class="mk-field">
             <span>Cari</span>
             <input v-model="search" class="mk-input" type="search" enterkeyhint="search" placeholder="Nomor, blok, atau nama pembeli" />
           </label>
-          <div class="mk-chips ow-status-chips" role="group" aria-label="Status kaveling">
-            <button v-for="filter in filters" :key="filter.value" type="button" class="mk-chip" :aria-pressed="status === filter.value" @click="status = filter.value">
+          <div v-choice-group class="mk-chips ow-status-chips" role="radiogroup" aria-label="Status kaveling">
+            <button v-for="filter in filters" :key="filter.value" type="button" class="mk-chip" role="radio" :aria-checked="status === filter.value" @click="status = filter.value">
               {{ filter.label }}
             </button>
           </div>
@@ -84,8 +89,14 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, ref, watch } from 'vue'
-import { useIonRouter } from '@ionic/vue'
+import { IonIcon, useIonRouter } from '@ionic/vue'
+import { downloadOutline } from 'ionicons/icons'
+import { useToast } from '@/composables/useToast'
+import { currentMakassarDay } from '@/utils/financialCashflow'
+import { saveBlobAsFile } from '@/utils/fileDownload'
+import { buildReportPdf, formatPdfRupiah } from '@/utils/financialPdf'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import Reveal from '@/components/ui/Reveal.vue'
@@ -134,6 +145,8 @@ const allRows = computed(() => {
       id: lot.id,
       lotNumber,
       block: blockName,
+      area: lot.area ? `${lot.area} m²` : '-',
+      price,
       status: key as string,
       statusLabel: getStatusLabel(lot.status),
       tone: TONES[key] ?? ('neutral' as BadgeTone),
@@ -154,6 +167,43 @@ const rows = computed(() => {
     .sort((a, b) => compareLotNumber(a.lotNumber, b.lotNumber))
 })
 const pager = usePagination(rows, { pageSize: 10, resetOn: [status, search, block] })
+
+const toast = useToast()
+const exporting = ref(false)
+/* PDF mengikuti daftar di layar: status, blok, dan kata pencarian. */
+async function exportPdf() {
+  exporting.value = true
+  try {
+    const list = rows.value
+    const keyword = search.value.trim()
+    const day = currentMakassarDay()
+    const blob = await buildReportPdf({
+      title: 'Laporan Stok Kaveling',
+      subtitle: [
+        `Posisi per ${day.split('-').reverse().join('-')}`,
+        status.value !== 'all' && `Status: ${filters.find((f) => f.value === status.value)?.label}`,
+        block.value && `Blok: ${block.value}`,
+        keyword && `Pencarian: "${keyword}"`,
+      ].filter(Boolean).join('  |  '),
+      summary: [
+        ['Jumlah kaveling', String(list.length)],
+        ...COLUMNS.map((c): [string, string] => [c.label, String(list.filter((r) => r.status === c.status).length)]),
+      ],
+      sections: [{
+        title: 'Daftar kaveling',
+        head: ['Kaveling', 'Blok', 'Luas', 'Harga tunai', 'Status', 'Pembeli'],
+        body: list.map((r) => [r.lotNumber, r.block, r.area, r.price ? formatPdfRupiah(r.price) : '-', r.statusLabel, r.buyer || '-']),
+        rightAlign: [3],
+      }],
+    })
+    toast.success(await saveBlobAsFile(blob, `laporan-kaveling-${day}.pdf`))
+  } catch (cause) {
+    console.error('[Kaveling Owner] Unduhan gagal:', cause)
+    toast.error('Laporan belum dapat diunduh. Coba lagi.')
+  } finally {
+    exporting.value = false
+  }
+}
 </script>
 
 <style scoped>
@@ -161,6 +211,7 @@ const pager = usePagination(rows, { pageSize: 10, resetOn: [status, search, bloc
 .ow-blocks th:first-child { padding-left: var(--space-3); }
 .ow-blocks th:last-child, .ow-blocks td:last-child { padding-right: var(--space-3); }
 .mk-section-head .mk-link { white-space: nowrap; }
+.ow-pdf { flex: 0 0 auto; gap: 6px; white-space: nowrap; }
 .ow-status-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
 .ow-status-chips .mk-chip { min-width: 0; padding-inline: 2px; }
 .ow-blocks thead th.num { text-align: right; }

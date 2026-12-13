@@ -61,13 +61,13 @@
           <!-- PANEL JENIS PENCARIAN -->
           <div v-if="panelOpen" id="kv-search-panel" class="kv-panel">
             <p id="kv-type-label" class="kv-panel-label">Cari berdasarkan</p>
-            <div class="kv-types" role="group" aria-labelledby="kv-type-label">
+            <div v-choice-group class="kv-types" role="radiogroup" aria-labelledby="kv-type-label">
               <button
                 v-for="t in searchTypes"
                 :key="t.key"
                 type="button"
                 :class="['kv-type', { active: searchType === t.key }]"
-                :aria-pressed="searchType === t.key"
+                role="radio" :aria-checked="searchType === t.key"
                 @click="setSearchType(t.key)"
               >
                 <span class="kv-type-icon" aria-hidden="true">{{ t.icon }}</span>
@@ -77,11 +77,11 @@
 
             <template v-if="searchType === 'price'">
               <p id="kv-mode-label" class="kv-panel-label">Metode harga</p>
-              <div class="kv-types" role="group" aria-labelledby="kv-mode-label">
+              <div v-choice-group class="kv-types" role="radiogroup" aria-labelledby="kv-mode-label">
                 <button
                   type="button"
                   :class="['kv-type', { active: priceMode === 'nearest' }]"
-                  :aria-pressed="priceMode === 'nearest'"
+                  role="radio" :aria-checked="priceMode === 'nearest'"
                   @click="setPriceMode('nearest')"
                 >
                   Harga terdekat
@@ -89,7 +89,7 @@
                 <button
                   type="button"
                   :class="['kv-type', { active: priceMode === 'range' }]"
-                  :aria-pressed="priceMode === 'range'"
+                  role="radio" :aria-checked="priceMode === 'range'"
                   @click="setPriceMode('range')"
                 >
                   Rentang harga
@@ -142,13 +142,13 @@
         </div>
 
         <!-- FILTER STATUS: satu bar angka, tiap kolom bisa diketuk -->
-        <div class="kv-chips" role="group" aria-label="Filter status kaveling">
+        <div v-choice-group class="kv-chips" role="radiogroup" aria-label="Filter status kaveling">
           <button
             v-for="chip in chips"
             :key="chip.key"
             type="button"
             :class="['kv-chip', { active: statusFilter === chip.key }]"
-            :aria-pressed="statusFilter === chip.key"
+            role="radio" :aria-checked="statusFilter === chip.key"
             @click="statusFilter = chip.key"
           >
             <strong class="kv-chip-count">{{ chip.count }}</strong>
@@ -294,6 +294,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { readPriceText } from '@/utils/rupiahInput'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

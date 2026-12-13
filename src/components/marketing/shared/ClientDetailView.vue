@@ -44,7 +44,7 @@
       </button>
     </div>
 
-    <div class="cd-tabs" role="tablist" aria-label="Bagian detail klien">
+    <div v-choice-group class="cd-tabs" role="tablist" aria-label="Bagian detail klien">
       <button
         v-for="tab in tabs"
         :key="tab.id"
@@ -407,6 +407,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
 import { STALE_MESSAGE } from '@/utils/ensureAffected'

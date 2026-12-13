@@ -13,13 +13,13 @@
     </div>
 
     <!-- CATEGORY FILTER -->
-    <div class="category-scroll" v-if="categories.length > 2">
+    <div v-choice-group aria-label="Kategori foto" role="radiogroup" class="category-scroll" v-if="categories.length > 2">
       <button
         v-for="cat in categories"
         :key="cat"
         type="button"
         :class="['category-chip', selectedCategory === cat ? 'active' : '']"
-        :aria-pressed="selectedCategory === cat"
+        role="radio" :aria-checked="selectedCategory === cat"
         @click="selectedCategory = cat"
       >
         {{ cat }}
@@ -89,6 +89,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import SectionHeader from '@/components/ui/SectionHeader.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'

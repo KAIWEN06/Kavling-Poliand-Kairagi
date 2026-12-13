@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { ref } from 'vue'
 import ArrearsPanel from './ArrearsPanel.vue'
 import DirectCancelModal from './DirectCancelModal.vue'
@@ -24,12 +25,12 @@ function onDirectCancel() {
   <div class="pc-stack">
     <button type="button" class="pc-btn pc-btn--danger" @click="directOpen = true">Catat pembatalan</button>
 
-    <div class="pc-tabs" role="group" aria-label="Bagian pembatalan">
-      <button type="button" class="pc-btn" :aria-pressed="tab === 'requests'" @click="tab = 'requests'">
+    <div v-choice-group class="pc-tabs" role="radiogroup" aria-label="Bagian pembatalan">
+      <button type="button" class="pc-btn" role="radio" :aria-checked="tab === 'requests'" @click="tab = 'requests'">
         Pengajuan{{ pendingCount ? ` (${pendingCount})` : '' }}
       </button>
-      <button type="button" class="pc-btn" :aria-pressed="tab === 'arrears'" @click="tab = 'arrears'">Tunggakan</button>
-      <button type="button" class="pc-btn" :aria-pressed="tab === 'refunds'" @click="tab = 'refunds'">Pengembalian</button>
+      <button type="button" class="pc-btn" role="radio" :aria-checked="tab === 'arrears'" @click="tab = 'arrears'">Tunggakan</button>
+      <button type="button" class="pc-btn" role="radio" :aria-checked="tab === 'refunds'" @click="tab = 'refunds'">Pengembalian</button>
     </div>
 
     <slot v-if="tab === 'requests'" />

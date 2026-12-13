@@ -23,7 +23,7 @@
         <div class="mk-axis" aria-hidden="true">
           <span v-for="tick in ticks" :key="tick" :style="{ bottom: pct(tick) }">{{ format(tick) }}</span>
         </div>
-        <div class="mk-cols">
+        <div v-choice-group aria-label="Pilih kolom" role="radiogroup" class="mk-cols">
           <div class="mk-grid-lines" aria-hidden="true">
             <i v-for="tick in ticks" :key="tick" :style="{ bottom: pct(tick) }" />
           </div>
@@ -32,7 +32,7 @@
             :key="item.label + index"
             type="button"
             class="mk-col"
-            :aria-pressed="selectedIndex === index"
+            role="radio" :aria-checked="selectedIndex === index"
             :aria-label="`${item.label}: ${format(item.value)}`"
             @click="picked = index"
           >
@@ -93,6 +93,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 
@@ -188,8 +189,8 @@ function showTick(index: number) {
 .mk-col__value { position: absolute; left: 50%; transform: translate(-50%, -2px); color: var(--text-primary); font-size: var(--text-xs); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 .mk-col__track { position: relative; display: flex; align-items: flex-end; border-bottom: 1px solid var(--border-default); }
 .mk-col__bar { width: 100%; max-width: 28px; margin: 0 auto; background: var(--green-700); border-radius: 4px 4px 0 0; transform-origin: bottom; animation: bar-grow var(--dur-slow) var(--ease-out) both; }
-.mk-col[aria-pressed='true'] .mk-col__bar { background: var(--gold-700); }
-.mk-col[aria-pressed='true'] .mk-col__track { background: var(--gold-50); }
+.mk-col[aria-checked='true'] .mk-col__bar { background: var(--gold-700); }
+.mk-col[aria-checked='true'] .mk-col__track { background: var(--gold-50); }
 .mk-col:focus-visible { box-shadow: var(--ring-focus); border-radius: var(--radius-xs); }
 .mk-col__label { justify-self: center; font-size: var(--text-2xs); color: var(--text-secondary); white-space: nowrap; }
 .mk-col__label--hidden { visibility: hidden; }

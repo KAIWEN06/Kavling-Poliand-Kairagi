@@ -157,7 +157,7 @@
 @media (hover: hover) and (pointer: fine) {
   .mk-chip:hover { border-color: var(--green-500); }
 }
-.mk-chip[aria-pressed='true'] {
+.mk-chip[aria-checked='true'] {
   background: var(--green-700);
   border-color: var(--green-700);
   color: #fff;
@@ -399,7 +399,7 @@ textarea.mk-input { min-height: 96px; resize: vertical; }
 .pl-marketing .mk-grid > .ui-stat .ui-stat__label.ui-stat__label { order: 2; color: var(--text-secondary); font-size: 0.75rem; }
 .pl-marketing .mk-grid > .ui-stat .ui-stat__hint.ui-stat__hint { order: 3; color: var(--text-secondary); font-size: 0.6875rem; }
 
-.pl-marketing .mk-chip[aria-pressed='true'] { border-color: var(--poliland-green); background: var(--green-50); color: var(--poliland-green); font-weight: 700; }
+.pl-marketing .mk-chip[aria-checked='true'] { border-color: var(--poliland-green); background: var(--green-50); color: var(--poliland-green); font-weight: 700; }
 
 .pl-marketing .mk-subhead { margin-top: 12px; font-size: 1.375rem; }
 .pl-marketing .mk-subhead::after,

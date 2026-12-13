@@ -6,9 +6,9 @@
           <span>Cari</span>
           <input v-model="search" class="mk-input" type="search" enterkeyhint="search" placeholder="Nama, kota, atau nomor kaveling" />
         </label>
-        <div class="mk-chips" role="group" aria-label="Saring pembeli">
-          <button type="button" class="mk-chip" :aria-pressed="!pendingOnly" @click="pendingOnly = false">Semua</button>
-          <button type="button" class="mk-chip" :aria-pressed="pendingOnly" @click="pendingOnly = true">SPK menunggu</button>
+        <div v-choice-group class="mk-chips" role="radiogroup" aria-label="Saring pembeli">
+          <button type="button" class="mk-chip" role="radio" :aria-checked="!pendingOnly" @click="pendingOnly = false">Semua</button>
+          <button type="button" class="mk-chip" role="radio" :aria-checked="pendingOnly" @click="pendingOnly = true">SPK menunggu</button>
         </div>
       </div>
     </Reveal>
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, ref, watch } from 'vue'
 import { useIonRouter } from '@ionic/vue'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'

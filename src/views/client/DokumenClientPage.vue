@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
@@ -83,6 +84,8 @@ const lotLoading = ref(false)
 /** Kavling yang sedang ditahan SPK aktif: lot id -> batas penahanan (null bila menunggu keputusan Admin). */
 const heldLots = ref<HeldLots>(new Map())
 const lotSearchQuery = ref('')
+/** Daftar diringkas jadi satu kartu setelah dipilih; true selama pengguna mengganti pilihan. */
+const changingLot = ref(false)
 const selectedLotId = ref<number | null>(null)
 const paymentScheme = ref<'Cash' | 'Installment'>('Cash')
 const paymentMethod = ref<'Transfer Bank'>('Transfer Bank')
@@ -442,6 +445,7 @@ async function openCreateForm(preferredLotId: number | null = null) {
   paymentInfoLoading.value = true
   lotLoading.value = true
   lotSearchQuery.value = ''
+  changingLot.value = false
   selectedLotId.value = null
   paymentScheme.value = 'Cash'
   paymentMethod.value = 'Transfer Bank'
@@ -548,6 +552,19 @@ function closeCreateForm() {
   if (creating.value) return
   createOpen.value = false
   createError.value = ''
+}
+
+const lotCollapsed = computed(() => !changingLot.value && selectedCreateLot.value !== null)
+const shownCreateLots = computed(() => lotCollapsed.value ? [selectedCreateLot.value!] : filteredCreateLots.value)
+
+function pickCreateLot(lot: LotRecord) {
+  // Mengetuk pilihan yang sama tidak boleh mengosongkan tenor dan uang muka.
+  if (selectedCreateLot.value?.id === lot.id) {
+    changingLot.value = !changingLot.value
+    return
+  }
+  changingLot.value = false
+  void selectCreateLot(lot)
 }
 
 async function selectCreateLot(lot: LotRecord) {
@@ -1050,17 +1067,17 @@ useRealtimeRefresh(
 
         <section ref="lotSectionRef" class="spk-form-section">
           <h3>2. Pilih Kaveling</h3>
-          <label class="spk-lot-search">Cari kaveling
+          <label v-if="!lotCollapsed" class="spk-lot-search">Cari kaveling
             <input data-discard-ignore v-model.trim="lotSearchQuery" type="search" placeholder="Cari nomor kaveling atau blok" />
           </label>
           <p v-if="lotLoading" class="spk-lot-empty">Memuat kaveling tersedia...</p>
-          <div v-else class="spk-lot-list" role="group" aria-label="Pilih kaveling"
+          <div v-choice-group.manual v-else class="spk-lot-list" role="radiogroup" aria-label="Pilih kaveling"
             :data-missing="selectedCreateLot && selectedCreateLotPrice ? null : selectedCreateLot ? 'Harga kaveling ini belum tersedia, pilih yang lain' : 'Belum ada kaveling dipilih'">
-            <button v-for="lot in filteredCreateLots" :key="lot.id" type="button"
+            <button v-for="lot in shownCreateLots" :key="lot.id" type="button"
               class="spk-lot-option" :class="{ selected: selectedLotId === lot.id, held: heldLots.has(lot.id) }"
               :disabled="heldLots.has(lot.id)"
-              :aria-pressed="selectedLotId === lot.id" data-discard-change @click="selectCreateLot(lot)">
-              <span class="spk-lot-check" aria-hidden="true">{{ selectedLotId === lot.id ? '✓' : '' }}</span>
+              role="radio" :aria-checked="selectedLotId === lot.id" data-discard-change @click="pickCreateLot(lot)">
+              <span class="spk-lot-check" aria-hidden="true"></span>
               <span>
                 <strong>{{ lot.lot_number }}</strong>
                 <small>{{ getCreateLotBlockName(lot) }}</small>
@@ -1069,15 +1086,16 @@ useRealtimeRefresh(
               </span>
               <b>{{ formatCurrency(spkLotPrice(lot)) }}</b>
             </button>
-            <p v-if="!filteredCreateLots.length" class="spk-lot-empty">Kaveling tersedia tidak ditemukan.</p>
+            <p v-if="!shownCreateLots.length" class="spk-lot-empty">Kaveling tersedia tidak ditemukan.</p>
           </div>
+          <button v-if="lotCollapsed && !lotLoading" type="button" class="spk-lot-change" data-discard-change @click="changingLot = true">Ganti kaveling</button>
         </section>
 
         <section class="spk-form-section">
           <h3>3. Pembayaran</h3>
           <div class="spk-payment-options">
-            <label :class="{ chosen: paymentScheme === 'Cash' }"><input v-model="paymentScheme" type="radio" value="Cash" @change="changePaymentScheme('Cash')" /> Tunai</label>
-            <label :class="{ chosen: paymentScheme === 'Installment' }"><input v-model="paymentScheme" type="radio" value="Installment" @change="changePaymentScheme('Installment')" /> Cicilan</label>
+            <label :class="{ chosen: paymentScheme === 'Cash' }"><input v-model="paymentScheme" type="radio" name="dokumen-payment" value="Cash" @change="changePaymentScheme('Cash')" /> Tunai</label>
+            <label :class="{ chosen: paymentScheme === 'Installment' }"><input v-model="paymentScheme" type="radio" name="dokumen-payment" value="Installment" @change="changePaymentScheme('Installment')" /> Cicilan</label>
           </div>
           <template v-if="paymentScheme === 'Installment' && selectedCreateLot">
             <InstallmentDpChoice v-model="useDownPayment" name="dokumen-dp-mode" @update:model-value="downPaymentInput = ''" />
@@ -1424,8 +1442,11 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-lot-option .spk-lot-hold { color:var(--status-warning-text,#7a5410); font-size:0.625rem; font-weight:700; }
 .spk-lot-option .spk-lot-picked { color:var(--text-primary,#263329); font-size:0.6875rem; font-weight:700; }
 .spk-lot-option.selected { border-color:var(--poliland-green,#55784b); background:var(--status-success-bg,#f1f6ee); }
-.spk-lot-check { display:grid; place-items:center; width:20px; height:20px; border:1px solid var(--border-default,#d9e0d6); border-radius:6px; color:#fff; font-size:0.75rem; }
-.spk-lot-option.selected .spk-lot-check { border-color:var(--poliland-green,#355a2c); background:var(--poliland-green,#355a2c); }
+.spk-lot-check { width:20px; height:20px; border:2px solid var(--text-secondary); border-radius:50%; background:var(--surface-primary); }
+.spk-lot-option.selected .spk-lot-check { border:6px solid var(--poliland-green); }
+.spk-lot-change { justify-self:end; min-height:44px; padding:0 14px; border:1px solid var(--border-default); border-radius:var(--radius-control); background:var(--surface-primary); color:var(--poliland-green); font:inherit; font-size:0.75rem; font-weight:700; cursor:pointer; touch-action:manipulation; }
+.spk-lot-change:active { transform:scale(0.96); }
+.spk-lot-change:focus-visible { outline:3px solid var(--poliland-green); outline-offset:2px; }
 .spk-lot-option>span:nth-child(2) { display:grid; gap:3px; min-width:0; }
 .spk-lot-option small { color:var(--text-secondary,#7b8679); font-size:0.5625rem; }
 .spk-lot-option>b { font-size:0.625rem; }

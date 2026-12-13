@@ -110,14 +110,14 @@
                 </div>
 
                 <!-- Pilihan cepat beberapa hari ke depan (melewati hari libur operasional) -->
-                <div class="quick-date-strip" role="group" aria-label="Pilihan tanggal cepat">
+                <div v-choice-group class="quick-date-strip" role="radiogroup" aria-label="Pilihan tanggal cepat">
                   <button
                     v-for="chip in quickDateChips"
                     :key="chip.iso"
                     type="button"
                     class="quick-date-chip"
                     :class="{ active: selectedSurveyDate === chip.iso }"
-                    :aria-pressed="selectedSurveyDate === chip.iso"
+                    role="radio" :aria-checked="selectedSurveyDate === chip.iso"
                     @click="selectQuickDate(chip.iso)"
                   >
                     <span class="quick-date-sub">{{ chip.tag }}</span>
@@ -155,7 +155,7 @@
                   </span>
                 </div>
 
-                <div class="time-slots">
+                <div v-choice-group aria-label="Jam survei" role="radiogroup" class="time-slots">
                   <button
                     v-for="time in allSurveySlots"
                     :key="time"
@@ -165,7 +165,7 @@
                       selected: selectedSurveyTime === time,
                       occupied: occupiedSurveySlots.includes(time),
                     }"
-                    :aria-pressed="selectedSurveyTime === time"
+                    role="radio" :aria-checked="selectedSurveyTime === time"
                     :disabled="occupiedSurveySlots.includes(time) || availabilityLoading"
                     @click="selectedSurveyTime = time"
                   >
@@ -402,6 +402,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import DateField from '@/components/ui/DateField.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

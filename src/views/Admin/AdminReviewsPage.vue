@@ -12,13 +12,13 @@
           <AppButton class="terms-open" size="small" variant="neutral" fill="outline" @click="openTerms">Kata terlarang</AppButton>
         </header>
 
-        <nav class="tabs" aria-label="Status ulasan">
+        <nav v-choice-group role="radiogroup" class="tabs" aria-label="Status ulasan">
           <button
             v-for="t in TABS"
             :key="t.key"
             type="button"
             :class="{ active: tab === t.key }"
-            :aria-pressed="tab === t.key"
+            role="radio" :aria-checked="tab === t.key"
             @click="setTab(t.key)"
           >
             {{ t.label }}
@@ -216,6 +216,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

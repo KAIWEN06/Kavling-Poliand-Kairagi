@@ -1,13 +1,13 @@
 <template>
   <MarketingPageLayout title="Penjualan" tab-variant="owner" @refresh="refresh">
-    <nav class="mk-tabs" role="tablist" aria-label="Jenis laporan">
+    <nav v-choice-group class="mk-tabs" role="tablist" aria-label="Jenis laporan">
       <button v-for="item in TABS" :key="item.value" type="button" role="tab" :aria-selected="tab === item.value" @click="tab = item.value">{{ item.label }}</button>
     </nav>
 
     <Reveal :order="1">
       <div class="mk-section">
-        <div class="mk-chips" role="group" aria-label="Tahun">
-          <button v-for="option in years" :key="option" type="button" class="mk-chip" :aria-pressed="year === option" @click="year = option">{{ option }}</button>
+        <div v-choice-group class="mk-chips" role="radiogroup" aria-label="Tahun">
+          <button v-for="option in years" :key="option" type="button" class="mk-chip" role="radio" :aria-checked="year === option" @click="year = option">{{ option }}</button>
         </div>
         <label class="mk-field">
           <span>Bulan</span>
@@ -41,10 +41,22 @@
         </div>
       </section>
 
+      <section v-if="tab === 'payments'" class="mk-section" aria-label="Unduh laporan keuangan">
+        <div class="ow-reports">
+          <button type="button" class="mk-btn mk-btn--ghost ow-pdf" :disabled="!cashEntries || exporting" @click="exportCashPdf">
+            <IonIcon :icon="downloadOutline" aria-hidden="true" />PDF uang masuk dan keluar
+          </button>
+          <button type="button" class="mk-btn mk-btn--ghost ow-pdf" :disabled="!receivables.length || exporting" @click="exportReceivablePdf">
+            <IonIcon :icon="downloadOutline" aria-hidden="true" />PDF sisa tagihan
+          </button>
+        </div>
+        <p class="mk-muted">Uang masuk dan keluar mengikuti periode di atas. Sisa tagihan dihitung per hari ini.</p>
+      </section>
+
       <section v-if="tab === 'sales'" class="mk-section" aria-label="Grafik penjualan">
-        <div class="mk-chips" role="group" aria-label="Isi grafik">
-          <button type="button" class="mk-chip" :aria-pressed="metric === 'units'" @click="metric = 'units'">Jumlah transaksi</button>
-          <button type="button" class="mk-chip" :aria-pressed="metric === 'value'" @click="metric = 'value'">Nilai rupiah</button>
+        <div v-choice-group class="mk-chips" role="radiogroup" aria-label="Isi grafik">
+          <button type="button" class="mk-chip" role="radio" :aria-checked="metric === 'units'" @click="metric = 'units'">Jumlah transaksi</button>
+          <button type="button" class="mk-chip" role="radio" :aria-checked="metric === 'value'" @click="metric = 'value'">Nilai rupiah</button>
         </div>
         <BarChart v-if="metric === 'units'" :title="`Per bulan, ${year}`" orientation="vertical" :items="salesSeries(sales, year)" label-header="Bulan" value-header="Transaksi" show-values />
         <BarChart v-else :title="`Per bulan, ${year}`" :items="salesSeries(sales, year, (sale) => sale.contractValue)" :formatter="formatRupiahShort" label-header="Bulan" value-header="Nilai kontrak" />
@@ -89,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
@@ -110,9 +123,9 @@ import { usePagination } from '@/composables/usePagination'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { useToast } from '@/composables/useToast'
 import { financialLedgerService } from '@/services/Finance/financialLedgerService'
-import { currentMakassarDay, summarizeCashflow, type CashflowTotals } from '@/utils/financialCashflow'
+import { currentMakassarDay, summarizeCashflow, type CashflowEntry, type CashflowTotals } from '@/utils/financialCashflow'
 import { saveBlobAsFile } from '@/utils/fileDownload'
-import { buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
+import { buildCashflowPdfInput, buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
 import { formatDate, formatRupiah, formatRupiahShort, paymentCategoryLabel, paymentStatusLabel, transactionStatusLabel } from '@/utils/marketingStatus'
 import { availableYears, buyersOfSales, inRange, MONTH_NAMES, periodName, periodOfYear, salesSeries, summarizeSales } from '@/utils/ownerReport'
 
@@ -141,17 +154,20 @@ const periodLabel = computed(() => periodName(year.value, month.value))
 const listTitle = computed(() => (tab.value === 'sales' ? 'Daftar transaksi' : 'Riwayat pembayaran'))
 
 const cash = ref<CashflowTotals | null>(null)
+const cashEntries = ref<CashflowEntry[] | null>(null)
 const cashError = ref('')
 async function loadCash({ silent = false }: LoadOptions = {}) {
   const requested = range.value
   if (!silent) {
     cash.value = null
+    cashEntries.value = null
     cashError.value = ''
   }
   try {
     const entries = await financialLedgerService.listBetween(requested.from, requested.to)
     if (requested !== range.value) return
     cash.value = summarizeCashflow(entries)
+    cashEntries.value = entries
     cashError.value = ''
   } catch (cause) {
     console.error('[Penjualan Owner] Riwayat uang gagal dimuat:', cause)
@@ -241,12 +257,53 @@ function pdfInput(isPayments: boolean): PdfReportInput {
   }
 }
 
-async function exportPdf() {
+const printedNow = () =>
+  `${new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Makassar' }).format(new Date())} WITA`
+
+const receivables = computed(() => sales.value.filter((sale) => sale.remaining > 0).sort((a, b) => b.remaining - a.remaining))
+
+function exportPdf() {
   const isPayments = tab.value === 'payments'
-  const filename = `laporan-${isPayments ? 'pembayaran' : 'penjualan'}-${range.value.from}-${range.value.to}.pdf`
+  return download(() => pdfInput(isPayments), `laporan-${isPayments ? 'pembayaran' : 'penjualan'}-${range.value.from}-${range.value.to}.pdf`)
+}
+
+function exportCashPdf() {
+  const entries = cashEntries.value
+  const totals = cash.value
+  if (!entries || !totals) return
+  const period = { label: periodLabel.value, start: range.value.from, end: range.value.to }
+  const names = new Map(payments.value.map((p) => [p.id, p.customerName]))
+  return download(
+    () => buildCashflowPdfInput(entries, totals, period, printedNow(), (entry) => (entry.source_table === 'payments' ? names.get(Number(entry.source_id)) : undefined) ?? '-'),
+    `laporan-uang-masuk-keluar-${period.start}-${period.end}.pdf`,
+  )
+}
+
+function exportReceivablePdf() {
+  const rows = receivables.value
+  const total = summarizeSales(rows)
+  const phones = new Map(clients.value.map((c) => [Number(c.id), c.phone]))
+  return download(() => ({
+    title: 'Laporan Sisa Tagihan',
+    subtitle: `Posisi per ${printedNow()}`,
+    summary: [
+      ['Transaksi belum lunas', String(rows.length)],
+      ['Nilai kontrak', formatPdfRupiah(total.contractValue)],
+      ['Sisa tagihan', formatPdfRupiah(total.remaining)],
+    ],
+    sections: [{
+      title: 'Daftar tagihan, sisa terbesar di atas',
+      head: ['Pembeli', 'Telepon', 'Kaveling', 'Tanggal', 'Nilai kontrak', 'Sudah dibayar', 'Sisa'],
+      body: rows.map((s) => [s.customerName, phones.get(s.customerId) || '-', s.lotNumber, formatDate(s.date), formatPdfRupiah(s.contractValue), formatPdfRupiah(s.paid), formatPdfRupiah(s.remaining)]),
+      rightAlign: [4, 5, 6],
+    }],
+  }), `laporan-sisa-tagihan-${currentMakassarDay()}.pdf`)
+}
+
+async function download(input: () => PdfReportInput, filename: string) {
   exporting.value = true
   try {
-    const blob = await buildReportPdf(pdfInput(isPayments))
+    const blob = await buildReportPdf(input())
     toast.success(await saveBlobAsFile(blob, filename))
   } catch (cause) {
     console.error('[Penjualan Owner] Unduhan gagal:', cause)
@@ -261,4 +318,6 @@ useRealtimeRefresh(['payments', 'lot_transactions'], () => loadCash({ silent: tr
 
 <style scoped>
 .ow-pdf { flex: 0 0 auto; gap: 6px; white-space: nowrap; }
+.ow-reports { display: flex; flex-wrap: wrap; gap: 8px; }
+.ow-reports .ow-pdf { flex: 1 1 auto; }
 </style>

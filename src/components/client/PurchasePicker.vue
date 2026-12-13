@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { nextDueDate, overdueSince, isPaidOff, type PurchaseEntry } from '@/utils/purchaseSelection'
 
 defineProps<{
@@ -27,12 +28,12 @@ function state(entry: PurchaseEntry): { text: string; late: boolean } {
 <template>
   <section class="picker" aria-labelledby="picker-title">
     <h2 id="picker-title">Kaveling Anda</h2>
-    <ul>
+    <ul v-choice-group role="radiogroup">
       <li v-for="entry in entries" :key="entry.key">
         <button
           type="button"
           :class="{ 'is-selected': entry.key === selectedKey, 'is-late': state(entry).late }"
-          :aria-pressed="entry.key === selectedKey"
+          role="radio" :aria-checked="entry.key === selectedKey"
           @click="emit('select', entry.key)"
         >
           <strong>{{ entry.lotLabel }}</strong>

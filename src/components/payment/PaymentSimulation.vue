@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, onMounted, ref, useId } from 'vue'
 import { getLotInstallments } from '@/services/siteplanService'
 import { trackFunnel } from '@/services/funnelService'
@@ -84,9 +85,9 @@ function quickValue(percent: number) {
 <template>
   <!-- Server hanya menghitung akun pembeli; sentuhan pertama saja yang dikirim. -->
   <div class="sim" @click.once="trackFunnel('simulation_used', lotId)">
-    <div class="sim__tabs" role="group" aria-label="Cara bayar">
-      <button type="button" :aria-pressed="scheme === 'cash'" @click="scheme = 'cash'">Tunai</button>
-      <button type="button" :aria-pressed="scheme === 'installment'" @click="scheme = 'installment'">Cicilan</button>
+    <div v-choice-group class="sim__tabs" role="radiogroup" aria-label="Cara bayar">
+      <button type="button" role="radio" :aria-checked="scheme === 'cash'" @click="scheme = 'cash'">Tunai</button>
+      <button type="button" role="radio" :aria-checked="scheme === 'installment'" @click="scheme = 'installment'">Cicilan</button>
     </div>
 
     <div :key="scheme" class="sim__body">
@@ -119,12 +120,12 @@ function quickValue(percent: number) {
             :aria-invalid="downPaymentTooHigh"
             @input="updateDownPayment"
           />
-          <div class="sim__chips" role="group" aria-label="Pilihan uang muka">
+          <div v-choice-group class="sim__chips" role="radiogroup" aria-label="Pilihan uang muka">
             <button
               v-for="percent in [0, 10, 20, 30]"
               :key="percent"
               type="button"
-              :aria-pressed="downPayment === quickValue(percent)"
+              role="radio" :aria-checked="downPayment === quickValue(percent)"
               @click="downPayment = quickValue(percent)"
             >
               {{ percent ? `${percent}%` : 'Tanpa' }}
@@ -134,12 +135,12 @@ function quickValue(percent: number) {
 
         <div class="sim__field">
           <span :id="`${inputId}-tenor`">Lama cicilan (bulan)</span>
-          <div class="sim__chips" role="group" :aria-labelledby="`${inputId}-tenor`">
+          <div v-choice-group class="sim__chips" role="radiogroup" :aria-labelledby="`${inputId}-tenor`">
             <button
               v-for="plan in plans"
               :key="plan.id"
               type="button"
-              :aria-pressed="selectedPlanId === plan.id"
+              role="radio" :aria-checked="selectedPlanId === plan.id"
               :aria-label="`${plan.months} bulan`"
               @click="selectedPlanId = plan.id"
             >
@@ -221,7 +222,7 @@ function quickValue(percent: number) {
   color: #4a4a50;
 }
 
-.sim__tabs button[aria-pressed='true'] {
+.sim__tabs button[aria-checked='true'] {
   background: var(--poliland-green, #355a2c);
   color: #fff;
 }
@@ -280,7 +281,7 @@ function quickValue(percent: number) {
   color: var(--text-primary, #252525);
 }
 
-.sim__chips button[aria-pressed='true'] {
+.sim__chips button[aria-checked='true'] {
   border-color: var(--poliland-green, #355a2c);
   background: var(--status-success-bg, #eef5ec);
   color: var(--poliland-green, #355a2c);

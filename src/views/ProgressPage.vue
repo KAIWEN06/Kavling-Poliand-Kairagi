@@ -48,14 +48,14 @@
               border-radius="999px"
             />
           </div>
-          <div v-else class="filter-scroll">
+          <div v-choice-group aria-label="Kategori progres" role="radiogroup" v-else class="filter-scroll">
             <button
               v-for="category in categories"
               :key="category.value"
               type="button"
               class="filter-chip"
               :class="{ active: selectedCategory === category.value }"
-              :aria-pressed="selectedCategory === category.value"
+              role="radio" :aria-checked="selectedCategory === category.value"
               @click="selectedCategory = category.value"
             >
               {{ category.label }}
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

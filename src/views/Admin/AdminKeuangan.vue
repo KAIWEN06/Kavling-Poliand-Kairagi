@@ -8,7 +8,7 @@
       <div class="page-wrap">
       <main class="finance-shell">
         <div v-if="paymentPage === 'none'" class="finance-nav">
-          <nav class="finance-areas" role="tablist" aria-label="Area keuangan">
+          <nav v-choice-group class="finance-areas" role="tablist" aria-label="Area keuangan">
             <button
               v-for="area in areaTabs"
               :key="area.value"
@@ -24,7 +24,7 @@
               <b v-if="area.badge" class="finance-area__badge" :aria-label="`${area.badge} menunggu`">{{ area.badge }}</b>
             </button>
           </nav>
-          <nav v-if="!selectedReportLot" class="finance-subnav" role="tablist" :aria-label="`Bagian ${activeAreaLabel}`">
+          <nav v-choice-group v-if="!selectedReportLot" class="finance-subnav" role="tablist" :aria-label="`Bagian ${activeAreaLabel}`">
             <button
               v-for="item in subTabs"
               :key="item.key"
@@ -606,7 +606,7 @@
           <template v-else>
             <div class="report-toolbar" :class="{ 'report-toolbar--period': activeReportTab === 'summary' }">
               <div v-if="activeReportTab === 'summary'" class="report-period" role="group" aria-label="Filter periode laporan">
-                <div class="report-granularity" role="tablist" aria-label="Rentang periode">
+                <div v-choice-group class="report-granularity" role="tablist" aria-label="Rentang periode">
                   <button
                     v-for="option in granularityOptions"
                     :key="option.value"
@@ -930,7 +930,7 @@
         </template>
 
         <template v-else>
-          <div class="finance-tabs" role="tablist" aria-label="Filter transaksi">
+          <div v-choice-group class="finance-tabs" role="tablist" aria-label="Filter transaksi">
             <button v-for="filter in filters" :key="filter.value" type="button" :class="{ active: activeFilter === filter.value }" :aria-selected="activeFilter === filter.value" role="tab" @click="activeFilter = filter.value">{{ filter.label }} <span>{{ statusCounts[filter.value] }}</span></button>
           </div>
 
@@ -1241,6 +1241,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue';

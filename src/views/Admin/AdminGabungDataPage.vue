@@ -92,7 +92,7 @@
       </AppNotice>
 
       <div v-else-if="summaries.length === 2" class="merge-body">
-        <div class="choices" role="radiogroup" aria-labelledby="keep-label">
+        <div v-choice-group class="choices" role="radiogroup" aria-labelledby="keep-label">
           <p id="keep-label" class="group-label">Data yang dipertahankan</p>
           <button
             v-for="row in summaries"
@@ -137,6 +137,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'

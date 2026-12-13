@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -805,11 +806,11 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
             </div>
 
             <div class="spk-card-body spk-payment-body">
-              <div class="spk-scheme-options" role="group" aria-label="Pilih cara pembayaran">
+              <div v-choice-group class="spk-scheme-options" role="radiogroup" aria-label="Pilih cara pembayaran">
                 <button
                   type="button"
                   :class="{ selected: paymentScheme === 'Cash' }"
-                  :aria-pressed="paymentScheme === 'Cash'"
+                  role="radio" :aria-checked="paymentScheme === 'Cash'"
                   @click="selectPaymentScheme('Cash')"
                 >
                   <span class="scheme-radio" aria-hidden="true"></span>
@@ -818,7 +819,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                 <button
                   type="button"
                   :class="{ selected: paymentScheme === 'Installment' }"
-                  :aria-pressed="paymentScheme === 'Installment'"
+                  role="radio" :aria-checked="paymentScheme === 'Installment'"
                   @click="selectPaymentScheme('Installment')"
                 >
                   <span class="scheme-radio" aria-hidden="true"></span>
@@ -881,23 +882,23 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                   Anda dapat memilih persentase atau memasukkan nominal sendiri.
                 </small>
 
-                <div class="spk-dp-presets" role="group" aria-label="Persentase uang muka">
+                <div v-choice-group class="spk-dp-presets" role="radiogroup" aria-label="Persentase uang muka">
                   <button
                     type="button"
                     :class="{ selected: downPaymentPreset === 10 && !downPaymentManual }"
-                    :aria-pressed="downPaymentPreset === 10 && !downPaymentManual"
+                    role="radio" :aria-checked="downPaymentPreset === 10 && !downPaymentManual"
                     @click="setDownPaymentPreset(10)"
                   >10%</button>
                   <button
                     type="button"
                     :class="{ selected: downPaymentPreset === 20 && !downPaymentManual }"
-                    :aria-pressed="downPaymentPreset === 20 && !downPaymentManual"
+                    role="radio" :aria-checked="downPaymentPreset === 20 && !downPaymentManual"
                     @click="setDownPaymentPreset(20)"
                   >20%</button>
                   <button
                     type="button"
                     :class="{ selected: downPaymentPreset === 30 }"
-                    :aria-pressed="downPaymentPreset === 30"
+                    role="radio" :aria-checked="downPaymentPreset === 30"
                     @click="setDownPaymentPreset(30)"
                   >{{ downPaymentManual && downPaymentAmount > 0 ? customDpPercent : 30 }}%</button>
                 </div>
@@ -928,13 +929,13 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
                       Coba lagi
                     </button>
                   </AppNotice>
-                  <div v-else-if="availablePaymentPlans.length" class="spk-tenor-options">
+                  <div v-choice-group aria-label="Tenor cicilan" role="radiogroup" v-else-if="availablePaymentPlans.length" class="spk-tenor-options">
                     <button
                       v-for="plan in availablePaymentPlans"
                       :key="plan.id"
                       type="button"
                       :class="{ selected: selectedPlanId === plan.id }"
-                      :aria-pressed="selectedPlanId === plan.id"
+                      role="radio" :aria-checked="selectedPlanId === plan.id"
                       @click="selectedPlanId = plan.id"
                     >
                       <span class="tenor-radio" aria-hidden="true"></span>

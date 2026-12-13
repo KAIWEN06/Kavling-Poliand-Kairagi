@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -1353,13 +1354,13 @@ useRealtimeRefresh(
           </section>
 
           <section v-show="activeTab === 'history'" id="payment-panel-history" class="payment-action-card view-panel" role="tabpanel" aria-labelledby="payment-tab-history">
-            <div v-if="hasOtherLotPayments" class="scope-switch" role="group" aria-label="Cakupan riwayat">
+            <div v-choice-group v-if="hasOtherLotPayments" class="scope-switch" role="radiogroup" aria-label="Cakupan riwayat">
               <button
                 v-for="scope in historyScopes"
                 :key="scope.value"
                 type="button"
                 class="scope-option"
-                :aria-pressed="historyScope === scope.value"
+                role="radio" :aria-checked="historyScope === scope.value"
                 @click="historyScope = scope.value"
               >
                 {{ scope.label }}
@@ -1377,14 +1378,14 @@ useRealtimeRefresh(
               <input v-model="searchQuery" type="search" placeholder="Cari transaksi atau nomor kaveling..." />
             </label>
 
-            <div class="filter-list" aria-label="Filter transaksi">
+            <div v-choice-group role="radiogroup" class="filter-list" aria-label="Filter transaksi">
               <button
                 v-for="filter in filters"
                 :key="filter.value"
                 type="button"
                 class="filter-chip"
                 :class="{ 'filter-chip-active': selectedFilter === filter.value }"
-                :aria-pressed="selectedFilter === filter.value"
+                role="radio" :aria-checked="selectedFilter === filter.value"
                 @click="selectedFilter = filter.value"
               >
                 {{ filter.label }}
@@ -1648,7 +1649,7 @@ useRealtimeRefresh(
 .scope-option,
 .reupload-elsewhere { min-height: 44px; border: 0; border-radius: var(--radius-control, 12px); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: transform var(--dur-fast, 160ms) var(--ease-spring, ease); }
 .scope-option { padding: 8px; color: var(--text-secondary, #5f5f66); background: transparent; }
-.scope-option[aria-pressed="true"] { color: #fff; background: var(--poliland-green, #355a2c); }
+.scope-option[aria-checked="true"] { color: #fff; background: var(--poliland-green, #355a2c); }
 .scope-option:active,
 .reupload-elsewhere:active { transform: scale(0.97); }
 .reupload-elsewhere { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; color: var(--warning-text, #805708); background: var(--warning-bg, #fbf0d8); text-align: left; }

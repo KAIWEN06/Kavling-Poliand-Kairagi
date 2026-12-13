@@ -21,14 +21,14 @@
         </label>
         <div class="field wide">
           <span id="progress-status-label">Status</span>
-          <div class="status-options" role="group" aria-labelledby="progress-status-label">
+          <div v-choice-group class="status-options" role="radiogroup" aria-labelledby="progress-status-label">
             <button
               v-for="option in PROGRESS_STATUSES"
               :key="option.value"
               type="button"
               class="btn status-option"
               :class="{ 'btn-primary': form.status === option.value }"
-              :aria-pressed="form.status === option.value"
+              role="radio" :aria-checked="form.status === option.value"
               data-discard-change
               @click="form.status = option.value"
             >
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { todayIso } from '@/utils/marketingStatus'
 import DateField from '@/components/ui/DateField.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'

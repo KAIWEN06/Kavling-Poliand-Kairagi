@@ -1,6 +1,6 @@
 <template>
   <MarketingPageLayout title="Laporan" tab-variant="head" @refresh="load()">
-    <nav class="mk-tabs" role="tablist" aria-label="Jenis laporan">
+    <nav v-choice-group class="mk-tabs" role="tablist" aria-label="Jenis laporan">
       <button type="button" role="tab" :aria-selected="tab === 'money'" @click="tab = 'money'">Transaksi</button>
       <button type="button" role="tab" :aria-selected="tab === 'sales'" @click="tab = 'sales'">Penjualan</button>
       <button type="button" role="tab" :aria-selected="tab === 'regions'" @click="tab = 'regions'">Wilayah</button>
@@ -59,6 +59,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'

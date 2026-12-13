@@ -5,8 +5,8 @@
       <AdminPageFill>
       <main class="survey-shell">
         <PageBackButton fallback="/admin/lainnya" />
-        <div v-if="!surveysLoading && !surveysError && surveyRequests.length" class="survey-filters" role="group" aria-label="Filter status survei">
-          <button v-for="f in surveyFilters" :key="f.key" type="button" class="survey-filter" :class="{ active: surveyFilter === f.key }" :aria-pressed="surveyFilter === f.key" @click="surveyFilter = f.key">
+        <div v-choice-group v-if="!surveysLoading && !surveysError && surveyRequests.length" class="survey-filters" role="radiogroup" aria-label="Filter status survei">
+          <button v-for="f in surveyFilters" :key="f.key" type="button" class="survey-filter" :class="{ active: surveyFilter === f.key }" role="radio" :aria-checked="surveyFilter === f.key" @click="surveyFilter = f.key">
             {{ f.label }} <span>{{ f.count }}</span>
           </button>
         </div>
@@ -132,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

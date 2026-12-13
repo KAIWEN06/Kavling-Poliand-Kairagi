@@ -40,9 +40,9 @@
 
           <section class="card">
             <h2>Harga</h2>
-            <div class="choice" role="group" aria-label="Cara bayar">
-              <button type="button" :aria-pressed="isInstallment" @click="draft.payment_method = 'Installment'">Cicilan</button>
-              <button type="button" :aria-pressed="!isInstallment" @click="draft.payment_method = 'Cash'">Tunai</button>
+            <div v-choice-group class="choice" role="radiogroup" aria-label="Cara bayar">
+              <button type="button" role="radio" :aria-checked="isInstallment" @click="draft.payment_method = 'Installment'">Cicilan</button>
+              <button type="button" role="radio" :aria-checked="!isInstallment" @click="draft.payment_method = 'Cash'">Tunai</button>
             </div>
             <label class="mk-field"><span>Harga kesepakatan</span><MoneyField v-model="draft.price" /></label>
             <div v-if="isInstallment" class="grid">
@@ -191,6 +191,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { IonContent, IonPage } from '@ionic/vue'
@@ -475,7 +476,7 @@ summary b { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 .choice button { border: 1px solid var(--border-default); background: var(--surface-primary); color: var(--text-primary); }
-.choice button[aria-pressed='true'] { border-color: var(--poliland-green); background: var(--green-50); color: var(--poliland-green); }
+.choice button[aria-checked='true'] { border-color: var(--poliland-green); background: var(--green-50); color: var(--poliland-green); }
 .mk-link { justify-self: start; }
 .mk-link.danger { color: var(--status-danger-text, #b13d36); }
 summary:active, .choice button:active { transform: scale(0.97); }

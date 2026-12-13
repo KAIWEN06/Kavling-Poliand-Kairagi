@@ -605,7 +605,7 @@ async function loginWithGoogle() {
   bottom: 0;
   height: 170px;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20240%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23e8dfc7%22%20d%3D%22M0%2018%20C120%2044%20185%20102%20310%20124%20C435%20151%20510%20149%20620%20113%20C730%2077%20810%2034%20900%2016%20L900%20240%20L0%20240Z%22%2F%3E%3Cpath%20fill%3D%22%23f8f5ee%22%20d%3D%22M0%200%20C115%2036%20190%2095%20310%20112%20C425%20132%20520%20139%20630%20102%20C740%2066%20820%2025%20900%200%20L900%2075%20C800%20103%20732%20146%20620%20174%20C500%20205%20418%20190%20300%20166%20C170%20140%20100%2082%200%2060Z%22%2F%3E%3Cpath%20fill%3D%22%23aab39a%22%20d%3D%22M0%2083%20C105%20107%20187%20164%20310%20181%20C425%20199%20520%20211%20630%20174%20C750%20134%20820%2091%20900%2074%20L900%20240%20L0%20240Z%22%2F%3E%3Cpath%20fill%3D%22%238e9d80%22%20d%3D%22M0%20130%20C115%20151%20187%20202%20310%20215%20C430%20231%20520%20235%20635%20205%20C744%20176%20822%20131%20900%20116%20L900%20240%20L0%20240Z%22%2F%3E%3C%2Fsvg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20900%20240%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23e8dfc7%22%20d%3D%22M0%2018%20C120%2044%20185%20102%20310%20124%20C435%20151%20510%20149%20620%20113%20C730%2077%20810%2034%20900%2016%20L900%20240%20L0%20240Z%22%2F%3E%3Cpath%20fill%3D%22%23f8f5ee%22%20d%3D%22M0%200%20C115%2036%20190%2095%20310%20112%20C425%20132%20520%20139%20630%20102%20C740%2066%20820%2025%20900%200%20L900%2075%20C800%20103%20732%20146%20620%20174%20C500%20205%20418%20190%20300%20166%20C170%20140%20100%2082%200%2060Z%22%2F%3E%3Cpath%20fill%3D%22%23d3d8c5%22%20d%3D%22M0%2083%20C105%20107%20187%20164%20310%20181%20C425%20199%20520%20211%20630%20174%20C750%20134%20820%2091%20900%2074%20L900%20240%20L0%20240Z%22%2F%3E%3Cpath%20fill%3D%22%23c3cab3%22%20d%3D%22M0%20130%20C115%20151%20187%20202%20310%20215%20C430%20231%20520%20235%20635%20205%20C744%20176%20822%20131%20900%20116%20L900%20240%20L0%20240Z%22%2F%3E%3C%2Fsvg%3E");
   background-repeat: no-repeat;
   background-position: center bottom;
   background-size: 100% 100%;
@@ -1088,7 +1088,7 @@ ion-card-content {
 }
 
 .auth-footer span {
-  color: #3f4a3a;
+  color: #2f3b2b;
   font-size: 0.75rem;
   line-height: 1.3;
 }
@@ -1218,7 +1218,17 @@ ion-card-content {
 }
 
 /* Layar pendek: padatkan dulu, lalu buang elemen dekoratif. */
+@media (max-height: 843px) {
+  .auth-shell {
+    --mascot-basis: 90px;
+  }
+}
+
 @media (max-height: 780px) {
+  .auth-shell {
+    --mascot-basis: 105px;
+  }
+
   .auth-footer,
   .login-skeleton-footer {
     display: none;
@@ -1227,7 +1237,7 @@ ion-card-content {
 
 @media (max-height: 740px) {
   .auth-shell {
-    --mascot-basis: 110px;
+    --mascot-basis: 70px;
   }
 
   .auth-topbar,
@@ -1245,13 +1255,9 @@ ion-card-content {
   ion-card-header {
     padding-top: 14px;
   }
-
-  .auth-shell {
-    --mascot-basis: 84px;
-  }
 }
 
-@media (max-height: 640px) {
+@media (max-height: 660px) {
   .auth-visual,
   .login-skeleton-visual {
     display: none;

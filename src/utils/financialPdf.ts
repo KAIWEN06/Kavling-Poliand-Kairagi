@@ -37,7 +37,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   'Cash Purchase': 'Pembelian Tunai', Penalty: 'Denda keterlambatan', Other: 'Lainnya', Unclassified: 'Belum Dikategorikan',
 }
 
-export function buildCashflowPdfInput(entries: CashflowEntry[], totals: CashflowTotals, period: ReportPeriod, generatedAt: string, partyName: (entry: CashflowEntry) => string = () => '-'): PdfReportInput {
+export function buildCashflowPdfInput(entries: CashflowEntry[], totals: CashflowTotals, period: Pick<ReportPeriod, 'label' | 'start' | 'end'>, generatedAt: string, partyName: (entry: CashflowEntry) => string = () => '-'): PdfReportInput {
   const sorted = [...entries].sort((a, b) => a.occurred_on.localeCompare(b.occurred_on) || a.id - b.id)
   return {
     title: 'Laporan Uang Masuk dan Keluar',

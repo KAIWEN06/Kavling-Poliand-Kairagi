@@ -1,14 +1,18 @@
 <template>
   <section class="mk-section">
     <!-- Tiga angka sekaligus penyaring daftar di bawahnya. -->
-    <div class="sales-kinds" role="group" aria-label="Saring penjualan">
-      <button v-for="o in options" :key="o.value" type="button" :aria-pressed="kind === o.value" @click="kind = o.value">
+    <div v-choice-group class="sales-kinds" role="radiogroup" aria-label="Saring penjualan">
+      <button v-for="o in options" :key="o.value" type="button" role="radio" :aria-checked="kind === o.value" @click="kind = o.value">
         <strong>{{ loaded ? formatRupiahShort(sum(o.value)) : '…' }}</strong>
         <span>{{ o.label }}</span>
         <small>{{ loaded ? `${of(o.value).length} kaveling` : '…' }}</small>
       </button>
     </div>
-    <p class="mk-muted">Harga kaveling terjual, belum tentu sudah dibayar.</p>
+    <p class="mk-muted">Harga kaveling terjual.</p>
+    <button type="button" class="mk-btn mk-btn--ghost" :disabled="!loaded || !!error || !shown.length || exporting" @click="exportPdf">
+      <ion-icon :icon="downloadOutline" aria-hidden="true" />
+      {{ exporting ? 'Menyiapkan...' : 'Unduh PDF' }}
+    </button>
 
     <SkeletonRowList v-if="!loaded && !error" :rows="4" :fields="3" label="Memuat penjualan" />
     <StatusIllustration v-else-if="error" :variant="resolveErrorVariant(error)" title="Penjualan belum dapat dimuat" :on-action="() => load()" />
@@ -41,15 +45,21 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { computed, onMounted, ref } from 'vue'
+import { IonIcon } from '@ionic/vue'
+import { downloadOutline } from 'ionicons/icons'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { usePagination } from '@/composables/usePagination'
+import { useToast } from '@/composables/useToast'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import { listTeamTransactions } from '@/services/marketing/marketingCrmService'
-import { formatDate, formatRupiah, formatRupiahShort } from '@/utils/marketingStatus'
+import { formatDate, formatRupiah, formatRupiahShort, todayIso } from '@/utils/marketingStatus'
+import { saveBlobAsFile } from '@/utils/fileDownload'
+import { buildReportPdf, formatPdfRupiah, type PdfReportInput } from '@/utils/financialPdf'
 
 const props = defineProps<{
   from: string
@@ -94,6 +104,42 @@ const pager = usePagination(shown, { pageSize: 8, resetOn: [kind, () => `${props
 
 const memberName = (id: string) => props.team.find((m) => m.id === id)?.full_name ?? '-'
 
+/* PDF mengikuti saringan di layar: periode, pemasar, dan jenis pembayaran. */
+function pdfInput(): PdfReportInput {
+  const list = shown.value
+  const label = options.find((o) => o.value === kind.value)?.label ?? ''
+  const count: [string, string] = ['Kaveling terjual', String(list.length)]
+  const who = props.marketingId ? memberName(props.marketingId) : 'Semua pemasar'
+  return {
+    title: kind.value ? `Laporan Penjualan ${label}` : 'Laporan Penjualan',
+    subtitle: `Periode: ${formatDate(props.from)} sampai ${formatDate(props.to)}  |  Pemasar: ${who}  |  Dicetak: ${formatDate(todayIso())}`,
+    summary: kind.value
+      ? [count, [`Penjualan ${label.toLowerCase()}`, formatPdfRupiah(sum(kind.value))]]
+      : [count, ['Total penjualan', formatPdfRupiah(sum(''))], ['Tunai', formatPdfRupiah(sum('Cash'))], ['Cicilan', formatPdfRupiah(sum('Installment'))]],
+    sections: [{
+      title: `Daftar penjualan (${list.length})`,
+      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Pembayaran', 'Pemasar', 'Harga'],
+      body: list.map((r) => [formatDate(r.date), r.name, r.lot, r.type === 'Cash' ? 'Tunai' : 'Cicilan', memberName(r.ownerId), formatPdfRupiah(r.amount)]),
+      rightAlign: [5],
+    }],
+  }
+}
+
+const toast = useToast()
+const exporting = ref(false)
+async function exportPdf() {
+  if (exporting.value) return
+  exporting.value = true
+  try {
+    const blob = await buildReportPdf(pdfInput())
+    toast.success(await saveBlobAsFile(blob, `laporan-penjualan-poliland-${props.from}_${props.to}.pdf`))
+  } catch (cause) {
+    toast.error(cause instanceof Error ? cause.message : 'PDF gagal dibuat. Coba lagi.')
+  } finally {
+    exporting.value = false
+  }
+}
+
 async function load({ silent = false }: LoadOptions = {}) {
   error.value = ''
   try {
@@ -112,7 +158,7 @@ useRealtimeRefresh(['lot_transactions'], () => load({ silent: true }))
 .sales-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--border-default); border-radius: 12px; }
 .sales-kinds button { display: flex; min-width: 0; min-height: 80px; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px; border: 0; border-radius: 9px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; touch-action: manipulation; }
 .sales-kinds button:first-child { grid-column: 1 / -1; }
-.sales-kinds button[aria-pressed='true'] { background: var(--green-50); box-shadow: inset 0 -3px 0 var(--poliland-green); }
+.sales-kinds button[aria-checked='true'] { background: var(--green-50); box-shadow: inset 0 -3px 0 var(--poliland-green); }
 .sales-kinds strong { color: var(--poliland-green); font-family: var(--font-display); font-size: clamp(1rem, 4.6vw, 1.5rem); font-weight: 650; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 .sales-kinds span { color: var(--text-primary); font-size: var(--text-sm); font-weight: 700; }
 .sales-kinds small { font-size: var(--text-xs); }

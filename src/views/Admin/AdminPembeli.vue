@@ -15,13 +15,13 @@
           </button>
         </div>
 
-        <div class="buyers-filters" role="group" aria-label="Filter klien">
+        <div v-choice-group class="buyers-filters" role="radiogroup" aria-label="Filter klien">
           <button
             v-for="filter in filters"
             :key="filter.value"
             type="button"
             :class="['buyers-filter', { active: selectedFilter === filter.value }]"
-            :aria-pressed="selectedFilter === filter.value"
+            role="radio" :aria-checked="selectedFilter === filter.value"
             @click="selectedFilter = filter.value"
           >
             {{ filter.label }} <span>{{ filterCount(filter.value) }}</span>
@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'

@@ -34,9 +34,9 @@
 
     <section class="mk-section">
       <SectionHeader title="Per wilayah" />
-      <div v-if="rows.length > 1" class="mk-chips" role="group" aria-label="Urutkan wilayah">
-        <button type="button" class="mk-chip" :aria-pressed="sortBy === 'clients'" @click="sortBy = 'clients'">Konsumen terbanyak</button>
-        <button type="button" class="mk-chip" :aria-pressed="sortBy === 'buyers'" @click="sortBy = 'buyers'">Pembeli terbanyak</button>
+      <div v-choice-group v-if="rows.length > 1" class="mk-chips" role="radiogroup" aria-label="Urutkan wilayah">
+        <button type="button" class="mk-chip" role="radio" :aria-checked="sortBy === 'clients'" @click="sortBy = 'clients'">Konsumen terbanyak</button>
+        <button type="button" class="mk-chip" role="radio" :aria-checked="sortBy === 'buyers'" @click="sortBy = 'buyers'">Pembeli terbanyak</button>
       </div>
 
       <ol class="origin-list">
@@ -79,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
 import { computed, ref } from 'vue'

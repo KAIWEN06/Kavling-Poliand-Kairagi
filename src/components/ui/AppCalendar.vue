@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 // Satu-satunya tampilan kalender di aplikasi. Tanggal selalu berformat YYYY-MM-DD.
 import { computed, ref, watch } from 'vue'
@@ -70,7 +71,7 @@ const selected = (event: Event) => Number((event.target as HTMLSelectElement).va
     <div class="cal__grid cal__weekdays" aria-hidden="true">
       <span v-for="d in weekDays" :key="d">{{ d }}</span>
     </div>
-    <div class="cal__grid">
+    <div v-choice-group.manual aria-label="Tanggal" role="radiogroup" class="cal__grid">
       <span v-for="b in offset" :key="`b${b}`" />
       <button
         v-for="d in days"
@@ -80,7 +81,7 @@ const selected = (event: Event) => Number((event.target as HTMLSelectElement).va
         :class="{ 'is-selected': d.iso === modelValue, 'is-today': d.iso === today }"
         :disabled="blocked(d.iso)"
         :aria-label="label(d.iso)"
-        :aria-pressed="d.iso === modelValue"
+        role="radio" :aria-checked="d.iso === modelValue"
         data-discard-change
         @click="emit('pick', d.iso)"
       >{{ d.day }}</button>
