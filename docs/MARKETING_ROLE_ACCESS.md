@@ -7,7 +7,7 @@ Database tidak memiliki kolom `department` maupun role `kepala_bagian`. Constrai
 
 | `profiles.role` | Arti di aplikasi | Halaman awal |
 |---|---|---|
-| `owner` | Pemilik | `/beranda-owner` (halaman Admin) |
+| `owner` | Pemilik, hanya memantau (lihat `../owner.md`) | `/beranda-owner` |
 | `admin` | Admin operasional & keuangan | `/beranda-admin` |
 | `marketing_head` | **Kepala Bagian — Departemen Marketing** | `/beranda-kepala-marketing` |
 | `marketing` | Marketing | `/beranda-marketing` |
@@ -19,20 +19,27 @@ memerlukan Kepala Bagian untuk departemen lain, lihat *Keputusan bisnis* di bawa
 
 ## Matriks akses
 
-| Kemampuan | Marketing | Kepala Bagian Marketing | Admin/Owner |
-|---|---|---|---|
-| Lihat client | Hanya miliknya (`marketing_id = uid`) | Semua client yang `marketing_id`-nya anggota tim (marketing/marketing_head) | Semua |
-| Client daftar sendiri tanpa Marketing | Tidak | Tidak | Ya |
-| Tambah client | Ya, otomatis atas namanya | Ya, wajib memilih anggota tim | Ya |
-| Ubah data client (nama, kontak, alamat, wilayah) | Client sendiri | Client tim | Semua |
-| Ubah `marketing_id` (pindah kepemilikan) | **Tidak** (trigger) | **Tidak** (trigger) | Ya |
-| Ubah status perkembangan (CRM) | Client sendiri | Client tim | Ya |
-| Follow-up & catatan | Client sendiri | Client tim (catatan = arahan) | Ya |
-| Lihat SPK, pembayaran, jadwal cicilan, denda, pembatalan, refund | Client sendiri, baca saja | Tim, baca saja | Ya |
-| Konfirmasi/tolak SPK, verifikasi pembayaran, ubah nominal/jadwal, refund | **Tidak** | **Tidak** | Ya |
-| Komisi | Miliknya | Seluruh tim | Ya |
-| Dokumen SPK (KTP/KK) | SPK yang ia ajukan (policy lama) | **Tidak** (data sensitif) | Ya |
-| Jurnal keuangan, activity log, audit koreksi | Tidak | Tidak | Ya |
+| Kemampuan | Marketing | Kepala Bagian Marketing | Admin | Owner |
+|---|---|---|---|---|
+| Lihat client | Hanya miliknya (`marketing_id = uid`) | Semua, baca saja | Semua | Data pembeli, baca saja |
+| Tambah client | Ya, otomatis atas namanya | **Tidak** | Ya | **Tidak** |
+| Ubah data client, minat kavling, identitas | Client sendiri | **Tidak** | Ya | **Tidak** |
+| Ubah `marketing_id` (pindah kepemilikan) | **Tidak** | **Tidak** | Ya | **Tidak** |
+| Status perkembangan (CRM) dan follow-up | Client sendiri | **Tidak** | Ya | **Tidak** |
+| Catatan | Client sendiri | Arahan ke pemasar | Ya | **Tidak** |
+| Ajukan SPK | Untuk client sendiri | **Tidak** | Mengurus SPK | **Tidak** |
+| Lihat SPK, pembayaran, jadwal cicilan | Client sendiri | Semua, baca saja | Semua | Semua, baca saja |
+| Konfirmasi/tolak SPK, verifikasi pembayaran, ubah nominal/jadwal, refund | **Tidak** | **Tidak** | Ya | **Tidak** |
+| Komisi | Miliknya | Seluruh tim | Ya | Tidak ditampilkan |
+| Akses tim (kelola akun) | Tidak | Tidak | Ya, terbatas | Ya |
+
+Client juga dapat mengajukan SPK sendiri dari akunnya.
+
+Akun `marketing_head` dibuat, dinonaktifkan, dan diaktifkan oleh Owner lewat Akses tim
+(`manage-team-user`). Admin tidak mengelolanya.
+
+Larangan menulis ditegakkan trigger: `block_marketing_head_writes` (migrasi `202611300029`) dan
+`block_owner_writes` (migrasi `202611300026`).
 
 ## Lapisan pengamanan
 
@@ -61,5 +68,5 @@ memerlukan Kepala Bagian untuk departemen lain, lihat *Keputusan bisnis* di bawa
    `department='marketing'`. Tidak dilakukan sekarang karena belum ada kebutuhan dan akan mengubah
    role produksi.
 2. **Pemindahan client antar-Marketing** saat ini hanya Admin. Apakah Kepala Bagian boleh?
-3. **Client self-registered** (tanpa Marketing) tidak terlihat oleh Kepala Bagian. Apakah perlu
-   mekanisme penugasan lead ke Marketing?
+3. **Client self-registered** (tanpa Marketing) terlihat oleh Kepala Bagian, tetapi penugasan ke
+   pemasar hanya bisa dilakukan Admin. Apakah Kepala Bagian perlu bisa menugaskan?

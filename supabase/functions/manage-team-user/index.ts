@@ -4,7 +4,7 @@ import {
   type User,
 } from 'https://esm.sh/@supabase/supabase-js@2'
 
-type TeamRole = 'owner' | 'admin' | 'marketing'
+type TeamRole = 'owner' | 'admin' | 'marketing_head' | 'marketing'
 
 type Action =
   | 'list'
@@ -74,6 +74,7 @@ function isRole(value: unknown): value is TeamRole {
   return (
     value === 'owner' ||
     value === 'admin' ||
+    value === 'marketing_head' ||
     value === 'marketing'
   )
 }
@@ -83,6 +84,7 @@ function isRole(value: unknown): value is TeamRole {
  *
  * Owner:
  * - Boleh mengelola Admin.
+ * - Boleh mengelola Kepala Pemasaran.
  * - Boleh mengelola Marketing.
  * - Tidak boleh mengelola Owner lain.
  *
@@ -97,6 +99,7 @@ function mayManage(
   if (callerRole === 'owner') {
     return (
       targetRole === 'admin' ||
+      targetRole === 'marketing_head' ||
       targetRole === 'marketing'
     )
   }
@@ -112,11 +115,11 @@ function mayManage(
  * Aturan pembuatan akun.
  *
  * Owner:
- * - Boleh membuat Owner, Admin, Marketing.
+ * - Boleh membuat Owner, Admin, Kepala Pemasaran, Marketing.
  *
  * Admin:
  * - Boleh membuat Owner dan Marketing.
- * - Tidak boleh membuat Admin.
+ * - Tidak boleh membuat Admin atau Kepala Pemasaran.
  */
 function mayCreate(
   callerRole: TeamRole,
@@ -372,12 +375,12 @@ async function getAuthUser(id: string) {
  * Mengambil daftar anggota.
  *
  * Admin hanya mendapatkan Owner dan Marketing.
- * Owner mendapatkan Owner, Admin, dan Marketing.
+ * Owner mendapatkan Owner, Admin, Kepala Pemasaran, dan Marketing.
  */
 async function listMembers(callerRole: TeamRole) {
   const roles =
     callerRole === 'owner'
-      ? ['owner', 'admin', 'marketing']
+      ? ['owner', 'admin', 'marketing_head', 'marketing']
       : ['owner', 'marketing']
 
   const {

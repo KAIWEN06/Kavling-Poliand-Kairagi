@@ -15,7 +15,7 @@ Stack aktual: **Vue 3 + Ionic Vue + Tailwind 4 + Supabase** (bukan React).
 | `BerandaMarketingPage` | Komisi hardcoded Rp2.750.000, aktivitas contoh | **Diperbaiki**: komponen lama dipertahankan, data dari RPC |
 | `AppHeader` (varian marketing) | Tombol notifikasi ke `/notifications` (404), titik merah selalu tampil | **Diperbaiki**: popover notifikasi nyata |
 | `LainnyaPage` | Notifikasi ke `/marketing/notifikasi` (404) | **Diperbaiki** + menu baru |
-| `SPKMarketingPage` (form pengajuan) | Upload ke bucket `spk-documents` yang **tidak ada**; tidak membuat pembayaran Booking Fee | **Tidak diubah** — butuh keputusan bisnis (lihat bawah) |
+| `SPKMarketingPage` (form pengajuan) | Upload ke bucket `spk-documents` yang **tidak ada**; tidak membuat pembayaran Booking Fee | **Diperbaiki**: bucket privat dan pembayaran Booking Fee |
 | `marketingService.ts`, `MarketingStats.vue` | File kosong | Dibiarkan |
 
 ## Fitur Marketing (setelah perbaikan)
@@ -28,6 +28,7 @@ Stack aktual: **Vue 3 + Ionic Vue + Tailwind 4 + Supabase** (bukan React).
 | Tambah client (WhatsApp, wilayah asal, minat, metode, rencana tenor, cek duplikasi) | `/marketing/clients/new` | insert `customers`, `customer_interests` |
 | Detail client A–H, ubah status, follow-up, catatan, edit info | `/marketing/clients/:id` | lihat `MARKETING_DATABASE_INTEGRATION.md` |
 | Tindak lanjut (riwayat follow-up) | `/marketing/tindak-lanjut` | `customer_followups` |
+| Ajukan SPK untuk client sendiri (KTP, KK, bukti Booking Fee) | `/marketing/spk` | `create_marketing_spk_request`, `create_marketing_spk_initial_payment` |
 | Status SPK + alasan penolakan + riwayat | `/marketing/pengajuan` | `spk_requests` |
 | Pembayaran & jadwal cicilan resmi, denda | `/marketing/pembayaran` | `payments`, `installment_schedules`, `installment_penalties` |
 | Komisi saya | `/marketing/komisi` | `marketing_commissions` |
@@ -65,11 +66,6 @@ Gaya bersama: `src/styles/marketing-module.css` (token dari `theme/variables.css
 
 ## Keputusan bisnis yang dibutuhkan
 
-1. **Form SPK oleh Marketing** (`/marketing/spk`): apakah Marketing boleh mengajukan SPK atas nama
-   client? Jika ya, perlu bucket yang benar + pembuatan pembayaran Booking Fee mengikuti alur
-   Client (`create_client_spk_request` + `create_client_spk_booking_payment`).
-2. **Aturan komisi** belum terdokumentasi dan tidak ada fungsi yang mengisi `marketing_commissions`.
-   Halaman hanya menampilkan data yang dicatat Admin; tidak ada persentase yang dikarang.
-3. **Rollback client gagal**: jika insert minat kavling gagal setelah client tersimpan, service
+1. **Rollback client gagal**: jika insert minat kavling gagal setelah client tersimpan, service
    mencoba menghapus client, tetapi Marketing tidak punya izin DELETE customers. Client tetap
    tersimpan tanpa minat. Pertimbangkan RPC transaksional.

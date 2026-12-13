@@ -54,7 +54,8 @@ daftar sendiri dan yang didaftarkan Admin. Angka di Beranda tetap hanya klien ti
 
 Konfirmasi/tolak SPK, verifikasi/tolak pembayaran, ubah nominal transaksi, ubah jadwal resmi,
 refund, ubah status kavling, memindahkan client antar-Marketing. Semua ditolak di database
-(policy & RPC Admin memeriksa role `admin`/`owner`).
+(policy dan RPC Admin memeriksa role; Owner juga diblokir menulis).
+Kepala Bagian juga tidak mengajukan SPK. Pengajuan dilakukan pemasar atau client sendiri.
 
 ## Asal konsumen
 

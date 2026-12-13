@@ -172,6 +172,15 @@
                     <div class="member-meta"><span class="role-pill">Admin</span><span :class="['status-pill', member.is_active ? 'is-active' : 'is-inactive']">{{ member.is_active ? 'Aktif' : 'Nonaktif' }}</span><button v-if="canManage(member)" class="text-action" type="button" :disabled="processingId === member.id" @click="toggleActive(member)">{{ member.is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></div>
                   </article>
                 </div>
+                <div class="section-heading admin-subheading"><div><h2>Daftar Kepala Pemasaran</h2></div><span class="count-pill">{{ headMembers.length }}</span></div>
+                <StatusIllustration v-if="visibleHeads.length === 0" variant="no-result" size="sm" title="Kepala Pemasaran tidak ditemukan" description="Belum ada akun Kepala Pemasaran yang sesuai dengan filter." />
+                <div v-else class="member-list">
+                  <article v-for="member in visibleHeads" :key="member.id" class="member-card">
+                    <div class="avatar"><span>{{ initials(member) }}</span></div>
+                    <div class="member-main"><strong>{{ member.full_name || 'Tanpa nama' }}</strong><span>{{ member.email || 'Email tidak tersedia' }}</span><small>Tim pemasaran</small></div>
+                    <div class="member-meta"><span class="role-pill">Kepala</span><span :class="['status-pill', member.is_active ? 'is-active' : 'is-inactive']">{{ member.is_active ? 'Aktif' : 'Nonaktif' }}</span><button v-if="canManage(member)" class="text-action" type="button" :disabled="processingId === member.id" @click="toggleActive(member)">{{ member.is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></div>
+                  </article>
+                </div>
               </template>
             </section>
 
@@ -225,6 +234,7 @@
         </label>
         <div v-if="form.role === 'owner'" class="security-note"><strong>Perhatian: akun pemilik</strong><p>Pemilik memiliki hak akses tertinggi. Akun pemilik yang sudah ada tidak dapat diubah atau dinonaktifkan melalui halaman ini.</p></div>
         <div v-if="form.role === 'admin'" class="security-note"><strong>Perhatian: akun Admin</strong><p>Admin dapat membuat pemilik dan mengelola pemasar, tetapi tidak dapat mengelola akun Admin atau pemilik yang sudah ada.</p></div>
+        <div v-if="form.role === 'marketing_head'" class="security-note"><strong>Perhatian: akun Kepala Pemasaran</strong><p>Kepala Pemasaran dapat melihat semua klien, SPK, dan pembayaran, tetapi tidak dapat mengubahnya.</p></div>
         <AppInput v-model="form.fullName" data-input="name" label="Nama lengkap" required />
         <AppInput v-model="form.email" label="Email" type="email" required />
         <template v-if="form.role === 'marketing'">
@@ -352,11 +362,12 @@ const editForm = reactive({
 })
 
 const canCreate = computed(() => currentRole.value === 'owner' || currentRole.value === 'admin')
-const availableCreateRoles = computed<TeamRole[]>(() => currentRole.value === 'owner' ? ['admin', 'owner'] : currentRole.value === 'admin' ? ['owner', 'marketing'] : [])
+const availableCreateRoles = computed<TeamRole[]>(() => currentRole.value === 'owner' ? ['admin', 'marketing_head', 'owner'] : currentRole.value === 'admin' ? ['owner', 'marketing'] : [])
 const ownerMembers = computed(() => members.value.filter((member) => member.role === 'owner'))
 const adminMembers = computed(() => members.value.filter((member) => member.role === 'admin'))
+const headMembers = computed(() => members.value.filter((member) => member.role === 'marketing_head'))
 const marketingMembers = computed(() => members.value.filter((member) => member.role === 'marketing'))
-/* Pemilik hanya mengurus akun Pemilik dan Admin; tim pemasar diurus pihak operasional. */
+/* Pemilik hanya mengurus akun Pemilik, Admin, dan Kepala Pemasaran; tim pemasar diurus pihak operasional. */
 const scopedMembers = computed(() => currentRole.value === 'owner' ? members.value.filter((member) => member.role !== 'marketing') : members.value)
 const activeCount = computed(() => scopedMembers.value.filter((member) => member.is_active).length)
 const inactiveCount = computed(() => scopedMembers.value.length - activeCount.value)
@@ -368,9 +379,10 @@ function matches(member: TeamMember) {
 }
 const visibleOwners = computed(() => ownerMembers.value.filter(matches))
 const visibleAdmins = computed(() => adminMembers.value.filter(matches))
+const visibleHeads = computed(() => headMembers.value.filter(matches))
 const visibleMarketing = computed(() => marketingMembers.value.filter(matches))
 
-function roleLabel(role: TeamRole) { return ({ owner: 'Pemilik', admin: 'Admin', marketing: 'Pemasar' })[role] }
+function roleLabel(role: TeamRole) { return ({ owner: 'Pemilik', admin: 'Admin', marketing_head: 'Kepala Pemasaran', marketing: 'Pemasar' })[role] }
 function initials(member: { full_name?: string | null; email?: string | null }) {
   return (member.full_name || member.email || '?').trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase()
 }
@@ -405,7 +417,7 @@ function conversionRate(summary: MarketingSummary) {
 }
 function canManage(member: TeamMember) {
   if (member.role === 'owner') return false
-  if (currentRole.value === 'owner') return member.role === 'admin' || member.role === 'marketing'
+  if (currentRole.value === 'owner') return member.role === 'admin' || member.role === 'marketing_head' || member.role === 'marketing'
   return currentRole.value === 'admin' && member.role === 'marketing'
 }
 
@@ -560,6 +572,7 @@ async function createMember() {
   formError.value = validateForm()
   if (formError.value) return
   if (form.role === 'owner' && !(await confirm({ title: 'Buat akun pemilik?', message: 'Akun ini punya hak akses tertinggi. Pastikan identitas dan email benar.', confirmText: 'Buat akun' }))) return
+  if (form.role === 'marketing_head' && !(await confirm({ title: 'Buat akun Kepala Pemasaran?', message: 'Pastikan identitas dan email benar.', confirmText: 'Buat akun' }))) return
   if (form.role === 'admin' && !(await confirm({ title: 'Buat akun Admin?', message: 'Pastikan identitas dan email benar.', confirmText: 'Buat akun' }))) return
   if (saving.value) return
   saving.value = true

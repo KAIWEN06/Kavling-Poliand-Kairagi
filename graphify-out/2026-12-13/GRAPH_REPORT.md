@@ -1,7 +1,7 @@
 # Graph Report - poliland-mobile  (2026-12-13)
 
 ## Corpus Check
-- 704 files · ~703,933 words
+- 704 files · ~703,936 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 102 file(s) not represented in the graph (top: .csv 53, .xml 18, .css 12)
 
@@ -406,14 +406,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Push saat aplikasi ditutup (FCM)` --references--> `PoliLandMessagingService`  [INFERRED]
   docs/notifikasi-native.md → android/app/src/main/java/com/poliland/kairagi/PoliLandMessagingService.kt
-- `1. Temuan utama: total cicilan tidak tersimpan` --references--> `calculateFinanceBalance()`  [INFERRED]
-  docs/AUDIT_DATABASE.md → src/composables/useFinanceCalculations.ts
-- `Fitur Marketing (setelah perbaikan)` --references--> `calculateFinanceBalance()`  [INFERRED]
-  docs/MARKETING_MODULE.md → src/composables/useFinanceCalculations.ts
 - `Cited Findings` --references--> `hide()`  [INFERRED]
   research_notes/Aspek aplikasi kavling mudah dipakai/accessibility_hybrid.md → src/components/reviews/ReviewInvite.vue
 - `6. Accessibility` --references--> `useReducedMotion()`  [INFERRED]
   .claude/skills/improve-animations/AUDIT.md → src/composables/useReducedMotion.ts
+- `6. Rekomendasi arah (untuk disetujui sebelum Fase 2)` --references--> `useReducedMotion()`  [INFERRED]
+  docs/UI_UX_AUDIT.md → src/composables/useReducedMotion.ts
+- `1. Temuan utama: total cicilan tidak tersimpan` --references--> `calculateFinanceBalance()`  [INFERRED]
+  docs/AUDIT_DATABASE.md → src/composables/useFinanceCalculations.ts
 
 ## Import Cycles
 - None detected.
@@ -1843,13 +1843,13 @@ Nodes (7): Fondasi teknis tidak boleh memutus alur, Kesimpulan, Legalitas, harga
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vue` connect `vue` to `Admin Finance Page`, `Bank & Payment Instructions`, `Admin SPK Page`, `Client Lot Browser`, `Admin Lot Browser`, `Client Payment Page`, `AdminDetailKavling.vue`, `Client Lot Detail`, `SiteplanMap.vue`, `Client SPK Page`, `AboutPage.vue`, `TambahCalonPembeli.vue`, `DetailPanel.vue`, `TinjauSPKPage.vue`, `Team Access & Roles`, `Admin Buyers List`, `PanoramaViewer.vue`, `AddInterestForm.vue`, `Customer Notes`, `marketingStatus.ts`, `Admin Buyer Detail`, `src/views/Admin/AdminDashboard.vue`, `Marketing SPK Submission`, `Siteplan Search Box`, `resolveErrorVariant`, `PhotoViewer.vue`, `vue`, `ProfilePage.vue`, `KavlingMarketingPage.vue`, `marketingCrmService.ts`, `PenjualanOwnerPage.vue`, `CmsHomePanel.vue`, `PhoneVerifySheet.vue`, `AppModal.vue`, `HomePage.vue`, `LotFacilities.vue`, `paymentService.ts`, `AppPullRefresh.vue`, `ArrearsPanel.vue`, `DocumentViewer.vue`, `ClientDetailView.vue`, `AvatarCropModal.vue`, `SpkRevisionModal.vue`, `PaymentSimulation.vue`, `PaymentMonitorView.vue`, `BerandaMarketingPage.vue`, `siteplanCamera.ts`, `SpkProcessTimeline.vue`, `DirectCancelModal.vue`, `ClientListView.vue`, `RegisterPage.vue`, `BookingAddress.vue`, `AboutSection.vue`, `stateRegistry.ts`, `KavlingMaket.vue`, `guards.ts`, `ContactPage.vue`, `useToast.ts`, `AkunClientPage.vue`, `AppSelect.vue`, `WelcomePage.vue`, `AdminGabungDataPage.vue`, `HeadCrmPage.vue`, `devDependencies`, `LocationPicker.vue`, `roleNotificationService.ts`, `ProgressPreview.vue`, `AdminSurveyRequestsPage.vue`, `HeadDashboardPage.vue`, `PolygonLayer.vue`, `src/components/common/SurveyAgendaCard.vue`, `modalAnimation.ts`, `BuyerRegions.vue`, `AdminReviewsPage.vue`, `SlideToConfirm.vue`, `AppButton.vue`, `GalleryPage.vue`, `AddressFields.vue`, `useRealtimeRefresh`, `HeadMoney.vue`, `MobileTabBar.vue`, `AdminMinatPembeli.vue`, `CmsItemFormModal.vue`, `CmsCrudPanel.vue`, `TransferAccounts.vue`, `useSpkDraft.ts`, `ReviewInvite.vue`, `ClientSpkModal.vue`, `AdminContentPage.vue`, `LoginPageCanvasTest.vue`, `AppCalendar.vue`, `RecommendedLots.vue`, `AppPagination.vue`, `reviewService.ts`, `CustomerReviewsSection.vue`, `MoreMenu.vue`, `package.json`, `SpkListView.vue`, `useGyroscope`, `StarRating.vue`, `useClientPurchaseOverview.ts`, `AppInput.vue`, `App.vue`, `useCurrentUser.ts`, `src/views/client/BerandaClientPage.vue`, `ReviewForm.vue`, `SettingsPage.vue`, `CommissionPercentField.vue`, `WelcomePage.vue`, `FavoritKavlingPage.vue`, `contactService.ts`, `UlasanClientPage.vue`, `LegalPage.vue`, `@ionic/vue`, `ProgressPage.vue`, `GalleryPreview.vue`, `IdentityInfo.vue`, `SiteplanTraffic.vue`, `SiteplanPage.vue`, `clientDraft.ts`, `FAQSection.vue`, `ReviewCard.vue`, `choiceGroup.ts`, `SiteplanLegend.vue`, `HeadDashboardPage.vue`, `resolveErrorVariant`, `src/components/client/PurchaseJourney.vue`, `useSiteplanNavigation`, `BerandaOwnerPage.vue`, `AdminDataLamaPage.vue`, `LoadOptions`, `CommissionCard.vue`, `useMascotAnimation.ts`, `SearchSelect.vue`, `KavlingOwnerPage.vue`, `LegacyMarketingLink.vue`, `LoginPage.vue`, `useRealtimeRefresh.ts`, `useCelebration.ts`, `AppVideo.vue`, `ProgressDetailPage.vue`, `SplashVideoPage.vue`, `RecommendationSettings.vue`, `MoreMenu.vue`, `PanoramaPage.vue`, `CmsContactPanel.vue`, `CommissionView.vue`, `useClientProfileGate.ts`, `CmsPanelModal.vue`, `MiniMap.vue`, `CountUp.vue`, `MainLayout.vue`, `RefundPanel.vue`?**
-  _High betweenness centrality (0.157) - this node is a cross-community bridge._
+  _High betweenness centrality (0.181) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `npx`, `Ionic Router Auth Guards & Route Meta (requiresAuth, role, publicOnly)` to the rest of the system?**
   _43 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin Finance Page` be split into smaller, more focused modules?**
   _Cohesion score 0.008825287437150593 - nodes in this community are weakly interconnected._
 - **Why does `resolveNotificationRoute()` connect `roleNotificationService.ts` to `Notifikasi Native Android`?**
-  _High betweenness centrality (0.141) - this node is a cross-community bridge._
+  _High betweenness centrality (0.150) - this node is a cross-community bridge._
 - **Should `Bank & Payment Instructions` be split into smaller, more focused modules?**
   _Cohesion score 0.019832189168573607 - nodes in this community are weakly interconnected._
 

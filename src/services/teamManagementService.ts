@@ -1,6 +1,6 @@
 import { supabase } from '@/services/config/supabase'
 
-export type TeamRole = 'owner' | 'admin' | 'marketing'
+export type TeamRole = 'owner' | 'admin' | 'marketing_head' | 'marketing'
 export type MarketingPeriod = '30d' | '90d' | '180d' | 'all'
 
 export interface TeamMember {
