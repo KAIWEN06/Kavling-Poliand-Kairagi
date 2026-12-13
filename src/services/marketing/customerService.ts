@@ -234,7 +234,7 @@ export const customerService = {
           created_at,
           updated_at,
           payment_plans (id, plan_name, months),
-          installment_schedules (id, installment_number, amount, status),
+          installment_schedules (id, installment_number, amount, status, due_date, due_date_official, installment_penalties(days_late, amount, status, valid_transfer_date)),
           lots (
             id,
             lot_number,

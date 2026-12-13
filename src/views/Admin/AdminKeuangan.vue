@@ -70,7 +70,8 @@
               </section>
               <section class="proof-total-card">
                 <span class="proof-eyebrow">TOTAL DITERIMA</span>
-                <strong>{{ formatCurrency(Number(selectedProofPayment.payment.amount || 0)) }}</strong>
+                <strong>{{ formatCurrency(Number(selectedProofPayment.payment.amount || 0) + Number(selectedProofPayment.payment.penalty_amount || 0)) }}</strong>
+                <p v-if="selectedProofPayment.payment.penalty_amount">Cicilan {{ formatCurrency(Number(selectedProofPayment.payment.amount || 0)) }} + denda {{ formatCurrency(Number(selectedProofPayment.payment.penalty_amount)) }}</p>
                 <p>{{ selectedProofPayment.allocations.length ? proofInstallmentLabel : paymentCategoryLabel(selectedProofPayment.payment.payment_category) }}</p>
                 <div v-if="selectedProofPayment.allocations.length > 1" class="proof-allocation-list">
                   <div v-for="allocation in selectedProofPayment.allocations" :key="allocation.schedule?.id">
@@ -153,11 +154,21 @@
                   </button>
                 </template>
               </section>
+              <PenaltyDetails v-if="selectedProofPayment.payment.status !== 'Pending'" :rows="proofPenaltyRows" audience="admin" />
               <div v-if="selectedProofPayment.payment.status === 'Pending'" class="proof-review-actions">
+                <label v-if="needsTransferDate" class="refund-field">
+                  Tanggal transfer di bukti
+                  <DateField v-model="proofTransferDate" :max="currentMakassarDay()" :disabled="reviewSaving" />
+                  <span>{{ proofPenaltyRows.length ? 'Denda di bawah dihitung dari tanggal ini.' : 'Tepat waktu pada tanggal ini, tidak ada denda.' }}</span>
+                </label>
+                <PenaltyDetails :rows="proofPenaltyRows" audience="admin" />
+                <AppNotice v-if="penaltyMismatch" tone="error">
+                  Klien membayar denda {{ formatCurrency(Number(selectedProofPayment.payment.penalty_amount || 0)) }}, tidak cocok dengan tanggal ini. Periksa tanggal di bukti, atau tolak agar klien mengirim ulang.
+                </AppNotice>
                 <SlideToConfirm
                   variant="success"
                   label="Geser untuk verifikasi pembayaran"
-                  :disabled="reviewSaving || !proofSignedUrl"
+                  :disabled="reviewSaving || !proofSignedUrl || penaltyMismatch"
                   :loading="reviewSaving && reviewTargetStatus === 'Confirmed'"
                   @confirm="reviewPayment('Confirmed')"
                 />
@@ -1234,6 +1245,8 @@ import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
+import PenaltyDetails from '@/components/payment/PenaltyDetails.vue'
+import { buildPenaltyRows } from '@/utils/penalty'
 import FileInput from '@/components/ui/FileInput.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
@@ -1560,6 +1573,24 @@ const paymentSaving = ref(false)
 const paymentCreateError = ref('')
 const reviewDialogOpen = ref(false)
 const reviewSaving = ref(false)
+const proofTransferDate = ref('')
+/* Hanya cicilan yang bisa kena denda, jadi hanya cicilan yang menanyakan tanggal transfer. */
+const needsTransferDate = computed(() => selectedProofPayment.value?.payment.payment_category === 'Installment')
+watch(() => selectedProofPayment.value?.payment.id, () => { proofTransferDate.value = selectedProofPayment.value?.payment.transfer_date || currentMakassarDay() })
+/* Kiriman klien membawa tanggal transfer dan denda; keduanya harus cocok sebelum diverifikasi. */
+const penaltyMismatch = computed(() => {
+  const payment = selectedProofPayment.value?.payment
+  if (!needsTransferDate.value || !payment?.transfer_date) return false
+  const due = proofPenaltyRows.value.filter((row) => row.state === 'estimate').reduce((sum, row) => sum + row.amount, 0)
+  return due !== Number(payment.penalty_amount || 0)
+})
+/* Sebelum verifikasi: pratinjau dari tanggal yang dipilih. Sesudahnya hanya denda yang tercatat. */
+const proofPenaltyRows = computed(() => {
+  const detail = selectedProofPayment.value
+  if (!detail) return []
+  const rows = buildPenaltyRows(detail.allocations.flatMap((item) => item.schedule ? [item.schedule] : []), proofTransferDate.value)
+  return detail.payment.status === 'Pending' ? rows : rows.filter((row) => row.state !== 'estimate')
+})
 const reversalDialogOpen = ref(false)
 const reversalSaving = ref(false)
 const reversalDraft = ref('')
@@ -1687,6 +1718,8 @@ function normalizeReportPayment(payment: FinancePaymentRecord, customer: Finance
     'Down Payment': 'Uang Muka',
     Installment: 'Cicilan',
     'Cash Purchase': 'Pembelian Tunai',
+
+    Penalty: 'Denda keterlambatan',
     Other: 'Lainnya',
     Unclassified: 'Belum Dikategorikan',
   }
@@ -1876,7 +1909,7 @@ function openMoneyDetail(title: string, entries: CashflowEntry[]) {
 const recentReportPayments = computed(() => selectedMonthCashflowEntries.value.map(toReportTransaction))
 /** Dari siapa atau kepada siapa uang berpindah, dan untuk apa. */
 function describeEntry(entry: CashflowEntry) {
-  const payment = entry.source_table === 'payments'
+  const payment = entry.source_table === 'payments' || entry.source_table === 'payment_penalties'
     ? allReportPayments.value.find((item) => item.id === String(entry.source_id))
     : undefined
   const party = entryParties.value.get(`${entry.source_table}:${entry.source_id}`)
@@ -2203,6 +2236,8 @@ function paymentCategoryLabel(category: string) {
     'Down Payment': 'Uang Muka',
     Installment: 'Cicilan',
     'Cash Purchase': 'Pembelian Tunai',
+
+    Penalty: 'Denda keterlambatan',
     Other: 'Lainnya',
     Unclassified: 'Belum Diklasifikasikan',
   }
@@ -2215,6 +2250,7 @@ function ledgerEntryTitle(entry: Pick<FinancialLedgerEntry, 'category' | 'instal
 }
 function ledgerSourceName(source: string) {
   if (source === 'payments') return 'Pembayaran'
+  if (source === 'payment_penalties') return 'Denda keterlambatan'
   if (source === 'booking_fee_refunds') return 'Pengembalian tanda jadi'
   if (source === 'purchase_refunds') return 'Pengembalian pembelian'
   if (source === 'marketing_commissions') return 'Komisi marketing'
@@ -2537,7 +2573,7 @@ async function reviewPayment(status: 'Confirmed' | 'Rejected' | 'Needs Reupload'
   reviewTargetStatus.value = status
   let committed = false
   try {
-    await paymentService.reviewPayment(selectedProofPayment.value.payment.id, status, null)
+    await paymentService.reviewPayment(selectedProofPayment.value.payment.id, status, null, needsTransferDate.value ? proofTransferDate.value : undefined)
     committed = true
     celebrate({ title: 'Pembayaran terverifikasi', message: 'Status transaksi sudah diperbarui.' })
     await loadSelectedPaymentProof()

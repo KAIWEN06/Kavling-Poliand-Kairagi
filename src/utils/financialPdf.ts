@@ -26,6 +26,7 @@ const shortDate = (value: string) => new Intl.DateTimeFormat('id-ID', { day: '2-
 
 const SOURCE_LABELS: Record<string, string> = {
   payments: 'Pembayaran',
+  payment_penalties: 'Denda cicilan',
   booking_fee_refunds: 'Pengembalian tanda jadi',
   purchase_refunds: 'Pengembalian dana pembelian',
   marketing_commissions: 'Komisi marketing',
@@ -33,7 +34,7 @@ const SOURCE_LABELS: Record<string, string> = {
 }
 const CATEGORY_LABELS: Record<string, string> = {
   Booking: 'Tanda Jadi', 'Down Payment': 'Uang Muka', Installment: 'Cicilan',
-  'Cash Purchase': 'Pembelian Tunai', Other: 'Lainnya', Unclassified: 'Belum Dikategorikan',
+  'Cash Purchase': 'Pembelian Tunai', Penalty: 'Denda keterlambatan', Other: 'Lainnya', Unclassified: 'Belum Dikategorikan',
 }
 
 export function buildCashflowPdfInput(entries: CashflowEntry[], totals: CashflowTotals, period: ReportPeriod, generatedAt: string, partyName: (entry: CashflowEntry) => string = () => '-'): PdfReportInput {

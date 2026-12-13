@@ -96,10 +96,12 @@ const errorMessage = ref('')
 
 // Dibaca ulang tiap halaman tampil: Ionic menyimpan halaman, jadi setup tidak berjalan lagi.
 const surveyPending = ref(false)
+const orderPending = ref(false)
 onIonViewWillEnter(() => {
   // Tujuan tersimpan bertahan 1 jam, jadi notif hanya tampil bila kunjungan ini memang dari alur survei.
   const fromSurvey = route.query.survei === '1' || String(route.query.redirect ?? '').includes('survei=1')
   surveyPending.value = fromSurvey && (peekPostLoginRedirect()?.includes('survei=1') ?? false)
+  orderPending.value = route.query.pesan === '1' && (peekPostLoginRedirect()?.includes('create=1') ?? false)
 })
 
 // Kembali ke situs publik berarti batal survei: login berikutnya tidak boleh dibelokkan ke kavling itu.
@@ -391,6 +393,9 @@ async function loginWithGoogle() {
           <ion-card-content>
             <AppNotice v-if="surveyPending && !queryError && !errorMessage" tone="info">
               Survei lokasi perlu akun. Setelah masuk, Anda kembali ke kaveling tadi.
+            </AppNotice>
+            <AppNotice v-if="orderPending && !queryError && !errorMessage" tone="info">
+              Pemesanan perlu akun. Setelah masuk, formulir SPK terbuka dengan kaveling tadi.
             </AppNotice>
             <AppNotice v-if="queryError" tone="error">
               {{ queryError }}

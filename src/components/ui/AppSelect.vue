@@ -99,7 +99,7 @@ onBeforeUnmount(() => document.removeEventListener('ionBackButton', onBack));
       ref="dialog"
       class="app-select__sheet"
       :aria-label="title"
-      @click.stop.self="close"
+      @click.stop.prevent.self="close"
       @cancel.prevent.stop="close"
       @keydown.esc.stop
       @keydown.down="move($event, 1)"

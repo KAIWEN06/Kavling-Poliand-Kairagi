@@ -251,7 +251,7 @@
             type="button"
             expand="block"
             :disabled="!clientLotAvailable"
-            @click="openPurchaseModal"
+            @click="startPurchase"
           >
             {{ buyLabel }}
           </AppButton>
@@ -280,74 +280,10 @@
       </footer>
     </aside>
 
-    <ion-modal :enter-animation="modalEnterAnimation" :leave-animation="modalLeaveAnimation"
-  v-if="props.variant !== 'admin'"
-  :is-open="showPurchaseModal"
-  class="purchase-modal"
-  @didDismiss="closePurchaseModal"
->
-  <ion-content>
-    <div class="purchase-modal-content">
-      <div class="purchase-mascot-wrapper">
-        <img
-          :src="verifiedMascot"
-          class="purchase-mascot"
-          alt="Maskot PoliLand Kairagi"
-        />
-      </div>
-      <div class="purchase-text">
-        <h2>Informasi Pembelian</h2>
-        <span class="purchase-rule" aria-hidden="true"></span>
-
-        <ul class="purchase-reasons">
-          <li>
-            <span class="purchase-reason-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
-            </span>
-            <span>Notaris memerlukan data diri Anda untuk administrasi pemesanan.</span>
-          </li>
-          <li>
-            <span class="purchase-reason-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-            </span>
-            <span>Dengan data itu, Anda bisa memantau pembayaran dan status transaksi.</span>
-          </li>
-        </ul>
-
-        <p class="purchase-note">
-          {{ props.clientMode
-            ? 'Lanjutkan ke formulir untuk mengajukan pemesanan.'
-            : 'Masuk atau daftar untuk melanjutkan.' }}
-        </p>
-      </div>
-
-      <div class="purchase-actions">
-        <AppButton
-          expand="block"
-          class="continue-purchase-button"
-          @click="continuePurchase"
-        >
-          {{ props.clientMode ? 'Lanjut ke SPK' : 'Masuk untuk lanjut' }}
-        </AppButton>
-
-        <AppButton
-          expand="block"
-          class="cancel-purchase-button"
-          variant="neutral"
-          fill="clear"
-          @click="closePurchaseModal"
-        >
-          Batal
-        </AppButton>
-      </div>
-    </div>
-  </ion-content>
-</ion-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { modalEnterAnimation, modalLeaveAnimation } from '@/utils/modalAnimation'
 import {
   computed,
   onBeforeUnmount,
@@ -363,12 +299,10 @@ import { useCurrentUser } from '@/composables/useCurrentUser'
 import {
   useIonRouter,
   IonIcon,
-  IonModal,
   IonHeader,
   IonToolbar,
   IonTitle,
   IonButtons,
-  IonContent,
 } from '@ionic/vue'
 
 import { chevronBackOutline, compassOutline, mapOutline } from 'ionicons/icons'
@@ -394,7 +328,6 @@ import {
 import { MASCOT_ART } from '@/components/ui/state/stateRegistry'
 
 const missingPanoramaMascot = MASCOT_ART.mediaUnavailable
-const verifiedMascot = MASCOT_ART.success
 const soldMascot = MASCOT_ART.lotSold
 
 /* ===================================================== */
@@ -771,35 +704,20 @@ function goToSurveyRequest() {
 /* BUY */
 /* ===================================================== */
 
-const showPurchaseModal = ref(false)
-
-function openPurchaseModal() {
+function startPurchase() {
   if (!clientLotAvailable.value) return
-  showPurchaseModal.value = true
-}
-
-function closePurchaseModal() {
-  showPurchaseModal.value = false
-}
-
-function goToLogin() {
-  showPurchaseModal.value = false
-  router.push('/login')
-}
-
-function continuePurchase() {
-  if (!clientLotAvailable.value) return
-
-  if (!props.clientMode) {
-    goToLogin()
-    return
-  }
 
   const lotId = Number(props.lot?.id)
   if (!Number.isSafeInteger(lotId) || lotId <= 0) return
 
-  showPurchaseModal.value = false
-  emit('purchase', lotId)
+  if (props.clientMode) {
+    emit('purchase', lotId)
+    return
+  }
+
+  // Belum login: simpan kaveling pilihan; setelah masuk formulir SPK terbuka dengan kaveling itu.
+  setPostLoginRedirect(`/client/dokumen?create=1&lot_id=${lotId}`)
+  router.push({ path: '/login', query: { pesan: '1' } })
 }
 
 /* ===================================================== */
@@ -1561,191 +1479,6 @@ function getBlockCode(
   --padding-bottom: 14px;
 
   font-weight: 700;
-}
-
-/* ===================================================== */
-/* PURCHASE MODAL */
-/* ===================================================== */
-
-.purchase-modal {
-  --width: 100%;
-  --max-width: 430px;
-  --height: auto;
-  --border-radius: 24px;
-}
-
-.purchase-modal::part(content) {
-  border-radius: 24px;
-}
-
-.purchase-modal-content {
-  padding: 28px 22px calc(20px + var(--safe-bottom));
-  background: var(--pl-paper, #F9F5EC);
-  animation: purchase-rise 420ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-
-@keyframes purchase-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .purchase-modal-content { animation: none; }
-}
-
-/* ===================================================== */
-/* PURCHASE MASCOT */
-/* ===================================================== */
-
-.purchase-mascot-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 100%;
-  margin: -4px auto 2px;
-}
-
-.purchase-mascot {
-  display: block;
-
-  width: 145px;
-  max-width: 52vw;
-  height: auto;
-
-  object-fit: contain;
-}
-
-/* ===================================================== */
-/* PURCHASE ICON */
-/* ===================================================== */
-
-.purchase-icon {
-  width: 42px;
-  height: 42px;
-
-  margin: 4px auto 16px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 18px;
-
-  background: #ede6d6;
-
-  color: #556b2f;
-}
-
-.purchase-icon ion-icon {
-  font-size: 1.3125rem;
-}
-
-.purchase-text {
-  text-align: center;
-}
-
-.purchase-text h2 {
-  margin: 0;
-
-  color: var(--ink, #1b1f1a);
-  font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-
-  font-size: 1.5rem;
-  line-height: 1.2;
-
-  font-weight: 700;
-}
-
-.purchase-rule {
-  display: block;
-  width: 36px;
-  height: 3px;
-  margin: 10px auto 18px;
-  border-radius: 2px;
-  background: var(--poliland-gold, #cba044);
-}
-
-.purchase-reasons {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-
-  text-align: left;
-}
-
-.purchase-reasons li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(27, 31, 26, 0.06), 0 0 0 1px rgba(27, 31, 26, 0.05);
-
-  color: var(--text-secondary, #5f5f66);
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
-.purchase-reason-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: var(--pl-paper-deep, #f1e8d4);
-  color: var(--poliland-gold-text, #805708);
-}
-
-.purchase-text .purchase-note {
-  margin: 18px 0 0;
-
-  color: var(--ink, #1b1f1a);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  font-weight: 700;
-}
-
-.purchase-actions {
-  display: flex;
-  flex-direction: column;
-
-  gap: 4px;
-
-  margin-top: 20px;
-}
-
-.cancel-purchase-button,
-.continue-purchase-button {
-  margin: 0;
-
-  --border-radius: 14px;
-
-  min-height: 48px;
-  font-size: 0.875rem;
-  font-weight: 700;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.continue-purchase-button {
-  --padding-top: 14px;
-  --padding-bottom: 14px;
-}
-
-.cancel-purchase-button {
-  --color: var(--text-secondary, #5f5f66);
-  --background: transparent;
-  --background-activated: rgba(27, 31, 26, 0.06);
 }
 
 /* ===================================================== */

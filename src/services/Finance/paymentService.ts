@@ -11,6 +11,8 @@ export type InstallmentScheduleRecord = {
   amount: number
   status: 'Pending' | 'Paid' | 'Overdue'
   pending_payment?: boolean
+  /** Hanya terisi dari detail pembayaran. */
+  installment_penalties?: unknown
 }
 
 export type PaymentAllocationInput = {
@@ -19,6 +21,9 @@ export type PaymentAllocationInput = {
 }
 
 export type PaymentRecord = {
+  /** Denda keterlambatan yang ikut ditransfer; amount tetap nominal pokok. */
+  penalty_amount?: number | null
+  transfer_date?: string | null
   id: number
   customer_id: number | null
   lot_id: number | null
@@ -187,8 +192,10 @@ export const paymentService = {
             transaction_id,
             installment_number,
             due_date,
+            due_date_official,
             amount,
-            status
+            status,
+            installment_penalties (days_late, amount, status, valid_transfer_date)
           )
         `)
         .eq('payment_id', paymentId),
@@ -631,18 +638,27 @@ export const paymentService = {
     paymentId: number,
     status: 'Confirmed' | 'Rejected' | 'Needs Reupload',
     note: string | null,
+    /** Diisi saat memverifikasi cicilan: menyimpan tanggal transfer dan menghitung denda. */
+    transferDate?: string,
   ): Promise<void> {
     const { data: authData, error: authError } =
       await supabase.auth.getUser()
 
     if (authError) throw authError
 
-    const { data, error } = await supabase.rpc('review_payment_atomically', {
-      p_payment_id: paymentId,
-      p_status: status,
-      p_review_note: note,
-      p_verified_by: authData.user?.id ?? null,
-    })
+    const { data, error } = status === 'Confirmed' && transferDate
+      ? await supabase.rpc('review_payment_with_transfer_date', {
+          p_payment_id: paymentId,
+          p_status: status,
+          p_review_note: note,
+          p_transfer_date: transferDate,
+        })
+      : await supabase.rpc('review_payment_atomically', {
+          p_payment_id: paymentId,
+          p_status: status,
+          p_review_note: note,
+          p_verified_by: authData.user?.id ?? null,
+        })
 
     if (error) throw error
 

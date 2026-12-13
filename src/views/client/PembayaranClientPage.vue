@@ -31,6 +31,10 @@ import { useCelebration } from '@/composables/useCelebration'
 import { supabase } from '@/services/config/supabase'
 import { paymentService } from '@/services/Finance/paymentService'
 import { formatInstallmentRange, formatProgressLine, formatRupiah, summarizeInstallmentProgress } from '@/utils/installmentFormat'
+import DateField from '@/components/ui/DateField.vue'
+import PenaltyDetails from '@/components/payment/PenaltyDetails.vue'
+import { buildPenaltyRows } from '@/utils/penalty'
+import { currentMakassarDay } from '@/utils/financialCashflow'
 import { currentStep, getSpkProcessSteps, spkPaymentPlan, spkStepInfo, stepIsDone, type SpkProcessStep } from '@/services/spkProcessService'
 import { purchaseCancellationService } from '@/services/Finance/purchaseCancellationService'
 import ClientCancellationModal from '@/components/finance/cancellation/ClientCancellationModal.vue'
@@ -60,6 +64,8 @@ type Schedule = {
   amount: number
   status: string
   hasPendingPayment: boolean
+  dueDateOfficial: boolean
+  penalty: unknown
 }
 
 type ClientTransaction = {
@@ -91,6 +97,7 @@ type PaymentHistoryItem = {
   installmentTotal: number | null
   category: string
   amount: number
+  penalty: number
   lot: string
   method: string
   status: PaymentStatus
@@ -108,6 +115,7 @@ const selectedTransactionId = ref<number | null>(null)
 const selectedScheduleIds = ref<number[]>([])
 const selectedProof = ref<File | null>(null)
 const paymentNote = ref('')
+const transferDate = ref(currentMakassarDay())
 const paymentMethod = ref('Transfer Bank')
 const loading = ref(true)
 const submitting = ref(false)
@@ -132,6 +140,23 @@ const filters: Array<{ label: string; value: FilterStatus }> = [
   { label: 'Dikembalikan Admin', value: 'refunded' },
 ]
 
+const penaltyRows = computed(() => buildPenaltyRows(
+  (selectedTransaction.value?.schedules ?? []).map((item) => ({
+    id: item.id, installment_number: item.installmentNumber, due_date: item.dueDate,
+    due_date_official: item.dueDateOfficial, status: item.status, installment_penalties: item.penalty,
+  })),
+  transferDate.value,
+))
+/** Denda cicilan yang dipilih, dihitung sampai tanggal transfer yang diisi klien. */
+const selectedPenaltyRows = computed(() => buildPenaltyRows(
+  selectedSchedules.value.map((item) => ({
+    id: item.id, installment_number: item.installmentNumber, due_date: item.dueDate,
+    due_date_official: item.dueDateOfficial, status: item.status, installment_penalties: item.penalty,
+  })),
+  transferDate.value,
+).filter((row) => row.state === 'estimate'))
+const selectedPenalty = computed(() =>
+  paymentCategory.value === 'Installment' ? selectedPenaltyRows.value.reduce((sum, row) => sum + row.amount, 0) : 0)
 const selectedTransaction = computed(() =>
   transactions.value.find(item => item.id === selectedTransactionId.value) ?? null,
 )
@@ -350,6 +375,7 @@ const canSubmitPayment = computed(() =>
   paymentAmount.value > 0 &&
   Boolean(paymentCategory.value) &&
   Boolean(selectedProof.value) &&
+  Boolean(transferDate.value) &&
   !paymentBlockedReason.value,
 )
 
@@ -360,6 +386,7 @@ const detailMessage = (item: PaymentHistoryItem) => [
   item.installmentNumbers.length ? `Cicilan: ${formatInstallmentRange(item.installmentNumbers, item.installmentTotal).replace(/^Cicilan /, '')}` : '',
   `Tanggal: ${item.date ? formatDate(item.date) : 'Belum dicatat'}`,
   `Jumlah: ${formatCurrency(item.amount)}`,
+  ...(item.penalty ? [`Denda: ${formatCurrency(item.penalty)}`, `Total ditransfer: ${formatCurrency(item.amount + item.penalty)}`] : []),
   `Metode: ${item.method || 'Tidak dicantumkan'}`,
   `Status: ${getStatusLabel(item.status, item.rawStatus)}`,
   item.note ? `Catatan: ${item.note}` : '',
@@ -532,7 +559,7 @@ async function loadPaymentData({ silent = false }: LoadOptions = {}) {
         .from('payments')
         .select(`
           id, customer_id, lot_id, payment_date, amount, payment_method, note,
-          created_at, transaction_id, spk_request_id, status, payment_category, proof_path,
+          created_at, transaction_id, spk_request_id, status, payment_category, proof_path, penalty_amount,
           reference_number, review_note, verified_at,
           lots(lot_number, area, dimension, blocks(name, code)),
           payment_allocations(allocated_amount, installment_schedules(installment_number))
@@ -554,7 +581,8 @@ async function loadPaymentData({ silent = false }: LoadOptions = {}) {
       const { data, error } = await supabase
         .from('installment_schedules')
         .select(`
-          id, transaction_id, installment_number, due_date, amount, status,
+          id, transaction_id, installment_number, due_date, due_date_official, amount, status,
+          installment_penalties(days_late, amount, status, valid_transfer_date),
           payment_allocations(allocated_amount, payments(id, status))
         `)
         .eq('transaction_id', transaction.id)
@@ -569,6 +597,8 @@ async function loadPaymentData({ silent = false }: LoadOptions = {}) {
         id: Number(row.id),
         installmentNumber: Number(row.installment_number),
         dueDate: row.due_date,
+        dueDateOfficial: row.due_date_official !== false,
+        penalty: row.installment_penalties,
         amount: Number(row.amount ?? 0),
         status: row.status,
         hasPendingPayment: (row.payment_allocations ?? []).some((allocation: any) =>
@@ -628,6 +658,7 @@ async function loadPaymentData({ silent = false }: LoadOptions = {}) {
       installmentTotal: transactions.value.find(item => item.id === Number(row.transaction_id))?.months ?? null,
       category: getCategoryLabel(row.payment_category ?? 'Unclassified'),
       amount: Number(row.amount ?? 0),
+      penalty: Number(row.penalty_amount ?? 0),
       lot: getLotLabel(row.lots),
       method: row.payment_method || 'Tidak dicantumkan',
       status: mapPaymentStatus(row.status),
@@ -721,15 +752,25 @@ async function submitPayment() {
       throw new Error(`Bukti pembayaran gagal diunggah. Coba unggah lagi. ${uploadError.message}`)
     }
 
-    const { data: paymentId, error: rpcError } = await supabase.rpc('submit_client_payment', {
+    const common = {
       p_transaction_id: transaction.id,
-      p_payment_category: paymentCategory.value,
       p_amount: paymentAmount.value,
       p_payment_method: paymentMethod.value,
       p_proof_path: uploadedPath,
       p_note: paymentNote.value.trim() || null,
-      p_installment_schedule_ids: paymentCategory.value === 'Installment' ? selectedScheduleIds.value : [],
-    })
+    }
+    const { data: paymentId, error: rpcError } = paymentCategory.value === 'Installment'
+      ? await supabase.rpc('submit_client_installment', {
+          ...common,
+          p_installment_schedule_ids: selectedScheduleIds.value,
+          p_transfer_date: transferDate.value,
+          p_penalty_amount: selectedPenalty.value,
+        })
+      : await supabase.rpc('submit_client_payment', {
+          ...common,
+          p_payment_category: paymentCategory.value,
+          p_installment_schedule_ids: [],
+        })
     if (rpcError) throw new Error(`Pembayaran belum tercatat. ${rpcError.message}`)
     if (!paymentId) throw new Error('Pembayaran belum dikonfirmasi. Periksa riwayat sebelum mengirim lagi.')
 
@@ -1134,6 +1175,7 @@ useRealtimeRefresh(
         />
 
         <template v-else-if="transactions.length">
+          <PenaltyDetails :rows="penaltyRows" audience="client" />
           <div class="view-tabs" :class="{ 'view-tabs-history': activeTab === 'history' }" role="tablist" aria-label="Bayar atau lihat riwayat" @keydown="onTabKeydown">
             <button
               v-for="tab in viewTabs"
@@ -1264,6 +1306,10 @@ useRealtimeRefresh(
                   Catatan (opsional)
                   <textarea v-model="paymentNote" rows="2" placeholder="Tambahkan catatan jika diperlukan..." />
                 </label>
+                <label v-if="paymentCategory === 'Installment'" class="form-field">
+                  Tanggal transfer
+                  <DateField v-model="transferDate" :max="currentMakassarDay()" :disabled="submitting" />
+                </label>
                 <div class="proof-input">
                   <label for="payment-proof-file"><strong>Bukti pembayaran</strong></label>
                   <FileInput :selected="!!selectedProof"
@@ -1274,9 +1320,16 @@ useRealtimeRefresh(
                   />
                   <span class="proof-name">{{ selectedProof ? selectedProof.name : 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.' }}</span>
                 </div>
+                <dl v-if="selectedPenalty" class="penalty-sum">
+                  <div><dt>{{ selectedRangeLabel }}</dt><dd>{{ formatCurrency(paymentAmount) }}</dd></div>
+                  <div v-for="row in selectedPenaltyRows" :key="row.key">
+                    <dt>Denda cicilan ke-{{ row.installmentNumber }}, terlambat {{ row.days }} hari</dt>
+                    <dd>{{ formatCurrency(row.amount) }}</dd>
+                  </div>
+                </dl>
                 <div class="payment-total">
-                  <span>{{ paymentCategory === 'Cash Purchase' ? 'Pelunasan tunai' : paymentCategory === 'Down Payment' ? 'Pembayaran uang muka' : 'Total pembayaran cicilan' }}</span>
-                  <strong>{{ formatCurrency(paymentAmount) }}</strong>
+                  <span>{{ paymentCategory === 'Cash Purchase' ? 'Pelunasan tunai' : paymentCategory === 'Down Payment' ? 'Pembayaran uang muka' : selectedPenalty ? 'Total yang ditransfer' : 'Total pembayaran cicilan' }}</span>
+                  <strong>{{ formatCurrency(paymentAmount + selectedPenalty) }}</strong>
                 </div>
                 <SlideToConfirm
                   class="submit-payment-slide"
@@ -1356,6 +1409,7 @@ useRealtimeRefresh(
                 </span>
                 <span class="transaction-payment">
                   <strong>{{ formatCurrency(item.amount) }}</strong>
+                  <small v-if="item.penalty">+ denda {{ formatCurrency(item.penalty) }}</small>
                   <span class="status-badge" :class="`status-${item.status}`">
                     {{ getStatusLabel(item.status, item.rawStatus) }}
                   </span>
@@ -1961,4 +2015,7 @@ useRealtimeRefresh(
 .submit-payment-button:disabled { opacity:.55; cursor:not-allowed; }
 .transaction-card { width:100%; border:1px solid var(--border-default,#eae7e0); text-align:left; }
 
+.penalty-sum { display: grid; gap: 6px; margin: 0; font-size: 0.8125rem; color: var(--text-primary); }
+.penalty-sum div { display: flex; justify-content: space-between; gap: 12px; }
+.penalty-sum dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 </style>

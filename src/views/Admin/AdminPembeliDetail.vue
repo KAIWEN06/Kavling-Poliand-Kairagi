@@ -292,6 +292,8 @@
                       </div>
                     </div>
 
+                    <PenaltyDetails :rows="transaction.penaltyRows" audience="admin" />
+
                     <!-- Breakdown Detail accordion-style or clean list -->
                     <details class="tx-details">
                       <summary class="tx-details-summary">Rincian Pembayaran Lanjutan</summary>
@@ -393,6 +395,9 @@ import LinkMarketing from '@/components/Admin/LinkMarketing.vue'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import { customerService } from '@/services/marketing/customerService'
 import { formatProgressLine, formatRupiah, summarizeInstallmentProgress } from '@/utils/installmentFormat'
+import PenaltyDetails from '@/components/payment/PenaltyDetails.vue'
+import { buildPenaltyRows } from '@/utils/penalty'
+import { currentMakassarDay } from '@/utils/financialCashflow'
 import { useCelebration } from '@/composables/useCelebration'
 
 const { celebrate } = useCelebration()
@@ -729,6 +734,7 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
           months: transaction.months ?? null,
           monthlyPayment: transaction.monthly_payment ?? null,
           progressLine: formatProgressLine(summarizeInstallmentProgress(transaction.installment_schedules ?? [])),
+          penaltyRows: transaction.status === 'Cancelled' ? [] : buildPenaltyRows(transaction.installment_schedules ?? [], currentMakassarDay()),
         }
       }),
     }

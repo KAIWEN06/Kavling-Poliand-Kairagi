@@ -253,13 +253,29 @@ function getCreateLotBlockName(lot: LotRecord) {
 
 const filteredCreateLots = computed(() => {
   const query = lotSearchQuery.value.trim().toLocaleLowerCase('id-ID')
-  return availableLots.value.filter(lot => {
+  const matches = availableLots.value.filter(lot => {
     const block = lot.block as { code?: string; name?: string } | null
     return !query || `${lot.lot_number} ${block?.code || ''} ${block?.name || ''}`
       .toLocaleLowerCase('id-ID')
       .includes(query)
   })
+  // Kaveling yang dibawa dari denah atau halaman detail ditaruh paling atas.
+  return matches.sort((a, b) => Number(b.id === preferredCreateLotId.value) - Number(a.id === preferredCreateLotId.value))
 })
+const preferredCreateLotId = ref<number | null>(null)
+const lotSectionRef = ref<HTMLElement | null>(null)
+
+/** Hanya body modal yang digulir; scrollIntoView bisa ikut menggeser halaman di belakang. */
+async function revealLotSection() {
+  await nextTick()
+  const section = lotSectionRef.value
+  const body = section?.closest<HTMLElement>('.app-modal__body')
+  if (!section || !body) return
+  body.scrollBy({
+    top: section.getBoundingClientRect().top - body.getBoundingClientRect().top,
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  })
+}
 const selectedCreateLot = computed(() =>
   availableLots.value.find(lot => lot.id === selectedLotId.value && !heldLots.value.has(lot.id)) || null,
 )
@@ -381,7 +397,8 @@ async function openCreateForm(preferredLotId: number | null = null) {
   trackFunnel('spk_form_open', preferredLotId)
   createError.value = ''
   termsAccepted.value = false
-  void identityForm.load()
+  const identityReady = identityForm.load()
+  preferredCreateLotId.value = preferredLotId
   selectedReusePaymentId.value = null
   availableBookingFees.value = []
   reuseFeesLoading.value = true
@@ -465,12 +482,19 @@ async function openCreateForm(preferredLotId: number | null = null) {
       createError.value = `Kaveling ${preferredLot.lot_number} sedang diproses pengajuan SPK lain. Silakan pilih kaveling lain.`
     } else if (preferredLot) {
       await selectCreateLot(preferredLot)
+    } else if (preferredLotId !== null) {
+      createError.value = 'Kaveling yang Anda pilih sudah tidak tersedia. Silakan pilih kaveling lain.'
     }
   } catch (error) {
     availableLots.value = []
     createError.value = getClientSpkErrorMessage(error, 'Daftar kaveling gagal dimuat.')
   } finally {
     lotLoading.value = false
+  }
+
+  if (preferredLotId !== null) {
+    // Isian identitas di atas daftar kaveling harus tampil dulu agar posisi gulir tidak bergeser.
+    void Promise.resolve(identityReady).finally(revealLotSection)
   }
 
   const [banksResult, instructionResult] = await Promise.allSettled([
@@ -978,7 +1002,7 @@ useRealtimeRefresh(
           </template>
         </section>
 
-        <section class="spk-form-section">
+        <section ref="lotSectionRef" class="spk-form-section">
           <h3>2. Pilih Kaveling</h3>
           <label class="spk-lot-search">Cari kaveling
             <input data-discard-ignore v-model.trim="lotSearchQuery" type="search" placeholder="Cari nomor kaveling atau blok" />
@@ -994,6 +1018,7 @@ useRealtimeRefresh(
               <span>
                 <strong>{{ lot.lot_number }}</strong>
                 <small>{{ getCreateLotBlockName(lot) }}</small>
+                <small v-if="lot.id === preferredCreateLotId && selectedLotId === lot.id" class="spk-lot-picked" role="status">Pilihan Anda</small>
                 <small v-if="heldLots.has(lot.id)" class="spk-lot-hold" role="note">{{ lotHoldNote(lot.id) }}</small>
               </span>
               <b>{{ formatCurrency(selectedCreateLotPriceForLot(lot)) }}</b>
@@ -1344,6 +1369,7 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-lot-option.held { cursor:not-allowed; background:var(--surface-secondary,#f3f4f1); opacity:.8; }
 .spk-lot-option.held>b { color:var(--text-secondary,#7b8679); }
 .spk-lot-option .spk-lot-hold { color:var(--status-warning-text,#7a5410); font-size:0.625rem; font-weight:700; }
+.spk-lot-option .spk-lot-picked { color:var(--text-primary,#263329); font-size:0.6875rem; font-weight:700; }
 .spk-lot-option.selected { border-color:var(--poliland-green,#55784b); background:var(--status-success-bg,#f1f6ee); }
 .spk-lot-check { display:grid; place-items:center; width:20px; height:20px; border:1px solid var(--border-default,#d9e0d6); border-radius:6px; color:#fff; font-size:0.75rem; }
 .spk-lot-option.selected .spk-lot-check { border-color:var(--poliland-green,#355a2c); background:var(--poliland-green,#355a2c); }

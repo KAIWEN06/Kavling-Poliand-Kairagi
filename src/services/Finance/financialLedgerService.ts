@@ -24,6 +24,9 @@ export type FinancialLedgerEntry = {
   } | null
 }
 
+/** Baris pokok dan baris denda sama-sama merujuk ke satu pembayaran. */
+const isPaymentSource = (source: string) => source === 'payments' || source === 'payment_penalties'
+
 /** Baris buku kas milik satu pembayaran. */
 async function findPaymentLedgerId(paymentId: number): Promise<number | null> {
   const { data, error } = await supabase
@@ -95,11 +98,11 @@ async function fetchLedger(
   constrain: (query: any) => any,
 ): Promise<FinancialLedgerEntry[]> {
   const entries = await fetchLedgerRows(constrain)
-  const paymentIds = [...new Set(entries.filter((entry) => entry.source_table === 'payments').map((entry) => entry.source_id))]
+  const paymentIds = [...new Set(entries.filter((entry) => isPaymentSource(entry.source_table)).map((entry) => entry.source_id))]
   if (!paymentIds.length) return entries
   const info = await loadPaymentInstallmentInfo(paymentIds)
   return entries.map((entry) => {
-    const found = entry.source_table === 'payments' ? info.get(entry.source_id) : undefined
+    const found = isPaymentSource(entry.source_table) ? info.get(entry.source_id) : undefined
     return found ? { ...entry, installment_numbers: found.numbers, installment_total: found.total } : entry
   })
 }
