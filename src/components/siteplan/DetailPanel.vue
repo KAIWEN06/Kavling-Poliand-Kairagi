@@ -162,8 +162,8 @@
               <strong>{{ dealMethodLabel }}</strong>
             </div>
             <div class="price-row">
-              <span>Harga disepakati</span>
-              <strong class="deal-price">{{ formatCurrency(deal.final_price) }}</strong>
+              <span>Total tagihan</span>
+              <strong class="deal-price">{{ formatCurrency(totalDue(deal)) }}</strong>
             </div>
             <div v-if="dealHasInstallment" class="price-row">
               <span>Uang muka</span>
@@ -296,6 +296,7 @@ import { panoramaTransition } from '@/utils/panoramaTransition'
 import { setPostLoginRedirect } from '@/services/auth/postLoginRedirect'
 import AppButton from '../ui/AppButton.vue'
 import { spkLotPrice } from '@/utils/spkLot'
+import { totalDue } from '@/composables/useFinanceCalculations'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 
 import {

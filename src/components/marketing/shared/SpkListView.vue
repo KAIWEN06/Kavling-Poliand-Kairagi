@@ -45,9 +45,9 @@
             <td class="mk-cell-main">
               <button v-if="row.customer_id" type="button" class="mk-cell-link" @click.stop="emit('open-client', row.customer_id)">{{ row.customer_name }}</button>
               <template v-else>{{ row.customer_name }}</template>
-              <span class="mk-muted mk-block">{{ row.spk_number }}<template v-if="!isHead"> · {{ row.submission_source }}</template></span>
+              <span class="mk-muted mk-block"><CopyCode :value="row.spk_number" /><template v-if="!isHead"> · {{ row.submission_source }}</template></span>
             </td>
-            <td v-if="isHead" class="mk-spk-owner" data-label="Pemasar">{{ memberName(row.owner_id) }}</td>
+            <td v-if="isHead" class="mk-spk-owner" data-label="Pemasar"><MarketingLink :id="row.owner_id" :name="memberName(row.owner_id)" /></td>
             <td data-label="Kaveling">{{ row.lot?.lot_number || '-' }}</td>
             <td data-label="Diajukan">{{ formatDate(row.submitted_at) }}</td>
             <td v-if="!isHead" data-label="Nominal SPK" class="num">{{ formatRupiah(row.booking_fee_snapshot) }}</td>
@@ -82,7 +82,9 @@
 </template>
 
 <script setup lang="ts">
+import MarketingLink from '@/components/ui/MarketingLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
+import CopyCode from '@/components/ui/CopyCode.vue'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'

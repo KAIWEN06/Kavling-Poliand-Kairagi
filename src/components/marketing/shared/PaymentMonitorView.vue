@@ -37,7 +37,7 @@
           <tbody>
             <tr v-for="p in paymentPager.items" :id="`notif-payment-${p.id}`" :key="p.id" :class="{ 'mk-row-link': p.customer_id, 'notif-target': focusedId === p.id }" @click="p.customer_id && emit('open-client', p.customer_id)">
               <td class="mk-cell-main"><button v-if="p.customer_id" type="button" class="mk-cell-link" @click.stop="emit('open-client', p.customer_id)">{{ p.customer_name }}</button><template v-else>{{ p.customer_name }}</template><span v-if="p.review_note" class="mk-muted mk-block">{{ p.review_note }}</span></td>
-              <td v-if="isHead" class="mk-pay-owner" data-label="Pemasar">{{ memberName(p.owner_id) }}</td>
+              <td v-if="isHead" class="mk-pay-owner" data-label="Pemasar"><MarketingLink :id="p.owner_id" :name="memberName(p.owner_id)" /></td>
               <td data-label="Jenis">{{ p.installment_label || paymentCategoryLabel(p.payment_category) }}</td>
               <td data-label="Kaveling">{{ p.lot?.lot_number || '-' }}</td>
               <td data-label="Tanggal transfer">{{ formatDate(p.transfer_date || p.submitted_at) }}</td>
@@ -90,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import MarketingLink from '@/components/ui/MarketingLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'

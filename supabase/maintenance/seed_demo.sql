@@ -181,7 +181,7 @@ begin
         case when v_cash then 0 else 15000000 end,
         'Pengajuan dari kunjungan lokasi.');
       insert into public.spk_request_documents (spk_request_id, document_type, file_name, file_path, mime_type, uploaded_by)
-      values (v_spk, 'Payment Proof', 'bukti-tanda-jadi.jpeg', 'demo/' || v_spk || '/bukti-tanda-jadi.jpeg', 'image/jpeg', m);
+      values (v_spk, 'Payment Proof', 'bukti-tanda-jadi.jpeg', m::text || '/' || v_spk || '/bukti-tanda-jadi.jpeg', 'image/jpeg', m);
       v_pay := public.create_marketing_spk_initial_payment(v_spk);
       update public.payments set proof_path = proof where id = v_pay;
 

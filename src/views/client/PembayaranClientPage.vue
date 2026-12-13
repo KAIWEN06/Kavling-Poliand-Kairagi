@@ -42,6 +42,7 @@ import { purchaseCancellationService } from '@/services/Finance/purchaseCancella
 import ClientCancellationModal from '@/components/finance/cancellation/ClientCancellationModal.vue'
 import ClientRefundList from '@/components/finance/cancellation/ClientRefundList.vue'
 import OrderRevisionNotice from '@/components/spk/OrderRevisionNotice.vue'
+import ClientNoticeList from '@/components/finance/cancellation/ClientNoticeList.vue'
 
 /**
  * PENTING:
@@ -1131,6 +1132,7 @@ useRealtimeRefresh(
 
           <div :key="selectedTransaction.id" class="lot-detail">
             <OrderRevisionNotice :transaction-id="selectedTransaction.id" :refresh-key="refundRefreshKey" />
+            <ClientNoticeList :transaction-id="selectedTransaction.id" :refresh-key="refundRefreshKey" />
 
             <dl class="lot-facts">
               <div class="lot-fact">

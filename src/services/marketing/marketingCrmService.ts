@@ -120,6 +120,9 @@ export interface ClientListItem {
 }
 
 export interface ClientListFilters {
+  /** Wilayah seperti di laporan asal konsumen; "Belum diisi" untuk yang kosong. */
+  city?: string | null
+  province?: string | null
   search?: string
   marketingId?: string | null
   crmStatus?: string | null
@@ -216,6 +219,8 @@ export function filterClients(rows: ClientListItem[], f: ClientListFilters): Cli
       const p = row.latest_payment_status
       if (f.paymentStatus === 'none' ? !!p : p !== f.paymentStatus && !(f.paymentStatus === 'Rejected' && p === 'Needs Reupload')) return false
     }
+    if (f.city && (row.city_name?.trim() || 'Belum diisi') !== f.city) return false
+    if (f.province && (row.province_name?.trim() || 'Belum diisi') !== f.province) return false
     const day = witaDay.format(new Date(row.created_at))
     if (f.from && day < f.from) return false
     if (f.to && day > f.to) return false
@@ -586,7 +591,7 @@ export async function listInstallmentSchedules() {
 export async function listTeamTransactions() {
   const { data, error } = await supabase
     .from('lot_transactions')
-    .select('id, final_price, booking_date, status, payment_type, customers (id, full_name, marketing_id), lots (lot_number)')
+    .select('id, final_price, down_payment, installment_total, booking_date, status, payment_type, customers (id, full_name, marketing_id), lots (lot_number)')
     .neq('status', 'Cancelled')
     .order('booking_date', { ascending: false })
   if (error) fail(error)
@@ -597,7 +602,7 @@ export async function listCommissions() {
   const { data, error } = await supabase
     .from('marketing_commissions')
     .select(`*,
-      lot_transactions (id, final_price, payment_type, customers (full_name), lots (lot_number))`)
+      lot_transactions (id, final_price, down_payment, installment_total, payment_type, booking_date, customers (id, full_name), lots (lot_number))`)
     .order('created_at', { ascending: false })
   if (error) fail(error)
   return (data ?? []).map((row: any) => {

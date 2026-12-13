@@ -21,7 +21,9 @@ export type CrmStatus = (typeof CRM_STATUSES)[number]
 /** Gabungan status untuk kartu ringkasan. Nilai filter = kunci objek ini. */
 export const CRM_GROUPS: Record<string, { label: string; statuses: CrmStatus[] }> = {
   'group:uncontacted': { label: 'Belum dihubungi (semua)', statuses: ['Baru', 'Belum Dihubungi'] },
-  'group:followup': { label: 'Ditindaklanjuti', statuses: ['Sudah Dihubungi', 'Follow-up'] },
+  'group:followup': { label: 'Sudah dihubungi', statuses: ['Sudah Dihubungi', 'Follow-up'] },
+  /* Sama dengan hitungan "interested" di get_marketing_report. */
+  'group:warm': { label: 'Berminat dan survei', statuses: ['Berminat', 'Survey Lokasi'] },
   'group:interested': { label: 'Berminat s.d. negosiasi', statuses: ['Berminat', 'Survey Lokasi', 'Negosiasi'] },
 }
 
@@ -30,6 +32,7 @@ export const CRM_GROUPS: Record<string, { label: string; statuses: CrmStatus[] }
  * ('Tindak'/'Tidak Lanjut'). Nilainya tetap; layar memakai label di bawah ini.
  */
 const CRM_STATUS_LABEL: Partial<Record<string, string>> = {
+  Baru: 'Belum Dihubungi',
   'Follow-up': 'Tindak Lanjut',
   'Survey Lokasi': 'Survei Lokasi',
   'Tidak Lanjut': 'Tidak Berlanjut',
@@ -60,7 +63,7 @@ export function matchesCrmFilter(status: string, filter: string): boolean {
 export type BadgeTone = 'neutral' | 'info' | 'warning' | 'success' | 'danger' | 'gold'
 
 export const CRM_TONE: Record<CrmStatus, BadgeTone> = {
-  Baru: 'info',
+  Baru: 'neutral',
   'Belum Dihubungi': 'neutral',
   'Sudah Dihubungi': 'info',
   'Follow-up': 'gold',

@@ -243,6 +243,18 @@ function optionalDate(value: unknown) {
   return value
 }
 
+const ADDRESS_PARTS = [
+  'country_code', 'country_name', 'province_code', 'province_name', 'city_code', 'city_name',
+  'district_code', 'district_name', 'village_code', 'village_name', 'street_address',
+]
+
+/** Kolom alamat terstruktur pemasar; kosong bila pemanggil tidak mengirimnya. */
+function addressParts(value: unknown) {
+  if (!value || typeof value !== 'object') return {}
+  const parts = value as Record<string, unknown>
+  return Object.fromEntries(ADDRESS_PARTS.map((key) => [key, textField(parts[key], 'Alamat', 300)]))
+}
+
 function validateProfileInput(
   body: Record<string, unknown>,
   requireEmail = false,
@@ -290,6 +302,7 @@ function validateProfileInput(
     phone,
     whatsappPhone,
     address: textField(body.address, 'Alamat', 500),
+    addressParts: addressParts(body.address_parts),
     employeeCode: textField(
       body.employee_code,
       'Kode marketing',
@@ -615,6 +628,7 @@ async function createMember(
         phone: input.phone,
         whatsapp_phone: input.whatsappPhone,
         address: input.address,
+        ...input.addressParts,
         join_date: input.joinDate,
         is_active: true,
       })
@@ -735,6 +749,7 @@ async function updateMember(
 
     if ('address' in body) {
       update.address = input.address
+      Object.assign(update, input.addressParts)
     }
 
     if ('employee_code' in body) {
@@ -925,7 +940,8 @@ async function setMemberActive(
 
 
 
-type MarketingPeriod = '30d' | '90d' | '180d' | 'all'
+/** Rentang tanggal YYYY-MM-DD (WITA), inklusif; null = tanpa batas. */
+type MarketingPeriod = { from: string; to: string } | null
 type CustomerRow = {
   id: number
   full_name: string
@@ -942,6 +958,8 @@ type TransactionRow = {
   status: 'Booking' | 'Sold' | 'Cancelled' | string
   payment_type: string
   final_price: number
+  down_payment: number | null
+  installment_total: number | null
   booking_date: string | null
   sold_date: string | null
   cancelled_date: string | null
@@ -984,26 +1002,26 @@ async function fetchAllRows<T>(
   return rows
 }
 
-function normalizePeriod(value: unknown): MarketingPeriod {
-  return value === '30d' || value === '90d' || value === '180d'
-    ? value
-    : 'all'
+function normalizePeriod(body: { from?: unknown; to?: unknown; period?: unknown }): MarketingPeriod {
+  const isDay = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  if (isDay(body.from) && isDay(body.to)) return { from: body.from, to: body.to }
+  // Aplikasi versi lama masih mengirim '30d', '90d', '180d', atau 'all'.
+  const days = body.period === '30d' ? 30 : body.period === '90d' ? 90 : body.period === '180d' ? 180 : 0
+  if (!days) return null
+  return { from: witaDay(new Date(Date.now() - (days - 1) * 86_400_000)), to: witaDay(new Date()) }
 }
 
-function periodStart(period: MarketingPeriod): Date | null {
-  if (period === 'all') return null
-  const days = period === '30d' ? 30 : period === '90d' ? 90 : 180
-  const start = new Date()
-  start.setUTCHours(0, 0, 0, 0)
-  start.setUTCDate(start.getUTCDate() - (days - 1))
-  return start
+function witaDay(date: Date) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar' }).format(date)
 }
 
-function isWithinPeriod(value: string | null | undefined, start: Date | null) {
-  if (!start) return true
+function isWithinPeriod(value: string | null | undefined, period: MarketingPeriod) {
+  if (!period) return true
   if (!value) return false
   const date = new Date(value)
-  return !Number.isNaN(date.getTime()) && date >= start
+  if (Number.isNaN(date.getTime())) return false
+  const day = witaDay(date)
+  return day >= period.from && day <= period.to
 }
 
 function lotNumberOf(transaction: TransactionRow): string | null {
@@ -1037,7 +1055,7 @@ async function getTransactionsForCustomers(customerIds: number[]): Promise<Trans
     const chunk = await fetchAllRows<TransactionRow>((from, to) =>
       admin
         .from('lot_transactions')
-        .select('id, customer_id, lot_id, status, payment_type, final_price, booking_date, sold_date, cancelled_date, lots(lot_number)')
+        .select('id, customer_id, lot_id, status, payment_type, final_price, down_payment, installment_total, booking_date, sold_date, cancelled_date, lots(lot_number)')
         .in('customer_id', ids)
         .order('booking_date', { ascending: false })
         .range(from, to),
@@ -1073,27 +1091,41 @@ function emptyMarketingSummary(marketingId: string) {
   }
 }
 
+/** Sama dengan calculateFinanceBalance().obligation di aplikasi. */
+function totalDue(transaction: TransactionRow) {
+  const installmentTotal = Number(transaction.installment_total || 0)
+  return transaction.payment_type === 'Installment' && installmentTotal > 0
+    ? Number(transaction.down_payment || 0) + installmentTotal
+    : Number(transaction.final_price || 0)
+}
+
+/** Sama dengan get_marketing_report: penjualan = tidak dibatalkan, menurut tanggal pesan. */
+function soldInPeriod(transactions: TransactionRow[], period: MarketingPeriod) {
+  return transactions.filter((transaction) =>
+    transaction.status !== 'Cancelled' && isWithinPeriod(transaction.booking_date, period)
+  )
+}
+
 function calculateMarketingSummary(
   marketingId: string,
   customers: CustomerRow[],
   transactions: TransactionRow[],
   commissions: CommissionRow[],
-  start: Date | null,
+  period: MarketingPeriod,
 ) {
   const customerIds = new Set(customers.map((customer) => customer.id))
   const relevantTransactions = transactions.filter((transaction) => customerIds.has(transaction.customer_id))
-  const soldTransactions = relevantTransactions.filter((transaction) =>
-    transaction.status === 'Sold' && isWithinPeriod(transaction.sold_date || transaction.booking_date, start)
-  )
+  const soldTransactions = soldInPeriod(relevantTransactions, period)
   const bookingTransactions = relevantTransactions.filter((transaction) =>
-    transaction.status === 'Booking' && isWithinPeriod(transaction.booking_date, start)
+    transaction.status === 'Booking' && isWithinPeriod(transaction.booking_date, period)
   )
   const soldClients = new Set(soldTransactions.map((transaction) => transaction.customer_id))
   const soldLots = new Set(soldTransactions.map((transaction) => transaction.lot_id))
+  const bookingDates = new Map(transactions.map((transaction) => [transaction.id, transaction.booking_date]))
   const periodCommissions = commissions.filter((commission) =>
     commission.marketing_id === marketingId &&
     commission.status !== 'Cancelled' &&
-    isWithinPeriod(commission.created_at, start)
+    isWithinPeriod(bookingDates.get(commission.transaction_id) ?? null, period)
   )
 
   return {
@@ -1101,7 +1133,7 @@ function calculateMarketingSummary(
     total_clients: customers.length,
     sold_clients: soldClients.size,
     sold_lots: soldLots.size,
-    sales_value: soldTransactions.reduce((total, transaction) => total + Number(transaction.final_price || 0), 0),
+    sales_value: soldTransactions.reduce((total, transaction) => total + totalDue(transaction), 0),
     booking_transactions: bookingTransactions.length,
     pending_commission: periodCommissions
       .filter((commission) => ['Pending', 'Eligible', 'Processing'].includes(commission.status))
@@ -1112,9 +1144,7 @@ function calculateMarketingSummary(
   }
 }
 
-async function marketingOverview(periodValue: unknown) {
-  const period = normalizePeriod(periodValue)
-  const start = periodStart(period)
+async function marketingOverview(period: MarketingPeriod) {
 
   const [marketingProfiles, customers, commissions] = await Promise.all([
     fetchAllRows<{ id: string }>((from, to) =>
@@ -1131,14 +1161,14 @@ async function marketingOverview(periodValue: unknown) {
       customers.filter((customer) => customer.marketing_id === profile.id),
       transactions,
       commissions,
-      start,
+      period,
     ),
   )
 
   return { summaries, period }
 }
 
-async function marketingDetail(marketingId: string, periodValue: unknown) {
+async function marketingDetail(marketingId: string, period: MarketingPeriod) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(marketingId)) {
     throw new Response('ID Marketing tidak valid.', { status: 400 })
   }
@@ -1182,21 +1212,17 @@ async function marketingDetail(marketingId: string, periodValue: unknown) {
   }
 
   const transactions = await getTransactionsForCustomers(customers.map((customer) => customer.id))
-  const period = normalizePeriod(periodValue)
-  const start = periodStart(period)
-  const summary = calculateMarketingSummary(marketingId, customers, transactions, commissions, start)
+  const summary = calculateMarketingSummary(marketingId, customers, transactions, commissions, period)
 
-  const soldTransactions = transactions.filter((transaction) =>
-    transaction.status === 'Sold' && isWithinPeriod(transaction.sold_date || transaction.booking_date, start)
-  )
   const bookingTransactions = transactions.filter((transaction) =>
-    transaction.status === 'Booking' && isWithinPeriod(transaction.booking_date, start)
+    transaction.status === 'Booking' && isWithinPeriod(transaction.booking_date, period)
   )
   const cancelledTransactions = transactions.filter((transaction) =>
-    transaction.status === 'Cancelled' && isWithinPeriod(transaction.cancelled_date || transaction.booking_date, start)
+    transaction.status === 'Cancelled' && isWithinPeriod(transaction.cancelled_date || transaction.booking_date, period)
   )
+  const bookingDateOf = new Map(transactions.map((transaction) => [transaction.id, transaction.booking_date]))
   const allPeriodCommissions = commissions.filter((commission) =>
-    isWithinPeriod(commission.created_at, start)
+    isWithinPeriod(bookingDateOf.get(commission.transaction_id) ?? null, period)
   )
   const periodCommissions = allPeriodCommissions.filter((commission) =>
     commission.status !== 'Cancelled'
@@ -1222,6 +1248,7 @@ async function marketingDetail(marketingId: string, periodValue: unknown) {
         status: transaction.status,
         payment_type: transaction.payment_type,
         final_price: Number(transaction.final_price || 0),
+        total_due: totalDue(transaction),
         booking_date: transaction.booking_date,
         sold_date: transaction.sold_date,
       })),
@@ -1240,6 +1267,7 @@ async function marketingDetail(marketingId: string, periodValue: unknown) {
       status: commission.status,
       paid_at: commission.paid_at,
       created_at: commission.created_at,
+      booking_date: transaction?.booking_date ?? null,
       customer_name: customer?.full_name || null,
       lot_number: transaction ? lotNumberOf(transaction) : null,
     }
@@ -1258,7 +1286,7 @@ async function marketingDetail(marketingId: string, periodValue: unknown) {
     period,
     metrics: {
       total_clients: customers.length,
-      new_clients: customers.filter((customer) => isWithinPeriod(customer.created_at, start)).length,
+      new_clients: customers.filter((customer) => isWithinPeriod(customer.created_at, period)).length,
       sold_clients: summary.sold_clients,
       sold_lots: summary.sold_lots,
       sales_value: summary.sales_value,
@@ -1359,7 +1387,7 @@ Deno.serve(async (request: Request) => {
      * MARKETING OVERVIEW
      */
     if (action === 'marketing_overview') {
-      const result = await marketingOverview(body.period)
+      const result = await marketingOverview(normalizePeriod(body))
       return reply(request, result)
     }
 
@@ -1371,7 +1399,7 @@ Deno.serve(async (request: Request) => {
       if (!marketingId) {
         return reply(request, { error: 'ID Marketing wajib diisi.' }, 400)
       }
-      const result = await marketingDetail(marketingId, body.period)
+      const result = await marketingDetail(marketingId, normalizePeriod(body))
       return reply(request, result)
     }
 

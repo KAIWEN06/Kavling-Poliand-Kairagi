@@ -43,10 +43,11 @@
             <ul class="rows">
               <li v-for="(n, index) in dueNotices" :key="index" class="due">
                 <div class="due__top">
-                  <strong>{{ n.title }} · {{ n.customer_name || 'Klien' }}</strong>
+                  <strong>{{ n.title }}</strong>
                   <StatusBadge size="sm" :tone="severityTone(n.severity)" :label="severityLabel(n.severity)" />
                 </div>
                 <span class="due__body">{{ n.body }}</span>
+                <CustomerLink :id="n.customer_id" :name="n.customer_name || 'Klien'" />
               </li>
             </ul>
           </section>
@@ -139,6 +140,7 @@
 
 
 <script setup lang="ts">
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import {
@@ -253,11 +255,10 @@ const { load: loadReport, report, loading: reportLoading, s, crm, error: reportE
 
 const pipelineStages = computed(() => [
   { key: 'new', label: 'Belum dihubungi', value: crm('Baru') + crm('Belum Dihubungi') },
-  { key: 'followup', label: 'Ditindaklanjuti', value: crm('Sudah Dihubungi') + crm('Follow-up') },
+  { key: 'followup', label: 'Sudah dihubungi', value: crm('Sudah Dihubungi') + crm('Follow-up') },
   { key: 'interest', label: 'Berminat', value: crm('Berminat') + crm('Survey Lokasi') + crm('Negosiasi') },
   { key: 'submit', label: 'Pengajuan', value: crm('Pengajuan') },
   { key: 'won', label: 'Berhasil', value: crm('Berhasil') },
-  { key: 'lost', label: 'Tidak berlanjut', value: crm('Tidak Lanjut') },
 ])
 
 const funnelDescription = computed(() =>
@@ -277,11 +278,10 @@ const clientStats = computed(() => [
   { label: 'Total', value: s.value.total_clients ?? '–', path: '/marketing/clients' },
   { label: 'Baru bulan ini', value: s.value.new_clients ?? '–', path: newClientsPath.value },
   { label: 'Belum dihubungi', value: crm('Baru') + crm('Belum Dihubungi'), path: '/marketing/clients?crm=group:uncontacted' },
-  { label: 'Ditindak\u00adlanjuti', value: crm('Sudah Dihubungi') + crm('Follow-up'), path: '/marketing/clients?crm=group:followup' },
+  { label: 'Sudah dihubungi', value: crm('Sudah Dihubungi') + crm('Follow-up'), path: '/marketing/clients?crm=group:followup' },
   { label: 'Berminat', value: crm('Berminat') + crm('Survey Lokasi') + crm('Negosiasi'), path: '/marketing/clients?crm=group:interested' },
   { label: 'Pengajuan', value: crm('Pengajuan'), path: '/marketing/clients?crm=Pengajuan' },
   { label: 'Berhasil', value: crm('Berhasil'), path: '/marketing/clients?crm=Berhasil' },
-  { label: 'Tidak lanjut', value: crm('Tidak Lanjut'), path: '/marketing/clients?crm=Tidak%20Lanjut' },
 // Laporan gagal dimuat: tampilkan "–", bukan 0 yang terlihat seperti data asli.
 ].map((item) => (report.value ? item : { ...item, value: '–' })))
 
@@ -509,13 +509,14 @@ button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset:
 .funnel__seg--interest { background: var(--gold-500); }
 .funnel__seg--submit { background: var(--green-500); }
 .funnel__seg--won { background: var(--green-800); }
-.funnel__seg--lost { background: #E58B84; }
 
 /* Delapan angka dalam satu kotak 4x2 berpembatas 1px. */
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--border-default); border-radius: 12px; background: var(--border-default); }
 .stat { display: flex; min-width: 0; min-height: 70px; flex-direction: column; align-items: center; gap: 2px; padding: 10px 2px; border: 0; background: var(--surface-primary); color: var(--text-secondary); font: inherit; cursor: pointer; }
 .stat strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .stat span { max-width: 100%; font-size: 0.6875rem; line-height: 1.3; text-align: center; hyphens: manual; overflow-wrap: break-word; }
+/* Tujuh angka di empat kolom: angka terakhir mengisi sisa baris. */
+.stat:last-child { grid-column: span 2; }
 .stat:active { background: var(--green-50); }
 .stat:focus-visible { outline-offset: -3px; }
 

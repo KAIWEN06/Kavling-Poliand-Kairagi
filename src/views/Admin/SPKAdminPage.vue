@@ -4,7 +4,7 @@
     <ion-content :fullscreen="true">
       <AdminPageFill>
       <main class="spk-shell">
-        <PageBackButton fallback="/admin/lainnya" />
+        <PageBackButton fallback="/admin/lainnya" :handler="returnPayment ? backToPayment : undefined" :label="returnPayment ? 'Pembayaran' : undefined" />
         <Reveal :order="1">
           <section class="spk-stats" aria-label="Ringkasan pengajuan SPK">
             <button v-for="item in statCards" :key="item.key" type="button"
@@ -53,7 +53,7 @@
           <section v-if="filteredRequests.length" class="spk-list">
             <article v-for="request in pager.items" :key="request.id" class="spk-card">
               <div class="spk-card-top">
-                <div><span class="spk-number">{{ request.spk_number }}</span><time>{{ formatDate(request.created_at) }}</time></div>
+                <div><span class="spk-number"><CopyCode :value="request.spk_number" /></span><time>{{ formatDate(request.created_at) }}</time></div>
                 <span :class="['spk-status', `status-${request.status.toLowerCase().replaceAll(' ', '-')}`]">{{ statusLabel(request.status) }}</span>
               </div>
               <div v-if="spkStage(request.status, request.notary_status)" class="spk-stage-row">
@@ -91,18 +91,22 @@
           />
         </template>
       </main>
-      <button class="spk-create-btn spk-create-fab" type="button" aria-label="Buat SPK" title="Buat SPK" @click="openCreateForm">
+      <button class="spk-create-btn spk-create-fab" type="button" aria-label="Buat SPK" title="Buat SPK" @click="openCreateForm()">
         <ion-icon :icon="addOutline" />
       </button>
       </AdminPageFill>
     </ion-content>
     <MobileTabBar variant="admin" />
 
-    <AppModal :unsaved="Boolean(refundFile || refundMethod.trim() || refundNote.trim() || refundBankReference.trim())" v-model="detailOpen" title="Detail pengajuan SPK" variant="bottom-sheet" cancel-text="Tutup" :show-confirm="false" :max-height="'92dvh'">
+    <AppModal v-model="detailOpen" title="Detail pengajuan SPK" variant="bottom-sheet" cancel-text="Tutup" :show-confirm="false" :max-height="'92dvh'">
       <div v-if="selectedRequest" class="spk-detail">
-        <div class="spk-detail-banner"><div><span>Nomor SPK</span><strong>{{ selectedRequest.spk_number }}</strong></div><span :class="['spk-status', `status-${selectedRequest.status.toLowerCase().replaceAll(' ', '-')}`]">{{ statusLabel(selectedRequest.status) }}</span></div>
+        <button v-if="returnPayment?.spkId === selectedRequest.id" type="button" class="spk-booking-action spk-return" @click="backToPayment">
+          <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
+          Kembali ke bukti {{ formatCurrency(returnPayment.amount) }}
+        </button>
+        <div class="spk-detail-banner"><div><span>Nomor SPK</span><strong><CopyCode :value="selectedRequest.spk_number" /></strong></div><span :class="['spk-status', `status-${selectedRequest.status.toLowerCase().replaceAll(' ', '-')}`]">{{ statusLabel(selectedRequest.status) }}</span></div>
         <section class="spk-detail-section"><h3>Informasi pembeli</h3>
-          <dl><div><dt>Nama lengkap</dt><dd>{{ selectedRequest.customer_full_name }}</dd></div><div><dt>Nomor telepon</dt><dd>{{ selectedRequest.customer_phone }}</dd></div><div><dt>Email</dt><dd>{{ selectedRequest.customer_email || '-' }}</dd></div><div><dt>Alamat</dt><dd>{{ selectedRequest.customer_address || '-' }}</dd></div><div><dt>Pemasar</dt><dd>{{ selectedRequest.marketing_name }}</dd></div></dl>
+          <dl><div><dt>Nama lengkap</dt><dd><CustomerLink :id="selectedRequest.customer_id" :name="selectedRequest.customer_full_name" /></dd></div><div><dt>Nomor telepon</dt><dd>{{ selectedRequest.customer_phone }}</dd></div><div><dt>Email</dt><dd>{{ selectedRequest.customer_email || '-' }}</dd></div><div><dt>Alamat</dt><dd>{{ selectedRequest.customer_address || '-' }}</dd></div><div><dt>Pemasar</dt><dd><MarketingLink :id="selectedRequest.marketing_id" :name="selectedRequest.marketing_name || '-'" /></dd></div></dl>
           <IdentityInfo :customer-id="selectedRequest.customer_id" editable />
         </section>
         <section class="spk-detail-section"><h3>Informasi kaveling & pembayaran</h3>
@@ -119,13 +123,13 @@
             <p v-if="!canApproveSPK(selectedRequest)" class="spk-approval-hint">{{ approvalBlockReason(selectedRequest) }}</p>
             <p v-else class="spk-approval-ready">Tanda jadi sudah memenuhi syarat persetujuan.</p>
             <button
-              v-if="!selectedRequest.booking_payment.isSatisfied"
+              v-if="!selectedRequest.booking_payment.isSatisfied && selectedRequest.booking_payment.payments.length"
               type="button"
               class="spk-booking-action"
               @click="goToBookingPayment(selectedRequest)"
             >
               <ion-icon :icon="cardOutline" aria-hidden="true" />
-              {{ bookingPaymentActionLabel(selectedRequest) }}
+              Verifikasi Bukti Pembayaran
               <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
             </button>
           </div>
@@ -140,7 +144,7 @@
         </section>
         <div v-if="selectedRequest.status === 'Rejected' && selectedRequest.rejection_reason" class="spk-rejection-full"><strong>Alasan penolakan</strong><p>{{ selectedRequest.rejection_reason }}</p></div>
         <section
-          v-if="selectedRequest.status === 'Rejected' && selectedRequest.booking_payment.payments.length"
+          v-if="selectedRequest.booking_fee_refund?.status === 'Refunded'"
           class="spk-detail-section spk-refund-section"
         >
           <div class="spk-refund-heading">
@@ -148,34 +152,17 @@
             <div>
               <span class="spk-refund-eyebrow">PENYELESAIAN DANA</span>
               <h3>Pengembalian tanda jadi</h3>
-              <p>Informasi dan bukti pengembalian dana kepada klien.</p>
+              <p>Rincian dan bukti transfer ke klien.</p>
             </div>
           </div>
 
           <div class="spk-refund-amount-card">
             <div>
-              <span>Tanda jadi terkonfirmasi</span>
-              <strong>{{ formatCurrency(selectedRequest.booking_payment.confirmedAmount) }}</strong>
+              <span>Tanda jadi</span>
+              <strong>{{ formatCurrency(selectedRequest.booking_fee_refund.amount) }}</strong>
             </div>
-            <span
-              :class="[
-                'spk-refund-status',
-                selectedRequest.booking_fee_refund?.status === 'Refunded' ? 'is-refunded' : 'is-pending'
-              ]"
-            >
-              <ion-icon :icon="selectedRequest.booking_fee_refund?.status === 'Refunded' ? cardOutline : alertCircleOutline" />
-              {{ selectedRequest.booking_fee_refund?.status === 'Refunded' ? 'Sudah dikembalikan' : 'Belum dicatat' }}
-            </span>
+            <span class="spk-refund-status is-refunded"><ion-icon :icon="cardOutline" /> Sudah dikembalikan</span>
           </div>
-
-          <template v-if="selectedRequest.booking_fee_refund?.status === 'Refunded'">
-            <div class="spk-refund-success">
-              <div class="spk-refund-success-mark">✓</div>
-              <div>
-                <strong>Pengembalian berhasil dicatat</strong>
-                <p>Dana sebesar {{ formatCurrency(selectedRequest.booking_fee_refund.amount) }} telah ditandai sebagai sudah dikembalikan.</p>
-              </div>
-            </div>
 
             <div class="spk-refund-info">
               <div v-if="selectedRequest.booking_fee_refund.refundedAt">
@@ -203,72 +190,11 @@
               Lihat bukti
               <ion-icon :icon="chevronForwardOutline" />
             </button>
-          </template>
-
-          <template v-else>
-            <div class="spk-refund-guidance">
-              <ion-icon :icon="alertCircleOutline" />
-              <p>Pastikan dana sudah benar-benar dikembalikan kepada klien sebelum menyimpan catatan ini. Bukti pengembalian wajib dilampirkan.</p>
-            </div>
-
-            <div ref="refundFormRef" class="spk-refund-form">
-              <label>
-                <span>Metode pengembalian <b>*</b></span>
-                <input
-                  required
-                  v-model.trim="refundMethod"
-                  type="text"
-                  placeholder="Contoh: Transfer Bank BCA"
-                  autocomplete="off"
-                />
-              </label>
-
-              <label>
-                <span>Waktu transfer (WITA) <b>*</b></span>
-                <DateField with-time v-model="refundTransferAt" />
-              </label>
-
-              <label>
-                <span>Referensi bank <small>(opsional)</small></span>
-                <input v-model.trim="refundBankReference" type="text" placeholder="Nomor referensi transfer" autocomplete="off" />
-              </label>
-
-              <label>
-                <span>Catatan / nomor referensi <small>(opsional)</small></span>
-                <textarea
-                  v-model.trim="refundNote"
-                  rows="3"
-                  placeholder="Masukkan nomor referensi transaksi atau keterangan tambahan"
-                />
-              </label>
-
-              <label class="spk-refund-upload">
-                <span>Bukti pengembalian <b>*</b></span>
-                <span class="spk-refund-file-picker">
-                  <span class="spk-refund-upload-icon"><ion-icon :icon="downloadOutline" /></span>
-                  <span class="spk-refund-file-copy">
-                    <strong>{{ refundFile?.name || 'Pilih berkas bukti pengembalian' }}</strong>
-                    <small>{{ refundFile ? 'Berkas siap diunggah' : 'JPG, PNG, WEBP, atau PDF · Maksimal 5 MB' }}</small>
-                  </span>
-                  <span class="spk-refund-choose">{{ refundFile ? 'Ganti' : 'Pilih berkas' }}</span>
-                </span>
-                <input type="file" required :data-selected="refundFile ? 'true' : undefined" accept="image/jpeg,image/png,image/webp,application/pdf" @change="onRefundFileChange" />
-              </label>
-            </div>
-
-            <AppNotice v-if="refundError" tone="error">
-              {{ refundError }}
-            </AppNotice>
-
-            <AppButton
-              :disabled="refundSubmitting"
-              @click="submitRefundProof(selectedRequest)"
-            >
-              {{ refundSubmitting ? 'Menyimpan...' : 'Simpan' }}
-            </AppButton>
-            <p class="spk-refund-footnote">Dengan menyimpan, Admin menyatakan pengembalian tanda jadi telah dilakukan dan bukti yang dilampirkan sesuai.</p>
-          </template>
         </section>
+        <div v-if="selectedRequest.movable_booking_fee" class="spk-move-fee">
+          <p>Tanda jadi {{ formatCurrency(selectedRequest.movable_booking_fee.amount) }} belum dipakai.</p>
+          <AppButton @click="openMoveFee(selectedRequest)">Pindahkan tanda jadi</AppButton>
+        </div>
         <div v-if="isPending(selectedRequest)" class="spk-detail-actions">
           <AppButton color="danger" @click="openReject(selectedRequest)">Tolak SPK</AppButton>
           <AppButton :disabled="!canApproveSPK(selectedRequest)" @click="openApprove(selectedRequest)">Setujui SPK</AppButton>
@@ -290,15 +216,15 @@
     <AppModal guard-unsaved v-model="rejectOpen" title="Tolak pengajuan SPK" variant="dialog"
       :loading="saving" :confirm-disabled="!rejectionReason.trim()" confirm-text="Tolak SPK" confirm-variant="danger" slide-confirm :slide-label="!rejectionReason.trim() ? 'Isi alasan dulu' : 'Geser untuk menolak'"
       cancel-text="Batal" @confirm="confirmReject">
-      <div class="spk-reject-form"><p>Pilih kategori yang sesuai. Tanda jadi hanya dapat digunakan ulang jika penolakan terjadi karena kesalahan administratif.</p>
+      <div class="spk-reject-form"><p>Tanda jadi tidak dikembalikan. Jika kesalahan ada di pihak kami, pilih kesalahan administratif agar tanda jadi bisa dipakai lagi.</p>
         <label>Kategori penolakan <b>*</b>
           <AppSelect v-model="rejectionCategory">
-            <option value="Administrative Error">Kesalahan administratif / salah kaveling</option>
+            <option value="Administrative Error">Kesalahan administratif (pihak kami atau salah kaveling)</option>
             <option value="Buyer Cancellation">Pembatalan oleh pembeli</option>
             <option value="Other">Alasan lainnya</option>
           </AppSelect>
         </label>
-        <p v-if="rejectionCategory === 'Administrative Error'" class="spk-reuse-warning">Jika tanda jadi sudah dikonfirmasi bagian Keuangan, pembayaran akan tersedia untuk digunakan pada pengajuan SPK pengganti.</p>
+        <p v-if="rejectionCategory === 'Administrative Error'" class="spk-reuse-warning">Verifikasi pembayaran di Keuangan dulu. Setelah ditolak, klien bisa memakainya untuk SPK pengganti di kaveling lain.</p>
         <label>Alasan penolakan <b>*</b><textarea v-model="rejectionReason" rows="4" maxlength="1000" placeholder="Tuliskan alasan penolakan..." /></label>
         <small>{{ rejectionReason.length }}/1000 karakter</small>
       </div>
@@ -307,14 +233,14 @@
     <AppModal
       guard-unsaved
       v-model="createOpen"
-      title="Buat SPK untuk Klien"
+      :title="moveFee ? 'Pindahkan tanda jadi' : 'Buat SPK untuk Klien'"
       variant="bottom-sheet"
       :loading="creating"
       confirm-text="Simpan Pengajuan"
       cancel-text="Batal"
       max-height="92dvh"
       :unsaved="draftRestored"
-      @close="spkDraft.clear()"
+      @close="!moveFee && spkDraft.clear()"
       @confirm="submitAdminSPK"
       @cancel="closeCreateForm"
     >
@@ -340,7 +266,7 @@
                 @action="openCustomerAddress(selectedCustomer.id)"
               />
               <IdentityInfo :customer-id="selectedCustomer.id" editable :data-missing="identityReady ? null : 'NIK, tempat, dan tanggal lahir belum lengkap'" @ready="identityReady = $event" />
-              <button type="button" class="spk-cancel-customer" @click="clearSelectedCustomer">Batal pilih</button>
+              <button v-if="!moveFee" type="button" class="spk-cancel-customer" @click="clearSelectedCustomer">Batal pilih</button>
             </template>
             <template v-else>
               <div class="spk-customer-sources" aria-label="Sumber data klien" data-missing="Klien belum dipilih">
@@ -452,10 +378,11 @@
           <section class="spk-form-section">
             <h3>6. Tanda Jadi</h3>
             <p class="spk-required-note">Uang muka, bila dipakai, dibayar terpisah dari tanda jadi.</p>
-            <div v-if="selectedCreateLots.length" class="spk-payment-result">
+            <p v-if="moveFee" class="spk-required-note">{{ formatCurrency(moveFee.amount) }} dipindahkan dari {{ moveFee.spkNumber }}. Klien tidak perlu transfer lagi.</p>
+            <div v-else-if="selectedCreateLots.length" class="spk-payment-result">
               <div class="spk-total-row"><span>Tanda jadi yang harus sudah ditransfer</span><strong>{{ formatCurrency(DEFAULT_SPK_BOOKING_FEE) }}</strong></div>
             </div>
-            <label class="spk-upload-field">Bukti transfer tanda jadi <b>*</b><FileInput :selected="!!createFiles['Payment Proof']" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="onCreateFileChange('Payment Proof', $event)" /><small>{{ createFiles['Payment Proof']?.name || 'Belum ada file dipilih' }}</small></label>
+            <label v-if="!moveFee" class="spk-upload-field">Bukti transfer tanda jadi <b>*</b><FileInput :selected="!!createFiles['Payment Proof']" accept="image/jpeg,image/png,image/webp,application/pdf" required @change="onCreateFileChange('Payment Proof', $event)" /><small>{{ createFiles['Payment Proof']?.name || 'Belum ada file dipilih' }}</small></label>
           </section>
 
           <AppNotice v-if="createError" tone="error">
@@ -479,6 +406,8 @@
 </template>
 
 <script setup lang="ts">
+import MarketingLink from '@/components/ui/MarketingLink.vue'
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import { guideForm } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
@@ -494,10 +423,10 @@ import { modalEnterAnimation, modalLeaveAnimation } from '@/utils/modalAnimation
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
-import { IonContent, IonIcon, IonModal, IonPage, IonSpinner, onIonViewWillEnter } from '@ionic/vue'
+import { IonContent, IonIcon, IonModal, IonPage, IonSpinner, onIonViewDidLeave, onIonViewWillEnter } from '@ionic/vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  addOutline, alertCircleOutline, cardOutline, chevronForwardOutline,
+  addOutline, alertCircleOutline, arrowBackOutline, cardOutline, chevronForwardOutline,
   closeOutline, documentTextOutline, downloadOutline, eyeOutline, searchOutline,
 } from 'ionicons/icons'
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -511,6 +440,7 @@ import ClientForm from '@/components/client-form/ClientForm.vue'
 import { clientDraftColumns, emptyClientDraft, validateClientDraft, type ClientDraftRules } from '@/utils/clientDraft'
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
 import InstallmentDpChoice from '@/components/spk/InstallmentDpChoice.vue'
+import CopyCode from '@/components/ui/CopyCode.vue'
 import OrderRevisionNotice from '@/components/spk/OrderRevisionNotice.vue'
 import CommissionPercentField from '@/components/spk/CommissionPercentField.vue'
 import SpkRevisionModal from '@/components/spk/SpkRevisionModal.vue'
@@ -525,7 +455,7 @@ import {
   getSPKDocumentUrl, rejectSPKRequest,
   createAdminSPKRequest, getAvailableLotsForAdmin, getLotInstallmentOptionsForAdmin,
   getCustomersForAdminSPK, createCustomerForAdminSPK,
-  uploadBookingFeeRefundProof, recordBookingFeeRefund,
+  
   type AdminLotInstallmentOption, type AdminSPKRequest, type SPKDocument, type SPKStatus, type CreateAdminSPKInput, type CustomerSource, type SPKDocumentType,
 } from '@/services/Admin/spkAdminService'
 import { useCelebration } from '@/composables/useCelebration'
@@ -569,14 +499,6 @@ const previewDocument = ref<SPKDocument | null>(null)
 const previewUrl = ref('')
 const previewLoading = ref(false)
 const previewError = ref('')
-const refundFile = ref<File | null>(null)
-const refundMethod = ref('')
-const refundNote = ref('')
-const refundBankReference = ref('')
-const refundTransferAt = ref(currentMakassarDateTimeLocal())
-const refundSubmitting = ref(false)
-const refundError = ref('')
-const refundFormRef = ref<HTMLElement | null>(null)
 const selectedSource = ref<'All' | 'Marketing' | 'Client' | 'Admin'>('All')
 const createOpen = ref(false)
 const creating = ref(false)
@@ -657,12 +579,13 @@ const filteredAvailableLots = computed(() => {
     return compareLotNumber(a.lot_number, b.lot_number)
   })
 })
+const moveFee = ref<{ paymentId: number; amount: number; spkNumber: string } | null>(null)
 const identityReady = ref(false)
 const canSubmitCreate = computed(() => Boolean(
   selectedCustomerId.value && !selectedCustomer.value?.address_gaps.length &&
   identityReady.value && selectedLotIds.value.length > 0 &&
   createFiles.KTP && createFiles.KK &&
-  createFiles['Payment Proof'] &&
+  (moveFee.value || createFiles['Payment Proof']) &&
   (createForm.payment_method === 'Cash' || selectedCreateLots.value.every(lot =>
     Boolean(lotPlanIds[lot.id] && !lotDpInvalid(lot) && lotPaymentSummary(lot.id))
   ))
@@ -757,19 +680,18 @@ function approvalBlockReason(row: AdminSPKRequest) {
   if (commissionMissing(row)) return 'Isi dan simpan persen komisi pemasar sebelum menyetujui.'
   return ''
 }
-function bookingPaymentActionLabel(row: AdminSPKRequest) {
-  return row.booking_payment.payments.length
-    ? 'Verifikasi Bukti Pembayaran'
-    : 'Buka Verifikasi Pembayaran'
-}
 async function goToBookingPayment(row: AdminSPKRequest) {
-  const paymentId = row.booking_payment.payments[0]?.id
+  const payments = row.booking_payment.payments
+  const paymentId = (payments.find(item => item.status === 'Pending') ?? payments[0])?.id
   detailOpen.value = false
   await router.push({
     name: 'AdminKeuangan',
     query: {
       tab: 'verification',
       spkRequestId: String(row.id),
+      from: 'spk',
+      // Halaman Keuangan yang masih tersimpan hanya membaca ulang tujuan bila stempel ini berubah.
+      nt: String(Date.now()),
       ...(paymentId ? { paymentId: String(paymentId) } : {}),
     },
   })
@@ -797,14 +719,10 @@ function formatDate(value: string) {
 function formatMakassarDateTime(value: string) {
   return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Makassar' }).format(new Date(value))
 }
+/** Pembayaran asal bila detail ini dibuka dari halaman Keuangan. */
+const returnPayment = ref<{ spkId: number; paymentId: number; amount: number } | null>(null)
 function openDetail(row: AdminSPKRequest) {
   // Isian pengembalian dana milik pengajuan sebelumnya tidak boleh terbawa.
-  refundFile.value = null
-  refundMethod.value = ''
-  refundNote.value = ''
-  refundBankReference.value = ''
-  refundTransferAt.value = currentMakassarDateTimeLocal()
-  refundError.value = ''
   selectedRequest.value = row
   detailOpen.value = true
 }
@@ -877,68 +795,6 @@ async function confirmReject() {
   } finally { saving.value = false }
 }
 
-function onRefundFileChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0] ?? null
-  refundError.value = ''
-
-  if (!file) {
-    refundFile.value = null
-    return
-  }
-  if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
-    refundFile.value = null
-    input.value = ''
-    refundError.value = 'Format bukti harus JPG, PNG, WEBP, atau PDF.'
-    return
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    refundFile.value = null
-    input.value = ''
-    refundError.value = 'Ukuran bukti maksimal 5 MB.'
-    return
-  }
-  refundFile.value = file
-}
-
-async function submitRefundProof(row: AdminSPKRequest) {
-  if (refundSubmitting.value || !guideForm(refundFormRef.value) || !refundFile.value) return
-  const payment = row.booking_payment.payments
-    .find(item => item.status === 'Confirmed')
-    || row.booking_payment.payments[0]
-
-  if (!payment) {
-    refundError.value = 'Pembayaran tanda jadi untuk SPK ini tidak ditemukan.'
-    return
-  }
-
-  refundSubmitting.value = true
-  refundError.value = ''
-
-  try {
-    const proofPath = await uploadBookingFeeRefundProof(row.id, refundFile.value)
-    await recordBookingFeeRefund(
-      payment.id,
-      proofPath,
-      refundMethod.value,
-      refundNote.value,
-      refundBankReference.value.trim() || null,
-      makassarDateTimeLocalToIso(refundTransferAt.value),
-    )
-    refundFile.value = null
-    refundMethod.value = ''
-    refundNote.value = ''
-    refundBankReference.value = ''
-    refundTransferAt.value = currentMakassarDateTimeLocal()
-    await loadRequests()
-    selectedRequest.value = requests.value.find(item => item.id === row.id) ?? null
-  } catch (error) {
-    refundError.value = error instanceof Error ? error.message : 'Bukti pengembalian gagal disimpan.'
-  } finally {
-    refundSubmitting.value = false
-  }
-}
-
 async function openRefundProof(row: AdminSPKRequest) {
   const proofPath = row.booking_fee_refund?.proofPath
   if (!proofPath) return
@@ -975,7 +831,7 @@ const draftReady = ref(false)
 const draftRestored = ref(false)
 const spkDraft = useSpkDraft(
   () => 'admin',
-  () => createOpen.value && draftReady.value,
+  () => createOpen.value && draftReady.value && !moveFee.value,
   () => ({
     fields: {
       source: selectedCustomerSource.value, customerId: selectedCustomerId.value,
@@ -1008,10 +864,12 @@ onIonViewWillEnter(async () => {
   if (!createOpen.value && !route.query.spkId && await spkDraft.read()) await openCreateForm()
 })
 
-async function openCreateForm() {
+async function openCreateForm(move: typeof moveFee.value = null) {
+  moveFee.value = move
   draftReady.value = false
   draftRestored.value = false
-  const draft = await spkDraft.read()
+  // Pemindahan selalu mulai dari data SPK lama, bukan dari draf.
+  const draft = move ? null : await spkDraft.read()
   createError.value = ''
   createOpen.value = true
   lotSearchQuery.value = ''
@@ -1050,6 +908,31 @@ async function openCreateForm() {
   if (lotsResult.status === 'rejected' || customersResult.status === 'rejected') return
   if (draft) applyDraft(draft)
   draftReady.value = true
+}
+/** Formulir SPK pengganti: klien dan berkas diambil dari SPK yang ditolak. */
+async function openMoveFee(row: AdminSPKRequest) {
+  const fee = row.movable_booking_fee
+  if (!fee) return
+  detailOpen.value = false
+  await openCreateForm({ ...fee, spkNumber: row.spk_number })
+  try {
+    for (const source of ['Admin', 'Marketing', 'Client'] as CustomerSource[]) {
+      selectedCustomerSource.value = source
+      await loadSPKCustomers()
+      const customer = customers.value.find(item => item.id === row.customer_id)
+      if (customer) { selectCustomer(customer); break }
+    }
+    if (!selectedCustomer.value) throw new Error('Data klien SPK lama tidak ditemukan.')
+    for (const doc of row.documents) {
+      if (doc.document_type === 'Payment Proof') continue
+      const response = await fetch(await getSPKDocumentUrl(doc.file_path, doc.storage_bucket))
+      if (!response.ok) continue
+      const blob = await response.blob()
+      createFiles[doc.document_type] = new File([blob], doc.file_name, { type: doc.mime_type || blob.type })
+    }
+  } catch (error) {
+    createError.value = error instanceof Error ? error.message : 'Data SPK lama gagal dimuat.'
+  }
 }
 async function loadSPKCustomers() {
   customersLoading.value = true
@@ -1225,13 +1108,14 @@ async function submitAdminSPK() {
         total_payment_snapshot: summary ? summary.total : lotPrice(lot),
         notes: createForm.notes || null,
       }
-      const created = await createAdminSPKRequest(payload, docs)
+      const created = await createAdminSPKRequest(payload, docs, moveFee.value?.paymentId)
       createdIds.push(created.id)
       // Yang sudah jadi dikeluarkan dari pilihan agar tidak terbuat dua kali.
       selectedLotIds.value = selectedLotIds.value.filter(id => id !== lot.id)
     }
     createOpen.value = false
-    await spkDraft.clear()
+    if (moveFee.value) celebrate({ title: 'Tanda jadi dipindahkan', message: 'SPK pengganti menunggu persetujuan.' })
+    else await spkDraft.clear()
     selectedCustomerId.value = null
     selectedLotIds.value = []
     customerSearchQuery.value = ''
@@ -1266,6 +1150,9 @@ async function openRequestedSPKDetail() {
 
   openDetail(requestedRequest)
 
+  const paymentId = Number(route.query.returnPayment)
+  returnPayment.value = paymentId > 0 ? { spkId, paymentId, amount: Number(route.query.returnAmount) || 0 } : null
+
   if (route.query.approve === '1' && canApproveSPK(requestedRequest)) {
     openApprove(requestedRequest)
   }
@@ -1280,6 +1167,15 @@ async function openRequestedSPKDetail() {
 }
 
 onMounted(openRequestedSPKDetail)
+onIonViewDidLeave(() => { returnPayment.value = null })
+
+function backToPayment() {
+  const target = returnPayment.value
+  if (!target) return
+  detailOpen.value = false
+  approveOpen.value = false
+  void router.replace({ name: 'AdminKeuangan', query: { tab: 'verification', paymentId: String(target.paymentId), nt: String(Date.now()) } })
+}
 
 watch(
   () => [route.query.spkId, route.query.refund, route.query.nt],
@@ -1293,7 +1189,7 @@ useRealtimeRefresh(
   () => loadRequests({ silent: true }),
   {
     pauseWhen: () =>
-      approveOpen.value || rejectOpen.value || createOpen.value || saving.value || refundSubmitting.value,
+      approveOpen.value || rejectOpen.value || createOpen.value || saving.value,
   },
 )
 
@@ -1373,6 +1269,9 @@ useRealtimeRefresh(
 .spk-approval-hint { background:#fff4d9; color:#91630d; }
 .spk-approval-ready { background:#e8f4e7; color:#2e6b36; }
 .spk-booking-action { display:flex; align-items:center; justify-content:center; gap:7px; width:100%; min-height:44px; margin-top:2px; border:1px solid #355a2c; border-radius:10px; background:#355a2c; color:#fff; font:inherit; font-size:0.6875rem; font-weight:800; cursor:pointer; }
+.spk-booking-action.spk-return { justify-content:flex-start; margin:0; background:var(--surface-primary); color:var(--poliland-green); }
+.spk-booking-action.spk-return ion-icon:last-child { margin-left:0; }
+@media (hover:hover) and (pointer:fine) { .spk-booking-action.spk-return:hover { background:var(--green-50); } }
 .spk-booking-action ion-icon:first-child { font-size:1rem; }
 .spk-booking-action ion-icon:last-child { margin-left:auto; font-size:1rem; }
 @media (hover: hover) and (pointer: fine) {
@@ -1393,6 +1292,8 @@ useRealtimeRefresh(
 .spk-rejection-full { border-radius:12px; background:#fff3f2; padding:12px; color:#8d3d37; font-size:0.6875rem; }
 .spk-rejection-full p { margin:6px 0 0; line-height:1.5; }
 .spk-detail-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; padding-top:6px; }
+.spk-move-fee { display:grid; gap:9px; padding:12px; border:1px solid var(--border-default); border-radius:12px; }
+.spk-move-fee p { margin:0; color:var(--text-primary); font-size:0.8125rem; line-height:1.5; }
 .spk-confirm-copy,.spk-reject-form { color:#626d62; font-size:0.75rem; line-height:1.6; }
 .spk-confirm-copy p { margin:0 0 9px; }
 .spk-reject-form :deep(select) { width:100%; min-height:44px; border:1px solid #dfe5dc; border-radius:10px; padding:11px; color:#263329; background:#fff; font:inherit; }
@@ -1514,10 +1415,6 @@ useRealtimeRefresh(
 .spk-refund-status { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:5px 9px; border-radius:999px; font-size:0.6875rem; font-weight:750; }
 .spk-refund-status.is-refunded { background:#eaf2e7; color:#355a2c; }
 .spk-refund-status.is-pending { background:#fbf1d9; color:#966a12; }
-.spk-refund-success { display:flex; align-items:flex-start; gap:10px; padding:12px; border:1px solid #dce9d7; border-radius:12px; background:#f2f7ef; }
-.spk-refund-success-mark { display:grid; place-items:center; flex:0 0 26px; width:26px; height:26px; border-radius:50%; background:#355a2c; color:#fff; font-size:0.9375rem; font-weight:800; }
-.spk-refund-success strong { color:#355a2c; font-size:0.75rem; }
-.spk-refund-success p { margin:4px 0 0; color:#596b54; font-size:0.6875rem; line-height:1.5; }
 .spk-refund-info { display:grid; gap:0; padding:0 12px; border:1px solid #eae7e0; border-radius:12px; }
 .spk-refund-info>div { display:grid; grid-template-columns:minmax(105px,.8fr) 1.2fr; gap:12px; padding:11px 0; border-bottom:1px solid #eeece6; }
 .spk-refund-info>div:last-child { border-bottom:0; }
@@ -1529,30 +1426,10 @@ useRealtimeRefresh(
   font:inherit; font-size:0.75rem; font-weight:750; cursor:pointer;
 }
 .spk-refund-proof-button ion-icon:last-child { margin-left:auto; }
-.spk-refund-guidance { display:flex; align-items:flex-start; gap:9px; padding:11px; border:1px solid #eadfbd; border-radius:11px; background:#fbf6e9; color:#805d19; }
-.spk-refund-guidance ion-icon { flex:0 0 17px; margin-top:1px; font-size:1.0625rem; }
-.spk-refund-guidance p { margin:0; font-size:0.6875rem; line-height:1.55; }
-.spk-refund-form { display:grid; gap:13px; }
-.spk-refund-form>label { display:grid; gap:7px; color:#252525; font-size:0.6875rem; font-weight:700; }
-.spk-refund-form label>span:first-child b { color:#d94b45; }
-.spk-refund-form label>span:first-child small { color:#717178; font-weight:400; }
-.spk-refund-form input[type="text"],.spk-refund-form textarea {
-  width:100%; min-height:46px; border:1px solid #e0ddd5; border-radius:12px; padding:11px 12px;
-  background:#fff; color:#252525; font:inherit; font-size:0.75rem; font-weight:400; outline:none;
-}
-.spk-refund-form textarea { min-height:82px; resize:vertical; }
-.spk-refund-form input:focus,.spk-refund-form textarea:focus { border-color:#355a2c; box-shadow:0 0 0 3px rgba(53,90,44,.12); }
-.spk-refund-upload>input[type="file"] { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
-.spk-refund-file-picker { display:flex; align-items:center; gap:10px; min-height:68px; padding:10px; border:1px dashed #c9d2c2; border-radius:12px; background:#fafbf8; }
-.spk-refund-upload-icon { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; border-radius:10px; background:#edf3e9; color:#355a2c; font-size:1.125rem; }
-.spk-refund-file-copy { display:grid; flex:1; min-width:0; gap:4px; }
-.spk-refund-file-copy strong { overflow:hidden; color:#303b31; font-size:0.6875rem; text-overflow:ellipsis; white-space:nowrap; }
-.spk-refund-file-copy small { color:#717178; font-size:0.6875rem; font-weight:400; }
-.spk-refund-choose { display:grid; place-items:center; min-height:36px; padding:0 10px; border-radius:9px; background:#355a2c; color:#fff; font-size:0.6875rem; font-weight:750; }
 
-.spk-refund-footnote { margin:-5px 0 0; color:#717178; font-size:0.6875rem; line-height:1.5; }
 .spk-refund-proof-button:focus-visible,.spk-refund-file-picker:focus-within { outline:3px solid rgba(53,90,44,.25); outline-offset:2px; }
 @media (max-width:360px) {
   .spk-refund-section { padding:12px; }
   .spk-refund-amount-card>div strong { font-size:1.125rem; }
-  .spk-refund-info>div { grid-template-columns:1fr; gap:5px; }}</style>
+  .spk-refund-info>div { grid-template-columns:1fr; gap:5px; }}.spk-card-top, .spk-detail-banner { flex-wrap:wrap; }
+</style>

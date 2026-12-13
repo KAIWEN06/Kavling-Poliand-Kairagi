@@ -21,6 +21,17 @@ export const reviewModerationService = {
     return data as AdminReviewPage
   },
 
+  /** Ulasan hanya menyimpan akun penulis; ID data klien dicari terpisah. Gagal = nama tidak bisa diketuk. */
+  async customerIds(reviewIds: string[]): Promise<Record<string, number>> {
+    if (!reviewIds.length) return {}
+    try {
+      const { data, error } = await supabase.rpc('admin_review_customer_ids', { p_review_ids: reviewIds.map(String) })
+      return error ? {} : ((data ?? {}) as Record<string, number>)
+    } catch {
+      return {}
+    }
+  },
+
   async moderate(reviewId: string, action: ModerationAction, note?: string): Promise<void> {
     const { error } = await supabase.rpc('admin_moderate_review', {
       p_review_id: reviewId,

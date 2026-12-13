@@ -127,6 +127,38 @@ ion-button .app-button__content,
 }
 
 /* ---------------------------------------------------------------
+   Fokus kolom isian: selalu SATU garis hijau yang menempel pada bingkai.
+   !important karena banyak halaman punya aturan input:focus-visible sendiri
+   yang menggambar garis kedua.
+   Kotak baru yang membungkus input tanpa bingkai: tambahkan ke kedua daftar.
+   --------------------------------------------------------------- */
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [data-guide-error], .native-input),
+  textarea:not([data-guide-error], .native-textarea),
+  select:not([data-guide-error])):focus-visible {
+  outline: 2px solid var(--poliland-green) !important;
+  outline-offset: -1px !important;
+  box-shadow: none !important;
+}
+:is(.finance-search, .report-search, .buyers-search, .review-search, .pair-search, .survey-search,
+  .spk-search, .notes-search, .cl-search, .kv-search, .kv-range-input, .search-box, .search-field > div,
+  .search, .search-input-wrapper, .price-input-wrapper, .dimension-input-wrapper, .area-input-wrapper,
+  .money, .cpf-input, .spk-input-wrap, .spk-dp-input-wrap, .date-picker-wrap,
+  .app-field__control:not(:has(.app-field__input--error))):focus-within {
+  border-color: var(--poliland-green) !important;
+  outline: 2px solid var(--poliland-green) !important;
+  outline-offset: -1px !important;
+  box-shadow: none !important;
+}
+/* Input di dalam kotak di atas tidak menggambar garis sendiri. */
+:is(.finance-search, .report-search, .buyers-search, .review-search, .pair-search, .survey-search,
+  .spk-search, .notes-search, .cl-search, .kv-search, .kv-range-input, .search-box, .search-field > div,
+  .search, .search-input-wrapper, .price-input-wrapper, .dimension-input-wrapper, .area-input-wrapper,
+  .money, .cpf-input, .spk-input-wrap, .spk-dp-input-wrap, .date-picker-wrap, .app-field__control)
+  :is(input, select):not([data-guide-error]):focus-visible {
+  outline: none !important;
+}
+
+/* ---------------------------------------------------------------
    Reduced motion: hormati preferensi sistem secara global.
    Lebih sedikit gerak, bukan nol: fade opacity dan perubahan warna tetap
    berjalan sebagai feedback; gerak posisi/scale dibuat instan.

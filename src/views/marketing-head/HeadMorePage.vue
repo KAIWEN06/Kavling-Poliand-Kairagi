@@ -3,7 +3,6 @@
     tab-variant="head"
     heading="Menu kepala marketing lainnya"
     :groups="groups"
-    logout-message="Anda perlu masuk lagi untuk membuka panel kepala pemasaran."
   />
 </template>
 
@@ -26,6 +25,7 @@ const GROUPS: { title: string; items: MoreMenuItem[] }[] = [
   {
     title: 'Pantauan',
     items: [
+      { id: 'tim', label: 'Tim pemasar', route: '/kepala-marketing/tim' },
       { id: 'lokasi', label: 'Asal konsumen', gold: true, route: '/kepala-marketing/laporan?tab=regions' },
       { id: 'minat', label: 'Performa', route: '/kepala-marketing/laporan?tab=performance' },
       { id: 'denah', label: 'Denah', route: '/kepala-marketing/siteplan' },

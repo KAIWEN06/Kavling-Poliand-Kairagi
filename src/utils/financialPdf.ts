@@ -1,5 +1,5 @@
-import logoUrl from '@/assets/logos/logo.png'
 import { formatInstallmentRange } from '@/utils/installmentFormat'
+import { drawLetterhead, loadLetterhead, LOGO_RATIO } from '@/utils/letterhead'
 import type { CashflowEntry, CashflowTotals, ReportPeriod } from '@/utils/financialCashflow'
 
 type Cell = string | number
@@ -65,16 +65,15 @@ export function buildCashflowPdfInput(entries: CashflowEntry[], totals: Cashflow
   }
 }
 
-const LOGO_RATIO = 474 / 526
 const PAD = 4
 
 export async function buildReportPdf(input: PdfReportInput): Promise<Blob> {
-  const [{ jsPDF, GState }, { default: autoTable }, logo] = await Promise.all([
+  const [{ jsPDF, GState }, { default: autoTable }, letterhead] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
-    // Logo gagal dimuat tidak boleh menggagalkan laporan.
-    fetch(logoUrl).then(async (res) => (res.ok ? new Uint8Array(await res.arrayBuffer()) : null)).catch(() => null),
+    loadLetterhead(),
   ])
+  const { logo } = letterhead
   // Tabel berkolom banyak dicetak mendatar supaya tiap sel muat satu baris.
   const landscape = input.sections.some((section) => section.head.length >= 6)
   const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: landscape ? 'landscape' : 'portrait' })
@@ -98,22 +97,12 @@ export async function buildReportPdf(input: PdfReportInput): Promise<Blob> {
     doc.text(value, x, y, { align })
   }
 
-  // Kop surat
-  addLogo(margin, 24, 74)
-  text('POLILAND KAIRAGI', center, 48, 20, 'bold', green, 'center')
-  text('Kavling Siap Bangun', center, 64, 10, 'normal', [70, 70, 70], 'center')
-  text('Kairagi Dua, Kota Manado, Sulawesi Utara  |  www.kavlingpolilandkairagi.com', center, 78, 9, 'normal', [90, 90, 90], 'center')
-  doc.setDrawColor(...green)
-  doc.setLineWidth(2)
-  doc.line(margin, 98, pageWidth - margin, 98)
-  doc.setDrawColor(...gold)
-  doc.setLineWidth(0.8)
-  doc.line(margin, 102, pageWidth - margin, 102)
+  drawLetterhead(doc, letterhead, margin)
 
-  text(input.title.toUpperCase(), center, 124, 13, 'bold', green, 'center')
-  text(input.subtitle, center, 139, 9, 'normal', [90, 90, 90], 'center')
+  text(input.title.toUpperCase(), center, 154, 13, 'bold', green, 'center')
+  text(input.subtitle, center, 169, 9, 'normal', [90, 90, 90], 'center')
 
-  let y = 154
+  let y = 184
   if (input.summary?.length) {
     const gap = 8
     const cardW = (width - gap * (input.summary.length - 1)) / input.summary.length

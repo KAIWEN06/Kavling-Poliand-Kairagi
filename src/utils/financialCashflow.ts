@@ -258,3 +258,14 @@ export function cashflowTrendForPeriod(entries: CashflowEntry[], period: ReportP
     ...summarizeCashflow(postedCashflowForRange(entries, bucket.start, bucket.end)),
   }))
 }
+
+/** Nama jenis catatan uang menurut tabel asalnya. */
+export function ledgerSourceName(source: string) {
+  if (source === 'payments') return 'Pembayaran'
+  if (source === 'payment_penalties') return 'Denda keterlambatan'
+  if (source === 'booking_fee_refunds') return 'Pengembalian tanda jadi'
+  if (source === 'purchase_refunds') return 'Pengembalian pembelian'
+  if (source === 'marketing_commissions') return 'Komisi marketing'
+  if (source === 'financial_reversal') return 'Pembayaran dibatalkan'
+  return 'Transaksi lain'
+}

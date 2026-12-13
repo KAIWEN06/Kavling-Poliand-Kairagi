@@ -27,18 +27,24 @@
     <template v-else>
       <section class="mk-section" :aria-label="`Ringkasan ${periodLabel}`">
         <div v-if="tab === 'sales'" class="mk-grid">
-          <StatCard class="mk-wide" label="Nilai kontrak" :value="formatRupiahShort(summary.contractValue)" :hint="growth" accent />
-          <StatCard label="Transaksi" :value="summary.units" :hint="`${summary.booked} dipesan · ${summary.paidOff} lunas`" />
-          <StatCard label="Sisa tagihan" :value="formatRupiahShort(summary.remaining)" hint="dari transaksi ini" />
+          <StatCard class="mk-wide" label="Total tagihan" :value="formatRupiahShort(summary.contractValue)" :hint="growth" accent clickable @open="showList('')" />
+          <StatCard label="Transaksi" :value="summary.units" :hint="`${summary.unpaid} belum lunas · ${summary.paidOff} lunas`" clickable @open="showList('')" />
+          <StatCard label="Sisa tagihan" :value="formatRupiahShort(summary.remaining)" hint="dari transaksi ini" clickable @open="showList('sisa')" />
         </div>
         <div v-else class="mk-grid">
-          <StatCard class="mk-wide" label="Uang masuk" :value="cash ? formatRupiahShort(cash.grossIncome) : '–'" :hint="cashError || 'sudah diverifikasi'" accent />
-          <StatCard label="Uang muka diterima" :value="formatRupiahShort(confirmedOf('Down Payment'))" />
-          <StatCard label="Cicilan diterima" :value="formatRupiahShort(confirmedOf('Installment'))" />
-          <StatCard label="Uang keluar" :value="cash ? formatRupiahShort(cash.totalExpenses) : '–'" :hint="cash ? `${formatRupiahShort(cash.refundExpenses)} dikembalikan ke pembeli` : ''" />
-          <StatCard label="Menunggu verifikasi" :value="formatRupiahShort(pendingAmount)" :hint="`${pending.length} pembayaran, semua tahun`" />
-          <StatCard class="mk-wide" label="Sisa tagihan" :value="formatRupiahShort(summarizeSales(sales).remaining)" hint="semua transaksi aktif" />
+          <StatCard class="mk-wide" label="Uang masuk" :value="cash ? formatRupiahShort(cash.grossIncome) : '–'" :hint="cashError || 'sudah diverifikasi'" accent clickable @open="showList('masuk')" />
+          <StatCard label="Uang keluar" :value="cash ? formatRupiahShort(cash.totalExpenses) : '–'" :hint="cash ? `${formatRupiahShort(cash.refundExpenses)} dikembalikan ke pembeli` : ''" clickable @open="showList('keluar')" />
+          <StatCard label="Menunggu verifikasi" :value="formatRupiahShort(pendingAmount)" :hint="`${pending.length} pembayaran, semua tahun`" clickable @open="showList('pending')" />
+          <StatCard class="mk-wide" label="Sisa tagihan" :value="formatRupiahShort(summarizeSales(sales).remaining)" hint="semua transaksi aktif" clickable @open="showList('sisaSemua')" />
         </div>
+      </section>
+
+      <section v-if="tab === 'payments' && incomeSources.length" class="mk-section" aria-label="Asal uang masuk">
+        <FigureSources title="Asal uang masuk" :rows="incomeSources" total-label="Jumlah" :total="formatRupiah(cash?.grossIncome ?? 0)" :active="focus" @pick="(key) => showList(key as Focus)" />
+      </section>
+
+      <section v-if="tab === 'sales' && summary.units" class="mk-section" aria-label="Asal total tagihan">
+        <FigureSources title="Asal total tagihan" :rows="salesSources" total-label="Jumlah" :total="formatRupiah(summary.contractValue)" :active="focus" @pick="(key) => showList(key as Focus)" />
       </section>
 
       <section v-if="tab === 'payments'" class="mk-section" aria-label="Unduh laporan keuangan">
@@ -59,24 +65,33 @@
           <button type="button" class="mk-chip" role="radio" :aria-checked="metric === 'value'" @click="metric = 'value'">Nilai rupiah</button>
         </div>
         <BarChart v-if="metric === 'units'" :title="`Per bulan, ${year}`" orientation="vertical" :items="salesSeries(sales, year)" label-header="Bulan" value-header="Transaksi" show-values />
-        <BarChart v-else :title="`Per bulan, ${year}`" :items="salesSeries(sales, year, (sale) => sale.contractValue)" :formatter="formatRupiahShort" label-header="Bulan" value-header="Nilai kontrak" />
+        <BarChart v-else :title="`Per bulan, ${year}`" :items="salesSeries(sales, year, (sale) => sale.contractValue)" :formatter="formatRupiahShort" label-header="Bulan" value-header="Total tagihan" />
       </section>
 
       <BuyerRegions v-if="tab === 'sales'" :buyers="periodBuyers" :period-label="periodLabel" />
 
-      <section class="mk-section" :aria-label="listTitle">
+      <section ref="listSection" class="mk-section" :aria-label="listTitle">
         <div class="mk-section-head">
-          <div><h2>{{ listTitle }}</h2><p>{{ periodLabel }}</p></div>
-          <button type="button" class="mk-btn mk-btn--ghost ow-pdf" :disabled="!activePager.total || exporting" @click="exportPdf">
+          <div><h2>{{ listTitle }}</h2><p>{{ focus === 'pending' || focus === 'sisaSemua' ? 'Semua tahun' : periodLabel }}</p></div>
+          <button v-if="!focus || focus === 'sisa' || focus.startsWith('jenis:')" type="button" class="mk-btn mk-btn--ghost ow-pdf" :disabled="!activePager.total || exporting" @click="exportPdf">
             <IonIcon :icon="downloadOutline" aria-hidden="true" />{{ exporting ? 'Menyiapkan…' : 'Unduh PDF' }}
           </button>
         </div>
-        <label class="mk-field">
-          <span>Cari</span>
+      <p v-if="focus" class="mk-muted">Menampilkan: {{ focusLabel }}. <button type="button" class="ow-all" @click="focus = ''">Tampilkan semua</button></p>
+      <ul v-if="focus === 'keluar'" class="ow-out">
+        <li v-if="!outflows.length" class="mk-muted">Tidak ada uang keluar pada periode ini.</li>
+        <li v-for="entry in outflows" :key="entry.id">
+          <span><strong>{{ ledgerSourceName(entry.source_table) }}</strong><small>{{ formatDate(entry.occurred_on) }}<template v-if="entry.bank_reference"> · Ref. {{ entry.bank_reference }}</template></small></span>
+          <strong>{{ formatRupiah(entry.amount) }}</strong>
+        </li>
+      </ul>
+      <template v-else>
+      <label class="mk-field">
+        <span>Cari</span>
           <input v-model="search" class="mk-input" type="search" enterkeyhint="search" placeholder="Nama pembeli atau nomor kaveling" />
         </label>
 
-        <OwnerSalesTable v-if="tab === 'sales'" :rows="salesPager.items" :empty-text="emptyText('transaksi')" />
+        <OwnerSalesTable v-if="showSales" :rows="salesPager.items" :empty-text="emptyText('transaksi')" />
         <div v-else class="mk-table-wrap">
           <table class="mk-table mk-table--duo">
             <thead><tr><th scope="col">Pembeli</th><th scope="col" class="num">Nominal</th></tr></thead>
@@ -84,7 +99,7 @@
               <tr v-if="!paymentPager.items.length"><td colspan="2" class="mk-muted">{{ emptyText('pembayaran') }}</td></tr>
               <tr v-for="payment in paymentPager.items" :key="payment.id">
                 <td>
-                  <strong>{{ payment.customerName }}</strong>
+                  <CustomerLink :id="payment.customerId" :name="payment.customerName" />
                   <small>{{ payment.installmentLabel || paymentCategoryLabel(payment.category) }} · Kaveling {{ payment.lotNumber }}</small>
                   <small>{{ formatDate(payment.date) }}</small>
                   <StatusBadge size="sm" :tone="paymentTone(payment.status)" :label="paymentStatusLabel(payment.status)" />
@@ -95,20 +110,24 @@
           </table>
         </div>
         <AppPagination :page="activePager.page" :total-pages="activePager.totalPages" :total="activePager.total" :page-size="activePager.pageSize" label="Halaman daftar" @update:page="activePager.setPage" />
+      </template>
       </section>
     </template>
   </MarketingPageLayout>
 </template>
 
 <script setup lang="ts">
+import { ledgerSourceName } from '@/utils/financialCashflow'
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { downloadOutline } from 'ionicons/icons'
 import MarketingPageLayout from '@/components/marketing/shared/MarketingPageLayout.vue'
 import BarChart from '@/components/marketing/shared/BarChart.vue'
 import BuyerRegions from '@/components/owner/BuyerRegions.vue'
+import FigureSources from '@/components/ui/FigureSources.vue'
 import OwnerSalesTable from '@/components/owner/OwnerSalesTable.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import Reveal from '@/components/ui/Reveal.vue'
@@ -198,19 +217,75 @@ const growth = computed(() => {
 
 const pending = computed(() => payments.value.filter((payment) => payment.status === 'Pending'))
 const pendingAmount = computed(() => pending.value.reduce((total, payment) => total + payment.amount, 0))
-const confirmedOf = (category: string) =>
-  periodPayments.value
-    .filter((payment) => payment.status === 'Confirmed' && payment.category === category)
-    .reduce((total, payment) => total + payment.amount, 0)
+/* Dikelompokkan dari catatan uang yang sama dengan kartu Uang masuk, jadi jumlahnya pasti sama. */
+const incomeSources = computed(() => {
+  const groups = new Map<string, { amount: number; count: number }>()
+  for (const entry of cashEntries.value ?? []) {
+    if (entry.status !== 'posted' || entry.flow_direction !== 'inflow') continue
+    const key = entry.source_table === 'payment_penalties' ? 'Penalty' : entry.category || 'Other'
+    const group = groups.get(key) ?? { amount: 0, count: 0 }
+    group.amount += entry.amount
+    group.count += 1
+    groups.set(key, group)
+  }
+  return [...groups]
+    .sort((a, b) => b[1].amount - a[1].amount)
+    .map(([category, group]) => ({
+      key: `masuk:${category}`,
+      label: paymentCategoryLabel(category),
+      hint: `${group.count} catatan`,
+      value: formatRupiah(group.amount),
+      pickable: periodPayments.value.some((p) => p.status === 'Confirmed' && p.category === category),
+    }))
+})
+const salesSources = computed(() =>
+  ([['jenis:Cash', 'Tunai', 'Cash'], ['jenis:Installment', 'Cicilan, termasuk margin', 'Installment']] as const).map(([key, label, type]) => {
+    const rows = periodSales.value.filter((sale) => sale.paymentType === type)
+    return { key, label, hint: `${rows.length} transaksi`, value: formatRupiah(summarizeSales(rows).contractValue), pickable: rows.length > 0 }
+  }),
+)
 const paymentTone = (status: string): BadgeTone => (status === 'Confirmed' ? 'success' : status === 'Pending' ? 'gold' : 'danger')
 
 const periodBuyers = computed(() => buyersOfSales(periodSales.value, clients.value))
 
-const salesRows = computed(() => periodSales.value.filter((sale) => matches(`${sale.customerName} ${sale.lotNumber}`)))
-const paymentRows = computed(() => periodPayments.value.filter((payment) => matches(`${payment.customerName} ${payment.lotNumber}`)))
-const salesPager = usePagination(salesRows, { pageSize: 8, resetOn: [search, range] })
-const paymentPager = usePagination(paymentRows, { pageSize: 8, resetOn: [search, range] })
-const activePager = computed(() => (tab.value === 'payments' ? paymentPager : salesPager))
+/* Kartu angka menyaring daftar di bawahnya, jadi asal angkanya terlihat. */
+type Focus = '' | 'sisa' | 'sisaSemua' | 'masuk' | 'pending' | 'keluar' | `masuk:${string}` | `jenis:${string}`
+const FOCUS_LABEL = {
+  sisa: 'transaksi yang masih punya sisa tagihan', sisaSemua: 'semua tagihan aktif', masuk: 'pembayaran yang sudah diverifikasi',
+  pending: 'pembayaran yang menunggu verifikasi', keluar: 'uang keluar',
+}
+const focus = ref<Focus>('')
+const focusLabel = computed(() => {
+  const [group, value] = focus.value.split(':')
+  if (value) return group === 'jenis' ? `transaksi ${value === 'Cash' ? 'tunai' : 'cicilan'}` : `${paymentCategoryLabel(value).toLocaleLowerCase('id-ID')} yang sudah diverifikasi`
+  return FOCUS_LABEL[focus.value as keyof typeof FOCUS_LABEL]
+})
+const listSection = ref<HTMLElement>()
+function showList(next: Focus) {
+  focus.value = next
+  search.value = ''
+  void nextTick(() => listSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+}
+watch([tab, range], () => { focus.value = '' })
+const showSales = computed(() => tab.value === 'sales' || focus.value === 'sisaSemua')
+const salesSource = computed(() => {
+  if (focus.value === 'sisaSemua') return receivables.value
+  if (focus.value.startsWith('jenis:')) return periodSales.value.filter((sale) => sale.paymentType === focus.value.slice(6))
+  return focus.value === 'sisa' ? periodSales.value.filter((sale) => sale.remaining > 0) : periodSales.value
+})
+const paymentSource = computed(() => {
+  if (focus.value === 'pending') return pending.value
+  const category = focus.value.startsWith('masuk:') ? focus.value.slice(6) : ''
+  if (!category && focus.value !== 'masuk') return periodPayments.value
+  return periodPayments.value.filter((payment) => payment.status === 'Confirmed' && (!category || payment.category === category))
+})
+const outflows = computed(() => (cashEntries.value ?? []).filter((entry) => entry.status === 'posted' && entry.flow_direction === 'outflow'))
+
+const salesRows = computed(() => salesSource.value.filter((sale) => matches(`${sale.customerName} ${sale.lotNumber}`)))
+const paymentRows = computed(() => paymentSource.value.filter((payment) => matches(`${payment.customerName} ${payment.lotNumber}`)))
+const salesPager = usePagination(salesRows, { pageSize: 8, resetOn: [search, range, focus] })
+const paymentPager = usePagination(paymentRows, { pageSize: 8, resetOn: [search, range, focus] })
+const activePager = computed(() => (showSales.value ? salesPager : paymentPager))
 const emptyText = (noun: string) =>
   search.value.trim() ? `Tidak ada ${noun} yang cocok. Coba kata lain.` : `Belum ada ${noun} pada periode ini. Pilih bulan atau tahun lain.`
 
@@ -245,12 +320,12 @@ function pdfInput(isPayments: boolean): PdfReportInput {
     subtitle,
     summary: [
       ['Jumlah transaksi', String(rows.length)],
-      ['Nilai kontrak', formatPdfRupiah(total.contractValue)],
+      ['Total tagihan', formatPdfRupiah(total.contractValue)],
       ['Sisa tagihan', formatPdfRupiah(total.remaining)],
     ],
     sections: [{
       title: 'Daftar transaksi',
-      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Status', 'Nilai kontrak', 'Sisa'],
+      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Status', 'Total tagihan', 'Sisa'],
       body: rows.map((s) => [formatDate(s.date), s.customerName, s.lotNumber, transactionStatusLabel(s.status), formatPdfRupiah(s.contractValue), formatPdfRupiah(s.remaining)]),
       rightAlign: [4, 5],
     }],
@@ -288,12 +363,12 @@ function exportReceivablePdf() {
     subtitle: `Posisi per ${printedNow()}`,
     summary: [
       ['Transaksi belum lunas', String(rows.length)],
-      ['Nilai kontrak', formatPdfRupiah(total.contractValue)],
+      ['Total tagihan', formatPdfRupiah(total.contractValue)],
       ['Sisa tagihan', formatPdfRupiah(total.remaining)],
     ],
     sections: [{
       title: 'Daftar tagihan, sisa terbesar di atas',
-      head: ['Pembeli', 'Telepon', 'Kaveling', 'Tanggal', 'Nilai kontrak', 'Sudah dibayar', 'Sisa'],
+      head: ['Pembeli', 'Telepon', 'Kaveling', 'Tanggal', 'Total tagihan', 'Sudah dibayar', 'Sisa'],
       body: rows.map((s) => [s.customerName, phones.get(s.customerId) || '-', s.lotNumber, formatDate(s.date), formatPdfRupiah(s.contractValue), formatPdfRupiah(s.paid), formatPdfRupiah(s.remaining)]),
       rightAlign: [4, 5, 6],
     }],
@@ -317,6 +392,10 @@ useRealtimeRefresh(['payments', 'lot_transactions'], () => loadCash({ silent: tr
 </script>
 
 <style scoped>
+.ow-all { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.ow-out { list-style: none; margin: 0; padding: 0; }
+.ow-out li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-default); font-variant-numeric: tabular-nums; }
+.ow-out small { display: block; color: var(--text-secondary); }
 .ow-pdf { flex: 0 0 auto; gap: 6px; white-space: nowrap; }
 .ow-reports { display: flex; flex-wrap: wrap; gap: 8px; }
 .ow-reports .ow-pdf { flex: 1 1 auto; }

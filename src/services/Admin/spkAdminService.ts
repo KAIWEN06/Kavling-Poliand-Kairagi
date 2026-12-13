@@ -90,6 +90,8 @@ export interface AdminSPKRequest {
   documents: SPKDocument[]
   booking_payment: SPKBookingPaymentSummary
   booking_fee_refund: SPKBookingFeeRefund | null
+  /** Tanda jadi SPK ini yang masih bisa dipindahkan ke SPK pengganti. */
+  movable_booking_fee: { paymentId: number; amount: number } | null
   /** null: belum diisi. undefined: tabel komisi belum ada di database. */
   commission_percent?: number | null
 }
@@ -209,7 +211,7 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
   const lotIds = [...new Set(rows.map((row: any) => Number(row.lot_id)).filter(Number.isFinite))] as number[]
   const requestIds = rows.map((row: any) => Number(row.id))
 
-  const [profilesResult, lotsResult, documentsResult, bookingPaymentsResult, refundsResult, commissionResult] = await Promise.all([
+  const [profilesResult, lotsResult, documentsResult, bookingPaymentsResult, refundsResult, commissionResult, movableResult] = await Promise.all([
     marketingIds.length
       ? supabase.from('profiles').select('id, full_name').in('id', marketingIds)
       : Promise.resolve({ data: [], error: null } as any),
@@ -227,6 +229,7 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
       .select('spk_request_id, status, amount, proof_path, refund_method, refund_note, bank_reference, refunded_at')
       .in('spk_request_id', requestIds),
     supabase.from('spk_commission_drafts').select('spk_request_id, percent').in('spk_request_id', requestIds),
+    supabase.rpc('admin_movable_booking_fees'),
   ])
 
   throwIfError(profilesResult.error)
@@ -327,6 +330,11 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
     })
   }
 
+  // Bila migrasi 064 belum dijalankan, daftar tetap tampil tanpa tombol pindah.
+  const movableMap = new Map<number, { paymentId: number; amount: number }>(
+    (movableResult.data || []).map((fee: any) => [Number(fee.source_spk_request_id), { paymentId: Number(fee.payment_id), amount: Number(fee.amount) }]),
+  )
+
   return rows.map((row: any) => {
     const lot = lotMap.get(Number(row.lot_id))
     const source = normalizeSource(row)
@@ -367,6 +375,7 @@ export async function getAdminSPKRequests(): Promise<AdminSPKRequest[]> {
         isSatisfied: (bookingPaymentMap.get(requestId)?.confirmedAmount || 0) >= Number(row.booking_fee_snapshot ?? DEFAULT_SPK_BOOKING_FEE),
       },
       booking_fee_refund: refundMap.get(requestId) ?? null,
+      movable_booking_fee: movableMap.get(requestId) ?? null,
     } as AdminSPKRequest
   })
 }
@@ -531,7 +540,7 @@ export async function getLotInstallmentOptionsForAdmin(lotId: number): Promise<A
   }).filter((option: AdminLotInstallmentOption) => option.months > 0)
 }
 
-function validateAdminSPKInput(input: CreateAdminSPKInput, documents: SPKDocumentFile[]): void {
+function validateAdminSPKInput(input: CreateAdminSPKInput, documents: SPKDocumentFile[], reusePaymentId?: number): void {
   if (!Number.isInteger(input.customer_id) || input.customer_id <= 0) {
     throw new Error('Pelanggan belum dipilih dengan benar.')
   }
@@ -565,7 +574,7 @@ function validateAdminSPKInput(input: CreateAdminSPKInput, documents: SPKDocumen
     throw new Error('Total pembayaran belum benar.')
   }
 
-  const required: SPKDocumentType[] = ['KTP', 'KK', 'Payment Proof']
+  const required: SPKDocumentType[] = reusePaymentId ? ['KTP', 'KK'] : ['KTP', 'KK', 'Payment Proof']
   for (const type of required) {
     if (!documents.some(document => document.type === type)) {
       throw new Error(`Dokumen ${type} wajib disertakan.`)
@@ -584,8 +593,10 @@ function validateAdminSPKInput(input: CreateAdminSPKInput, documents: SPKDocumen
 export async function createAdminSPKRequest(
   input: CreateAdminSPKInput,
   documents: SPKDocumentFile[],
+  /** Tanda jadi dari SPK yang ditolak, dipakai menggantikan bukti transfer baru. */
+  reusePaymentId?: number,
 ): Promise<{ id: number; spk_number: string }> {
-  validateAdminSPKInput(input, documents)
+  validateAdminSPKInput(input, documents, reusePaymentId)
 
   const { data: authData, error: authError } = await supabase.auth.getUser()
   throwIfError(authError)
@@ -677,6 +688,15 @@ export async function createAdminSPKRequest(
       if (metadataError) throw new Error(`Metadata dokumen ${document.type} gagal disimpan: ${metadataError.message}`)
     }
 
+    // Langkah terakhir, supaya kegagalan sebelumnya tidak menyentuh uangnya.
+    if (reusePaymentId) {
+      const { error: moveError } = await supabase.rpc('admin_move_booking_fee', {
+        p_payment_id: reusePaymentId,
+        p_new_spk_request_id: requestId,
+      })
+      if (moveError) throw new Error(`Tanda jadi gagal dipindahkan: ${moveError.message}`)
+    }
+
     return { id: requestId, spk_number: request.spk_number }
   } catch (error) {
     // Bersihkan metadata, objek Storage, lalu request. Setiap cleanup dicoba terpisah.
@@ -699,7 +719,10 @@ export async function createAdminSPKRequest(
     }
 
     if (requestId !== null) {
-      const { error: paymentCleanupError } = await supabase.from('payments').delete().eq('spk_request_id', requestId)
+      // Pembayaran yang dipindahkan adalah uang lama yang sah: jangan dihapus.
+      const { error: paymentCleanupError } = reusePaymentId
+        ? { error: null }
+        : await supabase.from('payments').delete().eq('spk_request_id', requestId)
       if (paymentCleanupError) console.error('Cleanup SPK payment failed:', paymentCleanupError)
     }
 
@@ -739,51 +762,3 @@ export async function rejectSPKRequest(
   throwIfError(error)
 }
 
-export async function uploadBookingFeeRefundProof(
-  spkRequestId: number,
-  file: File,
-): Promise<string> {
-  if (!Number.isInteger(spkRequestId) || spkRequestId <= 0) {
-    throw new Error('Data SPK tidak ditemukan. Muat ulang halaman.')
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('Ukuran bukti pengembalian maksimal 5 MB.')
-  }
-  if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
-    throw new Error('Format bukti pengembalian harus JPG, PNG, WEBP, atau PDF.')
-  }
-
-  const extension = file.name.split('.').pop()?.toLowerCase() || 'jpg'
-  const safeExtension = /^[a-z0-9]{2,5}$/.test(extension) ? extension : 'jpg'
-  const path = `refund/${spkRequestId}/${Date.now()}-${crypto.randomUUID()}.${safeExtension}`
-
-  const { error } = await supabase.storage
-    .from('payment-proofs')
-    .upload(path, file, {
-      cacheControl: '3600',
-      upsert: false,
-      contentType: file.type,
-    })
-
-  throwIfError(error)
-  return path
-}
-
-export async function recordBookingFeeRefund(
-  paymentId: number,
-  proofPath: string,
-  refundMethod: string,
-  refundNote: string,
-  bankReference: string | null,
-  refundedAt: string,
-): Promise<void> {
-  const { error } = await supabase.rpc('record_booking_fee_refund', {
-    p_payment_id: paymentId,
-    p_proof_path: proofPath,
-    p_refund_method: refundMethod,
-    p_refund_note: refundNote,
-    p_bank_reference: bankReference,
-    p_refunded_at: refundedAt,
-  })
-  throwIfError(error)
-}

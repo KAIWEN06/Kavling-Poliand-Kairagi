@@ -27,4 +27,4 @@ Booking Fee adalah Rp1.000.000 per SPK, harus diverifikasi sebelum persetujuan. 
 
 ## Catatan ketidaksesuaian
 
-Database saat ini memiliki `booking_fee_refunds` dan trigger refund otomatis terkait penolakan SPK; halaman Admin dapat mengunggah bukti pengembalian Booking Fee. Ini bertentangan dengan kebijakan tugas bahwa SPK tidak termasuk dasar refund dan tidak dikembalikan. Migrasi keuangan baru tidak mengubah perilaku lama ini; perubahan butuh migrasi transisi tersendiri.
+Tanda jadi tidak dikembalikan. Penolakan karena kesalahan administratif (termasuk kesalahan pihak pengembang) memindahkan tanda jadi ke SPK pengganti. Migrasi `202612130063_booking_fee_non_refundable.sql` mematikan pengembalian otomatis; catatan yang sudah ditransfer tetap tersimpan.

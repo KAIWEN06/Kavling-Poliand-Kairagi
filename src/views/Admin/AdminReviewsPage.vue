@@ -48,7 +48,7 @@
             <header class="card-head">
               <ReviewAvatar :src="r.client_avatar_url" :name="r.client_name" />
               <div class="who">
-                <p class="name">{{ r.client_name }}</p>
+                <p class="name"><CustomerLink :id="authorIds[r.id]" :name="r.client_name" /></p>
                 <time class="meta" :datetime="r.created_at">{{ formatDate(r.created_at) }}</time>
               </div>
               <StatusBadge :tone="STATUS_TONE[r.status]" :label="STATUS_LABEL[r.status]" size="sm" />
@@ -240,6 +240,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue'
 import type { BadgeTone } from '@/components/ui/StatusBadge.vue'
 import ReviewAvatar from '@/components/reviews/ReviewAvatar.vue'
 import StarRating from '@/components/reviews/StarRating.vue'
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { reviewModerationService } from '@/services/Admin/reviewModerationService'
 import { reviewErrorMessage, resolveReviewPhotoUrls } from '@/services/reviewService'
 import { useToast } from '@/composables/useToast'
@@ -326,6 +327,7 @@ const newTerm = ref('')
 const newCategory = ref<BlockedTermCategory>('profanity')
 const tab = ref<AdminReviewTab>('pending')
 const items = ref<AdminReview[]>([])
+const authorIds = ref<Record<string, number>>({})
 const total = ref(0)
 const pager = usePageState(total, { pageSize: PAGE_SIZE })
 const counts = ref<Record<AdminReviewTab, number> | null>(null)
@@ -361,6 +363,7 @@ async function load({ silent = false }: LoadOptions = {}) {
   try {
     const result = await reviewModerationService.list(tab.value, pager.page, PAGE_SIZE, query.value)
     items.value = result.items
+    void reviewModerationService.customerIds(result.items.map((item) => item.id)).then((ids) => { authorIds.value = ids })
     loadError.value = ''
     total.value = result.total
     counts.value = result.counts

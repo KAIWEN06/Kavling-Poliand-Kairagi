@@ -3,7 +3,6 @@
     tab-variant="owner"
     heading="Menu pemilik lainnya"
     :groups="GROUPS"
-    logout-message="Anda perlu masuk lagi untuk membuka panel pemilik."
   />
 </template>
 

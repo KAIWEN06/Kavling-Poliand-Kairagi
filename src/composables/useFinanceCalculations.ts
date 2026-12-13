@@ -4,6 +4,11 @@ export function isBookingFeePayment(payment: Pick<FinancePaymentRecord, 'payment
   return payment.payment_category === 'Booking'
 }
 
+/** Total tagihan satu transaksi (cicilan: uang muka + cicilan, termasuk margin). */
+export function totalDue(transaction: unknown): number {
+  return calculateFinanceBalance(transaction as FinanceTransactionRecord, []).obligation
+}
+
 /**
  * Sama dengan v_transaction_payment_summary dan summarizeTransactionPayments():
  *   tagihan : cicilan = DP + total cicilan (sudah termasuk margin); cash = harga final.

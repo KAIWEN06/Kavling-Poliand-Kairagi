@@ -26,7 +26,7 @@ describe('ownerReport', () => {
     const sales = buildSales([customer])
     expect(sales).toHaveLength(1)
     // Booking fee dan pembayaran yang belum dikonfirmasi tidak mengurangi pokok.
-    expect(summarizeSales(sales)).toEqual({ units: 1, booked: 1, paidOff: 0, contractValue: 100, remaining: 70 })
+    expect(summarizeSales(sales)).toEqual({ units: 1, unpaid: 1, paidOff: 0, contractValue: 100, remaining: 70 })
   })
 
   it('mengelompokkan tanggal pembayaran menurut zona Makassar', () => {

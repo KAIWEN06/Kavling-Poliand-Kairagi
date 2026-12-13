@@ -32,7 +32,7 @@ Tab bawah: **Beranda · Client · Perkembangan · Laporan · Lainnya**.
 | Nilai penjualan | Σ `lot_transactions.final_price` transaksi di atas — **nilai kontrak, bukan kas** |
 | Pembayaran terkonfirmasi | Σ `payments.amount` `status='Confirmed'`, tanggal verifikasi dalam periode — **penerimaan kas** |
 | Menunggu verifikasi | Σ `payments` `Pending` — ditampilkan terpisah, bukan kas |
-| Komisi | Σ `marketing_commissions.commission_amount` bukan `Cancelled`, dibuat dalam periode |
+| Komisi | Σ `marketing_commissions.commission_amount` bukan `Cancelled`, untuk kavling yang dipesan dalam periode |
 | Konversi | Client dengan transaksi aktif ÷ total client |
 
 ## Kriteria ranking performa

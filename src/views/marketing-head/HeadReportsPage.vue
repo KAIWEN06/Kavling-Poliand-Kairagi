@@ -50,10 +50,13 @@
         :regions="report.regions"
         :sources="report.region_sources"
         :member-name="selectedMemberName"
+        :from="report.period.from"
+        :to="report.period.to"
+        :marketing-id="selectedMemberId"
       />
 
       <!-- PERFORMA MARKETING -->
-      <HeadTeamRanking v-else :members="ranked" />
+      <HeadTeamRanking v-else :members="ranked" :from="report.period.from" :to="report.period.to" />
     </template>
   </MarketingPageLayout>
 </template>

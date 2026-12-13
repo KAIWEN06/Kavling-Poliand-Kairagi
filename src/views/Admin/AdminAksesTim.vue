@@ -38,46 +38,42 @@
           </section>
 
           <section class="section-block">
-            <div class="section-heading section-heading--filter">
+            <div class="section-heading">
               <div>
                 <h2>Kinerja pemasar</h2>
               </div>
-              <AppSelect v-model="detailPeriod" aria-label="Periode performa" @change="loadMarketingDetail">
-                <option value="30d">30 hari</option>
-                <option value="90d">3 bulan</option>
-                <option value="180d">6 bulan</option>
-                <option value="all">Semua waktu</option>
-              </AppSelect>
+              
             </div>
+            <PeriodFilter :initial="period.preset" :initial-from="period.from" :initial-to="period.to" @change="onDetailPeriod" />
 
             <SkeletonStatGrid v-if="detailLoading" :count="4" label="Memuat data performa" />
             <StatusIllustration v-else-if="detailError" :variant="resolveErrorVariant(detailError)" size="sm" title="Detail tidak dapat dimuat" :on-action="loadMarketingDetail" />
             <template v-else-if="marketingDetail">
               <div class="metric-grid">
-                <article class="metric-card"><span>Total klien</span><strong>{{ number(marketingDetail.metrics.total_clients) }}</strong><small>Seluruh klien terdaftar</small></article>
-                <article class="metric-card"><span>Klien baru</span><strong>{{ number(marketingDetail.metrics.new_clients) }}</strong><small>Sesuai periode</small></article>
-                <article class="metric-card"><span>Klien terjual</span><strong>{{ number(marketingDetail.metrics.sold_clients) }}</strong><small>Klien unik dengan transaksi terjual</small></article>
-                <article class="metric-card"><span>Kaveling terjual</span><strong>{{ number(marketingDetail.metrics.sold_lots) }}</strong><small>Tiap nomor dihitung sekali</small></article>
-                <article class="metric-card metric-card--wide"><span>Nilai penjualan</span><strong>{{ currency(marketingDetail.metrics.sales_value) }}</strong><small>Akumulasi harga akhir transaksi terjual</small></article>
+                <button type="button" class="metric-card" @click="showClients('')"><span>Total klien</span><strong>{{ number(marketingDetail.metrics.total_clients) }}</strong><small>Seluruh klien terdaftar ›</small></button>
+                <button type="button" class="metric-card" @click="showClients('new')"><span>Klien baru</span><strong>{{ number(marketingDetail.metrics.new_clients) }}</strong><small>Sesuai periode ›</small></button>
+                <button type="button" class="metric-card" @click="showClients('sold')"><span>Klien membeli</span><strong>{{ number(marketingDetail.metrics.sold_clients) }}</strong><small>Klien unik yang membeli pada periode ini ›</small></button>
+                <button type="button" class="metric-card" @click="showClients('sold')"><span>Kaveling terjual</span><strong>{{ number(marketingDetail.metrics.sold_lots) }}</strong><small>Tiap nomor dihitung sekali ›</small></button>
+                <button type="button" class="metric-card metric-card--wide" @click="showClients('sold')"><span>Nilai penjualan</span><strong>{{ currency(marketingDetail.metrics.sales_value) }}</strong><small>Total tagihan termasuk margin ›</small></button>
               </div>
 
               <div class="conversion-card">
                 <div class="conversion-card__heading"><span>Konversi klien</span><strong>{{ marketingDetail.metrics.conversion_rate }}%</strong></div>
                 <div class="progress-track"><span :style="{ width: `${Math.min(100, marketingDetail.metrics.conversion_rate)}%` }"></span></div>
-                <small>Klien unik bertransaksi terjual dibandingkan seluruh klien yang dibawa pemasar ini.</small>
+                <small>Klien unik yang membeli pada periode ini dibandingkan seluruh klien yang dibawa pemasar ini.</small>
               </div>
 
               <div class="transaction-summary">
-                <div><span>Transaksi pemesanan</span><strong>{{ number(marketingDetail.metrics.booking_transactions) }}</strong></div>
-                <div><span>Transaksi Batal</span><strong>{{ number(marketingDetail.metrics.cancelled_transactions) }}</strong></div>
+                <button type="button" @click="showClients('booking')"><span>Transaksi pemesanan ›</span><strong>{{ number(marketingDetail.metrics.booking_transactions) }}</strong></button>
+                <button type="button" @click="showClients('cancelled')"><span>Transaksi Batal ›</span><strong>{{ number(marketingDetail.metrics.cancelled_transactions) }}</strong></button>
               </div>
 
               <div class="commission-section">
                 <div class="section-heading"><div><h2>Komisi pemasar</h2></div></div>
-                <div class="commission-total"><span>Total komisi periode ini</span><strong>{{ currency(marketingDetail.metrics.total_commission) }}</strong></div>
+                <button type="button" class="commission-total" @click="showCommissions('')"><span>Total komisi periode ini ›</span><strong>{{ currency(marketingDetail.metrics.total_commission) }}</strong></button>
                 <div class="commission-breakdown">
-                  <div><span>Belum dibayarkan</span><strong>{{ currency(marketingDetail.metrics.pending_commission) }}</strong></div>
-                  <div><span>Sudah dibayarkan</span><strong>{{ currency(marketingDetail.metrics.paid_commission) }}</strong></div>
+                  <button type="button" @click="showCommissions('pending')"><span>Belum dibayarkan ›</span><strong>{{ currency(marketingDetail.metrics.pending_commission) }}</strong></button>
+                  <button type="button" @click="showCommissions('paid')"><span>Sudah dibayarkan ›</span><strong>{{ currency(marketingDetail.metrics.paid_commission) }}</strong></button>
                 </div>
                 <p class="helper-text">Komisi yang dibatalkan tidak masuk total.</p>
               </div>
@@ -85,18 +81,19 @@
           </section>
 
           <section class="section-block">
-            <div class="section-heading"><div><h2>Klien yang ditangani</h2></div><span class="count-pill">{{ marketingDetail?.clients.length || 0 }} klien</span></div>
+            <div ref="clientSection" class="section-heading"><div><h2>Klien yang ditangani</h2></div><span class="count-pill">{{ shownClients.length }} klien</span></div>
+            <p v-if="clientFilter" class="list-filter">Menampilkan: {{ CLIENT_FILTERS[clientFilter] }}. <button type="button" @click="clientFilter = ''">Tampilkan semua</button></p>
             <SkeletonCardList v-if="detailLoading" :count="3" :lines="3" label="Memuat daftar klien" />
-            <StatusIllustration v-else-if="!marketingDetail?.clients.length" variant="empty-people" size="sm" title="Belum ada klien" description="Belum ada klien yang terhubung dengan pemasar ini." />
+            <StatusIllustration v-else-if="!shownClients.length" variant="empty-people" size="sm" title="Belum ada klien" description="Belum ada klien yang terhubung dengan pemasar ini." />
             <div v-else class="client-list">
-              <article v-for="client in marketingDetail.clients" :key="client.id" class="client-card">
+              <article v-for="client in shownClients" :key="client.id" class="client-card">
                 <div class="client-card__top">
                   <div class="client-avatar">{{ initials({ full_name: client.full_name, email: client.email }) }}</div>
-                  <div class="client-card__identity"><strong>{{ client.full_name }}</strong><span>{{ client.phone || client.email || 'Kontak belum tersedia' }}</span><small>Terdaftar {{ formatDate(client.created_at) }}</small></div>
+                  <div class="client-card__identity"><strong><CustomerLink :id="client.id" :name="client.full_name" /></strong><span>{{ client.phone || client.email || 'Kontak belum tersedia' }}</span><small>Terdaftar {{ formatDate(client.created_at) }}</small></div>
                 </div>
                 <div v-if="client.transactions.length" class="client-transactions">
-                  <div v-for="transaction in client.transactions" :key="transaction.id" class="transaction-row">
-                    <div><strong>{{ transaction.lot_number || `Kaveling #${transaction.lot_id}` }}</strong><small>{{ transaction.payment_type === 'Installment' ? 'Cicilan' : 'Tunai' }} · {{ currency(transaction.final_price) }}</small></div>
+                  <div v-for="transaction in shownTransactions(client)" :key="transaction.id" class="transaction-row">
+                    <div><strong>{{ transaction.lot_number || `Kaveling #${transaction.lot_id}` }}</strong><small>{{ transaction.payment_type === 'Installment' ? 'Cicilan' : 'Tunai' }} · {{ currency(transaction.total_due ?? transaction.final_price) }}</small></div>
                     <span :class="['transaction-status', transaction.status.toLowerCase()]">{{ transactionStatus(transaction.status) }}</span>
                   </div>
                 </div>
@@ -106,11 +103,12 @@
           </section>
 
           <section class="section-block">
-            <div class="section-heading"><div><h2>Daftar komisi</h2></div></div>
-            <StatusIllustration v-if="!marketingDetail?.commissions.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Catatan komisi akan tampil di sini setelah dicatat Admin." />
+            <div ref="commissionSection" class="section-heading"><div><h2>Daftar komisi</h2></div></div>
+            <p v-if="commissionFilter !== null" class="list-filter">Menampilkan: {{ COMMISSION_FILTERS[commissionFilter] }}. <button type="button" @click="commissionFilter = null">Tampilkan semua</button></p>
+            <StatusIllustration v-if="!shownCommissions.length" variant="empty-transaction" size="sm" title="Belum ada komisi" description="Catatan komisi akan tampil di sini setelah dicatat Admin." />
             <div v-else class="commission-list">
-              <article v-for="commission in marketingDetail.commissions" :key="commission.id" class="commission-row">
-                <div><strong>{{ commission.commission_type === 'Sales' ? 'Komisi Penjualan' : 'Komisi tanda jadi' }}</strong><small>{{ commission.customer_name || 'Klien tidak tersedia' }} · {{ commission.lot_number || 'Kaveling tidak tersedia' }}</small><small>{{ formatDate(commission.created_at) }}</small></div>
+              <article v-for="commission in shownCommissions" :key="commission.id" class="commission-row">
+                <div><strong>{{ commission.commission_type === 'Sales' ? 'Komisi Penjualan' : 'Komisi tanda jadi' }}</strong><small><CustomerLink :id="commissionCustomers.get(commission.transaction_id)" :name="commission.customer_name || 'Klien tidak tersedia'" /> · {{ commission.lot_number || 'Kaveling tidak tersedia' }}</small><small>{{ formatDate(commission.created_at) }}</small></div>
                 <div class="commission-row__amount"><strong>{{ currency(commission.commission_amount) }}</strong><span :class="['commission-status', commission.status.toLowerCase()]">{{ commissionStatus(commission.status) }}</span></div>
               </article>
             </div>
@@ -145,8 +143,10 @@
           <section class="filters" aria-label="Pencarian dan filter anggota">
             <label class="search-field"><span>Pencarian</span><div><ion-icon :icon="searchOutline" /><input v-model="query" type="search" placeholder="Cari nama atau email..." /></div></label>
             <label><span>Status</span><AppSelect v-model="statusFilter"><option value="all">Semua status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></AppSelect></label>
-            <label v-if="activeTab === 'marketing'"><span>Performa</span><AppSelect v-model="overviewPeriod" @change="loadOverview()"><option value="30d">30 hari</option><option value="90d">3 bulan</option><option value="180d">6 bulan</option><option value="all">Semua waktu</option></AppSelect></label>
+            
           </section>
+
+          <PeriodFilter v-if="activeTab === 'marketing'" class="team-period" :initial="period.preset" :initial-from="period.from" :initial-to="period.to" @change="onOverviewPeriod" />
 
           <SkeletonCardList v-if="loading" :count="5" :lines="3" label="Memuat anggota tim" />
           <StatusIllustration v-else-if="pageError" :variant="resolveErrorVariant(pageError)" title="Data tim gagal dimuat" fill :on-action="() => load()" />
@@ -192,7 +192,7 @@
                 <article v-for="member in visibleMarketing" :key="member.id" class="marketing-card">
                   <div class="marketing-card__identity">
                     <div class="avatar"><img v-if="member.photo_url" :src="member.photo_url" alt="" /><span v-else>{{ initials(member) }}</span></div>
-                    <div class="member-main"><strong>{{ member.full_name || 'Tanpa nama' }}</strong><span>{{ member.email || 'Email tidak tersedia' }}</span><small>{{ member.whatsapp_phone ? `WhatsApp: ${member.whatsapp_phone}` : (member.phone || 'Kontak belum diisi') }}</small></div>
+                    <div class="member-main"><button type="button" class="member-name" @click="openMarketingDetail(member)">{{ member.full_name || 'Tanpa nama' }}</button><span>{{ member.email || 'Email tidak tersedia' }}</span><small>{{ member.whatsapp_phone ? `WhatsApp: ${member.whatsapp_phone}` : (member.phone || 'Kontak belum diisi') }}</small></div>
                     <span :class="['status-pill', member.is_active ? 'is-active' : 'is-inactive']">{{ member.is_active ? 'Aktif' : 'Nonaktif' }}</span>
                   </div>
                   <div class="marketing-metrics">
@@ -240,7 +240,7 @@
         <template v-if="form.role === 'marketing'">
           <AppInput v-model="form.phone" label="Nomor telepon" type="tel" />
           <AppInput v-model="form.whatsappPhone" label="Nomor WhatsApp" type="tel" />
-          <AppInput v-model="form.address" label="Alamat" />
+          <AddressFields v-model="form.address" complete />
           <label class="form-label date-field">
             Tanggal bergabung
             <DateField clearable v-model="form.joinDate" :disabled="saving" />
@@ -267,7 +267,7 @@
         <AppInput v-model="editForm.fullName" data-input="name" label="Nama lengkap" required />
         <AppInput v-model="editForm.phone" label="Nomor telepon" type="tel" />
         <AppInput v-model="editForm.whatsappPhone" label="Nomor WhatsApp" type="tel" />
-        <AppInput v-model="editForm.address" label="Alamat" />
+        <AddressFields v-model="editForm.address" complete />
         <label class="form-label date-field">
           Tanggal bergabung
           <DateField clearable v-model="editForm.joinDate" :disabled="editSaving" />
@@ -281,6 +281,11 @@
 </template>
 
 <script setup lang="ts">
+import type { MarketingClient } from '@/services/teamManagementService'
+import PeriodFilter from '@/components/marketing/shared/PeriodFilter.vue'
+import { periodRange, type PeriodPreset } from '@/utils/marketingStatus'
+import CustomerLink from '@/components/ui/CustomerLink.vue'
+import { cancelledDatesByTransaction, customerIdsByTransaction } from '@/services/customerLookup'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
@@ -292,13 +297,16 @@ import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import SkeletonStatGrid from '@/components/ui/skeletons/SkeletonStatGrid.vue'
 import SkeletonCardList from '@/components/ui/skeletons/SkeletonCardList.vue'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, nextTick } from 'vue'
 import { IonContent, IonIcon, IonPage } from '@ionic/vue'
 import { addOutline, arrowBackOutline, chevronForwardOutline, searchOutline } from 'ionicons/icons'
 
 import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AddressFields from '@/components/marketing/shared/AddressFields.vue'
+import { addressColumns, addressFromRecord, composeFullAddress, emptyAddress, missingAddressFields } from '@/utils/address'
+import { getMarketingDirectory } from '@/services/marketingDirectoryService'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
@@ -308,7 +316,6 @@ import {
   teamManagementService,
   type CreateTeamMemberInput,
   type MarketingDetail,
-  type MarketingPeriod,
   type MarketingSummary,
   type TeamMember,
   type TeamRole,
@@ -320,8 +327,8 @@ const marketingDetail = ref<MarketingDetail | null>(null)
 const selectedMarketing = ref<TeamMember | null>(null)
 const currentRole = ref<UserRole | null>(null)
 const activeTab = ref<'owner' | 'marketing'>('owner')
-const overviewPeriod = ref<MarketingPeriod>('all')
-const detailPeriod = ref<MarketingPeriod>('all')
+/* Satu periode untuk daftar dan rincian; bawaan "Bulan ini" seperti laporan Kepala Bagian. */
+const period = ref<{ preset: PeriodPreset; from: string; to: string }>({ preset: 'month', ...periodRange('month') })
 const query = ref('')
 const statusFilter = ref<'all' | 'active' | 'inactive'>('all')
 const loading = ref(true)
@@ -346,7 +353,7 @@ const form = reactive({
   email: '',
   phone: '',
   whatsappPhone: '',
-  address: '',
+  address: emptyAddress(),
   employeeCode: '',
   joinDate: '',
   password: '',
@@ -357,7 +364,7 @@ const editForm = reactive({
   fullName: '',
   phone: '',
   whatsappPhone: '',
-  address: '',
+  address: emptyAddress(),
   joinDate: '',
 })
 
@@ -425,7 +432,7 @@ async function loadOverview({ silent = false }: LoadOptions = {}) {
   if (!marketingMembers.value.length) { summaries.value = []; return }
   if (!silent) overviewLoading.value = true
   try {
-    summaries.value = await teamManagementService.getMarketingOverview(overviewPeriod.value)
+    summaries.value = await teamManagementService.getMarketingOverview(period.value)
   } catch (cause) {
     if (!silent) pageError.value = cause instanceof Error ? cause.message : 'Ringkasan pemasar gagal dimuat.'
   } finally {
@@ -451,11 +458,73 @@ async function load({ silent = false }: LoadOptions = {}) {
   }
 }
 
+const commissionCustomers = ref(new Map<number, number>())
+const cancelledDates = ref(new Map<number, string>())
+
+/* Angka ringkasan menyaring daftar di bawahnya. Aturannya sama dengan fungsi manage-team-user. */
+type ClientFilter = '' | 'new' | 'sold' | 'booking' | 'cancelled'
+type CommissionFilter = '' | 'pending' | 'paid'
+const CLIENT_FILTERS = { new: 'klien baru pada periode ini', sold: 'penjualan pada periode ini, menurut tanggal pemesanan', booking: 'transaksi pemesanan pada periode ini', cancelled: 'transaksi batal pada periode ini' }
+const COMMISSION_FILTERS = { '': 'komisi yang masuk total', pending: 'komisi belum dibayarkan', paid: 'komisi sudah dibayarkan' }
+const clientFilter = ref<ClientFilter>('')
+const commissionFilter = ref<CommissionFilter | null>(null)
+const clientSection = ref<HTMLElement>()
+const commissionSection = ref<HTMLElement>()
+
+const witaDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Makassar' })
+function inDetailPeriod(value: string | null | undefined) {
+  if (!value) return false
+  const day = witaDay.format(new Date(value))
+  return day >= period.value.from && day <= period.value.to
+}
+/* PeriodFilter juga mengirim nilai saat dipasang; muat ulang hanya bila rentangnya berubah. */
+function changePeriod(next: { preset: PeriodPreset; from: string; to: string }) {
+  const changed = next.from !== period.value.from || next.to !== period.value.to
+  period.value = { preset: next.preset, from: next.from, to: next.to }
+  return changed
+}
+function onOverviewPeriod(next: { preset: PeriodPreset; from: string; to: string }) {
+  if (changePeriod(next)) void loadOverview()
+}
+function onDetailPeriod(next: { preset: PeriodPreset; from: string; to: string }) {
+  if (!changePeriod(next)) return
+  void loadMarketingDetail()
+  void loadOverview({ silent: true })
+}
+function shownTransactions(client: MarketingClient) {
+  const filter = clientFilter.value
+  if (!filter || filter === 'new') return client.transactions
+  if (filter === 'sold') return client.transactions.filter((t) => t.status !== 'Cancelled' && inDetailPeriod(t.booking_date))
+  if (filter === 'booking') return client.transactions.filter((t) => t.status === 'Booking' && inDetailPeriod(t.booking_date))
+  return client.transactions.filter((t) => t.status === 'Cancelled' && inDetailPeriod(cancelledDates.value.get(t.id) || t.booking_date))
+}
+const shownClients = computed(() => (marketingDetail.value?.clients ?? []).filter((client) => {
+  if (!clientFilter.value) return true
+  return clientFilter.value === 'new' ? inDetailPeriod(client.created_at) : shownTransactions(client).length > 0
+}))
+const shownCommissions = computed(() => (marketingDetail.value?.commissions ?? []).filter((c) => {
+  if (commissionFilter.value === null) return true
+  if (c.status === 'Cancelled' || !inDetailPeriod((c as { booking_date?: string | null }).booking_date ?? c.created_at)) return false
+  if (commissionFilter.value === 'paid') return c.status === 'Paid'
+  return commissionFilter.value !== 'pending' || c.status !== 'Paid'
+}))
+
+const scrollTo = (el?: HTMLElement) => nextTick(() => el?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+function showClients(filter: ClientFilter) {
+  clientFilter.value = filter
+  void scrollTo(clientSection.value)
+}
+function showCommissions(filter: CommissionFilter) {
+  commissionFilter.value = filter
+  void scrollTo(commissionSection.value)
+}
+
 async function openMarketingDetail(member: TeamMember) {
   selectedMarketing.value = member
   marketingDetail.value = null
+  clientFilter.value = ''
+  commissionFilter.value = null
   detailError.value = ''
-  detailPeriod.value = overviewPeriod.value
   await loadMarketingDetail()
 }
 function closeMarketingDetail() {
@@ -468,8 +537,10 @@ async function loadMarketingDetail() {
   detailLoading.value = true
   detailError.value = ''
   try {
-    marketingDetail.value = await teamManagementService.getMarketingDetail(selectedMarketing.value.id, detailPeriod.value)
+    marketingDetail.value = await teamManagementService.getMarketingDetail(selectedMarketing.value.id, period.value)
     selectedMarketing.value = marketingDetail.value.member
+    cancelledDates.value = await cancelledDatesByTransaction(marketingDetail.value.clients.flatMap((c) => c.transactions).filter((t) => t.status === 'Cancelled').map((t) => t.id))
+    commissionCustomers.value = await customerIdsByTransaction(marketingDetail.value.commissions.map((c) => c.transaction_id))
   } catch (cause) {
     detailError.value = cause instanceof Error ? cause.message : 'Detail pemasar gagal dimuat.'
   } finally {
@@ -477,7 +548,7 @@ async function loadMarketingDetail() {
   }
 }
 
-function openEditMarketing(member: TeamMember) {
+async function openEditMarketing(member: TeamMember) {
   if (!canManage(member) || member.role !== 'marketing') return
 
   editingMarketing.value = member
@@ -486,9 +557,16 @@ function openEditMarketing(member: TeamMember) {
     fullName: member.full_name || '',
     phone: member.phone || '',
     whatsappPhone: member.whatsapp_phone || '',
-    address: member.address || '',
+    address: addressFromRecord({ address: member.address || '' }),
     joinDate: member.join_date || '',
   })
+  /* Wilayah tersimpan dimuat sebelum formulir dibuka, agar tidak menimpa ketikan. */
+  try {
+    const saved = (await getMarketingDirectory(member.id))[0]
+    if (saved) editForm.address = addressFromRecord({ ...saved })
+  } catch {
+    editError.value = 'Alamat tersimpan gagal dimuat. Tutup lalu buka lagi sebelum menyimpan.'
+  }
   editOpen.value = true
 }
 
@@ -519,6 +597,12 @@ async function saveMarketing() {
     return
   }
 
+  const gaps = missingAddressFields(editForm.address)
+  if (gaps.length) {
+    editError.value = `Lengkapi alamat: ${gaps.join(', ')}.`
+    return
+  }
+
   editSaving.value = true
   editError.value = ''
 
@@ -527,7 +611,8 @@ async function saveMarketing() {
       full_name: editForm.fullName.trim(),
       phone: phone || null,
       whatsapp_phone: whatsappPhone || null,
-      address: editForm.address.trim() || null,
+      address: composeFullAddress(editForm.address) || null,
+      address_parts: addressColumns(editForm.address),
       join_date: editForm.joinDate || null,
     })
 
@@ -550,7 +635,7 @@ async function saveMarketing() {
 function resetForm() {
   Object.assign(form, {
     role: availableCreateRoles.value.includes('marketing') ? 'marketing' : availableCreateRoles.value[0] || 'marketing',
-    fullName: '', email: '', phone: '', whatsappPhone: '', address: '', employeeCode: '', joinDate: '', password: '', confirmPassword: '',
+    fullName: '', email: '', phone: '', whatsappPhone: '', address: emptyAddress(), employeeCode: '', joinDate: '', password: '', confirmPassword: '',
   })
 }
 function openCreate() {
@@ -564,6 +649,8 @@ function validateForm() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Email belum benar. Contoh: nama@email.com'
   if (form.password.length < 8 || form.password.length > 128) return 'Kata sandi harus berisi 8 sampai 128 karakter.'
   if (form.password !== form.confirmPassword) return 'Kata sandi dan konfirmasi kata sandi tidak sama.'
+  const gaps = form.role === 'marketing' ? missingAddressFields(form.address) : []
+  if (gaps.length) return `Lengkapi alamat: ${gaps.join(', ')}.`
   if (!availableCreateRoles.value.includes(form.role)) return 'Anda tidak boleh membuat akun dengan peran itu.'
   return ''
 }
@@ -585,7 +672,8 @@ async function createMember() {
       ...(form.role === 'marketing' ? {
         phone: form.phone.trim() || undefined,
         whatsappPhone: form.whatsappPhone.trim() || undefined,
-        address: form.address.trim() || undefined,
+        address: composeFullAddress(form.address),
+        addressParts: addressColumns(form.address),
         employeeCode: form.employeeCode.trim() || undefined,
         joinDate: form.joinDate || undefined,
       } : {}),
@@ -634,6 +722,7 @@ useRealtimeRefresh(
 </script>
 
 <style scoped>
+.member-name { min-height: 44px; padding: 0; border: 0; background: none; color: var(--poliland-green); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; touch-action: manipulation; }
 .team-page { color: var(--text-primary); font-family: var(--font-primary); }
 .team-shell { min-height: 100%; padding: 20px 16px calc(112px + var(--safe-bottom)); background: var(--app-background); }
 .page-heading { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 18px; }
@@ -651,6 +740,7 @@ useRealtimeRefresh(
 .team-tabs button.selected { background: var(--surface-primary); color: var(--poliland-green); box-shadow: 0 1px 3px rgb(0 0 0 / 7%); }
 .team-tabs button span, .count-pill { padding: 2px 7px; border-radius: 20px; background: var(--surface-muted); color: var(--text-secondary); font-size:0.6875rem; }
 .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.team-period { margin-bottom: 20px; }
 .filters label, .form-label { display: grid; gap: 6px; color: var(--text-secondary); font-size:0.6875rem; font-weight: 600; }
 .search-field { grid-column: 1 / -1; }
 .search-field > div { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--text-secondary); }
@@ -710,6 +800,11 @@ useRealtimeRefresh(
 .metric-card span, .metric-card small { display: block; color: var(--text-secondary); font-size:0.6875rem; }
 .metric-card strong { display: block; overflow: hidden; margin: 6px 0 3px; color: var(--text-primary); font-size: 1.3125rem; text-overflow: ellipsis; white-space: nowrap; }
 .metric-card--wide { grid-column: 1 / -1; }
+button.metric-card, .transaction-summary button, .commission-breakdown button, button.commission-total { width: 100%; min-height: 44px; font-family: inherit; text-align: left; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button.metric-card:active, .transaction-summary button:active, .commission-breakdown button:active, button.commission-total:active { transform: scale(0.97); }
+.transaction-summary button, .commission-breakdown button { padding: 11px; border: 0; border-radius: 12px; background: var(--surface-muted); }
+.list-filter { margin: 0 0 8px; color: var(--text-secondary); font-size: 0.8125rem; }
+.list-filter button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .metric-card--wide strong { font-size: 1.25rem; }
 .conversion-card { margin-top: 9px; padding: 13px; border: 1px solid var(--border-default); border-radius: 13px; background: var(--surface-primary); }
 .conversion-card__heading { display: flex; justify-content: space-between; font-size: 0.6875rem; font-weight: 600; }

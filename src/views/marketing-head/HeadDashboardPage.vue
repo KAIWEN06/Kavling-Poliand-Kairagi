@@ -55,7 +55,7 @@
 
       <ScrollReveal>
         <section class="mk-section">
-          <SectionHeader title="Perjalanan klien">
+          <SectionHeader title="Perkembangan klien">
             <button type="button" class="mk-link" @click="go('/kepala-marketing/clients')">Semua klien</button>
           </SectionHeader>
           <p class="mk-muted">{{ s.total_clients }} klien tim pemasaran, {{ s.new_clients }} baru pada periode ini.</p>
@@ -120,11 +120,10 @@ const alerts = computed(() =>
 /* Pengelompokan mengikuti chip di halaman Klien agar angka dan hasil ketuk sejalan. */
 const stages = computed(() => [
   { label: 'Belum dihubungi', filter: 'group:uncontacted', count: crm('Baru') + crm('Belum Dihubungi') },
-  { label: 'Tindak lanjut', filter: 'group:followup', count: crm('Sudah Dihubungi') + crm('Follow-up') },
+  { label: 'Sudah dihubungi', filter: 'group:followup', count: crm('Sudah Dihubungi') + crm('Follow-up') },
   { label: 'Berminat', filter: 'group:interested', count: crm('Berminat') + crm('Survey Lokasi') + crm('Negosiasi') },
   { label: 'Pengajuan', filter: 'Pengajuan', count: crm('Pengajuan') },
   { label: 'Berhasil', filter: 'Berhasil', count: crm('Berhasil') },
-  { label: 'Tidak berlanjut', filter: 'Tidak Lanjut', count: crm('Tidak Lanjut') },
 ])
 const largestStage = computed(() => Math.max(1, ...stages.value.map((stage) => stage.count)))
 

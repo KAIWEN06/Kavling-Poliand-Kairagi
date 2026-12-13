@@ -34,11 +34,6 @@
 
     <section class="mk-section">
       <SectionHeader title="Per wilayah" />
-      <div v-choice-group v-if="rows.length > 1" class="mk-chips" role="radiogroup" aria-label="Urutkan wilayah">
-        <button type="button" class="mk-chip" role="radio" :aria-checked="sortBy === 'clients'" @click="sortBy = 'clients'">Konsumen terbanyak</button>
-        <button type="button" class="mk-chip" role="radio" :aria-checked="sortBy === 'buyers'" @click="sortBy = 'buyers'">Pembeli terbanyak</button>
-      </div>
-
       <ol class="origin-list">
         <li v-for="(row, index) in pager.items" :key="row.province + row.city">
           <ScrollReveal :delay="Math.min(index, 8) * 60">
@@ -48,7 +43,7 @@
                   {{ row.city === UNKNOWN ? 'Wilayah belum diisi' : row.city }}
                   <span v-if="row.province !== UNKNOWN">{{ row.province }}</span>
                 </h3>
-                <p><strong>{{ row.clients }}</strong> konsumen</p>
+                <button type="button" class="origin-region__open" :aria-label="`Lihat ${row.clients} konsumen dari ${row.city}`" @click="openRegion(row)"><strong>{{ row.clients }}</strong> konsumen ›</button>
               </header>
               <div class="origin-bar" aria-hidden="true">
                 <div class="origin-bar__fill" :style="{ width: `${(row.clients / largest) * 100}%` }">
@@ -79,10 +74,10 @@
 </template>
 
 <script setup lang="ts">
-import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import CountUp from '@/components/ui/CountUp.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import ScrollReveal from '@/components/ui/ScrollReveal.vue'
@@ -97,18 +92,28 @@ const props = withDefaults(
     sources?: MarketingReport['region_sources']
     /** Terisi saat laporan disaring ke satu pemasar. */
     memberName?: string
+    from?: string
+    to?: string
+    marketingId?: string | null
   }>(),
-  { sources: undefined, memberName: '' },
+  { sources: undefined, memberName: '', from: '', to: '', marketingId: null },
 )
 
+const router = useRouter()
 const UNKNOWN = 'Belum diisi'
+
+function openRegion(row: Region) {
+  const query: Record<string, string> = { city: row.city, province: row.province }
+  if (props.from) query.from = props.from
+  if (props.to) query.to = props.to
+  if (props.marketingId) query.marketing = props.marketingId
+  void router.push({ path: '/kepala-marketing/clients', query })
+}
 const CHANNELS = [
   { source: 'Marketing', label: 'Lewat pemasar', short: 'lewat pemasar', key: 'via_marketing' },
   { source: 'Admin', label: 'Lewat Admin', short: 'lewat Admin', key: 'via_admin' },
   { source: 'Client', label: 'Daftar sendiri', short: 'daftar sendiri', key: 'via_client' },
 ] as const
-
-const sortBy = ref<'clients' | 'buyers'>('clients')
 
 const total = computed(() => props.regions.reduce((sum, r) => sum + Number(r.clients), 0))
 const buyers = computed(() => props.regions.reduce((sum, r) => sum + Number(r.buyers), 0))
@@ -132,12 +137,11 @@ const rows = computed(() =>
   [...props.regions].sort(
     (a, b) =>
       Number(a.city === UNKNOWN) - Number(b.city === UNKNOWN) ||
-      Number(b[sortBy.value]) - Number(a[sortBy.value]) ||
       Number(b.clients) - Number(a.clients) ||
       a.city.localeCompare(b.city),
   ),
 )
-const pager = usePagination(rows, { pageSize: 8, resetOn: sortBy })
+const pager = usePagination(rows, { pageSize: 8 })
 const largest = computed(() => Math.max(1, ...props.regions.map((r) => Number(r.clients))))
 
 /** Hanya disebut bila ada satu wilayah yang unggul sendirian. */
@@ -227,6 +231,8 @@ const leader = computed(() => {
 .origin-region h3 { margin: 0; min-width: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
 .origin-region h3 span { display: block; margin-top: 2px; color: var(--text-secondary); font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 500; }
 .origin-region p { margin: 0; }
+.origin-region__open { flex: 0 0 auto; min-height: 44px; padding: 0; border: 0; background: none; color: var(--poliland-green); font: inherit; font-size: var(--text-xs); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.origin-region__open strong { font-size: 1.375rem; font-variant-numeric: lining-nums tabular-nums; }
 .origin-region header p { flex: 0 0 auto; color: var(--text-secondary); font-size: var(--text-xs); }
 .origin-region header p strong { color: var(--text-primary); font-size: 1.375rem; font-variant-numeric: lining-nums tabular-nums; }
 

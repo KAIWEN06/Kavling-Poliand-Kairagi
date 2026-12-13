@@ -1,6 +1,6 @@
 <template>
   <ion-page class="mk-page pl-marketing" :class="{ 'mk-head': tabVariant === 'head' }">
-    <AppHeader variant="marketing" />
+    <AppHeader :variant="tabVariant === 'admin' ? 'admin' : 'marketing'" />
     <AppPullRefresh v-if="refreshable" scoped :refresh-handler="onRefresh" />
     <ion-content class="mk-content" :fullscreen="false">
       <div :class="{ 'mk-wrap': hasFooter }">
@@ -30,7 +30,7 @@ import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 
 const props = withDefaults(
-  defineProps<{ title: string; subtitle?: string; showBack?: boolean; backRoute?: string; tabVariant?: 'marketing' | 'head' | 'owner'; refreshable?: boolean; footer?: boolean; bare?: boolean }>(),
+  defineProps<{ title: string; subtitle?: string; showBack?: boolean; backRoute?: string; tabVariant?: 'marketing' | 'head' | 'owner' | 'admin'; refreshable?: boolean; footer?: boolean; bare?: boolean }>(),
   { subtitle: undefined, showBack: false, backRoute: undefined, tabVariant: 'marketing', refreshable: true, footer: false, bare: false },
 )
 /* Halaman Pemilik dan Kepala Marketing selalu ditutup adegan bukit. */

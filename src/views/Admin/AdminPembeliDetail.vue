@@ -45,7 +45,7 @@
               <div class="personal-info-item"><dt>Email</dt><dd>{{ customer.email || 'Belum tercatat' }}</dd></div>
               <div class="personal-info-item"><dt>Alamat</dt><dd>{{ customer.address || 'Belum tercatat' }}</dd></div>
               <div class="personal-info-item"><dt>Asal data klien</dt><dd>{{ customer.registrationSource || 'Belum tercatat' }}</dd></div>
-              <div v-if="customer.marketingName" class="personal-info-item"><dt>Pemasar</dt><dd>{{ customer.marketingName }}</dd></div>
+              <div v-if="customer.marketingName" class="personal-info-item"><dt>Pemasar</dt><dd><MarketingLink :id="customer.marketing_id" :name="customer.marketingName" /></dd></div>
             </dl>
             <LinkMarketing
               v-if="customer.registration_source === 'Client' && !customer.marketing_id"
@@ -277,8 +277,8 @@
                         <strong class="tx-value">{{ transaction.paymentType }}</strong>
                       </div>
                       <div class="tx-grid-item">
-                        <span class="tx-label">Harga Final</span>
-                        <strong class="tx-value">{{ formatCurrency(transaction.finalPrice) }}</strong>
+                        <span class="tx-label">Total tagihan</span>
+                        <strong class="tx-value">{{ formatCurrency(transaction.totalDue) }}</strong>
                       </div>
                       <div class="tx-grid-item">
                         <span class="tx-label">Total Terbayar</span>
@@ -292,6 +292,7 @@
                       </div>
                     </div>
 
+                    <BillBreakdown :price="transaction.finalPrice" :total="transaction.totalDue" :paid="transaction.paidAmount" :remaining="transaction.remainingAmount" />
                     <PenaltyDetails :rows="transaction.penaltyRows" audience="admin" />
 
                     <!-- Breakdown Detail accordion-style or clean list -->
@@ -367,6 +368,7 @@
 </template>
 
 <script setup lang="ts">
+import MarketingLink from '@/components/ui/MarketingLink.vue'
 import { STALE_MESSAGE } from '@/utils/ensureAffected'
 import { guideTo } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
@@ -381,6 +383,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/vue'
 import { alertCircleOutline, arrowBackOutline, callOutline, chevronForwardOutline, createOutline, logoWhatsapp, peopleOutline, trashOutline } from 'ionicons/icons'
 import AppHeader from '@/components/common/AppHeader.vue'
+import BillBreakdown from '@/components/ui/BillBreakdown.vue'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -710,7 +713,7 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
           lotNumber: transaction.lots?.lot_number || `Kaveling #${transaction.lot_id}`,
           block: blockLabel(transaction.lots?.blocks),
           status: transaction.status,
-          statusLabel: transaction.status === 'Sold' && remainingAmount > 0 ? 'Terjual · Belum Lunas' : remainingAmount <= 0 && finalPrice > 0 && transaction.status !== 'Cancelled' ? 'Lunas' : transactionStatusLabel(transaction.status),
+          statusLabel: transaction.status === 'Sold' && remainingAmount > 0 ? 'Terjual · Belum Lunas' : remainingAmount <= 0 && totalDue > 0 && transaction.status !== 'Cancelled' ? 'Lunas' : transactionStatusLabel(transaction.status),
           paymentType: transaction.payment_type === 'Installment' ? 'Cicilan' : 'Cash',
           finalPrice,
           bookingFee,

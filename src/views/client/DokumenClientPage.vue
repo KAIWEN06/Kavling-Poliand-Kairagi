@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { vChoiceGroup } from '@/directives/choiceGroup'
+import CopyCode from '@/components/ui/CopyCode.vue'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import FileInput from '@/components/ui/FileInput.vue'
@@ -354,6 +355,14 @@ function statusLabel(status: ClientSpkRecord['status']) {
     Cancelled: 'Dibatalkan',
   }
   return labels[status]
+}
+
+/** Ditolak bukan karena kesalahan administratif, padahal tanda jadi sudah diterima. */
+function isBookingFeeForfeited(record: ClientSpkRecord) {
+  return record.status === 'Rejected'
+    && record.rejectionCategory !== 'Administrative Error'
+    && record.payment.bookingPaymentStatus === 'Confirmed'
+    && record.bookingFeeRefund?.status !== 'Refunded'
 }
 
 function rejectionCategoryLabel(category: NonNullable<ClientSpkRecord['rejectionCategory']>) {
@@ -936,7 +945,7 @@ useRealtimeRefresh(
             <article v-for="record in pager.items" :key="record.id" :id="`spk-entry-${record.id}`" class="spk-card">
               <div class="spk-card-top">
                 <div>
-                  <span class="spk-number">{{ record.spkNumber }}</span>
+                  <span class="spk-number"><CopyCode :value="record.spkNumber" /></span>
                   <time>{{ formatDate(record.createdAt) }}</time>
                 </div>
                 <span :class="['spk-status', statusClass(record.status)]">{{ statusLabel(record.status) }}</span>
@@ -986,14 +995,10 @@ useRealtimeRefresh(
               </div>
 
               <div v-if="record.status === 'Rejected'" class="spk-rejection-preview">
-                <template v-if="record.bookingFeeRefund">
-                  <p v-if="record.bookingFeeRefund.status === 'Pending Refund'" class="spk-refund-status">
-                    Tanda jadi Rp{{ record.bookingFeeRefund.amount.toLocaleString('id-ID') }} akan dikembalikan kepada Anda. Pengembalian sedang diproses.
-                  </p>
-                  <p v-else class="spk-refund-status spk-refund-status--done">
-                    Tanda jadi Rp{{ record.bookingFeeRefund.amount.toLocaleString('id-ID') }} telah dicatat sebagai sudah dikembalikan.
-                  </p>
-                </template>
+                <p v-if="record.bookingFeeRefund?.status === 'Refunded'" class="spk-refund-status spk-refund-status--done">
+                  Tanda jadi {{ formatCurrency(record.bookingFeeRefund.amount) }} sudah dikembalikan.
+                </p>
+                <p v-else-if="isBookingFeeForfeited(record)" class="spk-reuse-muted">Tanda jadi tidak dikembalikan.</p>
                 <p v-if="record.rejectionCategory === 'Administrative Error' && record.bookingFeeReuse" class="spk-reuse-success">
                   Tanda jadi {{ formatCurrency(record.bookingFeeReuse.amount) }} tersedia untuk SPK pengganti.
                 </p>
@@ -1210,7 +1215,7 @@ useRealtimeRefresh(
         <header class="spk-detail-header">
           <div>
             <span>Nomor SPK</span>
-            <strong>{{ selectedRecord.spkNumber }}</strong>
+            <strong><CopyCode :value="selectedRecord.spkNumber" /></strong>
             <small>{{ formatDate(selectedRecord.createdAt) }}</small>
           </div>
           <span :class="['spk-status', statusClass(selectedRecord.status)]">{{ statusLabel(selectedRecord.status) }}</span>
@@ -1263,18 +1268,18 @@ useRealtimeRefresh(
         </section>
 
         <section
-          v-if="selectedRecord.status === 'Rejected' && selectedRecord.bookingFeeRefund"
+          v-if="selectedRecord.bookingFeeRefund?.status === 'Refunded'"
           class="spk-detail-section spk-refund-detail"
         >
           <h3>Pengembalian tanda jadi</h3>
           <dl>
             <div><dt>Nominal</dt><dd>{{ formatCurrency(selectedRecord.bookingFeeRefund.amount) }}</dd></div>
-            <div><dt>Status</dt><dd>{{ selectedRecord.bookingFeeRefund.status === 'Refunded' ? 'Sudah dikembalikan' : 'Pengembalian sedang diproses' }}</dd></div>
+            <div><dt>Status</dt><dd>Sudah dikembalikan</dd></div>
             <div v-if="selectedRecord.bookingFeeRefund.refundMethod"><dt>Metode</dt><dd>{{ selectedRecord.bookingFeeRefund.refundMethod }}</dd></div>
             <div v-if="selectedRecord.bookingFeeRefund.refundNote"><dt>Catatan</dt><dd>{{ selectedRecord.bookingFeeRefund.refundNote }}</dd></div>
           </dl>
           <button
-            v-if="selectedRecord.bookingFeeRefund.status === 'Refunded' && selectedRecord.bookingFeeRefund.proofPath"
+            v-if="selectedRecord.bookingFeeRefund.proofPath"
             type="button"
             class="spk-refund-proof-button"
             @click="openRefundProof"
@@ -1380,6 +1385,7 @@ useRealtimeRefresh(
           <div v-else-if="selectedRecord.rejectionCategory === 'Administrative Error'" class="spk-reuse-muted">
             Tanda jadi belum tersedia untuk digunakan ulang. Pembayaran harus dikonfirmasi bagian Keuangan terlebih dahulu.
           </div>
+          <div v-else-if="isBookingFeeForfeited(selectedRecord)" class="spk-reuse-muted">Tanda jadi tidak dikembalikan.</div>
         </section>
       </div>
       <template #footer>
@@ -1674,4 +1680,5 @@ input[type='email']:read-only { border-style: dashed; }
 .spk-instruction-list summary ion-icon { flex: 0 0 auto; color: var(--poliland-green); font-size: 1.25rem; }
 .spk-instruction-list[open] summary ion-icon { rotate: 180deg; }
 .spk-instruction-list[open] summary small { display: none; }
+.spk-card-top { flex-wrap: wrap; }
 </style>

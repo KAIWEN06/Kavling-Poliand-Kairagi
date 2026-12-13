@@ -46,6 +46,8 @@ const LainnyaPage = () => import('@/views/marketing/LainnyaPage.vue')
 const MarketingSpkStatusPage = () => import('@/views/marketing/MarketingSpkStatusPage.vue')
 const MarketingPaymentsPage = () => import('@/views/marketing/MarketingPaymentsPage.vue')
 const MarketingCommissionPage = () => import('@/views/marketing/MarketingCommissionPage.vue')
+const HeadTeamPage = () => import('@/views/marketing-head/HeadTeamPage.vue')
+const MarketingProfilePage = () => import('@/views/shared/MarketingProfilePage.vue')
 const HeadDashboardPage = () => import('@/views/marketing-head/HeadDashboardPage.vue')
 const HeadClientsPage = () => import('@/views/marketing-head/HeadClientsPage.vue')
 const HeadClientDetailPage = () => import('@/views/marketing-head/HeadClientDetailPage.vue')
@@ -260,6 +262,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { requiresAuth: true, role: 'admin' },
   },
   {
+    path: '/admin/pemasar/:id',
+    name: 'AdminMarketingProfile',
+    component: MarketingProfilePage,
+    meta: { requiresAuth: true, role: 'admin' },
+  },
+  {
     path: '/admin/spk',
     name: 'AdminSPK',
     component: SPKAdminPage,
@@ -309,6 +317,18 @@ const routes: Array<RouteRecordRaw> = [
     path: '/kepala-marketing/clients/:id',
     name: 'HeadClientDetail',
     component: HeadClientDetailPage,
+    meta: { requiresAuth: true, role: 'marketing_head' },
+  },
+  {
+    path: '/kepala-marketing/tim',
+    name: 'HeadTeam',
+    component: HeadTeamPage,
+    meta: { requiresAuth: true, role: 'marketing_head' },
+  },
+  {
+    path: '/kepala-marketing/tim/:id',
+    name: 'HeadMarketingProfile',
+    component: MarketingProfilePage,
     meta: { requiresAuth: true, role: 'marketing_head' },
   },
   {

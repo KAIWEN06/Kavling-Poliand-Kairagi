@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
 import { computed, onMounted, ref } from 'vue'
@@ -104,7 +105,7 @@ async function openProof(item: PurchaseRefundRow) {
       <li v-for="item in refunds" :key="item.id" class="pc-card">
         <div class="pc-card__top">
           <div>
-            <h3>{{ item.customer_name }}</h3>
+            <h3><CustomerLink :id="item.customer_id" :name="item.customer_name" /></h3>
             <p class="pc-muted">Kaveling {{ item.lot_number }}</p>
           </div>
           <span class="pc-strong">{{ formatRupiah(item.amount) }}</span>

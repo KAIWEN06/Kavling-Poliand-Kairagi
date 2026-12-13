@@ -98,7 +98,9 @@ const staleDays = ref(7)
 
 const scoped = computed(() => clients.value.filter((c) => !marketingId.value || c.marketing_id === marketingId.value))
 const lastTouch = (c: ClientListItem) => String(c.last_contacted_at || c.created_at)
+// Pembeli (punya transaksi aktif) bukan lagi sasaran tindak lanjut, apa pun status CRM-nya.
 const isStale = (c: ClientListItem) =>
+  !c.has_transaction &&
   c.crm_status !== 'Berhasil' &&
   c.crm_status !== 'Tidak Lanjut' &&
   new Date(lastTouch(c)).getTime() < Date.now() - staleDays.value * 86400000

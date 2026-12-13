@@ -38,14 +38,14 @@
       <StatusIllustration v-else-if="!shownRows.length" variant="no-result" size="sm" title="Komisi tidak ditemukan" description="Coba kata kunci atau pilihan lain." />
       <div v-else class="mk-table-wrap">
         <table class="mk-table mk-table--stack mk-compact mk-com">
-          <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th v-if="!isHead" class="num">Dasar hitung</th><th v-if="!isHead" class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Jadwal cair</th><th>Dibayar</th><th v-if="!isHead">Bukti</th></tr></thead>
+          <thead><tr><th>Klien / kaveling</th><th v-if="isHead">Pemasar</th><th>Jenis</th><th class="num">Dasar hitung</th><th class="num">Tarif</th><th class="num">Komisi</th><th>Status</th><th>Jadwal cair</th><th>Dibayar</th><th v-if="!isHead">Bukti</th></tr></thead>
           <tbody>
             <tr v-for="r in pager.items" :id="`notif-commission-${r.id}`" :key="r.id" :class="{ 'notif-target': focusedId === r.id }">
-              <td class="mk-cell-main">{{ r.customer_name }}<span class="mk-muted mk-block">{{ r.lot?.lot_number || '-' }}</span></td>
-              <td v-if="isHead" class="mk-com-owner" data-label="Pemasar">{{ memberName(r.marketing_id) }}</td>
+              <td class="mk-cell-main"><CustomerLink :id="r.transaction?.customers?.id" :name="r.customer_name" /><span class="mk-muted mk-block">{{ r.lot?.lot_number || '-' }}</span></td>
+              <td v-if="isHead" class="mk-com-owner" data-label="Pemasar"><MarketingLink :id="r.marketing_id" :name="memberName(r.marketing_id)" /></td>
               <td data-label="Jenis">{{ r.commission_type === 'Booking Fee' ? 'Tanda jadi' : 'Penjualan' }}</td>
-              <td v-if="!isHead" data-label="Dasar hitung" class="num" :class="{ 'is-empty': r.commission_rate == null }">{{ formatRupiah(r.base_amount) }}</td>
-              <td v-if="!isHead" data-label="Tarif" class="num">{{ r.commission_rate != null ? `${Number(r.commission_rate)}%` : 'Nominal tetap' }}</td>
+              <td data-label="Dasar hitung" class="num" :class="{ 'is-empty': r.commission_rate == null }">{{ formatRupiah(r.base_amount) }}</td>
+              <td data-label="Tarif" class="num">{{ r.commission_rate != null ? `${Number(r.commission_rate)}%` : 'Nominal tetap' }}</td>
               <td data-label="Komisi" class="num">{{ formatRupiah(r.commission_amount) }}</td>
               <td data-label="Status"><StatusBadge :label="commissionStatusLabel(r.status)" :tone="commissionStatusTone(r.status)" /></td>
               <td data-label="Jadwal cair" :class="{ 'is-empty': r.paid_at || releaseLabel(r) === '-' }">{{ releaseLabel(r) }}</td>
@@ -78,6 +78,8 @@
 </template>
 
 <script setup lang="ts">
+import MarketingLink from '@/components/ui/MarketingLink.vue'
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
@@ -85,6 +87,7 @@ import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import SkeletonStatGrid from '@/components/ui/skeletons/SkeletonStatGrid.vue'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import { usePagination } from '@/composables/usePagination'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import StatCard from '@/components/ui/StatCard.vue'

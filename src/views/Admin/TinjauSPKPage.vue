@@ -8,13 +8,13 @@
         <SkeletonDetailHeader v-if="loading" :sections="3" :rows="5" label="Memuat data SPK" />
         <div v-else-if="errorMessage" class="review-state review-error" role="alert"><strong>Data tidak dapat dimuat</strong><p>{{ errorMessage }}</p><AppButton size="small" @click="load()">Coba lagi</AppButton></div>
         <template v-else-if="data">
-          <header class="review-heading"><div> <h1>{{ data.request.spk_number }}</h1><span class="status-chip">Disetujui</span></div><span class="review-id">SPK #{{ data.request.id }} · Transaksi #{{ data.transaction.id }}</span></header>
+          <header class="review-heading"><div> <h1><CopyCode :value="data.request.spk_number" /></h1><span class="status-chip">Disetujui</span></div><span class="review-id">SPK #{{ data.request.id }} · Transaksi #{{ data.transaction.id }}</span></header>
           <section class="review-panel">
             <div class="section-head"><div><h2>Tahapan proses</h2><p class="review-note">{{ data.request.payment_method === 'Cash' ? 'Pembayaran tunai: 4 tahap.' : 'Pembayaran cicilan: 6 tahap.' }} Atur tanggal perkiraan, beri tahu klien bila tahap sudah bisa diproses, lalu tandai selesai.</p></div></div>
             <SpkProcessTimeline :spk-id="Number(data.request.id)" :down-payment="Number(data.transaction.down_payment || 0)" mode="admin" @changed="load()" />
           </section>
           <section class="review-panel"><h2>Informasi SPK</h2><dl class="info-grid">
-            <div><dt>Pembeli</dt><dd>{{ data.request.customer_full_name }}</dd></div><div><dt>Nomor telepon</dt><dd>{{ data.request.customer_phone }}</dd></div><div><dt>Kaveling</dt><dd>{{ data.request.lots?.lot_number || data.request.lot_id }}</dd></div><div><dt>Harga transaksi</dt><dd>{{ money(data.request.lot_price_snapshot) }}</dd></div><div><dt>Metode pembayaran</dt><dd>{{ data.request.payment_method === 'Cash' ? 'Tunai' : 'Cicilan' }}</dd></div><div><dt>Tanda jadi</dt><dd>{{ money(data.request.booking_fee_snapshot) }}</dd></div><div><dt>Pemasar</dt><dd>{{ data.request.profiles?.full_name || 'Tidak ada' }}</dd></div><div><dt>Sumber pengajuan</dt><dd>{{ data.request.submission_source }}</dd></div>
+            <div><dt>Pembeli</dt><dd><CustomerLink :id="data.request.customer_id" :name="data.request.customer_full_name" /></dd></div><div><dt>Nomor telepon</dt><dd>{{ data.request.customer_phone }}</dd></div><div><dt>Kaveling</dt><dd>{{ data.request.lots?.lot_number || data.request.lot_id }}</dd></div><div><dt>Harga transaksi</dt><dd>{{ money(data.request.lot_price_snapshot) }}</dd></div><div><dt>Metode pembayaran</dt><dd>{{ data.request.payment_method === 'Cash' ? 'Tunai' : 'Cicilan' }}</dd></div><div><dt>Tanda jadi</dt><dd>{{ money(data.request.booking_fee_snapshot) }}</dd></div><div><dt>Pemasar</dt><dd>{{ data.request.profiles?.full_name || 'Tidak ada' }}</dd></div><div><dt>Sumber pengajuan</dt><dd>{{ data.request.submission_source }}</dd></div>
           </dl>
             <IdentityInfo :customer-id="data.request.customer_id" editable title="Identitas pembeli sesuai KTP" />
           </section>
@@ -112,7 +112,9 @@
   </ion-page>
 </template>
 <script setup lang="ts">
+import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
+import CopyCode from '@/components/ui/CopyCode.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import { useToast } from '@/composables/useToast'
 import SkeletonDetailHeader from '@/components/ui/skeletons/SkeletonDetailHeader.vue'
@@ -406,4 +408,5 @@ useRealtimeRefresh(
 .paid-label { color:var(--status-success); font-weight:700; }
 
 .review-note { margin: 10px 0 0; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
+.review-heading > div { flex-wrap: wrap; }
 </style>

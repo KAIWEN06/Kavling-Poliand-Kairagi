@@ -73,7 +73,7 @@
           <div><dt>Email</dt><dd>{{ c.email || 'Belum tercatat' }}</dd></div>
           <div><dt>Alamat</dt><dd>{{ c.address || c.street_address || 'Belum tercatat' }}</dd></div>
           <div><dt>Wilayah</dt><dd>{{ [c.city_name, c.province_name].filter(Boolean).join(', ') || 'Belum tercatat' }}</dd></div>
-          <div><dt>Pemasar</dt><dd>{{ detail.marketing?.full_name || 'Belum ada pemasar' }}</dd></div>
+          <div><dt>Pemasar</dt><dd><MarketingLink :id="c.marketing_id" :name="detail.marketing?.full_name || 'Belum ada pemasar'" /></dd></div>
           <div><dt>Asal data klien</dt><dd>{{ SOURCE_LABEL[c.registration_source] || 'Belum tercatat' }}</dd></div>
           <div><dt>Terakhir dihubungi</dt><dd>{{ c.last_contacted_at ? formatDate(c.last_contacted_at) : 'Belum pernah' }}</dd></div>
           <div v-if="c.notes"><dt>Catatan awal</dt><dd>{{ c.notes }}</dd></div>
@@ -131,10 +131,11 @@
               </div>
               <div class="cd-grid">
                 <div><span>Skema bayar</span><strong>{{ tx.payment_type === 'Installment' ? 'Cicilan' : 'Tunai' }}</strong></div>
-                <div><span>Nilai kontrak</span><strong>{{ formatRupiah(tx.final_price) }}</strong></div>
+                <div><span>Total tagihan</span><strong>{{ formatRupiah(tx.balance.obligation) }}</strong></div>
                 <div><span>Terbayar</span><strong class="cd-ok">{{ formatRupiah(tx.balance.principalPaid) }}</strong></div>
                 <div><span>Sisa tagihan</span><strong :class="{ 'cd-ok': tx.balance.remaining <= 0 }">{{ formatRupiah(tx.balance.remaining) }}</strong></div>
               </div>
+              <BillBreakdown :price="Number(tx.final_price)" :total="tx.balance.obligation" :paid="tx.balance.principalPaid" :remaining="tx.balance.remaining" />
               <details class="cd-more">
                 <summary>Rincian pembayaran</summary>
                 <dl class="cd-dl">
@@ -220,7 +221,7 @@
         <article v-for="spk in detail.spks" :key="spk.id" class="cd-card">
           <div class="cd-lot-head cd-lot-head--line">
             <div class="cd-tx-title">
-              <strong>{{ spk.spk_number }}</strong>
+              <strong><CopyCode :value="spk.spk_number" /></strong>
               <span>Kaveling {{ spk.lot?.lot_number || '-' }} · diajukan {{ formatDate(spk.submitted_at) }} ({{ spk.submission_source }})</span>
             </div>
             <StatusBadge :label="spkLabel(spk.status)" :tone="spkTone(spk.status)" />
@@ -271,11 +272,11 @@
         <section class="cd-card">
           <div class="cd-card-head">
             <h3>Catatan dan arahan</h3>
-            <button v-if="!isHead" type="button" class="cd-btn-soft" @click="openNote">
-              <ion-icon :icon="addOutline" aria-hidden="true" /> Tambah
+            <button v-if="canNote && detail.notes.length" type="button" class="cd-btn-soft" @click="openNote">
+              <ion-icon :icon="addOutline" aria-hidden="true" /> {{ isHead ? 'Beri arahan' : 'Tambah' }}
             </button>
           </div>
-          <StatusIllustration v-if="!detail.notes.length" variant="empty-history" size="sm" title="Belum ada catatan" :description="!isHead ? 'Tambahkan catatan pertama.' : c.marketing_id ? 'Arahan untuk pemasar akan tampil di sini.' : 'Klien ini belum punya pemasar untuk diberi arahan.'" />
+          <StatusIllustration v-if="!detail.notes.length" :action-label="isHead ? 'Beri arahan' : 'Tambah catatan'" :on-action="canNote ? openNote : undefined" variant="empty-history" size="sm" title="Belum ada catatan" :description="!isHead ? 'Simpan hasil obrolan atau hal yang perlu diingat.' : c.marketing_id ? 'Tulis arahan pertama untuk pemasar klien ini.' : 'Klien ini belum punya pemasar untuk diberi arahan.'" />
           <div v-else class="cd-stack">
             <article v-for="note in notePager.items" :key="note.id" :class="['cd-lot', 'cd-note-card', { 'is-head': actorRole(note.created_by) === 'marketing_head' }]">
               <div class="cd-lot-head">
@@ -333,7 +334,7 @@
         <label class="mk-field">
           <span>Status</span>
           <AppSelect v-model="statusForm.status" class="mk-input">
-            <option v-for="s in CRM_STATUSES" :key="s" :value="s">{{ crmStatusLabel(s) }}</option>
+            <option v-for="s in STATUS_OPTIONS" :key="s" :value="s">{{ crmStatusLabel(s) }}</option>
           </AppSelect>
           <small>Tidak mengubah status SPK atau pembayaran.</small>
         </label>
@@ -407,7 +408,10 @@
 </template>
 
 <script setup lang="ts">
+import BillBreakdown from '@/components/ui/BillBreakdown.vue'
+import MarketingLink from '@/components/ui/MarketingLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
+import CopyCode from '@/components/ui/CopyCode.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
 import { usePagination } from '@/composables/usePagination'
 import { STALE_MESSAGE } from '@/utils/ensureAffected'
@@ -472,6 +476,8 @@ import { spkLotPrice } from '@/utils/spkLot'
 const props = withDefaults(defineProps<{ customerId: number; role: 'marketing' | 'head'; viewerName?: string }>(), { viewerName: '' })
 const router = useIonRouter()
 const isHead = computed(() => props.role === 'head')
+// Kepala hanya bisa memberi arahan bila klien sudah punya pemasar.
+const canNote = computed(() => !isHead.value || !!detail.value?.customer.marketing_id)
 const SOURCE_LABEL: Record<string, string> = { Marketing: 'Lewat pemasar', Admin: 'Lewat Admin', Client: 'Daftar sendiri' }
 
 type TabId = 'info' | 'lot' | 'spk' | 'crm' | 'notes' | 'commission'
@@ -550,7 +556,7 @@ function lotPrice(lot: any) {
 function txStatusLabel(tx: any) {
   const remaining = Number(tx.balance?.remaining ?? 0)
   if (tx.status === 'Sold' && remaining > 0) return 'Terjual · Belum Lunas'
-  if (remaining <= 0 && Number(tx.final_price) > 0 && tx.status !== 'Cancelled') return 'Lunas'
+  if (remaining <= 0 && Number(tx.balance?.obligation) > 0 && tx.status !== 'Cancelled') return 'Lunas'
   return transactionStatusLabel(tx.status)
 }
 function paidCount(tx: any) {
@@ -629,16 +635,22 @@ function describe(cause: unknown) {
 }
 
 // --- status
+// 'Baru' dan 'Belum Dihubungi' berarti sama di layar; hanya satu yang ditawarkan.
+const STATUS_OPTIONS = CRM_STATUSES.filter((s) => s !== 'Baru')
 const statusModal = ref(false)
-const statusForm = reactive({ status: 'Baru' as CrmStatus, note: '' })
+const statusForm = reactive({ status: 'Belum Dihubungi' as CrmStatus, note: '' })
+function currentStatus(): CrmStatus {
+  const status = c.value.crm_status as CrmStatus | null
+  return !status || status === 'Baru' ? 'Belum Dihubungi' : status
+}
 function openStatus() {
   formError.value = ''
-  statusForm.status = (c.value.crm_status as CrmStatus) || 'Baru'
+  statusForm.status = currentStatus()
   statusForm.note = ''
   statusModal.value = true
 }
 async function saveStatus() {
-  if (statusForm.status === c.value.crm_status && !statusForm.note.trim()) {
+  if (statusForm.status === currentStatus() && !statusForm.note.trim()) {
     statusModal.value = false
     toast.info('Tidak ada perubahan.')
     return
@@ -1024,4 +1036,6 @@ useRealtimeRefresh(
 .pl-marketing .cd-tx-title strong { font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; }
 .pl-marketing .cd-pill { border: 0; border-radius: 999px; background: var(--green-50); font-size: 0.75rem; }
 .pl-marketing .cd-chip { border-radius: 999px; font-size: 0.6875rem; }
+.cd-lot-head--line { flex-wrap: wrap; }
+.cd-lot-head--line .cd-tx-title { flex: 1 1 13rem; }
 </style>

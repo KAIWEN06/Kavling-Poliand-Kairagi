@@ -40,7 +40,7 @@
 
         <template v-if="paymentPage === 'proof'">
           <section class="payment-flow-page">
-            <PageBackButton :handler="closePaymentPage" :label="paymentBackLabel" />
+            <PageBackButton :handler="backFromProof" :label="returnSpkId ? 'Detail SPK' : paymentBackLabel" />
             <SkeletonRowList v-if="proofLoading" :rows="2" :fields="3" :subtitle="false" label="Memuat bukti pembayaran" />
             <StatusIllustration
               v-else-if="proofError"
@@ -58,13 +58,12 @@
               <section class="proof-info-card">
                 <div class="proof-card-heading">
                   <h1><ion-icon :icon="documentTextOutline" /> Informasi Transaksi</h1>
-                  <button type="button" class="proof-reference" @click="copyPaymentReference">{{ paymentReference(selectedProofPayment.payment) }} <ion-icon :icon="copyOutline" /></button>
                 </div>
                 <div class="proof-info-grid">
-                  <div><span>Klien</span><strong>{{ selectedProofPayment.customer?.full_name || 'Tidak tersedia' }}</strong><small>{{ selectedProofPayment.customer?.whatsapp_phone || selectedProofPayment.customer?.phone || 'Kontak belum tersedia' }}</small></div>
-                  <div><span>Nomor SPK</span><strong>{{ selectedProofPayment.spk?.spk_number || 'Belum terkait SPK' }}</strong><small>{{ selectedProofPayment.spk ? `Status SPK: ${selectedProofPayment.spk.status}` : 'Pembayaran transaksi' }}</small></div>
+                  <div><span>Klien</span><strong><CustomerLink :id="selectedProofPayment.customer?.id" :name="selectedProofPayment.customer?.full_name || 'Tidak tersedia'" /></strong><small>{{ selectedProofPayment.customer?.whatsapp_phone || selectedProofPayment.customer?.phone || 'Kontak belum tersedia' }}</small></div>
+                  <div><span>Nomor SPK</span><strong><CopyCode v-if="selectedProofPayment.spk?.spk_number" :value="selectedProofPayment.spk.spk_number" /><template v-else>Belum terkait SPK</template></strong><small>{{ selectedProofPayment.spk ? `Status SPK: ${selectedProofPayment.spk.status}` : 'Pembayaran transaksi' }}</small></div>
                   <div><span>Kaveling Terdaftar</span><strong>{{ selectedProofPayment.lot?.lot_number || 'Tidak tersedia' }}</strong><small>{{ selectedProofPayment.lot?.blocks?.name || 'Blok belum tersedia' }} · {{ selectedProofPayment.lot?.area ?? '-' }} m²</small></div>
-                  <div><span>Metode & Bank</span><strong>{{ selectedProofPayment.payment.payment_method || 'Tidak tersedia' }}</strong><small>Ref: {{ selectedProofPayment.payment.reference_number || 'Tidak dicantumkan' }}</small></div>
+                  <div><span>Metode & Bank</span><strong>{{ selectedProofPayment.payment.payment_method || 'Tidak tersedia' }}</strong><small v-if="selectedProofPayment.payment.reference_number">Ref. bank: {{ selectedProofPayment.payment.reference_number }}</small></div>
                   <div><span>Waktu Transaksi</span><strong>{{ formatShortDate(selectedProofPayment.payment.payment_date || selectedProofPayment.payment.created_at) }}</strong><small>{{ formatTime(selectedProofPayment.payment.created_at) }} WITA</small></div>
                 </div>
               </section>
@@ -91,22 +90,17 @@
                 <button v-if="proofSignedUrl" type="button" class="proof-download" @click="openProofViewer('proof')"><ion-icon :icon="downloadOutline" /> Lihat &amp; Unduh</button>
               </section>
               <section
-                v-if="selectedProofPayment.payment.status === 'Rejected'
-                  && selectedProofPayment.payment.payment_category === 'Booking'"
+                v-if="refundStatus === 'Refunded'"
                 id="booking-refund-proof"
                 class="proof-refund-section"
               >
                 <div class="proof-refund-heading">
                   <div>
                     <span>Pengembalian tanda jadi</span>
-                    <strong>{{ refundStatus === 'Refunded' ? 'Sudah dikembalikan' : 'Menunggu pengembalian' }}</strong>
+                    <strong>Sudah dikembalikan</strong>
                   </div>
-                  <span :class="['refund-status-badge', refundStatus === 'Refunded' ? 'refund-status-badge--done' : '']">
-                    {{ refundStatus === 'Refunded' ? 'Dikembalikan' : 'Proses' }}
-                  </span>
                 </div>
 
-                <template v-if="refundStatus === 'Refunded'">
                   <dl class="proof-refund-details">
                     <div><dt>Nominal</dt><dd>{{ formatCurrency(refundAmount || Number(selectedProofPayment.payment.amount || 0)) }}</dd></div>
                     <div v-if="refundTransferAt"><dt>Waktu transfer (WITA)</dt><dd>{{ formatMakassarDateTime(refundTransferAt) }}</dd></div>
@@ -121,38 +115,6 @@
                     {{ refundProofError }}
                   </AppNotice>
                   <button v-if="refundProofError" type="button" class="quiet-action" @click="loadSelectedPaymentProof()">Muat ulang</button>
-                </template>
-
-                <template v-else>
-                  <label class="refund-field">
-                    Metode pengembalian
-                    <input v-model.trim="refundMethod" type="text" placeholder="Contoh: Transfer Bank BCA" />
-                  </label>
-                  <label class="refund-field">
-                    Waktu transfer (WITA)
-                    <DateField with-time v-model="refundTransferAt" />
-                  </label>
-                  <label class="refund-field">
-                    Referensi bank <span>(opsional)</span>
-                    <input v-model.trim="refundBankReference" type="text" placeholder="Nomor referensi transfer" />
-                  </label>
-                  <label class="refund-field">
-                    Catatan
-                    <textarea v-model.trim="refundNote" rows="3" placeholder="Catatan tambahan pengembalian" />
-                  </label>
-                  <label class="refund-upload">
-                    Bukti pengembalian
-                    <FileInput :selected="!!refundFile" accept="image/jpeg,image/png,image/webp,application/pdf" :disabled="refundSubmitting" @change="onRefundProofSelected" />
-                    <span>{{ refundFile?.name || 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.' }}</span>
-                  </label>
-                  <AppNotice v-if="refundError" tone="error">
-                    {{ refundError }}
-                  </AppNotice>
-                  <button type="button" class="proof-refund-submit" :disabled="refundSubmitting || !refundFile" @click="submitRefundProof">
-                    <ion-spinner v-if="refundSubmitting" name="crescent" />
-                    {{ refundSubmitting ? 'Menyimpan...' : 'Simpan bukti' }}
-                  </button>
-                </template>
               </section>
               <PenaltyDetails v-if="selectedProofPayment.payment.status !== 'Pending'" :rows="proofPenaltyRows" audience="admin" />
               <div v-if="selectedProofPayment.payment.status === 'Pending'" class="proof-review-actions">
@@ -208,7 +170,7 @@
                 <header><span>1</span><div><strong>Identitas Klien & Kaveling</strong></div></header>
                 <div class="payment-step-body">
                   <label>Nama Pembeli (Calon Pemilik)</label>
-                  <div class="payment-identity-row"><span class="payment-identity-icon"><ion-icon :icon="peopleOutline" /></span><div><strong>{{ selectedReportLot.customerName }}</strong><small>{{ selectedReportLot.customerPhone || 'Nomor telepon belum tersedia' }}</small></div></div>
+                  <div class="payment-identity-row"><span class="payment-identity-icon"><ion-icon :icon="peopleOutline" /></span><div><strong><CustomerLink :id="Number(selectedReportLot.customerId)" :name="selectedReportLot.customerName" /></strong><small>{{ selectedReportLot.customerPhone || 'Nomor telepon belum tersedia' }}</small></div></div>
                   <label>Kaveling Properti Terkait</label>
                   <div class="payment-identity-row"><span class="payment-identity-icon payment-identity-icon--lot"><ion-icon :icon="businessOutline" /></span><div><strong>{{ selectedReportLot.lotCode }} {{ selectedReportLot.blockName }}</strong><small>{{ selectedReportLot.area ?? '-' }} m²</small></div></div>
                   <div class="payment-price-summary"><span>Total Tagihan <strong>{{ formatCurrency(selectedReportLot.finalPrice) }}</strong></span><span>Sisa Tagihan <strong>{{ formatCurrency(selectedReportLot.remaining) }}</strong></span><span v-if="selectedReportLot.pendingAmount > 0">Menunggu Verifikasi <strong>{{ formatCurrency(selectedReportLot.pendingAmount) }}</strong></span></div>
@@ -458,7 +420,7 @@
               <div class="report-contact-row">
                 <div>
                   <span>Pembeli</span>
-                  <strong>{{ selectedReportLot.customerName }}</strong>
+                  <strong><CustomerLink :id="Number(selectedReportLot.customerId)" :name="selectedReportLot.customerName" /></strong>
                   <small>{{ selectedReportLot.customerPhone || 'Nomor telepon belum tersedia' }}</small>
                 </div>
                 <a v-if="selectedReportLot.customerPhone" :href="whatsappUrl(selectedReportLot.customerPhone)" target="_blank" rel="noopener noreferrer" class="report-contact-action"><ion-icon :icon="chatbubbleEllipsesOutline" /> WhatsApp</a>
@@ -526,7 +488,7 @@
               </div>
               <article v-for="payment in lotPaymentsPager.items" :key="payment.id" class="report-payment-history-card">
                 <div class="report-payment-history-top">
-                  <div><strong>{{ payment.reference }}</strong><small>{{ formatDate(payment.date) }}</small></div>
+                  <div><strong>{{ formatDate(payment.date) }}</strong></div>
                 <div class="report-payment-status-group">
                   <span class="report-payment-status" :class="`report-payment-status--${payment.statusTone}`">{{ payment.statusLabel }}</span>
                   <span v-if="payment.refundStatus === 'Refunded'" class="report-payment-status report-payment-status--refunded">Sudah dikembalikan</span>
@@ -589,7 +551,7 @@
               <div class="report-detail-section-title"><h2 id="buyer-history-heading">Riwayat pembayaran</h2><span>{{ buyerPayments.length }} transaksi</span></div>
               <article v-for="payment in buyerPaymentsPager.items" :key="payment.id" class="report-payment-history-card">
                 <div class="report-payment-history-top">
-                  <div><strong>{{ payment.reference }}</strong><small>{{ formatDate(payment.date) }} · {{ payment.lotCode }}</small></div>
+                  <div><strong>{{ formatDate(payment.date) }}</strong><small>{{ payment.lotCode }}</small></div>
                   <div class="report-payment-status-group">
                     <span class="report-payment-status" :class="`report-payment-status--${payment.statusTone}`">{{ payment.statusLabel }}</span>
                   </div>
@@ -717,7 +679,7 @@
                       <ion-icon :icon="payment.flowDirection === 'inflow' ? checkmarkCircleOutline : closeCircleOutline" aria-hidden="true" />
                     </div>
                     <div class="report-recent-main">
-                      <strong>{{ payment.customerName }}</strong>
+                      <strong><CustomerLink :id="payment.customerId" :name="payment.customerName" /></strong>
                       <p v-if="payment.detail">{{ payment.detail }}</p>
                       <small>{{ formatShortDate(payment.date) }}</small>
                     </div>
@@ -745,7 +707,7 @@
                 <div v-if="filteredReportLots.length" class="report-lot-list">
                   <article v-for="lot in lotsPager.items" :key="lot.key" class="report-lot-card">
                     <div class="report-lot-card-heading">
-                      <div><h2>{{ lot.lotCode }} {{ lot.blockName }}</h2><p>Pembeli: <strong>{{ lot.customerName }}</strong></p></div>
+                      <div><h2>{{ lot.lotCode }} {{ lot.blockName }}</h2><p>Pembeli: <strong><CustomerLink :id="Number(lot.customerId)" :name="lot.customerName" /></strong></p></div>
                       <span class="report-lot-status" :class="`report-lot-status--${lot.statusTone}`">{{ lot.statusLabel }}</span>
                     </div>
                     <div class="report-lot-metrics">
@@ -815,7 +777,7 @@
             <StatusIllustration v-else-if="!cancellationRequests.length" variant="empty-data" size="sm" title="Tidak ada pengajuan menunggu" description="Pengajuan pembatalan baru akan muncul di sini." />
             <div v-else class="cancellation-request-list">
               <article v-for="request in cancellationPager.items" :key="request.id" class="cancellation-review-card">
-                <div class="cancellation-review-card__top"><div><span>Pengajuan #{{ request.id }} · {{ formatShortDate(request.created_at) }}</span><h2>{{ request.customer_name }}</h2><small>{{ request.customer_phone || 'Nomor kontak tidak tersedia' }}</small></div><strong>{{ request.lot_number }}<small>{{ request.block_name || 'Blok belum tersedia' }}</small></strong></div>
+                <div class="cancellation-review-card__top"><div><span>Pengajuan #{{ request.id }} · {{ formatShortDate(request.created_at) }}</span><h2><CustomerLink :id="request.customer_id" :name="request.customer_name" /></h2><small>{{ request.customer_phone || 'Nomor kontak tidak tersedia' }}</small></div><strong>{{ request.lot_number }}<small>{{ request.block_name || 'Blok belum tersedia' }}</small></strong></div>
                 <p class="cancellation-review-reason">{{ request.reason }}</p>
                 <p class="cancellation-review-recipient">{{ request.recipient_account_number ? `Rekening: ${request.recipient_bank} ${request.recipient_account_number}, a.n. ${request.recipient_account_name}` : 'Rekening tujuan belum diisi.' }}</p>
                 <div class="cancellation-review-actions">
@@ -937,7 +899,7 @@
           <label class="finance-search">
             <ion-icon :icon="searchOutline" aria-hidden="true" />
             <span class="visually-hidden">Cari transaksi</span>
-            <input v-model="query" type="search" placeholder="Cari nama, kode kaveling, atau metode pembayaran" />
+            <input v-model="query" type="search" placeholder="Cari nama, kaveling, nomor SPK, atau metode" />
             <button v-if="query" type="button" aria-label="Hapus pencarian" @click="query = ''"><ion-icon :icon="closeOutline" aria-hidden="true" /></button>
           </label>
 
@@ -954,12 +916,10 @@
               <article v-for="transaction in transactionPager.items" :key="transaction.id" class="transaction-card" :class="{ 'transaction-card--target': isTargetTransaction(transaction) }">
                 <div class="transaction-head">
                   <div class="customer-mark" :class="`customer-mark--${transaction.status}`">{{ initials(transaction.customerName) }}</div>
-                  <div class="transaction-customer"><h2>{{ transaction.customerName }}</h2><p>{{ transaction.lotCode }} · {{ transaction.paymentType }}</p></div>
+                  <div class="transaction-customer"><h2><CustomerLink :id="transaction.customerId" :name="transaction.customerName" /></h2><p>{{ transaction.lotCode }} · {{ transaction.paymentType }}</p></div>
                   <span class="status-badge" :class="`status-badge--${transaction.status}`">
                     {{ transaction.refundStatus === 'Refunded'
                       ? 'Sudah dikembalikan'
-                      : transaction.refundStatus === 'Pending Refund'
-                        ? 'Menunggu Pengembalian'
                         : transaction.reviewStatus === 'Needs Reupload'
                           ? 'Perlu unggah ulang'
                           : transaction.reviewStatus === 'Rejected'
@@ -1004,7 +964,7 @@
             <h3><span>{{ group.label }} ({{ group.items.length }})</span><span :class="group.tone">{{ formatCurrency(group.total) }}</span></h3>
             <ul>
               <li v-for="item in group.items" :key="item.id">
-                <span><strong>{{ item.customerName }}</strong><small>{{ item.detail }}</small><small>{{ formatShortDate(item.date) }}</small></span>
+                <span><strong><CustomerLink :id="item.customerId" :name="item.customerName" /></strong><small>{{ item.detail }}</small><small>{{ formatShortDate(item.date) }}</small></span>
                 <span class="money-detail__amount">{{ formatCurrency(item.amount) }}</span>
               </li>
             </ul>
@@ -1076,7 +1036,7 @@
         >
           <div class="payment-review-dialog">
             <p><strong>{{ formatCurrency(Number(selectedProofPayment?.payment.amount ?? 0)) }}</strong> tidak lagi dihitung sebagai terbayar. Transaksi yang jadi belum lunas kembali berstatus Dipesan. Tindakan ini permanen.</p>
-            <AppNotice tone="warning" message="Bila uang sudah masuk dan akan dikirim balik, jangan batalkan di sini. Gunakan pengembalian tanda jadi atau pembatalan pembelian agar bukti transfernya sampai ke pembeli." />
+            <AppNotice tone="warning" message="Batalkan hanya jika uang tidak masuk atau tercatat ganda. Tanda jadi tidak dikembalikan; pembelian yang batal diproses lewat pembatalan pembelian." />
             <label for="payment-reversal-reason">Alasan pembatalan (wajib)</label>
             <textarea id="payment-reversal-reason" v-model="reversalDraft" rows="3" maxlength="500" required enterkeyhint="done" placeholder="Contoh: transfer tidak masuk ke rekening" />
             <label class="reversal-ack">
@@ -1241,8 +1201,11 @@
 </template>
 
 <script setup lang="ts">
+import CustomerLink from '@/components/ui/CustomerLink.vue'
+import { ledgerSourceName } from '@/utils/financialCashflow'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
+import CopyCode from '@/components/ui/CopyCode.vue'
 import PageBackButton from '@/components/ui/PageBackButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import DateField from '@/components/ui/DateField.vue'
@@ -1263,7 +1226,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter, type LocationQuery } from 'vue-router'
 import { useOwnRouteQuery } from '@/composables/useOwnRouteQuery'
 import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/vue'
-import { addCircleOutline, addOutline, arrowForwardOutline, businessOutline, calendarOutline, chatbubbleEllipsesOutline, checkmarkCircleOutline, eyeOutline, chevronBackOutline, chevronForwardOutline, closeCircleOutline, closeOutline, copyOutline, createOutline, documentTextOutline, downloadOutline, imageOutline, informationCircleOutline, peopleOutline, pieChartOutline, refreshOutline, saveOutline, searchOutline, shieldCheckmarkOutline, starOutline, timeOutline, trashOutline, walletOutline } from 'ionicons/icons'
+import { addCircleOutline, addOutline, arrowForwardOutline, businessOutline, calendarOutline, chatbubbleEllipsesOutline, checkmarkCircleOutline, eyeOutline, chevronBackOutline, chevronForwardOutline, closeCircleOutline, closeOutline, createOutline, documentTextOutline, downloadOutline, imageOutline, informationCircleOutline, peopleOutline, pieChartOutline, refreshOutline, saveOutline, searchOutline, shieldCheckmarkOutline, starOutline, timeOutline, trashOutline, walletOutline } from 'ionicons/icons'
 import AppPullRefresh from '@/components/common/AppPullRefresh.vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
@@ -1310,6 +1273,7 @@ const { celebrate } = useCelebration()
 type FinanceStatus = 'pending' | 'verified' | 'overdue'
 type FinanceTransaction = {
   id: string
+  customerId?: number
   customerName: string
   lotCode: string
   paymentType: string
@@ -1430,6 +1394,8 @@ const routeQuery = useOwnRouteQuery()
 const router = useRouter()
 const targetPaymentId = ref('')
 const targetSpkRequestId = ref('')
+/** Diisi bila bukti dibuka dari detail SPK; tombol kembali pulang ke sana. */
+const returnSpkId = ref('')
 const activeView = ref<'verification' | 'instructions' | 'reports' | 'ledger' | 'cancellations' | 'plans'>('verification')
 const ledgerEntries = ref<FinancialLedgerEntry[]>([])
 const ledgerLoading = ref(false)
@@ -1456,7 +1422,6 @@ const pendingCancellationCount = computed(() => cancellationRequests.value.lengt
 type ReportTab = 'summary' | 'lots' | 'buyers'
 type ReportPayment = {
   id: string
-  reference: string
   customerId: string
   customerName: string
   customerPhone: string
@@ -1599,13 +1564,10 @@ const reversalNoMoney = ref(false)
 const reversalReason = ref<string | null>(null)
 const reviewReason = ref('')
 const reviewTargetStatus = ref<'Confirmed' | 'Rejected' | 'Needs Reupload'>('Confirmed')
-const refundFile = ref<File | null>(null)
 const refundMethod = ref('')
 const refundNote = ref('')
 const refundBankReference = ref('')
 const refundTransferAt = ref(currentMakassarDateTimeLocal())
-const refundSubmitting = ref(false)
-const refundError = ref('')
 const refundStatus = ref<'Pending Refund' | 'Refunded' | null>(null)
 const refundProofPath = ref('')
 const refundProofSignedUrl = ref('')
@@ -1727,7 +1689,6 @@ function normalizeReportPayment(payment: FinancePaymentRecord, customer: Finance
   const date = payment.payment_date || payment.created_at || transaction?.booking_date || customer.created_at || new Date().toISOString()
   return {
     id: String(payment.id),
-    reference: `TRX-${String(payment.id).padStart(6, '0')}`,
     customerId: String(customer.id),
     customerName: customer.full_name || 'Pembeli',
     customerPhone: customer.whatsapp_phone || customer.phone || '',
@@ -1919,16 +1880,18 @@ function describeEntry(entry: CashflowEntry) {
   const lotCode = payment?.lotCode ?? refundPayment?.lotCode ?? party?.lotCode
   const kind = entry.source_table === 'payments' ? ledgerEntryTitle(entry) : party?.kind ?? ledgerSourceName(entry.source_table)
   return {
+    customerId: Number(payment?.customerId ?? refundPayment?.customerId) || undefined,
     title: name ? (entry.flow_direction === 'outflow' ? `Kepada ${name}` : name) : kind,
     meta: [name ? kind : '', lotCode, party?.buyerName ? `pembeli ${party.buyerName}` : ''].filter(Boolean),
   }
 }
 function toReportTransaction(entry: CashflowEntry) {
-  const { title, meta } = describeEntry(entry)
+  const { title, meta, customerId } = describeEntry(entry)
   const detail = [...meta, entry.bank_reference ? `Ref. ${entry.bank_reference}` : ''].filter(Boolean).join(' · ')
   return {
     id: String(entry.id),
     customerName: title,
+    customerId,
     detail,
     date: entry.occurred_on,
     amount: entry.amount,
@@ -2249,15 +2212,6 @@ function ledgerEntryTitle(entry: Pick<FinancialLedgerEntry, 'category' | 'instal
     ? formatInstallmentRange(entry.installment_numbers, entry.installment_total)
     : paymentCategoryLabel(entry.category)
 }
-function ledgerSourceName(source: string) {
-  if (source === 'payments') return 'Pembayaran'
-  if (source === 'payment_penalties') return 'Denda keterlambatan'
-  if (source === 'booking_fee_refunds') return 'Pengembalian tanda jadi'
-  if (source === 'purchase_refunds') return 'Pengembalian pembelian'
-  if (source === 'marketing_commissions') return 'Komisi marketing'
-  if (source === 'financial_reversal') return 'Pembayaran dibatalkan'
-  return 'Transaksi lain'
-}
 function formatDate(value: string) { return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Makassar' }).format(new Date(value)) }
 function formatMakassarDateTime(value: string) {
   const date = new Date(value)
@@ -2341,9 +2295,6 @@ function paymentStatusLabel(status: string) {
         : status === 'Reversed' ? 'Dibatalkan'
           : 'Menunggu Verifikasi'
 }
-function paymentReference(payment: PaymentDetail['payment']) {
-  return payment.reference_number?.trim() || `TRX-${String(payment.id).padStart(6, '0')}`
-}
 function formatTime(value: string) {
   return new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value))
 }
@@ -2375,7 +2326,14 @@ const paymentBackLabel = computed(() => {
   }[activeView.value]
 })
 
+function backFromProof() {
+  const spkId = returnSpkId.value
+  closePaymentPage()
+  if (spkId) void router.replace({ name: 'AdminSPK', query: { spkId, nt: String(Date.now()) } })
+}
+
 function closePaymentPage() {
+  returnSpkId.value = ''
   paymentPage.value = 'none'
   clearPaymentProof()
   proofZoomOpen.value = false
@@ -2406,7 +2364,11 @@ async function openPaymentProof(paymentId: number, focusRefund = false) {
 }
 function openRelatedSpk(transaction: FinanceTransaction) {
   if (!transaction.spkRequestId) return
-  void router.push({ name: 'AdminSPK', query: { spkId: transaction.spkRequestId } })
+  void router.push({ name: 'AdminSPK', query: { spkId: transaction.spkRequestId, ...paymentReturnQuery(transaction.id, transaction.amount) } })
+}
+/** Bekal agar halaman SPK bisa menawarkan jalan pulang ke bukti pembayaran ini. */
+function paymentReturnQuery(paymentId: string | number, amount: number) {
+  return { returnPayment: String(paymentId), returnAmount: String(amount), nt: String(Date.now()) }
 }
 const canApproveRelatedSpk = computed(() => {
   const detail = selectedProofPayment.value
@@ -2418,7 +2380,8 @@ const canApproveRelatedSpk = computed(() => {
 function approveRelatedSpk() {
   const spkId = selectedProofPayment.value?.payment.spk_request_id
   if (!spkId) return
-  void router.push({ name: 'AdminSPK', query: { spkId: String(spkId), approve: '1' } })
+  const { id, amount } = selectedProofPayment.value!.payment
+  void router.push({ name: 'AdminSPK', query: { spkId: String(spkId), approve: '1', ...paymentReturnQuery(id, Number(amount)) } })
 }
 function handleFinanceTransactionAction(transaction: FinanceTransaction) {
   if (
@@ -2430,6 +2393,7 @@ function handleFinanceTransactionAction(transaction: FinanceTransaction) {
       query: {
         spkId: transaction.spkRequestId,
         refund: '1',
+        ...paymentReturnQuery(transaction.id, transaction.amount),
       },
     })
     return
@@ -2450,12 +2414,10 @@ async function loadSelectedPaymentProof(paymentId?: number) {
     refundProofSignedUrl.value = ''
     refundProofError.value = ''
     refundAmount.value = Number(detail.payment.amount || 0)
-    refundFile.value = null
     refundMethod.value = ''
     refundNote.value = ''
     refundBankReference.value = ''
     refundTransferAt.value = currentMakassarDateTimeLocal()
-    refundError.value = ''
 
     if (
       detail.payment.payment_category === 'Booking'
@@ -2555,15 +2517,6 @@ async function loadSelectedPaymentProof(paymentId?: number) {
     proofLoading.value = false
   }
 }
-async function copyPaymentReference() {
-  if (!selectedProofPayment.value) return
-  try {
-    await navigator.clipboard.writeText(paymentReference(selectedProofPayment.value.payment))
-    showMessage('Nomor transaksi berhasil disalin.')
-  } catch {
-    showMessage('Tidak dapat menyalin nomor transaksi dari browser ini.', 'error')
-  }
-}
 async function reviewPayment(status: 'Confirmed' | 'Rejected' | 'Needs Reupload') {
   if (!selectedProofPayment.value || reviewSaving.value) return
   if (status !== 'Confirmed') {
@@ -2646,118 +2599,6 @@ async function submitPaymentReview() {
     else celebrate({ tone: 'failed', title: 'Pemeriksaan gagal disimpan', message })
   } finally {
     reviewSaving.value = false
-  }
-}
-function onRefundProofSelected(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0] ?? null
-  refundError.value = ''
-
-  if (!file) {
-    refundFile.value = null
-    return
-  }
-  if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
-    refundFile.value = null
-    input.value = ''
-    refundError.value = 'Format bukti harus JPG, PNG, WEBP, atau PDF.'
-    return
-  }
-  if (file.size > 5 * 1024 * 1024) {
-    refundFile.value = null
-    input.value = ''
-    refundError.value = 'Ukuran bukti maksimal 5 MB.'
-    return
-  }
-  refundFile.value = file
-}
-
-async function submitRefundProof() {
-  if (
-    !selectedProofPayment.value
-    || !refundFile.value
-    || refundSubmitting.value
-  ) return
-
-  const payment = selectedProofPayment.value.payment
-  if (
-    payment.payment_category !== 'Booking'
-    || !payment.spk_request_id
-  ) {
-    refundError.value = 'Pengembalian hanya tersedia untuk pembayaran tanda jadi SPK.'
-    return
-  }
-
-  refundSubmitting.value = true
-  refundError.value = ''
-  let uploadedPath = ''
-
-  try {
-    const extension = refundFile.value.name.split('.').pop()?.toLowerCase() || 'jpg'
-    const safeExtension = /^[a-z0-9]{2,5}$/.test(extension) ? extension : 'jpg'
-    uploadedPath = `refund/${payment.spk_request_id}/${Date.now()}-${crypto.randomUUID()}.${safeExtension}`
-
-    let uploadError: { message: string; statusCode?: string; status?: number } | null = null
-
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      const { error } = await supabase.storage
-        .from('payment-proofs')
-        .upload(uploadedPath, refundFile.value, {
-          cacheControl: '3600',
-          upsert: attempt > 1,
-          contentType: refundFile.value.type,
-        })
-
-      if (!error) {
-        uploadError = null
-        break
-      }
-
-      uploadError = error as { message: string; statusCode?: string; status?: number }
-      const retryable =
-        String(uploadError.statusCode || '').includes('520')
-        || uploadError.status === 520
-        || /520|timeout|timed out|network/i.test(uploadError.message)
-
-      if (!retryable || attempt === 3) break
-      await new Promise((resolve) => window.setTimeout(resolve, attempt * 700))
-    }
-
-    if (uploadError) {
-      if (/520|timeout|timed out|network/i.test(uploadError.message)) {
-        throw new Error(
-          'Berkas belum bisa dikirim. Bukti belum disimpan. Tunggu beberapa saat lalu coba lagi.',
-        )
-      }
-      throw uploadError
-    }
-
-    const { error: rpcError } = await supabase.rpc('record_booking_fee_refund', {
-      p_payment_id: payment.id,
-      p_proof_path: uploadedPath,
-      p_refund_method: refundMethod.value,
-      p_refund_note: refundNote.value,
-      p_bank_reference: refundBankReference.value.trim() || null,
-      p_refunded_at: makassarDateTimeLocalToIso(refundTransferAt.value),
-    })
-
-    if (rpcError) {
-      await supabase.storage.from('payment-proofs').remove([uploadedPath])
-      throw rpcError
-    }
-
-    refundStatus.value = 'Refunded'
-    refundProofPath.value = uploadedPath
-    refundFile.value = null
-    showMessage('Bukti pengembalian berhasil dicatat.')
-    await loadSelectedPaymentProof(payment.id)
-    await loadTransactions()
-  } catch (error) {
-    refundError.value = error instanceof Error
-      ? error.message
-      : 'Bukti pengembalian gagal disimpan.'
-  } finally {
-    refundSubmitting.value = false
   }
 }
 async function loadSchedulesForSelectedLot() {
@@ -3222,6 +3063,7 @@ async function loadTransactions(silent = false, background = false) {
         : paymentRecordLabel(payment)
       return {
         id: String(payment.id),
+        customerId: customer?.id,
         customerName: customer?.full_name || 'Pelanggan tidak tersedia',
         lotCode,
         paymentType,
@@ -3256,10 +3098,14 @@ async function applyRouteIntent(params: LocationQuery) {
   if (requestedStatus === 'pending' || requestedStatus === 'verified' || requestedStatus === 'overdue') {
     activeFilter.value = requestedStatus
   }
-  await loadTransactions()
   const paymentId = Number(targetPaymentId.value)
-  if (Number.isInteger(paymentId) && paymentId > 0) {
-    await openPaymentProof(paymentId)
+  const directProof = Number.isInteger(paymentId) && paymentId > 0
+  returnSpkId.value = directProof && params.from === 'spk' ? targetSpkRequestId.value : ''
+  // Bukti dibuka tanpa menunggu daftar, supaya daftar tidak sempat tampil.
+  const opening = directProof ? openPaymentProof(paymentId) : undefined
+  await loadTransactions()
+  if (opening) {
+    await opening
   } else if (targetSpkRequestId.value) {
     const targetPayment = directPaymentRecords.value.find(({ payment }) => String(payment.spk_request_id ?? '') === targetSpkRequestId.value)
     if (targetPayment) {
@@ -3321,7 +3167,7 @@ useRealtimeRefresh(
   {
     pauseWhen: () =>
       paymentPage.value !== 'none' || reviewDialogOpen.value || reviewSaving.value || reversalDialogOpen.value || reversalSaving.value || paymentSaving.value ||
-      refundSubmitting.value || cancellationDecisionOpen.value || cancellationDecisionSaving.value ||
+      cancellationDecisionOpen.value || cancellationDecisionSaving.value ||
       planModalOpen.value || planDeleteModalOpen.value || planSaving.value || planDeleting.value ||
       bankModalOpen.value || bankSaving.value,
   },
@@ -3703,7 +3549,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .proof-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 .proof-card-heading h1, .proof-file-card h2 { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 0.875rem; }
 .proof-card-heading h1 ion-icon, .proof-file-card h2 ion-icon { color: var(--poliland-gold-text); font-size: 1.1875rem; }
-.proof-reference { display: inline-flex; max-width: 58%; align-items: center; gap: 5px; padding: 6px 8px; overflow: hidden; border: 0; border-radius: 999px; background: var(--surface-muted); color: var(--text-secondary); font: inherit; font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .proof-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 12px; }
 .proof-info-grid > div { min-width: 0; }
 .proof-info-grid span, .proof-info-grid small { display: block; color: var(--text-secondary); font-size: 0.6875rem; }
@@ -3761,11 +3606,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .refund-field:focus-within { color: var(--text-primary); }
 .refund-field input:focus-visible, .refund-field textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--poliland-green) 35%, transparent); outline-offset: 2px; }
 .refund-field textarea { resize: vertical; }
-.refund-upload { display: grid; gap: 6px; min-height: 44px; padding: 10px 12px; border: 1px dashed var(--border-default); border-radius: var(--radius-control); font-size: 0.6875rem; }
-.refund-upload span { color: var(--text-secondary); }
 
-.proof-refund-submit { min-height: 46px; border: 0; border-radius: var(--radius-control); background: var(--poliland-green); color: #fff; font: inherit; font-size: 0.75rem; font-weight: var(--font-weight-semibold); cursor: pointer; }
-.proof-refund-submit:disabled { opacity: .55; cursor: not-allowed; }
 .payment-review-dialog { display: grid; gap: 9px; }
 .payment-review-dialog p { margin: 0 0 5px; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; }
 .payment-review-dialog label { font-size: 0.6875rem; font-weight: var(--font-weight-semibold); }
@@ -3844,7 +3685,6 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 @media (max-width: 360px) {
   .proof-info-grid { gap: 13px 8px; }
   .proof-card-heading { align-items: flex-start; flex-direction: column; }
-  .proof-reference { max-width: 100%; }
   .payment-schedule-option { grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px; padding: 8px; }
   .payment-schedule-amount { font-size: 0.6875rem; }
 }
@@ -4042,4 +3882,9 @@ ion-content { --padding-bottom: 0px; }
 .chart-legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .chart-legend i { display: block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--poliland-green); }
 .chart-legend i.chart-bar--expense { background: var(--status-danger); }
+/* Di HP, kolom setengah lebar tidak muat untuk nomor SPK. */
+@media (max-width: 480px) {
+  .proof-info-grid { grid-auto-flow: row dense; }
+  .proof-info-grid > div:has(.copy-code) { grid-column: 1 / -1; }
+}
 </style>

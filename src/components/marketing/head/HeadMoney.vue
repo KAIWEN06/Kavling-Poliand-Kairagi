@@ -9,15 +9,15 @@
       </button>
       <button type="button" role="radio" :aria-checked="flow === 'out'" @click="flow = 'out'">
         <strong>{{ loaded ? formatRupiah(totalOut) : '…' }}</strong>
-        <span>Uang keluar</span>
-        <small>{{ outgoing.length }} komisi dibayar</small>
+        <span>Komisi dibayar</span>
+        <small>{{ outgoing.length }} komisi</small>
       </button>
     </div>
 
     <p class="mk-muted">
       {{ flow === 'in'
-        ? 'Dari pembayaran klien yang sudah dikonfirmasi Admin, menurut tanggal konfirmasi.'
-        : 'Dari komisi pemasar yang sudah dibayar, menurut tanggal bayar.' }}
+        ? 'Dari klien tim pemasaran saja, setelah dikonfirmasi Admin. Ketuk baris untuk melihat datanya.'
+        : 'Komisi pemasar menurut tanggal bayar. Pengembalian dana tidak termasuk.' }}
     </p>
 
     <SkeletonRowList v-if="!loaded && !error" :rows="4" :fields="3" label="Memuat transaksi" />

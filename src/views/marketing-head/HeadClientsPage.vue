@@ -1,5 +1,5 @@
 <template>
-  <MarketingPageLayout title="Klien" tab-variant="head" @refresh="list?.reload()">
+  <MarketingPageLayout title="Klien" tab-variant="head" :show-back="fromLink" back-route="/beranda-kepala-marketing" @refresh="list?.reload()">
     <ClientListView
       ref="list"
       role="head"
@@ -27,11 +27,15 @@ const q = (key: string) => {
   const value = query.value[key]
   return typeof value === 'string' ? value : null
 }
+/* Datang dari tautan ringkasan: sediakan jalan kembali ke halaman asal. */
+const fromLink = computed(() => Boolean(q('marketing') || q('crm') || q('city')))
 const initialFilters = computed(() => ({
   crmStatus: q('crm'),
   marketingId: q('marketing'),
   from: q('from'),
   to: q('to'),
+  city: q('city'),
+  province: q('province'),
 }))
 
 /* Halaman tersimpan di tumpukan Ionic: muat ulang saat kembali, karena data bisa berubah selama berpindah halaman. */

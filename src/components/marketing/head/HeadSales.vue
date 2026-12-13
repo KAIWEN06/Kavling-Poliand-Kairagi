@@ -8,7 +8,7 @@
         <small>{{ loaded ? `${of(o.value).length} kaveling` : '…' }}</small>
       </button>
     </div>
-    <p class="mk-muted">Harga kaveling terjual.</p>
+    <p class="mk-muted">Total tagihan kaveling terjual, termasuk margin cicilan. Ketuk pembeli untuk melihat rinciannya.</p>
     <button type="button" class="mk-btn mk-btn--ghost" :disabled="!loaded || !!error || !shown.length || exporting" @click="exportPdf">
       <ion-icon :icon="downloadOutline" aria-hidden="true" />
       {{ exporting ? 'Menyiapkan...' : 'Unduh PDF' }}
@@ -50,6 +50,7 @@ import { computed, onMounted, ref } from 'vue'
 import { IonIcon } from '@ionic/vue'
 import { downloadOutline } from 'ionicons/icons'
 import AppPagination from '@/components/ui/AppPagination.vue'
+import { totalDue } from '@/composables/useFinanceCalculations'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import SkeletonRowList from '@/components/ui/skeletons/SkeletonRowList.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
@@ -92,7 +93,7 @@ const rows = computed(() =>
       ownerId: one(t.customers)?.marketing_id as string,
       lot: (one(t.lots)?.lot_number ?? '-') as string,
       type: t.payment_type as string,
-      amount: Number(t.final_price),
+      amount: totalDue(t),
       date: t.booking_date as string,
     }))
     .filter((r) => teamIds.value.has(r.ownerId) && (!props.marketingId || r.ownerId === props.marketingId) && r.date >= props.from && r.date <= props.to),
@@ -118,7 +119,7 @@ function pdfInput(): PdfReportInput {
       : [count, ['Total penjualan', formatPdfRupiah(sum(''))], ['Tunai', formatPdfRupiah(sum('Cash'))], ['Cicilan', formatPdfRupiah(sum('Installment'))]],
     sections: [{
       title: `Daftar penjualan (${list.length})`,
-      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Pembayaran', 'Pemasar', 'Harga'],
+      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Pembayaran', 'Pemasar', 'Total tagihan'],
       body: list.map((r) => [formatDate(r.date), r.name, r.lot, r.type === 'Cash' ? 'Tunai' : 'Cicilan', memberName(r.ownerId), formatPdfRupiah(r.amount)]),
       rightAlign: [5],
     }],

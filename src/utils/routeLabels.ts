@@ -34,6 +34,9 @@ export const ROUTE_LABELS: Record<string, string> = {
 
   HeadClients: 'Daftar klien',
   HeadClientDetail: 'Detail klien',
+  HeadTeam: 'Tim pemasar',
+  HeadMarketingProfile: 'Data pemasar',
+  AdminMarketingProfile: 'Data pemasar',
   HeadCrm: 'Progres klien',
   HeadSpk: 'Status SPK',
   HeadPayments: 'Pembayaran',

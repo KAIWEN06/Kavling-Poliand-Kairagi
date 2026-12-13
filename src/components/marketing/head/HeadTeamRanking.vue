@@ -9,11 +9,8 @@
         <ScrollReveal :delay="Math.min(index, 8) * 60">
           <article class="rank-card">
             <header>
-              <span :class="['rank-number', { 'is-first': pager.from + index === 1 }]" :aria-label="`Peringkat ${pager.from + index}`">{{ pager.from + index }}</span>
-              <div>
-                <h3>{{ m.full_name }}</h3>
-                <p>{{ m.last_activity_at ? `Aktif ${formatRelative(m.last_activity_at)}` : 'Belum ada aktivitas' }}</p>
-              </div>
+              <h3><MarketingLink :id="m.id" :name="m.full_name" /></h3>
+              <p>{{ m.last_activity_at ? `Aktif ${formatRelative(m.last_activity_at)}` : 'Belum ada aktivitas' }}</p>
             </header>
 
             <dl class="rank-main">
@@ -21,35 +18,131 @@
               <div><dt>Nilai penjualan</dt><dd>{{ formatRupiahShort(m.contract_value) }}</dd></div>
             </dl>
 
-            <details class="rank-more">
-              <summary>Rincian klien dan komisi</summary>
-              <dl>
-                <div><dt>Total klien</dt><dd>{{ m.total_clients }}</dd></div>
-                <div><dt>Berminat</dt><dd>{{ m.interested }}</dd></div>
-                <div><dt>Konversi</dt><dd>{{ m.conversion_rate }}%</dd></div>
-                <div><dt>Komisi</dt><dd>{{ formatRupiah(m.commission_total) }}</dd></div>
-              </dl>
-              <p>Penjualan dan komisi mengikuti periode. Data klien adalah kondisi saat ini.</p>
-            </details>
+            <button type="button" class="rank-open" aria-haspopup="dialog" @click="openDetail(m)">Rincian penjualan dan komisi</button>
           </article>
         </ScrollReveal>
       </li>
     </ol>
 
     <AppPagination v-model:page="pager.page" :total-pages="pager.totalPages" :total="pager.total" :page-size="pager.pageSize" />
+
+    <AppModal v-model="detailOpen" :title="selected?.full_name ?? ''" :show-footer="false">
+      <template v-if="selected">
+        <dl class="detail-stats">
+          <div><dt>Total klien</dt><dd><button type="button" aria-label="Lihat daftar klien pemasar ini" @click="openList()">{{ selected.total_clients }} ›</button></dd></div>
+          <div><dt>Berminat</dt><dd><button type="button" aria-label="Lihat klien yang berminat" @click="openList('group:warm')">{{ selected.interested }} ›</button></dd></div>
+          <div><dt>Konversi</dt><dd>{{ selected.conversion_rate }}%</dd></div>
+        </dl>
+
+        <p v-if="detailError" class="detail-note">Rincian belum dapat dimuat. <button type="button" class="detail-retry" @click="loadDetail">Coba lagi</button></p>
+        <p v-else-if="!detailReady" class="detail-note">Memuat rincian…</p>
+        <p v-else-if="!entries.length" class="detail-note">Tidak ada penjualan pada periode ini.</p>
+
+        <template v-else>
+          <p class="detail-total"><span>Total komisi</span><strong>{{ formatRupiah(totalCommission) }}</strong></p>
+
+          <ul class="detail-list">
+            <li v-for="entry in entryPager.items" :key="entry.id">
+              <div class="detail-line"><strong>Kaveling {{ entry.lot }}</strong><span>{{ formatRupiah(entry.price) }}</span></div>
+              <p class="detail-client">
+                <button v-if="entry.customerId" type="button" :aria-label="`Lihat data klien ${entry.customer}`" @click="openClient(entry.customerId)">{{ entry.customer }} ›</button>
+                <span v-else>{{ entry.customer }}</span>
+                <span>Dipesan {{ formatDate(entry.date) }}</span>
+              </p>
+              <p v-if="!entry.counted">Tidak masuk hitungan kaveling terjual.</p>
+
+              <ul v-if="entry.commissions.length" class="detail-commissions">
+                <li v-for="c in entry.commissions" :key="c.id">
+                  <div class="detail-line"><strong>{{ c.title }}</strong><span>{{ formatRupiah(c.amount) }}</span></div>
+                  <p>{{ c.formula }}</p>
+                  <StatusBadge :label="commissionStatusLabel(c.status)" :tone="commissionStatusTone(c.status)" />
+                </li>
+              </ul>
+              <p v-else>Komisi belum dicatat.</p>
+            </li>
+          </ul>
+
+          <AppPagination v-model:page="entryPager.page" :total-pages="entryPager.totalPages" :total="entryPager.total" :page-size="entryPager.pageSize" label="Halaman rincian penjualan" />
+        </template>
+      </template>
+    </AppModal>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import MarketingLink from '@/components/ui/MarketingLink.vue'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AppModal from '@/components/ui/AppModal.vue'
 import AppPagination from '@/components/ui/AppPagination.vue'
-import { usePagination } from '@/composables/usePagination'
 import ScrollReveal from '@/components/ui/ScrollReveal.vue'
-import type { MarketingReport } from '@/services/marketing/marketingCrmService'
-import { formatRelative, formatRupiah, formatRupiahShort } from '@/utils/marketingStatus'
+import StatusBadge from '@/components/ui/StatusBadge.vue'
+import { usePagination } from '@/composables/usePagination'
+import { listCommissions, listTeamTransactions, type MarketingReport } from '@/services/marketing/marketingCrmService'
+import { commissionStatusLabel, commissionStatusTone, formatDate, formatRelative, formatRupiah, formatRupiahShort } from '@/utils/marketingStatus'
+import { memberSalesEntries } from '@/utils/teamSales'
 
-const props = defineProps<{ members: MarketingReport['team'] }>()
+type Member = MarketingReport['team'][number]
+
+const props = defineProps<{ members: MarketingReport['team']; from: string; to: string }>()
 const pager = usePagination(computed(() => props.members), { pageSize: 6 })
+
+const commissions = ref<any[]>([])
+const transactions = ref<any[]>([])
+const detailReady = ref(false)
+const detailError = ref(false)
+const detailOpen = ref(false)
+const selected = ref<Member | null>(null)
+
+const entries = computed(() => (selected.value
+  ? memberSalesEntries(selected.value.id, transactions.value, commissions.value, props.from, props.to)
+  : []))
+const totalCommission = computed(() => entries.value.flatMap((e) => e.commissions).reduce((sum, c) => sum + c.amount, 0))
+const entryPager = usePagination(entries, { pageSize: 5, resetOn: selected })
+
+async function loadDetail() {
+  detailError.value = false
+  try {
+    ;[commissions.value, transactions.value] = await Promise.all([listCommissions(), listTeamTransactions()])
+    detailReady.value = true
+  } catch {
+    if (!detailReady.value) detailError.value = true
+  }
+}
+
+function openDetail(member: Member) {
+  selected.value = member
+  detailOpen.value = true
+  void loadDetail()
+}
+
+/* Lembar ditutup saat pindah ke data klien, lalu dibuka lagi begitu pengguna kembali. */
+const route = useRoute()
+const router = useRouter()
+const origin = route.path
+let reopen = false
+
+function visit(path: string) {
+  reopen = true
+  detailOpen.value = false
+  void router.push(path)
+}
+
+const openClient = (id: number) => visit(`/kepala-marketing/clients/${id}`)
+const openList = (crm = '') => visit(`/kepala-marketing/clients?marketing=${selected.value?.id}${crm ? `&crm=${crm}` : ''}`)
+
+watch(() => route.path, (path) => {
+  if (!reopen || path !== origin) return
+  reopen = false
+  detailOpen.value = true
+})
+
+/* Induk memuat ulang laporan saat data berubah; rincian yang sedang terbuka ikut disegarkan. */
+watch(() => props.members, (members) => {
+  if (!detailOpen.value) return
+  selected.value = members.find((m) => m.id === selected.value?.id) ?? selected.value
+  void loadDetail()
+})
 </script>
 
 <style scoped>
@@ -58,26 +151,42 @@ const pager = usePagination(computed(() => props.members), { pageSize: 6 })
 .rank-list li { min-width: 0; }
 
 .rank-card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-primary); box-shadow: var(--shadow-sm); }
-.rank-card header { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.rank-card header > div { min-width: 0; }
+.rank-card header { min-width: 0; }
 .rank-card h3 { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 650; overflow-wrap: anywhere; }
 .rank-card header p { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--text-xs); }
-.rank-number { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-muted); font-weight: 800; font-variant-numeric: tabular-nums; }
-.rank-number.is-first { background: var(--gold-100); color: var(--ink); }
-
 .rank-main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
 .rank-main div { display: grid; align-content: space-between; gap: 4px; min-width: 0; }
 .rank-main dt { color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.3; }
 .rank-main dd { margin: 0; font-size: 1.125rem; font-weight: 800; font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere; }
 
-.rank-more { border-top: 1px solid var(--border-default); }
-.rank-more summary { display: flex; align-items: center; min-height: 44px; color: var(--poliland-green); font-size: var(--text-sm); font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.rank-more summary::after { content: '+'; margin-left: auto; font-size: 1.25rem; }
-.rank-more[open] summary::after { content: '−'; }
-.rank-more summary::-webkit-details-marker { display: none; }
-.rank-more dl { margin: 0; }
-.rank-more dl div { display: flex; justify-content: space-between; gap: var(--space-3); padding: 6px 0; font-size: var(--text-sm); }
-.rank-more dt { color: var(--text-secondary); }
-.rank-more dd { margin: 0; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-.rank-more p { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; }
+.rank-open { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--surface-primary); color: var(--poliland-green); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rank-open:active { transform: scale(0.97); }
+
+.detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); }
+.detail-stats div { display: flex; flex-direction: column-reverse; padding: 8px 10px; }
+.detail-stats div + div { border-left: 1px solid var(--border-default); }
+.detail-stats dt { color: var(--text-secondary); font-size: var(--text-xs); }
+.detail-stats dd { margin: 0; font-weight: 800; font-variant-numeric: lining-nums tabular-nums; }
+
+.detail-stats button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--poliland-green); font: inherit; text-decoration: underline; cursor: pointer; touch-action: manipulation; }
+.detail-stats button:active { opacity: 0.6; }
+.detail-note { margin: var(--space-4) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.detail-retry { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; touch-action: manipulation; }
+.detail-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.detail-total span { color: var(--text-secondary); font-size: var(--text-sm); }
+.detail-total strong { color: var(--poliland-green); font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: lining-nums tabular-nums; }
+
+.detail-list, .detail-commissions { list-style: none; margin: 0; padding: 0; }
+.detail-list > li { padding: var(--space-4) 0; border-bottom: 1px solid var(--border-default); }
+.detail-list p { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.5; overflow-wrap: anywhere; }
+.detail-list .detail-client { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); }
+.detail-client button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--poliland-green); font: inherit; font-size: var(--text-sm); font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.detail-client button:active { opacity: 0.6; }
+.detail-line { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); }
+.detail-line strong { min-width: 0; font-weight: 700; }
+.detail-line span { flex: none; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.detail-commissions { margin-top: var(--space-2); padding: 0 12px; border-radius: var(--radius-md); background: var(--green-50); }
+.detail-commissions li { padding: 10px 0; }
+.detail-commissions li + li { border-top: 1px solid var(--border-default); }
+.detail-commissions li > :last-child { margin-top: 6px; }
 </style>

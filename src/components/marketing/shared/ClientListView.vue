@@ -14,6 +14,8 @@
       </AppSelect>
     </label>
 
+    <p v-if="filters.city" class="cl-region">Wilayah: {{ filters.city }}. <button type="button" @click="filters.city = null; filters.province = null">Semua wilayah</button></p>
+
     <div v-choice-group class="cl-chips" role="radiogroup" aria-label="Filter perkembangan klien">
       <button
         v-for="chip in chips"
@@ -132,15 +134,15 @@
           <div class="cl-details">
             <div class="cl-top">
               <h3>{{ row.full_name }}</h3>
-              <StatusBadge size="sm" :label="crmStatusLabel(row.crm_status)" :tone="CRM_TONE[row.crm_status] || 'neutral'" />
+              <StatusBadge v-if="!CRM_GROUPS['group:uncontacted'].statuses.includes(row.crm_status)" size="sm" :label="crmStatusLabel(row.crm_status)" :tone="CRM_TONE[row.crm_status] || 'neutral'" />
             </div>
             <p v-if="row.interests.length" class="cl-lot">Kaveling {{ row.interests.map((i) => i.lot_number).join(', ') }} · {{ interestPlan(row) }}</p>
-            <small v-if="row.latest_spk_status || row.latest_payment_status">
+            <small v-if="row.latest_spk_status || row.latest_payment_status" :class="{ 'cl-alert': needsAttention(row) }">
               <template v-if="row.latest_spk_status">SPK {{ spkLabel(row.latest_spk_status).toLowerCase() }}</template>
               <template v-if="row.latest_spk_status && row.latest_payment_status"> · </template>
               <template v-if="row.latest_payment_status">Bayar {{ paymentStatusLabel(row.latest_payment_status).toLowerCase() }}</template>
             </small>
-            <small>{{ row.last_contacted_at ? `Dihubungi ${formatDate(row.last_contacted_at)}` : 'Belum pernah dihubungi' }}</small>
+            <small>{{ row.last_contacted_at ? `Kontak terakhir ${formatDate(row.last_contacted_at)}` : 'Belum pernah dihubungi' }}</small>
             <small v-if="isHead" class="cl-owner">{{ ownerLabel(row) }}</small>
           </div>
           <ion-icon class="cl-chevron" :icon="chevronForwardOutline" aria-hidden="true" />
@@ -216,7 +218,7 @@ const loaded = ref(false)
 const error = ref('')
 
 const emptyFilters = (): ClientListFilters => ({
-  search: '', marketingId: null, crmStatus: null, spkStatus: null, paymentStatus: null, from: null, to: null,
+  search: '', marketingId: null, crmStatus: null, spkStatus: null, paymentStatus: null, from: null, to: null, city: null, province: null,
 })
 const filters = reactive<ClientListFilters>({ ...emptyFilters(), ...props.initialFilters })
 
@@ -224,7 +226,7 @@ const filters = reactive<ClientListFilters>({ ...emptyFilters(), ...props.initia
 const BASE_CHIPS: Array<{ value: string | null; label: string }> = [
   { value: null, label: 'Semua' },
   { value: 'group:uncontacted', label: 'Belum dihubungi' },
-  { value: 'group:followup', label: 'Tindak lanjut' },
+  { value: 'group:followup', label: 'Sudah dihubungi' },
   { value: 'group:interested', label: 'Berminat' },
   { value: 'Pengajuan', label: 'Pengajuan' },
   { value: 'Berhasil', label: 'Berhasil' },
@@ -234,7 +236,10 @@ const BASE_CHIPS: Array<{ value: string | null; label: string }> = [
 /* Tautan dari Beranda bisa membawa satu status tunggal (mis. "Baru"); tampilkan sebagai chip aktif. */
 const chips = computed(() => {
   const current = filters.crmStatus ?? null
-  const list = BASE_CHIPS.map((c) => ({ ...c, key: c.value ?? 'all' }))
+  // Status akhir yang jarang dipakai: chip-nya hanya tampil bila ada isinya.
+  const list = BASE_CHIPS
+    .filter((c) => c.value !== 'Tidak Lanjut' || current === c.value || chipCount(c.value) > 0)
+    .map((c) => ({ ...c, key: c.value ?? 'all' }))
   if (current && !BASE_CHIPS.some((c) => c.value === current)) {
     list.splice(1, 0, { value: current, label: CRM_GROUPS[current]?.label ?? crmStatusLabel(current), key: current })
   }
@@ -271,6 +276,11 @@ function ownerLabel(row: ClientListItem) {
   if (row.registration_source === 'Client') return 'Daftar sendiri'
   if (row.registration_source === 'Admin') return 'Didaftarkan Admin'
   return 'Belum ada pemasar'
+}
+
+/* Uang sudah dikonfirmasi tetapi SPK ditolak: harus terlihat sekilas di daftar. */
+function needsAttention(row: ClientListItem) {
+  return row.latest_spk_status === 'rejected' && row.latest_payment_status === 'Confirmed'
 }
 
 function initials(name: string) {
@@ -320,6 +330,8 @@ useRealtimeRefresh(
 </script>
 
 <style scoped>
+.cl-region { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.cl-region button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--poliland-green); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .cl { display: grid; gap: 0; }
 
 .cl-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--page-gutter, 16px) * -1) 14px; padding: 0 var(--page-gutter, 16px) 2px; }
@@ -409,6 +421,7 @@ useRealtimeRefresh(
 .cl-details h3 { margin: 0; font-size: 0.9375rem; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
 .cl-lot { margin: 0; color: var(--text-primary); font-size: 0.8125rem; line-height: 1.45; overflow-wrap: anywhere; }
 .cl-details small { display: block; color: var(--text-secondary); font-size: 0.75rem; line-height: 1.5; overflow-wrap: anywhere; }
+.cl-details small.cl-alert { justify-self: start; padding: 2px 8px; border-radius: 6px; background: var(--warning-bg); color: var(--warning-text); font-weight: var(--font-weight-bold); }
 .cl-owner { color: var(--poliland-gold-text-soft) !important; }
 
 .cl-contact { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-default); color: var(--text-secondary); font-size: 0.8125rem; font-variant-numeric: tabular-nums; cursor: default; }

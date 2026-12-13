@@ -2,7 +2,7 @@
   <div class="mk-table-wrap">
     <table class="mk-table mk-table--duo">
       <thead>
-        <tr><th scope="col">Pembeli</th><th scope="col" class="num">Nilai kontrak</th></tr>
+        <tr><th scope="col">Pembeli</th><th scope="col" class="num">Total tagihan</th></tr>
       </thead>
       <tbody>
         <tr v-if="!rows.length"><td colspan="2" class="mk-muted">{{ emptyText }}</td></tr>
@@ -11,7 +11,7 @@
             <button type="button" class="mk-row-open" :aria-label="`Lihat detail ${sale.customerName}`" @click.stop="open(sale.customerId)">{{ sale.customerName }}<span aria-hidden="true">›</span></button>
             <small>Kaveling {{ sale.lotNumber }}</small>
             <small>{{ formatDate(sale.date) }}</small>
-            <StatusBadge size="sm" :tone="sale.status === 'Sold' ? 'danger' : 'gold'" :label="sale.status === 'Sold' ? 'Lunas' : 'Dipesan'" />
+            <StatusBadge size="sm" :tone="isSettled(sale) ? 'success' : 'gold'" :label="isSettled(sale) ? 'Lunas' : 'Belum lunas'" />
           </td>
           <td class="num">
             <strong>{{ formatRupiah(sale.contractValue) }}</strong>
@@ -27,7 +27,7 @@
 import { useIonRouter } from '@ionic/vue'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { formatDate, formatRupiah } from '@/utils/marketingStatus'
-import type { OwnerSale } from '@/utils/ownerReport'
+import { isSettled, type OwnerSale } from '@/utils/ownerReport'
 
 defineProps<{ rows: OwnerSale[]; emptyText: string }>()
 

@@ -38,7 +38,7 @@ const termsParams = (terms: RevisionTerms) => ({
 })
 
 /** Sama dengan _spk_revision_quote: setelah salah satu tahap ini selesai, revisi ditutup. */
-const CLOSING_STEPS = ['ppjb', 'cicilan', 'ajb', 'shm', 'serah_terima']
+const CLOSING_STEPS = ['ttd_spk', 'ppjb', 'cicilan', 'ajb', 'shm', 'serah_terima']
 
 export const spkRevisionService = {
   /**

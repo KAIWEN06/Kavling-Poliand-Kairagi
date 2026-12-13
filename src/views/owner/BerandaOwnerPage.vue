@@ -53,7 +53,7 @@
               <SectionHeader :title="`Keuangan ${year}`" />
               <div class="mk-grid">
                 <StatCard label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'sudah diverifikasi'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
-                <StatCard label="Nilai kontrak" :value="formatRupiahShort(yearSummary.contractValue)" clickable @open="go('/owner/penjualan')" />
+                <StatCard label="Total tagihan" :value="formatRupiahShort(yearSummary.contractValue)" clickable @open="go('/owner/penjualan')" />
                 <StatCard label="Sisa tagihan" :value="formatRupiahShort(outstanding)" hint="semua tahun" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
               </div>
             </section>

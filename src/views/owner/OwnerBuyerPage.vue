@@ -30,7 +30,7 @@
             </header>
             <dl class="ob-bar">
               <div><dt>Cara bayar</dt><dd>{{ order.method }}</dd></div>
-              <div><dt>Total harga beli</dt><dd>{{ formatRupiah(order.total) }}</dd></div>
+              <div><dt>Total tagihan</dt><dd>{{ formatRupiah(order.total) }}</dd></div>
             </dl>
             <dl class="ob-list">
               <div v-for="row in order.plan" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
@@ -48,9 +48,10 @@
           <article v-for="tx in transactions" :key="tx.id" class="ob-order">
             <header>
               <div><h3>Kaveling {{ tx.lot?.lot_number || '-' }}</h3></div>
-              <StatusBadge size="sm" :tone="tx.status === 'Sold' ? 'danger' : 'gold'" :label="tx.status === 'Sold' ? 'Lunas' : 'Dipesan'" />
+              <StatusBadge size="sm" :tone="tx.balance.remaining <= 0 ? 'success' : 'gold'" :label="tx.balance.remaining <= 0 ? 'Lunas' : 'Belum lunas'" />
             </header>
             <dl class="ob-bar">
+              <div><dt>Total tagihan</dt><dd>{{ formatRupiah(tx.balance.obligation) }}</dd></div>
               <div><dt>Sudah dibayar</dt><dd>{{ formatRupiah(tx.balance.principalPaid) }}</dd></div>
               <div><dt>Sisa tagihan</dt><dd>{{ formatRupiah(tx.balance.remaining) }}</dd></div>
             </dl>

@@ -1,7 +1,8 @@
 import { supabase } from '@/services/config/supabase'
 
 export type TeamRole = 'owner' | 'admin' | 'marketing_head' | 'marketing'
-export type MarketingPeriod = '30d' | '90d' | '180d' | 'all'
+/** Rentang tanggal YYYY-MM-DD (WITA), sama dengan laporan Kepala Bagian. */
+export interface MarketingPeriod { from: string; to: string }
 
 export interface TeamMember {
   id: string
@@ -26,6 +27,7 @@ export interface CreateTeamMemberInput {
   phone?: string
   whatsappPhone?: string
   address?: string
+  addressParts?: Record<string, string | null>
   employeeCode?: string
   joinDate?: string
   password: string
@@ -56,6 +58,7 @@ export interface MarketingClient {
     status: string
     payment_type: string
     final_price: number
+    total_due?: number
     booking_date: string | null
     sold_date: string | null
   }>
@@ -138,6 +141,7 @@ export const teamManagementService = {
       phone: input.phone,
       whatsapp_phone: input.whatsappPhone,
       address: input.address,
+      address_parts: input.addressParts,
       employee_code: input.employeeCode,
       join_date: input.joinDate,
       password: input.password,
@@ -149,6 +153,7 @@ export const teamManagementService = {
     phone: string | null
     whatsapp_phone: string | null
     address: string | null
+    address_parts?: Record<string, string | null>
     join_date: string | null
   }) {
     return invoke<{ member: TeamMember }>('update', { id, ...payload })
@@ -158,15 +163,15 @@ export const teamManagementService = {
     return invoke<{ member: TeamMember }>(active ? 'reactivate' : 'deactivate', { id })
   },
 
-  async getMarketingOverview(period: MarketingPeriod = 'all') {
+  async getMarketingOverview(period: MarketingPeriod) {
     const response = await invoke<{ summaries: MarketingSummary[] }>(
       'marketing_overview',
-      { period },
+      { from: period.from, to: period.to },
     )
     return response.summaries || []
   },
 
-  async getMarketingDetail(id: string, period: MarketingPeriod = 'all') {
-    return invoke<MarketingDetail>('marketing_detail', { id, period })
+  async getMarketingDetail(id: string, period: MarketingPeriod) {
+    return invoke<MarketingDetail>('marketing_detail', { id, from: period.from, to: period.to })
   },
 }

@@ -26,7 +26,7 @@ Migration di atas hanya disiapkan secara lokal dan belum dijalankan pada databas
 ## Prinsip konsistensi
 
 - `payments` = klaim/transfer client; `payment_allocations` = penggunaan transfer; cash ledger = arus kas aktual. Ketiganya tidak boleh dijumlahkan sebagai tiga pemasukan.
-- Booking Fee tidak masuk dasar refund pembelian, tetapi pengembalian Booking Fee akibat SPK ditolak tetap dicatat sebagai pengeluaran tersendiri.
+- Booking Fee tidak dikembalikan dan tidak masuk dasar refund pembelian. Pengembalian lama yang sudah ditransfer tetap tercatat sebagai pengeluaran (lihat migrasi `202612130063`).
 - Refund yang disetujui tetapi belum dibayar adalah kewajiban, bukan arus kas keluar.
 - Koreksi menggunakan reversal yang tertaut ke entri asli.
 - Lock row dan unique constraints dibutuhkan untuk race condition; validasi frontend tidak cukup.

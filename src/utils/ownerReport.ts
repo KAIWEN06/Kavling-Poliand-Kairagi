@@ -3,7 +3,8 @@
  * RPC get_marketing_report hanya menghitung klien milik tim pemasaran, jadi angka perusahaan
  * dihitung di sini dengan definisi yang sama:
  * - penjualan = transaksi yang tidak dibatalkan, menurut booking_date;
- * - dipesan = status Booking, lunas = status Sold;
+ * - lunas = sisa tagihan 0, sama dengan Keuangan Admin; sisanya belum lunas;
+ * - nilai = total tagihan, termasuk margin cicilan;
  * - sisa tagihan = calculateFinanceBalance, sama dengan Keuangan Admin.
  */
 import type { PaymentInstallmentInfo } from '@/services/Finance/paymentInstallmentInfo'
@@ -147,12 +148,14 @@ export function buildPayments(
     .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt))
 }
 
+export const isSettled = (sale: Pick<OwnerSale, 'contractValue' | 'remaining'>) => sale.contractValue > 0 && sale.remaining <= 0
+
 export function summarizeSales(sales: OwnerSale[]) {
   const sum = (pick: (sale: OwnerSale) => number) => sales.reduce((total, sale) => total + pick(sale), 0)
   return {
     units: sales.length,
-    booked: sales.filter((sale) => sale.status === 'Booking').length,
-    paidOff: sales.filter((sale) => sale.status === 'Sold').length,
+    unpaid: sales.filter((sale) => !isSettled(sale)).length,
+    paidOff: sales.filter(isSettled).length,
     contractValue: sum((sale) => sale.contractValue),
     remaining: sum((sale) => sale.remaining),
   }

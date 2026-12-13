@@ -1,3 +1,4 @@
+import { customerIdsByTransaction } from '@/services/customerLookup'
 import { supabase } from '@/services/config/supabase'
 
 /** Hasil public.get_purchase_cancellation_quote. Semua angka dihitung server. */
@@ -16,13 +17,6 @@ export type CancellationQuote = {
 
 export type RefundRecipient = { bank: string; accountNumber: string; accountName: string }
 
-export type DefaultNotice = {
-  level: 1 | 2 | 3
-  sent_date: string
-  received_date: string | null
-  delivery_method: string
-}
-
 export type ArrearsItem = {
   transaction_id: number
   schedule_id: number
@@ -31,13 +25,14 @@ export type ArrearsItem = {
   days_overdue: number
   overdue_count: number
   overdue_amount: number
-  notices: DefaultNotice[]
+  notices: ClientNotice[]
   extension_until: string | null
   hold_reason: string | null
   eligible: boolean
   customer_name: string | null
   customer_phone: string | null
   lot_number: string | null
+  customer_id?: number
 }
 
 export type BookingFeeRefundRow = {
@@ -49,6 +44,7 @@ export type BookingFeeRefundRow = {
 }
 
 export type PurchaseRefundRow = {
+  customer_id?: number | null
   id: number
   transaction_id: number
   amount: number
@@ -99,6 +95,17 @@ async function uploadFile(folder: string, file: File): Promise<string> {
 async function removeUpload(path: string): Promise<void> {
   const { error } = await supabase.storage.from(BUCKET).remove([path])
   if (error) console.warn('[Pembatalan] Berkas yang batal dipakai belum terhapus:', error)
+}
+
+export interface ClientNotice {
+  id: number
+  level: number
+  sent_date: string
+  received_date: string | null
+  delivery_method: string
+  body: string | null
+  /** Hanya dari antrean Admin: kosong bila klien belum membuka surat. */
+  read_date?: string | null
 }
 
 export const purchaseCancellationService = {
@@ -240,24 +247,25 @@ export const purchaseCancellationService = {
   async listArrears(): Promise<ArrearsItem[]> {
     const { data, error } = await supabase.rpc('get_arrears_queue')
     if (error) throw new Error(`Daftar tunggakan gagal dimuat. ${error.message}`)
-    return (data ?? []) as ArrearsItem[]
+    const items = (data ?? []) as ArrearsItem[]
+    const ids = await customerIdsByTransaction(items.map((item) => Number(item.transaction_id)))
+    return items.map((item) => ({ ...item, customer_id: ids.get(Number(item.transaction_id)) }))
   },
 
-  async recordNotice(input: {
-    transactionId: number
-    level: number
-    sentDate: string
-    method: string
-    receivedDate: string | null
-  }): Promise<void> {
-    const { error } = await supabase.rpc('admin_record_default_notice', {
-      p_transaction_id: input.transactionId,
-      p_level: input.level,
-      p_sent_date: input.sentDate,
-      p_delivery_method: input.method,
-      p_received_date: input.receivedDate,
-    })
-    if (error) throw new Error(`Surat peringatan belum tersimpan. ${error.message}`)
+  async listClientNotices(transactionId: number): Promise<ClientNotice[]> {
+    const { data, error } = await supabase.from('default_notices')
+      .select('id, level, sent_date, received_date, delivery_method, body')
+      .eq('transaction_id', transactionId)
+      .order('level', { ascending: false })
+    if (error) throw new Error(`Surat peringatan gagal dimuat. ${error.message}`)
+    return (data ?? []) as ClientNotice[]
+  },
+
+  /** Membuka surat pertama kali dicatat sebagai tanggal terima. */
+  async openNotice(noticeId: number): Promise<string | null> {
+    const { data, error } = await supabase.rpc('client_open_default_notice', { p_notice_id: noticeId })
+    if (error) throw new Error(error.message)
+    return data as string | null
   },
 
   async grantExtension(transactionId: number, untilDate: string, reason: string): Promise<void> {
@@ -297,7 +305,7 @@ export const purchaseCancellationService = {
       .select(`
         id, transaction_id, amount, status, due_date, transfer_date, bank_reference, proof_path,
         recipient_bank, recipient_account_number, recipient_account_name,
-        customers(full_name), lot_transactions(lots(lot_number))
+        customers(id, full_name), lot_transactions(lots(lot_number))
       `)
       .neq('status', 'Not Applicable')
       .order('due_date', { ascending: true })
@@ -306,6 +314,7 @@ export const purchaseCancellationService = {
       .map((row: any) => ({
         ...row,
         amount: Number(row.amount),
+        customer_id: one(row.customers)?.id ?? null,
         customer_name: one(row.customers)?.full_name ?? 'Pembeli',
         lot_number: one(one(row.lot_transactions)?.lots)?.lot_number ?? '-',
       }) as PurchaseRefundRow)

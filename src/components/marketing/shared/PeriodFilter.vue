@@ -45,6 +45,9 @@ const props = withDefaults(
     withAll?: boolean
     /** Teks pilihan tanpa saringan pemasar. */
     allLabel?: string
+    /** Isi awal rentang tanggal, agar pilihan tidak hilang saat filter dipasang ulang. */
+    initialFrom?: string
+    initialTo?: string
   }>(),
   { members: () => [], initial: 'month', withAll: false, allLabel: 'Semua pemasar' },
 )
@@ -54,8 +57,8 @@ const options = computed(() =>
 const emit = defineEmits<{ change: [value: { from: string; to: string; marketingId: string | null; preset: PeriodPreset }] }>()
 
 const preset = ref<PeriodPreset>(props.initial)
-const customFrom = ref(todayIso().slice(0, 8) + '01')
-const customTo = ref(todayIso())
+const customFrom = ref(props.initialFrom || todayIso().slice(0, 8) + '01')
+const customTo = ref(props.initialTo || todayIso())
 const marketing = ref('')
 
 const shownRange = computed(() => {
