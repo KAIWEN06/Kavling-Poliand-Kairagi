@@ -127,7 +127,7 @@
                         class="btn-nav-lot"
                         @click="router.push({ name: 'AdminKavlingDetail', params: { id: interest.lotId } })"
                       >
-                        Lihat Kaveling
+                        Detail kaveling
                         <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
                       </button>
                       <button
@@ -261,10 +261,9 @@
                         v-if="transaction.lotId"
                         type="button"
                         class="btn-nav-lot-sm"
-                        title="Buka Halaman Detail Kaveling"
                         @click="router.push({ name: 'AdminKavlingDetail', params: { id: transaction.lotId } })"
                       >
-                        Detail Kaveling
+                        Detail kaveling
                         <ion-icon :icon="chevronForwardOutline" aria-hidden="true" />
                       </button>
                     </div>

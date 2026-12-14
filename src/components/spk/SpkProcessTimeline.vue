@@ -125,9 +125,9 @@
         <DateField v-model="signedDate" :max="today" aria-label="Tanggal tanda tangan AJB" @change="actionError = ''" />
       </div>
       <label v-if="needsProof" class="spt-field spt-upload">
-        <span>Bukti serah terima{{ target?.proofPath ? ' (boleh diganti)' : '' }}</span>
+        <span>Foto bukti serah terima{{ target?.proofPath ? ' (boleh diganti)' : '' }}</span>
         <FileInput :selected="!!proofFile" :accept="PROOF_ACCEPT" :disabled="saving" @change="onProofSelected" />
-        <small>{{ proofFile?.name || (target?.proofName ? `Tersimpan: ${target.proofName}` : 'JPG, PNG, WEBP, atau PDF. Maksimal 5 MB.') }}</small>
+        <small>{{ proofFile?.name || (target?.proofName ? `Tersimpan: ${target.proofName}` : 'JPG, PNG, atau WEBP. Maksimal 5 MB.') }}</small>
       </label>
       <label class="spt-field">
         Catatan untuk klien (boleh dikosongkan)
@@ -291,7 +291,7 @@ const modalIntro = computed(() => {
   const title = target.value ? info(target.value.key).title : ''
   if (action.value === 'schedule') return `${title}. Klien dan pemasar akan menerima pemberitahuan tanggal ini.`
   if (action.value === 'ready') return `${title} sudah bisa diproses. Klien dan pemasar akan menerima pemberitahuan.`
-  if (needsProof.value) return `${title} sudah dilakukan? Lampirkan bukti tanda terima. Klien dan pemasar bisa melihatnya.`
+  if (needsProof.value) return `${title} sudah dilakukan? Lampirkan foto tanda terima. Klien dan pemasar bisa melihatnya.`
   return `${title} benar-benar sudah dilakukan? Langkah berikutnya akan menjadi giliran berikutnya.`
 })
 

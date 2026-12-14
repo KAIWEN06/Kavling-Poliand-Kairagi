@@ -210,7 +210,7 @@ export const STATUS_REGISTRY: Record<StatusVariant, StatusDefinition> = {
     image: emptyInterestImg,
     title: 'Belum ada kaveling diminati',
     description: 'Kaveling yang disimpan akan tampil di sini.',
-    actionLabel: 'Lihat Kaveling',
+    actionLabel: 'Lihat kaveling',
     role: 'status',
   },
 }

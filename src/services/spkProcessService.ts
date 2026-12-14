@@ -139,17 +139,16 @@ const COLUMNS =
 
 const PROOF_BUCKET = 'spk-process-proofs'
 export const PROOF_MAX_BYTES = 5 * 1024 * 1024
-export const PROOF_ACCEPT = 'image/jpeg,image/png,image/webp,application/pdf'
+export const PROOF_ACCEPT = 'image/jpeg,image/png,image/webp'
 const PROOF_EXT: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',
-  'application/pdf': 'pdf',
 }
 
 /** Pesan galat bila file bukti tidak memenuhi syarat; null bila lolos. */
 export function validateProofFile(file: File): string | null {
-  if (!PROOF_EXT[file.type]) return 'Format bukti harus JPG, PNG, WEBP, atau PDF.'
+  if (!PROOF_EXT[file.type]) return 'Bukti harus berupa foto JPG, PNG, atau WEBP.'
   if (file.size > PROOF_MAX_BYTES) return 'Ukuran bukti maksimal 5 MB.'
   return null
 }

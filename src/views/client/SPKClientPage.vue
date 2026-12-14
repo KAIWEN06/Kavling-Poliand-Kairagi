@@ -660,7 +660,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
         <section v-else-if="lotError" class="spk-state spk-error" role="alert">
           <strong>Formulir belum dapat dibuka</strong>
           <p>{{ lotError }}</p>
-          <button type="button" @click="goToLots">Ke daftar kaveling</button>
+          <button type="button" @click="goToLots">Lihat kaveling</button>
         </section>
 
         <section v-else-if="submissionComplete" class="spk-state spk-success" role="status">
@@ -669,7 +669,7 @@ useRealtimeRefresh(['lots', 'spk_requests', 'payments'], refreshLotAvailability,
           </span>
           <strong>Pengajuan SPK sudah dikirim ke admin.</strong>
           <p>Admin akan memeriksa data dan dokumen yang Anda kirim.</p>
-          <button type="button" @click="goToLots">Ke daftar kaveling</button>
+          <button type="button" @click="goToLots">Lihat kaveling</button>
         </section>
 
         <template v-else-if="lot">

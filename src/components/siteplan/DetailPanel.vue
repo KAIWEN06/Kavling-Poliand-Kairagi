@@ -276,7 +276,7 @@
           expand="block"
           @click="openAdminDetail"
         >
-          Kelola Kaveling
+          Detail kaveling
         </AppButton>
       </footer>
     </aside>

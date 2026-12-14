@@ -224,7 +224,7 @@ function openLot(id: number) {
                       />
                       <span>Bandingkan</span>
                     </label>
-                    <AppButton size="small" @click="openLot(lot.id)">Lihat detail</AppButton>
+                    <AppButton size="small" @click="openLot(lot.id)">Detail kaveling</AppButton>
                   </div>
                 </article>
               </Reveal>
