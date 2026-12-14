@@ -37,6 +37,7 @@ export interface CustomerInterest {
   lot_id: number
   payment_type: 'Cash' | 'Installment'
   plan_id?: number | null
+  use_down_payment?: boolean | null
   notes?: string | null
   created_at?: string
 }
@@ -47,6 +48,7 @@ export interface CreateCustomerPayload {
     lot_id: number
     payment_type: 'Cash' | 'Installment'
     plan_id?: number | null
+    use_down_payment?: boolean | null
     notes?: string | null
   }>
 }
@@ -196,6 +198,7 @@ export const customerService = {
           lot_id,
           payment_type,
           plan_id,
+          use_down_payment,
           notes,
           created_at,
           payment_plans (id, plan_name, months),
@@ -422,6 +425,7 @@ export const customerService = {
         lot_id: interest.lot_id,
         payment_type: interest.payment_type,
         plan_id: interest.plan_id ?? null,
+        use_down_payment: interest.use_down_payment ?? null,
         notes: interest.notes ?? null,
       }))
 

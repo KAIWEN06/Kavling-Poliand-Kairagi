@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getInterestPlan } from '@/services/interestPlanService'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
@@ -574,8 +575,22 @@ async function loadWithDraft() {
     addressRef.value?.refreshIfOpen()
     touched.value = true
     draftRestored.value = true
+  } else {
+    await prefillDownPayment()
   }
   draftReady.value = true
+}
+
+/* Isi awal dari minat kaveling; pilihan yang sudah diketuk tidak ditimpa. */
+async function prefillDownPayment() {
+  const lotId = getRouteLotId()
+  if (!lotId) return
+  const planned = await getInterestPlan(lotId)
+  if (!planned || paymentScheme.value) return
+  selectPaymentScheme('Installment')
+  if (planned.useDownPayment !== null) setUseDownPayment(planned.useDownPayment)
+  // Halaman ini memilih lewat id baris skema kaveling, bukan id paket tenor.
+  selectedPlanId.value = availablePaymentPlans.value.find((plan) => plan.plan_id === planned.planId)?.id ?? null
 }
 
 async function discardDraft() {
@@ -594,6 +609,7 @@ async function discardDraft() {
   await Promise.all([loadBuyerProfile(), identityForm.load()])
   // Ketukan "Buang" ikut naik ke <main>, jadi penandanya dikosongkan paling akhir.
   touched.value = false
+  await prefillDownPayment()
   draftReady.value = true
 }
 

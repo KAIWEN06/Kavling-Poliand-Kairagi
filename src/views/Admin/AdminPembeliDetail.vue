@@ -96,6 +96,10 @@
                       <span class="lot-detail-label">Blok</span>
                       <strong>{{ interest.block || 'Belum ditentukan' }}</strong>
                     </div>
+                    <div v-if="interest.paymentType === 'Cicilan'" class="lot-detail-cell">
+                      <span class="lot-detail-label">Uang muka</span>
+                      <strong>{{ downPaymentPlanLabel(interest.useDownPayment) }}</strong>
+                    </div>
                     <div v-if="interest.area" class="lot-detail-cell">
                       <span class="lot-detail-label">Luas tanah</span>
                       <strong>{{ interest.area }} m²</strong>
@@ -208,6 +212,13 @@
                   <AppSelect id="interest-payment" v-model="interestForm.payment_type">
                     <option value="Cash">Tunai</option>
                     <option value="Installment">Cicilan</option>
+                  </AppSelect>
+                </label>
+
+                <label v-if="interestForm.payment_type === 'Installment'" for="interest-dp" class="field-label-custom">
+                  Uang muka (opsional)
+                  <AppSelect id="interest-dp" v-model="interestForm.use_down_payment">
+                    <option v-for="option in DOWN_PAYMENT_OPTIONS" :key="String(option.value)" :value="option.value">{{ option.title }}</option>
                   </AppSelect>
                 </label>
 
@@ -371,6 +382,7 @@ import MarketingLink from '@/components/ui/MarketingLink.vue'
 import { STALE_MESSAGE } from '@/utils/ensureAffected'
 import { guideTo } from '@/utils/formGuide'
 import AppSelect from '@/components/ui/AppSelect.vue';
+import { DOWN_PAYMENT_OPTIONS, downPaymentPlanLabel } from '@/utils/clientDraft'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
@@ -434,7 +446,7 @@ const interestError = ref('')
 const interestLotsLoading = ref(false)
 const interestLotsError = ref('')
 const interestSearch = ref('')
-const interestForm = reactive({ lot_ids: [] as number[], payment_type: 'Cash' as 'Cash' | 'Installment' })
+const interestForm = reactive({ lot_ids: [] as number[], payment_type: 'Cash' as 'Cash' | 'Installment', use_down_payment: null as boolean | null })
 
 function initials(name: string) { return name.split(' ').filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() }
 function formatDate(value: string | null) { return value ? new Date(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Tanggal belum tercatat' }
@@ -494,6 +506,7 @@ async function openInterestForm() {
     availableLots.value = availableLots.value.filter((lot) => !selectedIds.has(lot.id))
     interestForm.lot_ids = []
     interestForm.payment_type = 'Cash'
+    interestForm.use_down_payment = null
     interestFormOpen.value = true
   } catch (error) {
     interestLotsError.value = error instanceof Error ? error.message : 'Daftar kaveling tersedia gagal dimuat.'
@@ -524,6 +537,7 @@ async function addCustomerInterest() {
         lot_id: lotId,
         payment_type: interestForm.payment_type,
         plan_id: null,
+        use_down_payment: interestForm.payment_type === 'Installment' ? interestForm.use_down_payment : null,
         notes: null,
       })
       savedLotIds.push(lotId)
@@ -666,6 +680,7 @@ async function loadCustomer({ silent = false }: LoadOptions = {}) {
               ? Number(lot.cash_price)
               : null,
           paymentType: interest.payment_type === 'Installment' ? 'Cicilan' : 'Cash',
+          useDownPayment: interest.use_down_payment ?? null,
         }
       }),
       transactions: (row.lot_transactions ?? []).map((transaction: any) => {

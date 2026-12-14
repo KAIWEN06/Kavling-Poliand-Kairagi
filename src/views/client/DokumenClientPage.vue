@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getInterestPlan } from '@/services/interestPlanService'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import CopyCode from '@/components/ui/CopyCode.vue'
 import { groupDigits, readRupiahInput } from '@/utils/rupiahInput'
@@ -426,6 +427,7 @@ async function applyDraft(draft: Awaited<ReturnType<typeof spkDraft.read>>, pref
   if (lot && (preferredLotId === null || preferredLotId === lot.id)) {
     paymentScheme.value = d.scheme
     await selectCreateLot(lot)
+    paymentScheme.value = d.scheme
     selectedPlanId.value = d.planId
     useDownPayment.value = d.useDp
     downPaymentInput.value = d.downPayment
@@ -583,7 +585,14 @@ async function selectCreateLot(lot: LotRecord) {
   downPaymentInput.value = ''
   useDownPayment.value = false
   paymentPlans.value = []
+  const planned = await getInterestPlan(lot.id)
+  if (selectedLotId.value !== lot.id) return
+  if (planned) {
+    paymentScheme.value = 'Installment'
+    useDownPayment.value = planned.useDownPayment ?? false
+  }
   if (paymentScheme.value === 'Installment') await loadCreatePaymentPlans(lot.id)
+  if (planned?.planId && selectedLotId.value === lot.id) selectedPlanId.value = planned.planId
 }
 
 async function loadCreatePaymentPlans(lotId: number) {

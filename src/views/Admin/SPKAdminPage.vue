@@ -406,6 +406,7 @@
 </template>
 
 <script setup lang="ts">
+import { getInterestPlan } from '@/services/interestPlanService'
 import MarketingLink from '@/components/ui/MarketingLink.vue'
 import CustomerLink from '@/components/ui/CustomerLink.vue'
 import { vChoiceGroup } from '@/directives/choiceGroup'
@@ -846,7 +847,7 @@ const spkDraft = useSpkDraft(
 function applyDraft(draft: NonNullable<Awaited<ReturnType<typeof spkDraft.read>>>) {
   const d: any = draft.fields
   const customer = customers.value.find(item => item.id === d.customerId)
-  if (customer) selectCustomer(customer)
+  if (customer) selectCustomer(customer, false)
   selectedLotIds.value = d.lotIds.filter((id: number) => availableLots.value.some(lot => lot.id === id)).slice(0, 1)
   Object.assign(lotPlanIds, d.planIds)
   Object.assign(dpInputs, d.dpInputs)
@@ -962,11 +963,31 @@ function clearSelectedCustomer() {
 function isInterestedLot(lotId: number) {
   return selectedCustomer.value?.interests.some(interest => interest.lot_id === lotId) ?? false
 }
-function selectCustomer(customer: AdminSPKCustomer) {
+/* Isi awal dari minat klien. Ganti klien atau kaveling membatalkan isian sebelumnya. */
+let prefilledLotId: number | null = null
+async function prefillDownPayment() {
+  const customerId = selectedCustomerId.value
+  const lotId = selectedLotIds.value[0]
+  if (prefilledLotId !== null) {
+    createForm.payment_method = 'Cash'
+    setLotUseDp(prefilledLotId, false)
+    delete lotPlanIds[prefilledLotId]
+    prefilledLotId = null
+  }
+  if (!customerId || !lotId) return
+  const planned = await getInterestPlan(lotId, customerId)
+  if (!planned || selectedCustomerId.value !== customerId || selectedLotIds.value[0] !== lotId) return
+  createForm.payment_method = 'Installment'
+  if (planned.useDownPayment !== null) setLotUseDp(lotId, planned.useDownPayment)
+  if (planned.planId) lotPlanIds[lotId] = String(planned.planId)
+  prefilledLotId = lotId
+}
+function selectCustomer(customer: AdminSPKCustomer, prefill = true) {
   selectedCustomerId.value = customer.id
   customerSearchQuery.value = customer.full_name
   selectedLotIds.value = [...new Set(customer.interests.map(i => i.lot_id)
     .filter(id => availableLots.value.some(lot => lot.id === id)))].slice(0, 1)
+  if (prefill) void prefillDownPayment()
 }
 function openCustomerAddress(id: number) {
   closeCreateForm()
@@ -1006,6 +1027,7 @@ function pickLot(lotId: number) {
   }
   selectedLotIds.value = [lotId]
   changingLot.value = false
+  void prefillDownPayment()
 }
 async function loadPlansForLot(lotId: number) {
   if (lotPlans[lotId] || loadingLotPlanIds.value.includes(lotId)) return

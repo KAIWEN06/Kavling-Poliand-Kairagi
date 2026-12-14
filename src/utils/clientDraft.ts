@@ -15,6 +15,8 @@ export interface ClientDraft {
   lot_ids: number[]
   payment_type: 'Cash' | 'Installment'
   plan_id: number | null
+  /** null = belum pasti; hanya berarti untuk cicilan. */
+  use_down_payment: boolean | null
   notes: string
 }
 
@@ -29,6 +31,17 @@ export interface ClientDraftRules {
   interest: 'required' | 'optional' | 'hidden'
 }
 
+/** Pilihan rencana uang muka, katanya sama dengan form SPK. */
+export const DOWN_PAYMENT_OPTIONS = [
+  { value: null, title: 'Belum pasti', detail: '' },
+  { value: false, title: 'Langsung cicil', detail: 'Tanpa uang muka' },
+  { value: true, title: 'Pakai uang muka', detail: 'Sisanya dicicil' },
+] as const
+
+export function downPaymentPlanLabel(value: boolean | null | undefined): string {
+  return value == null ? 'Belum dipilih' : value ? 'Pakai uang muka' : 'Langsung cicil'
+}
+
 export function emptyClientDraft(): ClientDraft {
   return {
     full_name: '',
@@ -40,6 +53,7 @@ export function emptyClientDraft(): ClientDraft {
     lot_ids: [],
     payment_type: 'Cash',
     plan_id: null,
+    use_down_payment: null,
     notes: '',
   }
 }
@@ -79,6 +93,7 @@ export function clientDraftInterests(draft: ClientDraft) {
     lot_id: lotId,
     payment_type: draft.payment_type,
     plan_id: draft.payment_type === 'Installment' ? draft.plan_id : null,
+    use_down_payment: draft.payment_type === 'Installment' ? draft.use_down_payment : null,
     notes: draft.notes.trim() || null,
   }))
 }

@@ -7,7 +7,7 @@ import { checkmarkOutline, chevronDownOutline, closeOutline } from 'ionicons/ico
 import AppNotice from '@/components/ui/AppNotice.vue'
 import AddressFields from '@/components/marketing/shared/AddressFields.vue'
 import { formatPaymentPlanName } from '@/utils/paymentPlan'
-import type { AssigneeMode, ClientDraft, ClientDraftRules } from '@/utils/clientDraft'
+import { DOWN_PAYMENT_OPTIONS, type AssigneeMode, type ClientDraft, type ClientDraftRules } from '@/utils/clientDraft'
 
 export interface ClientFormLot {
   id: number
@@ -94,7 +94,12 @@ function toggleLot(id: number) {
 }
 
 function selectPayment(type: ClientDraft['payment_type']) {
-  patch({ payment_type: type, plan_id: type === 'Cash' ? null : props.modelValue.plan_id })
+  const cash = type === 'Cash'
+  patch({
+    payment_type: type,
+    plan_id: cash ? null : props.modelValue.plan_id,
+    use_down_payment: cash ? null : props.modelValue.use_down_payment,
+  })
 }
 
 watch(() => props.error, async (message) => {
@@ -226,6 +231,19 @@ watch(() => props.error, async (message) => {
             role="radio" :aria-checked="modelValue.payment_type === 'Installment'" @click="selectPayment('Installment')"
           >
             <strong>Cicilan</strong><small>Bayar bertahap</small>
+          </button>
+        </div>
+      </div>
+
+      <div v-if="modelValue.payment_type === 'Installment'" class="mk-field">
+        <span>Uang muka <em>(opsional)</em></span>
+        <div v-choice-group aria-label="Uang muka" role="radiogroup" class="cf-options cf-options--plans">
+          <button
+            v-for="option in DOWN_PAYMENT_OPTIONS" :key="String(option.value)" type="button" class="cf-option" data-discard-change
+            role="radio" :aria-checked="modelValue.use_down_payment === option.value"
+            @click="patch({ use_down_payment: option.value })"
+          >
+            <strong>{{ option.title }}</strong><small v-if="option.detail">{{ option.detail }}</small>
           </button>
         </div>
       </div>

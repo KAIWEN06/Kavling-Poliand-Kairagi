@@ -381,6 +381,7 @@
 
 
 <script setup lang="ts">
+import { getInterestPlan } from '@/services/interestPlanService'
 import { vChoiceGroup } from '@/directives/choiceGroup'
 import AppSelect from '@/components/ui/AppSelect.vue';
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
@@ -743,6 +744,28 @@ watch(
     if (method === 'Cash') {
       form.paymentPlanId = null
     }
+  },
+)
+
+/* Isi awal dari minat klien. Ganti klien membatalkan isian milik klien sebelumnya. */
+let prefilled = false
+watch(
+  () => [form.customerId, lot.id] as const,
+  async ([customerId, lotIdValue]) => {
+    if (prefilled) {
+      prefilled = false
+      selectPaymentMethod('Cash')
+    }
+    if (!customerId || !lotIdValue) return
+    const planned = await getInterestPlan(Number(lotIdValue), Number(customerId))
+    if (!planned || form.customerId !== customerId || lot.id !== lotIdValue) return
+    selectPaymentMethod('Installment')
+    if (planned.useDownPayment !== null) {
+      form.useDownPayment = planned.useDownPayment
+      if (!planned.useDownPayment) form.downPayment = ''
+    }
+    if (planned.planId) form.paymentPlanId = planned.planId
+    prefilled = true
   },
 )
 

@@ -107,6 +107,7 @@
                 <div v-if="interest.lot?.area"><span>Luas tanah</span><strong>{{ Number(interest.lot.area) }} m²</strong></div>
                 <div v-if="interest.lot?.dimension"><span>Dimensi</span><strong>{{ interest.lot.dimension }}</strong></div>
                 <div><span>{{ isPromo(interest.lot) ? 'Harga promo' : 'Harga kaveling' }}</span><strong>{{ formatRupiah(lotPrice(interest.lot)) }}</strong></div>
+                <div v-if="interest.payment_type === 'Installment'"><span>Uang muka</span><strong>{{ downPaymentPlanLabel(interest.use_down_payment) }}</strong></div>
                 <div v-if="interest.payment_type === 'Installment'"><span>Rencana tenor</span><strong>{{ interest.plan ? formatPaymentPlanName(interest.plan.plan_name, interest.plan.months) : 'Belum dipilih' }}</strong></div>
               </div>
               <button v-if="interest.lot?.panorama_url" type="button" class="cd-btn-soft cd-btn-end" @click="router.push(`/panorama/${interest.lot.id}`)">
@@ -470,6 +471,7 @@ import {
   type CrmStatus,
 } from '@/utils/marketingStatus'
 import { formatPaymentPlanName } from '@/utils/paymentPlan'
+import { downPaymentPlanLabel } from '@/utils/clientDraft'
 import { getLotsHeldBySpkSafe, lotHoldNote, type HeldLots } from '@/services/lotHoldService'
 import { spkLotPrice } from '@/utils/spkLot'
 

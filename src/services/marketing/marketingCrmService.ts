@@ -254,7 +254,7 @@ export async function getClientDetail(customerId: number): Promise<ClientDetail>
       *,
       marketing:profiles!customers_marketing_id_fkey (id, full_name),
       customer_interests (
-        id, lot_id, payment_type, plan_id, notes, created_at,
+        id, lot_id, payment_type, plan_id, use_down_payment, notes, created_at,
         lots (id, lot_number, polygon_id, dimension, area, cash_price, promo_price, status, panorama_url, blocks (name, code)),
         payment_plans (id, plan_name, months, margin_percent)
       )

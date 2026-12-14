@@ -32,6 +32,13 @@
       </AppSelect>
     </label>
 
+    <label v-if="paymentType === 'Installment'" class="mk-field">
+      <span>Uang muka (opsional)</span>
+      <AppSelect v-model="useDownPayment" class="mk-input">
+        <option v-for="option in DOWN_PAYMENT_OPTIONS" :key="String(option.value)" :value="option.value">{{ option.title }}</option>
+      </AppSelect>
+    </label>
+
     <label v-if="paymentType === 'Installment' && plans.length" class="mk-field">
       <span>Tenor (opsional)</span>
       <AppSelect v-model="planId" class="mk-input">
@@ -58,6 +65,7 @@ import AppNotice from '@/components/ui/AppNotice.vue'
 import { customerService } from '@/services/marketing/customerService'
 import { formatRupiah } from '@/utils/marketingStatus'
 import { formatPaymentPlanName } from '@/utils/paymentPlan'
+import { DOWN_PAYMENT_OPTIONS } from '@/utils/clientDraft'
 
 const props = defineProps<{ customerId: number; excludedLotIds: number[] }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
@@ -72,6 +80,7 @@ const search = ref('')
 const lotIds = ref<number[]>([])
 const paymentType = ref<'Cash' | 'Installment'>('Cash')
 const planId = ref<number | null>(null)
+const useDownPayment = ref<boolean | null>(null)
 
 /* Kaveling yang sudah tercatat sebagai minat tidak ditawarkan lagi. */
 const options = computed(() => lots.value.filter((lot) => !props.excludedLotIds.includes(Number(lot.id))))
@@ -120,6 +129,7 @@ async function save() {
         lot_id: lotId,
         payment_type: paymentType.value,
         plan_id: paymentType.value === 'Installment' ? planId.value : null,
+        use_down_payment: paymentType.value === 'Installment' ? useDownPayment.value : null,
         notes: null,
       })),
     )
