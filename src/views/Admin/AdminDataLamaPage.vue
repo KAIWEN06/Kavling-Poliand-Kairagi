@@ -7,20 +7,25 @@
       <main class="shell pl-surface">
         <PageBackButton fallback="/admin/lainnya" label="Lainnya" />
         <h1>Data lama</h1>
-        <p class="lead">Satu penjualan per kaveling, memakai tanggal aslinya.</p>
+        <p class="lead">Untuk penjualan yang terjadi sebelum aplikasi dipakai. Satu kaveling satu kali isi, dengan tanggal aslinya.</p>
+        <ol class="steps" aria-label="Urutan pengisian">
+          <li>Pembeli</li><li>Harga</li><li>Tanggal</li><li>Pembayaran</li><li>Dokumen</li>
+        </ol>
+        <p class="hint">Isian bertanda <b>wajib</b> harus diisi, sisanya boleh dilewati. Isian tersimpan otomatis di perangkat ini.</p>
 
         <AppNotice v-if="loadError" tone="error" :message="loadError" action-label="Muat ulang" @action="load" />
         <p v-else-if="loading" class="lead" role="status">Memuat kaveling dan pembeli…</p>
 
         <form v-else novalidate @submit.prevent="submit">
           <section class="card">
-            <h2>Pembeli</h2>
+            <h2><b class="num">1</b>Pembeli</h2>
+            <p class="hint">Pilih kaveling dan pembeli yang sudah terdaftar. Pembeli belum ada? Tambahkan lewat tautan di bawah kolom nama.</p>
             <div class="mk-field">
-              <span>Kaveling</span>
+              <span>Kaveling <i class="star" role="img" aria-label="wajib">*</i></span>
               <SearchSelect v-model="lotId" :options="lotOptions" title="Pilih kaveling" search-placeholder="Cari blok atau nomor kaveling" />
             </div>
             <div class="mk-field">
-              <span>Nama pembeli</span>
+              <span>Nama pembeli <i class="star" role="img" aria-label="wajib">*</i></span>
               <SearchSelect v-model="customerId" :options="customerOptions" title="Pilih pembeli" search-placeholder="Cari nama atau nomor telepon" />
               <button type="button" class="mk-link" :aria-expanded="newClientOpen" @click="newClientOpen = !newClientOpen">
                 {{ newClientOpen ? 'Batal tambah pembeli' : 'Tambah pembeli baru' }}
@@ -32,28 +37,29 @@
               <AppButton :disabled="creatingClient" @click="createClient">{{ creatingClient ? 'Menyimpan…' : 'Simpan & pilih' }}</AppButton>
             </div>
             <div class="mk-field">
-              <span>Pemasar</span>
+              <span>Pemasar <em>(opsional)</em></span>
               <SearchSelect v-model="marketingId" :options="marketerOptions" title="Pilih pemasar" search-placeholder="Cari nama pemasar" />
             </div>
-            <label class="mk-field" v-if="!draft.marketing_id"><span>Nama pemasar <em>(opsional)</em></span><input class="mk-input" v-model="draft.marketing_name" autocomplete="off" /></label>
+            <label class="mk-field" v-if="!draft.marketing_id"><span>Nama pemasar</span><input class="mk-input" v-model="draft.marketing_name" autocomplete="off" /><small>Isi bila pemasar tidak punya akun.</small></label>
           </section>
 
           <section class="card">
-            <h2>Harga</h2>
+            <h2><b class="num">2</b>Harga</h2>
+            <p class="hint">Isi sesuai kesepakatan dengan pembeli, bukan harga daftar saat ini.</p>
             <div v-choice-group class="choice" role="radiogroup" aria-label="Cara bayar">
               <button type="button" role="radio" :aria-checked="isInstallment" @click="draft.payment_method = 'Installment'">Cicilan</button>
               <button type="button" role="radio" :aria-checked="!isInstallment" @click="draft.payment_method = 'Cash'">Tunai</button>
             </div>
-            <label class="mk-field"><span>Harga kesepakatan</span><MoneyField v-model="draft.price" /></label>
+            <label class="mk-field"><span>Harga kesepakatan <i class="star" role="img" aria-label="wajib">*</i></span><MoneyField v-model="draft.price" /></label>
             <div v-if="isInstallment" class="grid">
-              <label class="mk-field"><span>Uang muka</span><MoneyField v-model="draft.down_payment" /></label>
-              <label class="mk-field"><span>Lama cicilan</span>
+              <label class="mk-field"><span>Uang muka</span><MoneyField v-model="draft.down_payment" /><small>Isi 0 bila tidak ada.</small></label>
+              <label class="mk-field"><span>Lama cicilan <i class="star" role="img" aria-label="wajib">*</i></span>
                 <AppSelect class="mk-input" v-model="draft.plan_id" @change="applyPlan">
                   <option :value="null" disabled>Pilih lama cicilan</option>
                   <option v-for="plan in options.plans" :key="plan.id" :value="plan.id">{{ planLabel(plan) }}</option>
                 </AppSelect>
               </label>
-              <label class="mk-field"><span>Angsuran per bulan</span><MoneyField v-model="draft.monthly_payment" /></label>
+              <label class="mk-field"><span>Angsuran per bulan <i class="star" role="img" aria-label="wajib">*</i></span><MoneyField v-model="draft.monthly_payment" /></label>
             </div>
             <template v-if="isInstallment">
               <dl v-if="draft.months && draft.monthly_payment" class="summary" aria-live="polite">
@@ -65,31 +71,33 @@
           </section>
 
           <section class="card">
-            <h2>Tanggal</h2>
+            <h2><b class="num">3</b>Tanggal</h2>
+            <p class="hint">Pakai tanggal kejadian aslinya. Tanggal setelah hari ini ditolak.</p>
             <div class="grid">
-              <label class="mk-field"><span>Tanda jadi</span><DateField v-model="draft.booking_date" :max="today" /></label>
-              <label class="mk-field" v-if="isInstallment"><span>Jatuh tempo pertama</span><DateField v-model="draft.first_due_date" clearable /></label>
-              <label class="mk-field" v-if="isInstallment"><span>PPJB</span><DateField v-model="draft.ppjb_date" :max="today" clearable /></label>
-              <label class="mk-field"><span>AJB</span><DateField v-model="draft.ajb_date" :max="today" clearable /></label>
-              <label class="mk-field"><span>Lunas</span><DateField v-model="draft.sold_date" :max="today" clearable /></label>
+              <label class="mk-field"><span>Tanda jadi <i class="star" role="img" aria-label="wajib">*</i></span><DateField v-model="draft.booking_date" :max="today" /></label>
+              <label class="mk-field" v-if="isInstallment"><span>Jatuh tempo pertama <i class="star" role="img" aria-label="wajib">*</i></span><DateField v-model="draft.first_due_date" clearable /></label>
+              <label class="mk-field" v-if="isInstallment"><span>PPJB <em>(opsional)</em></span><DateField v-model="draft.ppjb_date" :max="today" clearable /></label>
+              <label class="mk-field"><span>AJB <em>(opsional)</em></span><DateField v-model="draft.ajb_date" :max="today" clearable /></label>
+              <label class="mk-field"><span>Lunas <em>(opsional)</em></span><DateField v-model="draft.sold_date" :max="today" clearable /></label>
             </div>
-            <p class="hint">Lewati PPJB, AJB, atau lunas bila belum terjadi.</p>
+            <p class="hint">Kosongkan PPJB, AJB, atau lunas bila belum terjadi. Tanggal lunas hanya untuk yang sudah dibayar penuh.</p>
           </section>
 
           <section class="card">
-            <h2>Pembayaran</h2>
+            <h2><b class="num">4</b>Pembayaran</h2>
+            <p class="hint">Catat uang yang sudah masuk: tanda jadi{{ isInstallment ? ', uang muka, lalu cicilan' : ' dan pelunasan' }}. Setiap pembayaran perlu bukti, atau alasan bila buktinya hilang.</p>
             <div v-if="isInstallment" class="row-box">
               <p class="hint">Membuat baris cicilan sebesar angsuran, mulai dari cicilan yang belum tercatat. Tanggalnya mengikuti jatuh tempo; yang belum jatuh tempo diberi tanggal hari ini.</p>
               <div class="grid">
-                <label class="mk-field"><span>Jumlah cicilan</span><input class="mk-input" v-model.number="routineCount" type="number" inputmode="numeric" min="1" /></label>
+                <label class="mk-field"><span>Sudah dibayar berapa kali <em>(bukan nominal)</em></span><input class="mk-input" v-model.number="routineCount" type="number" inputmode="numeric" min="1" placeholder="Contoh: 6" /></label>
                 <label class="mk-field"><span>Alasan tanpa bukti <em>(opsional)</em></span><input class="mk-input" v-model="routineReason" /></label>
               </div>
               <AppButton variant="secondary" :disabled="!draft.monthly_payment || !draft.first_due_date || !routineCount" @click="addRoutine">Isi cicilan otomatis</AppButton>
-              <p v-if="!draft.monthly_payment || !draft.first_due_date" class="hint">Isi angsuran dan jatuh tempo pertama dulu.</p>
+              <p v-if="!draft.monthly_payment || !draft.first_due_date" class="hint">Isi angsuran dan jatuh tempo pertama di atas dulu.</p>
             </div>
-            <details v-for="(row, index) in paymentRows" :key="row.key" class="payment" :open="row.open" @toggle="row.open = ($event.target as HTMLDetailsElement).open">
+            <details v-for="(row, index) in paymentRows" :key="row.key" class="payment" :data-reveal="`pay-${row.key}`" :open="row.open" @toggle="togglePayment(index, ($event.target as HTMLDetailsElement).open)">
               <summary>
-                <span><strong>{{ index + 1 }}. {{ categoryLabel(draft.payments[index].category) }}</strong>
+                <span><strong>{{ paymentTitle(draft.payments, index) }}</strong>
                   <small>{{ draft.payments[index].date ? tanggal(draft.payments[index].date) : 'Tanggal belum diisi' }}</small></span>
                 <b>{{ rupiah(Number(draft.payments[index].amount) || 0) }}</b>
               </summary>
@@ -107,20 +115,23 @@
                   </label>
                 </div>
                 <div class="mk-field">
-                  <span>Bukti (foto atau PDF, maks. 5 MB)</span>
+                  <span>Bukti bayar</span>
                   <FileInput :accept="accept" :selected="!!row.file" aria-label="Bukti pembayaran" @change="pickProof($event, row)" />
+                  <small v-if="!row.file">Foto atau PDF, maksimal 5 MB.</small>
                   <small v-if="row.file">{{ row.file.name }}</small>
                 </div>
-                <label class="mk-field" v-if="!row.file"><span>Alasan tidak ada bukti</span><input class="mk-input" v-model="draft.payments[index].no_proof_reason" /></label>
+                <label class="mk-field" v-if="!row.file"><span>Alasan tidak ada bukti <i class="star" role="img" aria-label="wajib">*</i></span><input class="mk-input" v-model="draft.payments[index].no_proof_reason" placeholder="Contoh: kuitansi hilang" /></label>
                 <button type="button" class="mk-link danger" @click="removePayment(index)">Hapus pembayaran</button>
               </div>
             </details>
+            <p v-if="!paymentRows.length" class="empty">Belum ada pembayaran. Mulai dari tanda jadi.</p>
             <button type="button" class="mk-btn mk-btn--ghost" @click="addPayment">Tambah pembayaran</button>
           </section>
 
           <section v-if="isInstallment" class="card">
-            <h2>Denda dibayar</h2>
-            <fieldset v-for="(penalty, index) in draft.penalties" :key="index" class="row-box">
+            <h2>Denda dibayar <em class="opt">opsional</em></h2>
+            <p class="hint">Hanya denda keterlambatan yang sudah dibayar pembeli.</p>
+            <fieldset v-for="(penalty, index) in draft.penalties" :key="index" class="row-box" data-reveal="penalty">
               <legend>Denda {{ index + 1 }}</legend>
               <div class="grid">
                 <label class="mk-field"><span>Cicilan ke</span><input class="mk-input" v-model.number="penalty.installment_number" type="number" inputmode="numeric" min="1" /></label>
@@ -129,12 +140,13 @@
               </div>
               <button type="button" class="mk-link danger" @click="draft.penalties.splice(index, 1)">Hapus denda</button>
             </fieldset>
-            <button type="button" class="mk-btn mk-btn--ghost" @click="draft.penalties.push({ installment_number: null, paid_date: '', amount: null })">Tambah denda</button>
+            <button type="button" class="mk-btn mk-btn--ghost" @click="addPenalty">Tambah denda</button>
           </section>
 
           <section class="card">
-            <h2>Komisi pemasar</h2>
-            <fieldset v-for="(row, index) in commissionRows" :key="row.key" class="row-box">
+            <h2>Komisi pemasar <em class="opt">opsional</em></h2>
+            <p class="hint">Hanya komisi yang sudah dibayar. Nama pemasar harus terisi di bagian Pembeli.</p>
+            <fieldset v-for="(row, index) in commissionRows" :key="row.key" class="row-box" data-reveal="commission">
               <legend>Komisi {{ index + 1 }}</legend>
               <div class="grid">
                 <label class="mk-field"><span>Jenis</span>
@@ -158,7 +170,13 @@
           </section>
 
           <section class="card">
-            <h2>Periksa</h2>
+            <h2><b class="num">5</b>Dokumen pembeli <em class="opt">opsional</em></h2>
+            <p class="hint">Simpan salinan berkas pembeli bila ada. Bisa juga menyusul lewat “Lengkapi penjualan lama” di bawah halaman ini.</p>
+            <LegacyDocFields v-model="docs" />
+          </section>
+
+          <section class="card">
+            <h2>Periksa dan simpan</h2>
             <dl class="summary">
               <div><dt>Total tagihan</dt><dd>{{ rupiah(summary.total) }}</dd></div>
               <div><dt>Sudah dibayar</dt><dd>{{ rupiah(summary.paid) }}</dd></div>
@@ -171,12 +189,12 @@
             <label class="mk-field"><span>Catatan penjualan <em>(opsional)</em></span><input class="mk-input" v-model="draft.note" /></label>
 
             <div v-if="errors.length" ref="errorBox" class="errors" role="alert" tabindex="-1">
-              <strong>Perbaiki dulu:</strong>
+              <strong>Perbaiki {{ errors.length }} isian ini dulu:</strong>
               <ul><li v-for="error in errors" :key="error">{{ error }}</li></ul>
             </div>
             <AppNotice v-if="saveError" tone="error" :message="saveError" />
             <AppButton type="submit" :disabled="saving">{{ saving ? 'Menyimpan…' : 'Simpan penjualan' }}</AppButton>
-            <p class="hint">Isian tersimpan sebagai draf di perangkat ini. Berkas bukti perlu dipilih ulang bila halaman dimuat ulang.</p>
+            <p class="hint">Berkas bukti dan dokumen perlu dipilih ulang bila halaman dimuat ulang.</p>
             <button type="button" class="mk-link danger" @click="clearDraft">Kosongkan formulir</button>
           </section>
         </form>
@@ -203,6 +221,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import ClientForm from '@/components/client-form/ClientForm.vue'
 import LegacyMarketingLink from '@/components/Admin/LegacyMarketingLink.vue'
+import LegacyDocFields from '@/components/Admin/LegacyDocFields.vue'
 import LegacyAddEntries from '@/components/Admin/LegacyAddEntries.vue'
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
@@ -212,9 +231,9 @@ import SearchSelect from '@/components/ui/SearchSelect.vue'
 import { useConfirm } from '@/composables/useConfirm'
 import { useToast } from '@/composables/useToast'
 import { createCustomerForAdminSPK } from '@/services/Admin/spkAdminService'
-import { loadLegacyOptions, saveLegacySale } from '@/services/Admin/legacySaleService'
+import { emptyLegacyDocs, loadLegacyOptions, saveLegacySale, type LegacyDocFiles } from '@/services/Admin/legacySaleService'
 import { clientDraftColumns, emptyClientDraft, validateClientDraft } from '@/utils/clientDraft'
-import { emptyDraft, routineInstallments, summarize, validateDraft, type LegacyCategory, type LegacySaleDraft } from '@/utils/legacySale'
+import { emptyDraft, paymentTitle, routineInstallments, summarize, validateDraft, type LegacyCategory, type LegacySaleDraft } from '@/utils/legacySale'
 
 const DRAFT_KEY = 'poliland:data-lama'
 const accept = 'image/jpeg,image/png,image/webp,application/pdf'
@@ -242,6 +261,8 @@ const commissionRows = ref<FileRow[]>(draft.commissions.map(() => newRow()))
 
 watch(draft, () => localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)), { deep: true })
 
+const docs = ref<LegacyDocFiles>(emptyLegacyDocs())
+
 const options = ref<Awaited<ReturnType<typeof loadLegacyOptions>>>({ lots: [], customers: [], marketers: [], plans: [] })
 const loading = ref(true)
 const loadError = ref('')
@@ -261,10 +282,10 @@ onMounted(load)
 const isInstallment = computed(() => draft.payment_method === 'Installment')
 const summary = computed(() => summarize(draft))
 const categories = computed<Array<{ value: LegacyCategory; label: string }>>(() => [
-  { value: 'Booking', label: 'Tanda Jadi' },
+  { value: 'Booking', label: 'Tanda jadi' },
   ...(isInstallment.value
-    ? [{ value: 'Down Payment' as const, label: 'Uang Muka' }, { value: 'Installment' as const, label: 'Cicilan' }]
-    : [{ value: 'Cash Purchase' as const, label: 'Pembelian Tunai' }]),
+    ? [{ value: 'Down Payment' as const, label: 'Uang muka' }, { value: 'Installment' as const, label: 'Cicilan' }]
+    : [{ value: 'Cash Purchase' as const, label: 'Pembelian tunai' }]),
 ])
 
 const categoryLabel = (value: LegacyCategory) => categories.value.find((item) => item.value === value)?.label ?? value
@@ -327,8 +348,27 @@ function addPayment() {
     date: '', category: nextCategory(),
     amount: null, method: 'Transfer Bank', no_proof_reason: '',
   })
-  paymentRows.value.push(newRow(true))
+  paymentRows.value.forEach((row) => { row.open = false })
+  const row = newRow(true)
+  paymentRows.value.push(row)
   sortPayments()
+  void reveal(`pay-${row.key}`)
+}
+function addPenalty() {
+  draft.penalties.push({ installment_number: null, paid_date: '', amount: null })
+  void reveal('penalty', true)
+}
+/** Gulirkan isian yang baru ditambah ke layar, supaya pengguna tidak perlu mencarinya. */
+async function reveal(name: string, last = false) {
+  await nextTick()
+  const found = document.querySelectorAll<HTMLElement>(`[data-reveal="${name}"]`)
+  const target = last ? found[found.length - 1] : found[0]
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  target?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' })
+}
+/** Satu baris terbuka sekali waktu, supaya daftar tidak memanjang ke bawah. */
+function togglePayment(index: number, open: boolean) {
+  paymentRows.value.forEach((row, i) => { row.open = open && i === index })
 }
 const routineReason = ref('')
 const routineCount = ref<number | null>(null)
@@ -347,6 +387,7 @@ function addCommission() {
   const used = draft.commissions[0]?.type
   draft.commissions.push({ type: used === 'Sales' ? 'Booking Fee' : 'Sales', amount: null, paid_date: '', note: '' })
   commissionRows.value.push(newRow())
+  void reveal('commission', true)
 }
 function removeCommission(index: number) {
   draft.commissions.splice(index, 1)
@@ -394,6 +435,7 @@ function resetForm() {
   Object.assign(draft, emptyDraft())
   paymentRows.value = []
   commissionRows.value = []
+  docs.value = emptyLegacyDocs()
   errors.value = []
   saveError.value = ''
 }
@@ -412,9 +454,8 @@ async function submit() {
   errors.value = validateDraft(draft, paymentRows.value.map((row) => !!row.file), today)
   if (errors.value.length) {
     // Buka baris pembayaran yang disebut di daftar kesalahan.
-    paymentRows.value.forEach((row, index) => {
-      if (errors.value.some((error) => error.startsWith(`Pembayaran ${index + 1}:`))) row.open = true
-    })
+    const first = paymentRows.value.findIndex((_, index) => errors.value.some((error) => error.startsWith(`${paymentTitle(draft.payments, index)}:`)))
+    if (first >= 0) togglePayment(first, true)
     await nextTick()
     errorBox.value?.focus()
     return
@@ -428,8 +469,9 @@ async function submit() {
   if (!ok) return
   saving.value = true
   try {
-    await saveLegacySale(draft, paymentRows.value.map((row) => row.file), commissionRows.value.map((row) => row.file))
-    toast.success('Penjualan lama tersimpan.')
+    const { failedDocs } = await saveLegacySale(draft, paymentRows.value.map((row) => row.file), commissionRows.value.map((row) => row.file), docs.value)
+    if (failedDocs.length) toast.error(`Penjualan tersimpan, tetapi ${failedDocs.join(', ')} gagal diunggah. Unggah ulang lewat Lengkapi penjualan lama.`)
+    else toast.success('Penjualan lama tersimpan.')
     resetForm()
     await load()
     linkVersion.value += 1
@@ -451,10 +493,19 @@ form, section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
 form { gap: var(--space-4); margin-top: 20px; }
 .tab-space { height: calc(110px + var(--safe-bottom, 0px)); }
 h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; line-height: 1.15; color: var(--text-primary); }
+h2 .num { margin-right: 8px; vertical-align: 2px; }
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--green-50); color: var(--poliland-green); font-family: var(--font-ui); font-size: 0.75rem; font-weight: 700; }
+.opt, .req { font-family: var(--font-ui); font-size: 0.6875rem; font-style: normal; font-weight: 600; }
+.opt { margin-left: 6px; color: var(--text-secondary); }
+.mk-field > span .star { color: color-mix(in srgb, var(--status-danger) 80%, black); font-style: normal; font-weight: 700; margin-left: 2px; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { counter-increment: step; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 4px; border: 1px solid var(--border-default); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--text-primary); }
+.steps li::before { content: counter(step); display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--green-50); color: var(--poliland-green); font-size: 0.6875rem; }
+.empty { margin: 0; padding: 12px; border: 1px dashed var(--border-default); border-radius: 12px; color: var(--text-secondary); font-size: 0.8125rem; text-align: center; }
 h2::after { content: ''; display: block; width: 28px; height: 3px; margin-top: 6px; border-radius: 999px; background: var(--poliland-gold); }
 /* Kartu bagian dan isian mengikuti ClientForm. */
 .card { padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--surface-primary); box-shadow: var(--shadow-sm); }
-.mk-field > span em { color: var(--text-secondary); font-style: normal; font-weight: 500; }
+.mk-field > span em { color: var(--text-secondary); font-style: normal; font-weight: 500; white-space: nowrap; }
 /* Kolom sebaris tetap rata walau salah satu labelnya dua baris. */
 .grid > .mk-field { align-content: end; }
 /* Formulir pembeli sudah berada di dalam kartu, jadi kartunya diratakan. */
@@ -463,6 +514,7 @@ h2::after { content: ''; display: block; width: 28px; height: 3px; margin-top: 6
 .new-client { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .row-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border-default); border-radius: 12px; }
 legend { padding: 0 4px; font-size: 0.8125rem; font-weight: 700; }
+.payment, .row-box { scroll-margin-top: 12px; }
 .payment { min-width: 0; border: 1px solid var(--border-default); border-radius: 12px; }
 summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; cursor: pointer; list-style: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 summary::-webkit-details-marker { display: none; }
@@ -480,7 +532,8 @@ summary b { font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 .choice button { border: 1px solid var(--border-default); background: var(--surface-primary); color: var(--text-primary); }
 .choice button[aria-checked='true'] { border-color: var(--poliland-green); background: var(--green-50); color: var(--poliland-green); }
 .mk-link { justify-self: start; }
-.mk-link.danger { color: var(--status-danger-text, #b13d36); }
+button.mk-link.danger { justify-self: stretch; border: 1px solid color-mix(in srgb, var(--danger-text) 30%, white); border-radius: 12px; color: var(--danger-text); }
+button.mk-link.danger:active { background: var(--danger-bg); }
 summary:active, .choice button:active { transform: scale(0.97); }
 .choice button:focus-visible, summary:focus-visible { outline: 2px solid var(--poliland-green); outline-offset: 2px; }
 .summary { margin: 0; border: 1px solid var(--border-default); border-radius: 12px; }

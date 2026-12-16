@@ -3,6 +3,43 @@ import { getAvailableLotsForAdmin } from '@/services/Admin/spkAdminService'
 import type { LegacySaleDraft } from '@/utils/legacySale'
 
 const BUCKET = 'payment-proofs'
+const DOC_BUCKET = 'spk-client-private-documents'
+
+export type LegacyDocType = 'KTP' | 'KK' | 'NPWP'
+export type LegacyDocFiles = Record<LegacyDocType, File | null>
+export const emptyLegacyDocs = (): LegacyDocFiles => ({ KTP: null, KK: null, NPWP: null })
+
+/**
+ * Simpan dokumen pembeli pada SPK milik penjualan lama. Mengembalikan jenis yang gagal,
+ * supaya penjualan yang sudah tersimpan tidak ikut dibatalkan.
+ */
+export async function attachLegacyDocuments(transactionId: number, docs: LegacyDocFiles): Promise<LegacyDocType[]> {
+  const entries = (Object.entries(docs) as Array<[LegacyDocType, File | null]>).filter(([, file]) => file)
+  if (!entries.length) return []
+  const failed: LegacyDocType[] = []
+  const { data: authData } = await supabase.auth.getUser()
+  const userId = authData.user?.id
+  const { data: spk, error: spkError } = await supabase
+    .from('spk_requests').select('id').eq('transaction_id', transactionId).maybeSingle()
+  if (!userId || spkError || !spk) return entries.map(([type]) => type)
+  for (const [type, file] of entries) {
+    const extension = (file!.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin'
+    const path = `${userId}/${spk.id}/${type.toLowerCase()}-${crypto.randomUUID()}.${extension}`
+    const { error } = await supabase.storage.from(DOC_BUCKET).upload(path, file!, {
+      cacheControl: '3600', upsert: false, contentType: file!.type || 'application/octet-stream',
+    })
+    if (error) { failed.push(type); continue }
+    const { error: metaError } = await supabase.from('spk_request_documents').insert({
+      spk_request_id: spk.id, document_type: type, file_name: file!.name, file_path: path,
+      mime_type: file!.type || null, file_size_bytes: file!.size, uploaded_by: userId,
+    })
+    if (metaError) {
+      await supabase.storage.from(DOC_BUCKET).remove([path])
+      failed.push(type)
+    }
+  }
+  return failed
+}
 
 export async function loadLegacyOptions() {
   const [lots, customers, marketers, plans] = await Promise.all([
@@ -26,7 +63,8 @@ export async function saveLegacySale(
   draft: LegacySaleDraft,
   paymentProofs: Array<File | null>,
   commissionProofs: Array<File | null>,
-): Promise<number> {
+  documents: LegacyDocFiles = emptyLegacyDocs(),
+): Promise<{ id: number; failedDocs: LegacyDocType[] }> {
   const uploaded: string[] = []
   async function upload(folder: string, file: File | null): Promise<string | null> {
     if (!file) return null
@@ -63,7 +101,12 @@ export async function saveLegacySale(
       },
     })
     if (error) throw new Error(error.message)
-    return Number(data)
+    const id = Number(data)
+    // Penjualan sudah tersimpan: bukti tidak boleh dihapus lagi bila dokumen gagal.
+    uploaded.length = 0
+    const wanted = (Object.keys(documents) as LegacyDocType[]).filter((type) => documents[type])
+    const failedDocs = await attachLegacyDocuments(id, documents).catch(() => wanted)
+    return { id, failedDocs }
   } catch (error) {
     if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded)
     throw error

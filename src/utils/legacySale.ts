@@ -91,6 +91,19 @@ export function routineInstallments(draft: LegacySaleDraft, count: number, today
 }
 
 /** hasProof[i] = baris pembayaran ke-i sudah punya berkas bukti. */
+const PAYMENT_LABELS: Record<LegacyCategory, string> = {
+  Booking: 'Tanda jadi', 'Down Payment': 'Uang muka', Installment: 'Cicilan', 'Cash Purchase': 'Pembelian tunai',
+}
+
+/** Nama baris pembayaran. Cicilan dinomori menurut urutan cicilannya, bukan urutan barisnya. */
+export function paymentTitle(payments: Array<{ category: LegacyCategory }>, index: number): string {
+  const category = payments[index].category
+  const nth = payments.slice(0, index + 1).filter((payment) => payment.category === category).length
+  if (category === 'Installment') return `Cicilan ke-${nth}`
+  const total = payments.filter((payment) => payment.category === category).length
+  return total > 1 ? `${PAYMENT_LABELS[category]} ${nth}` : PAYMENT_LABELS[category]
+}
+
 export function validateDraft(draft: LegacySaleDraft, hasProof: boolean[], today: string): string[] {
   const errors: string[] = []
   const installment = draft.payment_method === 'Installment'
@@ -124,7 +137,7 @@ export function validateDraft(draft: LegacySaleDraft, hasProof: boolean[], today
   if (sumOf(draft, 'Booking') > LEGACY_BOOKING_FEE) errors.push('Tanda jadi paling banyak Rp1.000.000.')
 
   draft.payments.forEach((payment, index) => {
-    const name = `Pembayaran ${index + 1}`
+    const name = paymentTitle(draft.payments, index)
     if (badDate(payment.date)) errors.push(`${name}: tanggal kosong atau setelah hari ini.`)
     if ((Number(payment.amount) || 0) <= 0) errors.push(`${name}: isi nominal.`)
     if (!hasProof[index] && !payment.no_proof_reason.trim()) errors.push(`${name}: unggah bukti atau tulis alasan tidak ada.`)
