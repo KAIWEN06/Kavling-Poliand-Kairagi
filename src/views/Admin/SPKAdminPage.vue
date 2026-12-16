@@ -701,7 +701,7 @@ function canApproveSPK(row: AdminSPKRequest) {
   return isPending(row) && row.lot_status === 'Available' && row.booking_payment.isSatisfied && !commissionMissing(row)
 }
 function commissionMissing(row: AdminSPKRequest) { return Boolean(row.marketing_id) && row.commission_percent === null }
-function commissionBase(row: AdminSPKRequest) { return Number(row.total_payment_snapshot ?? row.lot_price_snapshot) }
+function commissionBase(row: AdminSPKRequest) { return Number(row.lot_price_snapshot) }
 function statusLabel(status: SPKStatus) {
   return ({ Submitted: 'Menunggu', 'Under Review': 'Sedang ditinjau', Approved: 'Disetujui', Rejected: 'Ditolak', Cancelled: 'Dibatalkan' })[status]
 }

@@ -37,7 +37,7 @@ export function memberSalesEntries(memberId: string, transactions: any[], commis
       amount: Number(c.commission_amount),
       formula: c.commission_rate == null
         ? 'Nominal tetap'
-        : `${Number(c.commission_rate).toLocaleString('id-ID')}% dari ${booking ? 'tanda jadi' : 'total tagihan'} Rp ${Number(c.base_amount).toLocaleString('id-ID')}`,
+        : `${Number(c.commission_rate).toLocaleString('id-ID')}% dari ${booking ? 'tanda jadi' : 'harga kaveling'} Rp ${Number(c.base_amount).toLocaleString('id-ID')}`,
       status: c.status,
     })
   }
