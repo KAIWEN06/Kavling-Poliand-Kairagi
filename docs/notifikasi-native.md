@@ -87,9 +87,10 @@ Tanpa `google-services.json`, aplikasi tetap berjalan; hanya push yang nonaktif.
   dan sebagian OEM menahan push di background (lihat checklist OEM).
 
 - **Channel (API 26+)**: suara & getar melekat pada channel dan tidak bisa diubah setelah
-  dibuat. ID channel = `poliland_alerts_<suara>_<hash pola>`; ganti suara/pola → channel baru.
-  Pada perangkat yang sudah memasang versi lama, pengguna harus mengatur ulang channel atau
-  uninstall. API < 26 memakai `setSound`/`setVibrate` langsung.
+  dibuat. ID channel = `poliland_alerts_v2_<suara>_<hash pola>`; ganti suara/pola → channel baru.
+  Bila pengaturan channel lain berubah, naikkan `v2`; channel versi lama dihapus otomatis.
+  API < 26 memakai `setSound`/`setVibrate` langsung.
+- URI suara memakai nama (`/raw/notif_alert`), bukan nomor resource yang bisa berubah antar build.
 - Resource shrinking (jika diaktifkan nanti) bisa membuang `raw/` yang dirujuk lewat nama;
   tambahkan `res/raw/keep.xml` dengan `tools:keep="@raw/notif_alert"`.
 

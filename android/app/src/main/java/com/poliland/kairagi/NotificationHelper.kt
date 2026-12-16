@@ -27,7 +27,9 @@ import java.util.Locale
  * setSound/setVibrate langsung pada builder.
  */
 object NotificationHelper {
-    const val CHANNEL_PREFIX = "poliland_alerts_"
+    // Naikkan versinya bila pengaturan channel berubah; channel versi lama dihapus otomatis.
+    const val CHANNEL_PREFIX = "poliland_alerts_v2_"
+    private const val CHANNEL_FAMILY = "poliland_alerts_"
     const val DEFAULT_SOUND = "notif_alert"
     const val DEFAULT_LABEL = "PoliLand"
     const val ACTION_CLICK = "com.poliland.kairagi.NOTIFICATION_CLICK"
@@ -96,7 +98,7 @@ object NotificationHelper {
         val label = spec.badge?.trim().takeUnless { it.isNullOrEmpty() } ?: DEFAULT_LABEL
         val soundName = sanitizeSoundName(spec.soundName)
         val pattern = spec.pattern?.takeIf { it.size >= 2 } ?: NORMAL_PATTERN
-        val soundUri = Uri.parse("android.resource://${context.packageName}/${resolveSoundRes(context, soundName)}")
+        val soundUri = soundUriFor(context, soundName)
         val channelId = channelIdFor(soundName, pattern)
         ensureChannel(context, channelId, soundUri, pattern)
 
@@ -155,15 +157,22 @@ object NotificationHelper {
             setTextViewText(R.id.notif_message, spec.message)
         }
 
-    private fun resolveSoundRes(context: Context, name: String): Int {
-        val id = context.resources.getIdentifier(name, "raw", context.packageName)
-        return if (id != 0) id else context.resources.getIdentifier(DEFAULT_SOUND, "raw", context.packageName)
+    /**
+     * URI memakai NAMA resource, bukan nomornya: channel menyimpan URI ini selamanya, sedangkan
+     * nomor resource bisa berubah di build berikutnya sehingga notifikasi jadi bisu.
+     */
+    private fun soundUriFor(context: Context, name: String): Uri {
+        val exists = context.resources.getIdentifier(name, "raw", context.packageName) != 0
+        return Uri.parse("android.resource://${context.packageName}/raw/${if (exists) name else DEFAULT_SOUND}")
     }
 
     private fun ensureChannel(context: Context, channelId: String, soundUri: Uri, pattern: LongArray) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (manager.getNotificationChannel(channelId) != null) return
+        manager.notificationChannels
+            .filter { it.id.startsWith(CHANNEL_FAMILY) && !it.id.startsWith(CHANNEL_PREFIX) }
+            .forEach { manager.deleteNotificationChannel(it.id) }
         val channel = NotificationChannel(channelId, "Notifikasi PoliLand", NotificationManager.IMPORTANCE_HIGH).apply {
             description = "Pembayaran, SPK, survei, dan informasi penting lainnya."
             setSound(
