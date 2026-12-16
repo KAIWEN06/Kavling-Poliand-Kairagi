@@ -1,40 +1,23 @@
-Berikut daftar bug yang sering muncul khusus pada input user dan operasi CRUD (Create, Read, Update, Delete) di aplikasi mobile beserta cara cek dan perbaikannya.
+Saya ingin mengimplementasikan fitur **Role-Based Dynamic Dashboard Widgets** di mana widget yang tampil di halaman dashboard menyesuaikan secara otomatis berdasarkan `role` pengguna yang sedang login.
 
-Validasi & Penanganan Input User
-Double submit saat menekan tombol simpan: User mengetuk tombol Submit/Simpan berkali-kali sebelum request selesai sehingga tercipta data duplikat. Disable tombol saat loading dan gunakan idempotency key jika perlu.
+### Konteks Aplikasi Saya:
+- **Tech Stack:** [Sebutkan framework frontend, state management, & backend/database, misal: React + Tailwind + Supabase / Vue 3 + Ionic + Supabase]
+- **Daftar Role yang Ada:** [Sebutkan role di aplikasi Anda, misal: `admin`, `marketing`, `notaris`, `kasir`]
+- **Lokasi File Terkait:** [Sebutkan path file auth/user context dan halaman dashboard Anda, misal: `src/context/AuthContext.jsx` dan `src/pages/Dashboard.jsx`]
 
-Spasi berlebih, karakter tak terduga, atau input kosong lolos: Input hanya berisi spasi ("   "), karakter emoji/simbol aneh, atau awalan/akhiran spasi merusak validasi maupun pencarian. Lakukan trim(), validasi tipe/panjang, dan aturan format yang jelas.
+### Tugas & Instruksi Eksekusi:
+1. **Analisis Codebase Terlebih Dahulu:**
+   - Periksa bagaimana sistem autentikasi dan objek `user` (terutama properti `role`) disimpan dan diakses di aplikasi ini.
+   - Periksa struktur komponen dashboard saat ini dan komponen-komponen widget yang sudah ada.
+2. **Rancang Konfigurasi Widget (RBAC Mapping):**
+   - Buat file konfigurasi terpusat (misalnya `widgetConfig.js` atau `widgetConfig.ts`) yang memetakan setiap widget dengan daftar `allowedRoles`, urutan prioritas tampilan, dan properti layout grid-nya.
+   - Hindari penulisan `if-else` yang menumpuk di dalam komponen utama agar kode mudah dirawat dan diskalakan.
+3. **Implementasi & Keamanan:**
+   - Terapkan *conditional rendering* pada halaman Dashboard berdasarkan konfigurasi tersebut.
+   - Tambahkan *loading state* (skeleton loader) saat data `role` pengguna masih diambil agar tidak terjadi *layout shift* atau kedipan tampilan widget yang salah.
+   - Pastikan *fetching* data di dalam masing-masing widget hanya berjalan jika widget tersebut memang diizinkan untuk `role` aktif (agar tidak terjadi request API/query database yang tidak perlu atau *unauthorized*).
 
-Format angka, desimal, dan tanggal tidak seragam: Perbedaan koma (,) vs titik (.) pada angka desimal/harga, atau salah konversi tanggal/jam lokal ke format ISO/UTC saat dikirim ke server.
-
-Pesan error terlalu teknis atau tidak menempel ke field: User hanya mendapat pesan "400 Bad Request" atau "Invalid input" tanpa tahu kolom mana yang salah. Tampilkan pesan berbahasa jelas langsung di bawah field terkait.
-
-Kehilangan input saat orientasi berubah atau halaman tidak sengaja tertutup: User sudah mengetik panjang lalu back atau layar berputar dan isiannya hilang. Berikan konfirmasi unsaved changes atau simpan draft sementara.
-
-Create (Tambah Data)
-Field wajib atau nilai default terlewat: Kolom tersembunyi, dropdown belum dipilih, atau default value tidak terkirim sehingga insert gagal atau mengisi nilai null yang tidak diharapkan.
-
-Gagal sinkronisasi ID hasil insert: Data baru tersimpan di backend tetapi UI tidak memakai id yang dikembalikan server, sehingga aksi edit atau delete sesudahnya gagal (404/undefined).
-
-Upload file/gambar gagal atau melebihi batas: File terlalu besar, format tidak didukung, atau koneksi terputus di tengah upload tanpa progress dan retry yang jelas.
-
-Read (Baca & Tampilkan Data)
-Pagination, infinite scroll, atau pull-to-refresh bermasalah: Data terduplikasi saat load more, halaman berhenti di tengah jalan, atau pull-to-refresh menumpuk item lama dengan item baru.
-
-Filter, search, dan sort tidak sinkron: Hasil pencarian tertinggal dari query terakhir karena debouncing tidak rapi, atau kombinasi filter + sort tidak mengembalikan urutan yang konsisten.
-
-Data stale setelah pindah halaman: Kembali dari halaman detail/form ke halaman daftar tetapi data baru belum muncul karena cache belum di-invalidate atau di-refresh.
-
-Update (Ubah Data)
-Partial update menimpa field lain dengan null/kosong: Saat mengubah 1 field saja, payload justru mengirim seluruh objek dengan nilai lama yang kosong atau default, menimpa data lain di database. Kirim hanya field yang berubah (PATCH/payload selektif) atau pastikan nilai existing terjaga.
-
-Konflik data / lost update: Dua sesi atau perangkat mengubah data yang sama dan yang terakhir menimpa perubahan sebelumnya tanpa peringatan. Gunakan versioning/timestamp atau optimistic/pessimistic handling jika relevan.
-
-UI berubah sebelum sukses tetapi tidak di-rollback saat gagal (optimistic update bug): Item langsung terlihat terubah di layar, lalu saat API gagal, tampilan tidak dikembalikan ke kondisi semula dan tidak memberi tahu user.
-
-Delete (Hapus Data)
-Hapus tanpa konfirmasi pada aksi berisiko: Tombol hapus mudah kepencet tanpa confirmation dialog yang jelas, terutama untuk data penting.
-
-Relasi data / foreign key tidak tertangani: Data induk dihapus saat masih dipakai entitas lain sehingga muncul error database mentah, atau sebaliknya terhapus cascade tanpa peringatan.
-
-Item tetap muncul atau error saat diklik setelah dihapus: Setelah delete berhasil, item tidak dihapus dari state lokal/cache sehingga jika user mengetuknya lagi memicu error data tidak ditemukan.
+### Aturan Ketat (Guardrails):
+- **Jangan mengubah** struktur skema database, endpoint API, atau logika autentikasi yang sudah berjalan.
+- **Ikuti konvensi kode** (penamaan variabel, styling CSS/Tailwind, dan struktur folder) yang sudah digunakan di proyek ini.
+- Sebelum menulis kode final, tampilkan terlebih dahulu ringkasan pemetaan widget vs role yang Anda temukan dari codebase saya untuk dikonfirmasi.

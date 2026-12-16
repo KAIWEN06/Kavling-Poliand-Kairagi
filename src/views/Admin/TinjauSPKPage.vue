@@ -102,7 +102,7 @@
           </section>
           <section v-if="needsSalesCommission" class="review-panel"><h2>Komisi penjualan</h2>
             <CommissionPercentField :spk-id="Number(data.request.id)" :percent="null"
-              :total="Number(data.request.total_payment_snapshot ?? data.request.lot_price_snapshot)"
+              :total="Number(data.request.lot_price_snapshot ?? data.request.total_payment_snapshot)"
               lock-hint="Sekali disimpan, nilai langsung terkunci." @saved="load({ silent: true })" />
           </section>
         </template>

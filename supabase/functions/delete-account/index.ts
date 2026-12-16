@@ -4,7 +4,8 @@
 // 1. Verifikasi token; hanya akun Client dan Marketing yang boleh menghapus dirinya sendiri.
 //    Akun tim (Owner, Admin, Kepala Marketing) dikelola Owner lewat manage-team-user.
 // 2. Tolak bila masih ada kewajiban aktif (pembelian berjalan atau komisi belum dibayar).
-// 3. Data pribadi dibersihkan dari tabel yang tidak wajib disimpan.
+// 3. Foto profil dan foto ulasan dihapus dari Storage. Data pribadi dibersihkan dari tabel yang
+//    tidak wajib disimpan, dan salinan identitas di SPK dianonimkan.
 // 4. Coba hapus permanen. Bila catatan keuangan wajib simpan masih mengacu ke profil
 //    (foreign key), akun dianonimkan dan ditutup permanen; hanya identitas yang dihapus.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
@@ -41,6 +42,32 @@ const SELF_DELETE_ROLES = ['client', 'marketing']
 async function wipe(table: string, column: string, id: string) {
   const { error } = await admin.from(table).delete().eq(column, id)
   if (error) console.error(`delete-account: gagal bersihkan ${table}:`, error.message)
+}
+
+// File pribadi di Storage tersimpan di folder bernama id pengguna. Bukti bayar dan dokumen
+// SPK sengaja tidak disentuh (catatan transaksi wajib simpan). Folder bersarang ikut dihapus.
+const PERSONAL_BUCKETS = ['client-avatars', 'review-photos']
+
+async function collectFiles(bucket: string, folder: string, depth = 0): Promise<string[]> {
+  const { data, error } = await admin.storage.from(bucket).list(folder, { limit: 1000 })
+  if (error) throw error
+  const paths: string[] = []
+  for (const item of data || []) {
+    // Berkas punya id; subfolder tidak.
+    if (item.id) paths.push(`${folder}/${item.name}`)
+    else if (depth < 3) paths.push(...await collectFiles(bucket, `${folder}/${item.name}`, depth + 1))
+  }
+  return paths
+}
+
+async function wipeStorage(userId: string) {
+  for (const bucket of PERSONAL_BUCKETS) {
+    const paths = await collectFiles(bucket, userId)
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await admin.storage.from(bucket).remove(paths.slice(i, i + 100))
+      if (error) throw error
+    }
+  }
 }
 
 Deno.serve(async (request: Request) => {
@@ -104,6 +131,10 @@ Deno.serve(async (request: Request) => {
       }
     }
 
+    // Foto profil dan foto ulasan. Gagal di sini menghentikan proses sebelum ada yang terhapus
+    // permanen, jadi pengguna cukup mencoba lagi.
+    await wipeStorage(userId)
+
     // Data pribadi yang tidak wajib disimpan.
     await Promise.all([
       wipe('device_tokens', 'user_id', userId),
@@ -120,6 +151,18 @@ Deno.serve(async (request: Request) => {
     // Data pelanggan yang tersisa (dipakai catatan transaksi) dianonimkan.
     if (customerIds.length) {
       for (const id of customerIds) await wipe('customer_identities', 'customer_id', String(id))
+
+      // SPK menyimpan salinan nama, telepon, email, dan alamat saat pengajuan. Salinan itu juga
+      // data pribadi, jadi dianonimkan. Kolom nama, telepon, dan alamat tidak boleh kosong,
+      // maka diisi penanda. Nomor SPK, kavling, dan nilai transaksi tidak berubah.
+      const { error: spkSnapshotError } = await admin.from('spk_requests').update({
+        customer_full_name: 'Akun Dihapus',
+        customer_phone: '-',
+        customer_email: null,
+        customer_address: '-',
+      }).in('customer_id', customerIds)
+      if (spkSnapshotError) throw spkSnapshotError
+
       // Trigger prevent_customer_email_removal melarang email dikosongkan, jadi diganti
       // penanda unik. Baris pelanggan tetap ada agar transaksi dan SPK tetap valid.
       for (const id of customerIds) {

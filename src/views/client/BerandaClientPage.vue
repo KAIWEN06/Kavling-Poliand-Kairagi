@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, provide, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IonContent,
@@ -10,43 +10,40 @@ import {
   onIonViewWillEnter,
   useIonRouter,
 } from '@ionic/vue'
-import {
-  checkmarkOutline,
-  chevronForward,
-  copyOutline,
-  logOutOutline,
-} from 'ionicons/icons'
+import { chevronForward, logOutOutline } from 'ionicons/icons'
 
 import { authService } from '@/services/auth/authService'
-import SurveyAgendaCard from '@/components/common/SurveyAgendaCard.vue'
-import MyMarketingCard from '@/components/client/MyMarketingCard.vue'
 import { getClientSpks, type ClientSpkRecord } from '@/services/clientSpkService'
 import { surveyService } from '@/services/surveyService'
-import { bankAccountService, type BankAccountRecord } from '@/services/Finance/bankAccountService'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import AdminPageFill from '@/components/common/AdminPageFill.vue'
-import ReviewInvite from '@/components/reviews/ReviewInvite.vue'
 import RecommendedLots from '@/components/client/RecommendedLots.vue'
 import PurchaseJourney from '@/components/client/PurchaseJourney.vue'
 import GettingStartedChecklist from '@/components/client/GettingStartedChecklist.vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import EmptyState from '@/components/ui/EmptyState.vue'
-import SectionHeader from '@/components/ui/SectionHeader.vue'
 import HomeMenu from '@/components/home/HomeMenu.vue'
 import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
 import Reveal from '@/components/ui/Reveal.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
-import StatusBadge, { type BadgeTone } from '@/components/ui/StatusBadge.vue'
+import type { BadgeTone } from '@/components/ui/StatusBadge.vue'
 import { useClientPurchaseOverview } from '@/composables/useClientPurchaseOverview'
 import PurchasePicker from '@/components/client/PurchasePicker.vue'
-import { buildPurchaseEntries, isOverdue, isPaidOff, overdueSince } from '@/utils/purchaseSelection'
-import { useToast } from '@/composables/useToast'
-import { formatInstallmentRange, formatRupiah as formatRupiahId } from '@/utils/installmentFormat'
+import { buildPurchaseEntries, isPaidOff, overdueSince } from '@/utils/purchaseSelection'
+import { useRoleWidgets } from '@/composables/useRoleWidgets'
+import { CLIENT_DASHBOARD_KEY } from '@/components/client/widgets/clientDashboardContext'
+import { formatDay } from '@/components/client/widgets/clientDashboardFormat'
 
 const router = useRouter()
 const ionRouter = useIonRouter()
 const clientName = ref('Pembeli')
+
+// Widget ditentukan registri berdasarkan role. Selama profil belum terbaca, tampilkan skeleton agar tidak ada widget yang salah sempat muncul.
+const { roleLoading, widgetsIn } = useRoleWidgets('beranda-client')
+const heroWidgets = widgetsIn('hero')
+const railWidgets = widgetsIn('rail')
+const historyWidgets = widgetsIn('history')
+const refreshTick = ref(0)
 const clientSpks = ref<ClientSpkRecord[]>([])
 const documentsLoaded = ref(false)
 const documentsFailed = ref(false)
@@ -63,38 +60,6 @@ async function loadClientDocuments({ silent = false }: LoadOptions = {}) {
     }
   } finally {
     documentsLoaded.value = true
-  }
-}
-
-const toast = useToast()
-const bankAccounts = ref<BankAccountRecord[]>([])
-const banksState = ref<'loading' | 'ready' | 'error'>('loading')
-const copiedAccountId = ref<string | null>(null)
-let copiedTimer: number | undefined
-
-async function loadBankAccounts({ silent = false }: LoadOptions = {}) {
-  if (!silent && !bankAccounts.value.length) banksState.value = 'loading'
-  try {
-    bankAccounts.value = await bankAccountService.getActiveBankAccounts()
-    banksState.value = 'ready'
-  } catch (error) {
-    console.error('[Beranda Klien] Gagal memuat rekening tujuan:', error)
-    if (!silent && !bankAccounts.value.length) banksState.value = 'error'
-  }
-}
-
-function formatAccountNumber(value: string) {
-  return value.replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim()
-}
-
-async function copyAccountNumber(account: BankAccountRecord) {
-  try {
-    await navigator.clipboard.writeText(account.account_number.replace(/\s+/g, ''))
-    copiedAccountId.value = account.id
-    window.clearTimeout(copiedTimer)
-    copiedTimer = window.setTimeout(() => (copiedAccountId.value = null), 1800)
-  } catch {
-    toast.error('Nomor rekening belum dapat disalin. Salin manual dari angka yang tertera.')
   }
 }
 
@@ -177,17 +142,6 @@ function openPayments(paymentId?: number) {
   })
 }
 
-function formatRupiah(value: number) {
-  return formatRupiahId(value)
-}
-
-function formatDay(value: string | null) {
-  if (!value) return 'Belum dijadwalkan'
-  const date = new Date(`${value.slice(0, 10)}T00:00:00`)
-  if (Number.isNaN(date.getTime())) return '-'
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
-}
-
 const transactionBadge = computed<{ tone: BadgeTone; label: string }>(() => {
   const status = overview.value?.transactionStatus
   if (status === 'Sold') return { tone: 'success', label: 'Terjual' }
@@ -204,21 +158,6 @@ const paymentStateBadge = computed<{ tone: BadgeTone; label: string }>(() => {
   return { tone: 'info', label: 'Sesuai jadwal' }
 })
 
-function paymentTone(status: string): BadgeTone {
-  if (status === 'Confirmed') return 'success'
-  if (status === 'Pending') return 'warning'
-  return 'danger'
-}
-
-function paymentLabel(status: string) {
-  if (status === 'Confirmed') return 'Dikonfirmasi'
-  if (status === 'Pending') return 'Menunggu'
-  if (status === 'Needs Reupload') return 'Unggah ulang'
-  if (status === 'Rejected') return 'Ditolak'
-  if (status === 'Reversed') return 'Dibatalkan'
-  return status
-}
-
 const schemeLabel = computed(() => {
   const o = overview.value
   if (!o) return ''
@@ -226,6 +165,11 @@ const schemeLabel = computed(() => {
 })
 
 const recentPayments = computed(() => overview.value?.payments.slice(0, 5) ?? [])
+
+provide(CLIENT_DASHBOARD_KEY, {
+  overview, remaining, progressPercent, paidInstallments, nextSchedule, schemeLabel,
+  transactionBadge, paymentStateBadge, recentPayments, purchaseError, loadPurchase, openPayments, goTo, refreshTick,
+})
 
 const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
@@ -278,16 +222,14 @@ onMounted(() => {
 
 const recommendations = ref<InstanceType<typeof RecommendedLots> | null>(null)
 const checklist = ref<InstanceType<typeof GettingStartedChecklist> | null>(null)
-const myMarketing = ref<InstanceType<typeof MyMarketingCard> | null>(null)
 
 onIonViewWillEnter(() => {
   void recommendations.value?.refresh()
   void checklist.value?.refresh()
-  void myMarketing.value?.refresh()
+  refreshTick.value += 1
   // Data yang sudah tampil diperbarui senyap agar skeleton dan animasi masuk tidak terulang.
   void loadClientDocuments({ silent: documentsLoaded.value && !documentsFailed.value })
   void loadPurchase({ silent: !initialLoading.value && !purchaseError.value })
-  void loadBankAccounts({ silent: banksState.value === 'ready' })
   void loadPendingSurveys()
 })
 
@@ -301,14 +243,16 @@ function goTo(path: string) {
 }
 
 useRealtimeRefresh(
-  ['customers', 'spk_requests', 'lot_transactions', 'payments', 'installment_schedules', 'lots', 'bank_accounts', 'survey_requests'],
-  () => Promise.all([
-    loadClientDocuments({ silent: true }),
-    loadPurchase({ silent: true }),
-    loadBankAccounts({ silent: true }),
-    loadPendingSurveys(),
-    myMarketing.value?.refresh(),
-  ]),
+  ['customers', 'spk_requests', 'lot_transactions', 'payments', 'installment_schedules', 'lots', 'survey_requests'],
+  () => {
+    // Rekening dan Marketing saya menyegarkan diri sendiri lewat refreshTick.
+    refreshTick.value += 1
+    return Promise.all([
+      loadClientDocuments({ silent: true }),
+      loadPurchase({ silent: true }),
+      loadPendingSurveys(),
+    ])
+  },
 )
 
 </script>
@@ -377,7 +321,7 @@ useRealtimeRefresh(
           />
         </Reveal>
 
-        <div v-if="initialLoading" class="dash__grid" role="status" aria-label="Memuat data pembelian">
+        <div v-if="initialLoading || roleLoading" class="dash__grid" role="status" aria-label="Memuat data pembelian">
           <div class="card skel area-hero">
             <Skeleton width="45%" height="36px" border-radius="8px" />
             <Skeleton height="12px" border-radius="6px" />
@@ -389,178 +333,17 @@ useRealtimeRefresh(
           </div>
         </div>
 
+        <!-- Widget ditentukan registri berdasarkan role, dikelompokkan per area grid. -->
         <div v-else class="dash__grid" :class="{ 'dash__grid--plain': spkOnly }">
-          <!-- PROPERTI + PROGRES PEMBAYARAN -->
-          <Reveal v-if="!spkOnly" :order="2" class="area-hero">
-            <section aria-labelledby="purchase-title">
-              <AppNotice v-if="purchaseError" tone="error" title="Data pembelian belum dapat dimuat">
-                <p>{{ purchaseError }}</p>
-<AppButton size="small" @click="loadPurchase()">Coba lagi</AppButton>
-              </AppNotice>
-
-              <div v-else-if="!overview" class="card">
-                <h2 id="purchase-title" class="sr-only">Status pembelian</h2>
-                <EmptyState
-                  kind="lots"
-                  title="Belum ada pembelian kaveling"
-                  description="Setelah Anda memesan kaveling, ringkasan pembelian dan jadwal pembayaran muncul di sini."
-                >
-                  <AppButton @click="goTo('/client/kavling')">Lihat kaveling</AppButton>
-                </EmptyState>
-              </div>
-
-              <div v-else class="hero">
-                <div class="hero__top">
-                  <div class="hero__lot">
-                    <h2 id="purchase-title" class="hero__title t-figure">{{ overview.lotLabel }}</h2>
-                    <span class="hero__meta">
-                      <span v-if="overview.area">{{ overview.area }} m²</span>
-                      <span>{{ schemeLabel }}</span>
-                      <span>Dipesan {{ formatDay(overview.bookingDate) }}</span>
-                    </span>
-                  </div>
-                  <StatusBadge :tone="transactionBadge.tone" :label="transactionBadge.label" />
-                </div>
-
-                <div class="hero__money">
-                  <div>
-                    <small>Total dibayar</small>
-                    <strong class="t-figure">{{ formatRupiah(overview.paidTotal) }}</strong>
-                  </div>
-                  <div>
-                    <small>Sisa pembayaran</small>
-                    <strong class="t-figure hero__remaining">{{ formatRupiah(remaining) }}</strong>
-                  </div>
-                </div>
-
-                <div
-                  class="hero__bar"
-                  role="progressbar"
-                  aria-label="Progres pembayaran"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  :aria-valuenow="progressPercent"
-                >
-                  <span class="hero__fill" :style="{ transform: `translateX(${progressPercent - 100}%)` }"></span>
-                </div>
-
-                <div class="hero__foot">
-                  <span v-if="overview.finalPrice > 0 && remaining === 0" class="t-num">100% terbayar</span>
-                  <span v-else class="t-num">{{ progressPercent }}% dari {{ formatRupiah(overview.finalPrice) }}</span>
-                  <span v-if="overview.schedules.length" class="t-num">{{ paidInstallments }} dari {{ overview.schedules.length }} lunas</span>
-                </div>
-
-                <div class="hero__actions">
-                  <StatusBadge :tone="paymentStateBadge.tone" :label="paymentStateBadge.label" />
-                  <span v-if="overview.pendingCount" class="hero__note">{{ overview.pendingCount }} pembayaran menunggu verifikasi Admin</span>
-                  <button type="button" class="hero__link" @click="openPayments()">
-                    Lihat pembayaran <ion-icon :icon="chevronForward" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </section>
-          </Reveal>
-
-          <!-- RAIL: berikutnya, rekening, survei -->
-          <div class="rail">
-            <Reveal v-if="overview && overview.schedules.length" :order="3">
-              <button
-                v-if="nextSchedule"
-                type="button"
-                class="card next"
-                :class="{ 'next--late': isOverdue(nextSchedule) }"
-                @click="openPayments()"
-              >
-                <span class="next__label">Pembayaran berikutnya</span>
-                <strong class="next__date t-figure">{{ nextSchedule.dueDate ? formatDay(nextSchedule.dueDate) : 'Mengikuti PPJB' }}</strong>
-                <span class="next__row">
-                  <span class="t-num">{{ formatInstallmentRange([nextSchedule.installmentNumber], overview?.schedules.length) }} · {{ formatRupiah(nextSchedule.amount) }}</span>
-                  <StatusBadge size="sm" :tone="isOverdue(nextSchedule) ? 'danger' : 'warning'" :label="isOverdue(nextSchedule) ? 'Terlambat' : 'Belum dibayar'" />
-                </span>
-              </button>
-              <div v-else class="card next next--done">
-                <span class="next__label">Pembayaran berikutnya</span>
-                <strong class="next__date t-figure">Semua cicilan lunas</strong>
-              </div>
-            </Reveal>
-
-            <Reveal v-if="overview && remaining > 0" :order="4">
-              <section class="bank" aria-label="Rekening tujuan transfer">
-                <SectionHeader title="Rekening transfer" />
-
-                <div v-if="banksState === 'loading'" class="skel" role="status" aria-label="Memuat rekening tujuan">
-                  <Skeleton height="132px" border-radius="14px" />
-                </div>
-
-                <div v-else-if="banksState === 'error'" class="bank__empty" role="alert">
-                  <span>Rekening belum dapat dimuat.</span>
-                  <AppButton size="small" fill="outline" @click="loadBankAccounts()">Coba lagi</AppButton>
-                </div>
-
-                <p v-else-if="!bankAccounts.length" class="bank__empty">
-                  Admin belum mencantumkan rekening. Tanyakan dulu sebelum mentransfer.
-                </p>
-
-                <ul v-else class="list">
-                  <li v-for="account in bankAccounts" :key="account.id" class="bank__item">
-                    <span class="bank__name">{{ account.bank_name }}</span>
-                    <strong class="bank__number t-figure">{{ formatAccountNumber(account.account_number) }}</strong>
-                    <small>a.n. {{ account.account_holder }}</small>
-                    <small v-if="account.description">{{ account.description }}</small>
-                    <button
-                      type="button"
-                      class="bank__copy"
-                      :class="{ 'is-copied': copiedAccountId === account.id }"
-                      :aria-label="`Salin nomor rekening ${account.bank_name}`"
-                      @click="copyAccountNumber(account)"
-                    >
-                      <ion-icon :icon="copiedAccountId === account.id ? checkmarkOutline : copyOutline" aria-hidden="true" />
-                      {{ copiedAccountId === account.id ? 'Tersalin' : 'Salin nomor' }}
-                    </button>
-                  </li>
-                </ul>
-                <span class="sr-only" aria-live="polite">{{ copiedAccountId ? 'Nomor rekening tersalin' : '' }}</span>
-              </section>
-            </Reveal>
-
-            <MyMarketingCard ref="myMarketing" />
-
-            <SurveyAgendaCard variant="client" />
-
-            <ReviewInvite />
+          <div v-if="!spkOnly && heroWidgets.length" class="area-hero">
+            <component :is="widget.component" v-for="widget in heroWidgets" :key="widget.id" />
           </div>
-
-          <!-- RIWAYAT PEMBAYARAN -->
-          <Reveal v-if="!spkOnly" :order="5" class="area-history">
-            <section aria-label="Riwayat pembayaran">
-              <SectionHeader title="Riwayat pembayaran">
-                <button type="button" class="link" @click="openPayments(recentPayments[0]?.id)">Lihat semua</button>
-              </SectionHeader>
-
-              <ul v-if="recentPayments.length" class="list">
-                <li v-for="payment in recentPayments" :key="payment.id" class="pay">
-                  <span class="pay__copy">
-                    <strong>{{ payment.installmentNumbers.length ? formatInstallmentRange(payment.installmentNumbers, overview?.schedules.length) : payment.category }}</strong>
-                    <small class="t-num">{{ formatDay(payment.date) }} · {{ payment.method }}</small>
-                  </span>
-                  <span class="pay__side">
-                    <strong class="t-num">{{ formatRupiah(payment.amount) }}</strong>
-                    <StatusBadge size="sm" :tone="paymentTone(payment.status)" :label="paymentLabel(payment.status)" />
-                  </span>
-                </li>
-              </ul>
-
-              <EmptyState
-                v-else
-                kind="payments"
-                compact
-                title="Belum ada pembayaran"
-                description="Pembayaran yang Anda kirim akan tercatat di sini setelah diverifikasi Admin."
-              >
-                <AppButton size="small" @click="openPayments()">Buka halaman pembayaran</AppButton>
-              </EmptyState>
-            </section>
-          </Reveal>
+          <div class="rail">
+            <component :is="widget.component" v-for="widget in railWidgets" :key="widget.id" />
+          </div>
+          <div v-if="!spkOnly && historyWidgets.length" class="area-history">
+            <component :is="widget.component" v-for="widget in historyWidgets" :key="widget.id" />
+          </div>
         </div>
 
         <!-- v-show: ref tetap ada, dan bagian ini tidak muncul lebih dulu lalu terdorong ke bawah. -->
@@ -624,7 +407,7 @@ useRealtimeRefresh(
 .rail { grid-area: rail; display: grid; gap: var(--space-4); align-content: start; }
 .area-history { grid-area: history; }
 /* Jarak antarkartu rail sudah diatur gap. */
-.rail > .agenda { margin-bottom: 0; }
+.rail > :deep(.agenda) { margin-bottom: 0; }
 
 @media (min-width: 1024px) {
   .dash { padding: var(--space-6) var(--space-8) var(--space-12); }
@@ -673,91 +456,9 @@ useRealtimeRefresh(
   font: inherit;
   text-align: left;
 }
-.link { min-height: 44px; padding: 0 var(--space-2); border: 0; background: none; color: var(--green-700); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .link:hover { text-decoration: underline; }
-}
-.skel { display: grid; gap: var(--space-3); }
-.skel__row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-
-/* ---------- hero (panel penekanan) ---------- */
-.hero {
-  container-type: inline-size;
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  background: var(--surface-primary);
-  box-shadow: var(--shadow-sm);
-}
-.hero__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
-.hero__lot { min-width: 0; display: grid; gap: var(--space-1); }
-.hero__title { margin: 0; font-size: var(--text-3xl); line-height: var(--leading-tight); color: var(--text-primary); overflow-wrap: anywhere; }
-.hero__meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); color: var(--text-secondary); font-size: var(--text-sm); }
-
-/* Nominal rupiah tidak boleh patah. Di kartu sempit: total memakai lebar penuh,
-   sisa menjadi satu baris di bawahnya. Ukuran huruf mengikuti lebar kartu. */
-.hero__money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: center; }
-.hero__money div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; padding: 0 4px; }
-.hero__money div + div { border-left: 1px solid var(--border-default); }
-.hero__money small { color: var(--text-secondary); font-size: var(--text-xs); }
-.hero__money strong { white-space: nowrap; line-height: 1.15; color: var(--poliland-green); font-size: 1.125rem; font-size: clamp(0.9375rem, 5.4cqi, 1.5rem); font-variant-numeric: tabular-nums; }
-.hero__money .hero__remaining { color: var(--text-primary); }
-
-.hero__bar { height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
-.hero__fill { display: block; width: 100%; height: 100%; border-radius: var(--radius-pill); background: var(--poliland-green); transition: transform var(--dur-slow) var(--ease-out); }
-.hero__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: calc(var(--space-2) * -1); color: var(--text-secondary); font-size: var(--text-sm); }
-
-.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-default); }
-.hero__note { color: var(--poliland-gold-text); font-size: var(--text-sm); }
-.hero__link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: auto; padding: 0 var(--space-2); border: 0; background: none; color: var(--poliland-green); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) {
-  .hero__link:hover { text-decoration: underline; }
-}
-
-/* ---------- pembayaran berikutnya ---------- */
-.next { display: grid; gap: var(--space-2); cursor: pointer; border-left: 4px solid var(--gold-500); transition: box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
-.next--done { cursor: default; border-left-color: var(--green-500); }
-.next--late { border-left-color: var(--status-danger); }
-@media (hover: hover) and (pointer: fine) { .next:not(.next--done):hover { box-shadow: var(--shadow-md); } }
-.next:not(.next--done):active { transform: scale(0.99); }
-.next__label { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; }
-.next__date { font-size: var(--text-2xl); line-height: var(--leading-tight); }
-.next__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); }
-
-/* ---------- umpan balik sentuh ---------- */
-.link, .hero__link, .next { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-.link, .hero__link { transition: transform var(--dur-instant) var(--ease-out); }
-.link:active, .hero__link:active { transform: scale(0.97); }
-
 @media (prefers-reduced-motion: reduce) {
-  .link, .hero__link, .late-link, .next, .bank__copy, .hero__fill { transition: none; }
-  .link:active, .hero__link:active, .late-link:active, .next:not(.next--done):active, .bank__copy:active { transform: none; }
+  .late-link { transition: none; }
+  .late-link:active { transform: none; }
 }
 
-/* ---------- list rows ---------- */
-.list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-/* ---------- rekening tujuan ---------- */
-.bank { display: grid; }
-.bank__item { display: grid; justify-items: start; gap: 2px; min-width: 0; padding: var(--space-3); border: 1px solid var(--border-default); border-radius: var(--radius-md); }
-.bank__name { color: var(--green-700); font-size: var(--text-sm); font-weight: 700; }
-.bank__number { max-width: 100%; font-size: var(--text-2xl); line-height: var(--leading-tight); overflow-wrap: anywhere; user-select: all; }
-.bank__item small { color: var(--text-secondary); font-size: var(--text-sm); overflow-wrap: anywhere; }
-.bank__copy { display: inline-flex; align-items: center; justify-content: center; justify-self: stretch; gap: var(--space-2); min-height: 44px; margin-top: var(--space-2); border: 1px solid var(--green-700); border-radius: var(--radius-sm); background: var(--surface-primary); color: var(--green-700); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-instant) var(--ease-out); }
-.bank__copy.is-copied { background: var(--green-700); color: #fff; }
-@media (hover: hover) and (pointer: fine) {
-  .bank__copy:not(.is-copied):hover { background: var(--green-100); }
-}
-.bank__copy:active { transform: scale(0.97); }
-.bank__empty { display: grid; justify-items: start; gap: var(--space-2); margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
-
-/* ---------- riwayat ---------- */
-.pay { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 60px; padding: var(--space-2) 0; }
-.pay + .pay { border-top: 1px solid var(--border-default); }
-.pay__copy { display: grid; min-width: 0; gap: 2px; }
-.pay__copy strong { font-size: var(--text-md); font-weight: 600; overflow-wrap: anywhere; }
-.pay__copy small { color: var(--text-secondary); font-size: var(--text-sm); }
-.pay__side { display: grid; justify-items: end; gap: var(--space-1); flex: none; }
-.pay__side strong { font-size: var(--text-md); font-weight: 700; }
 </style>

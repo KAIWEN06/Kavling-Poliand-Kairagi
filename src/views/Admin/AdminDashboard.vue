@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import AdminStartChecklist from '@/components/Admin/AdminStartChecklist.vue'
-import DateField from '@/components/ui/DateField.vue'
 import { useRealtimeRefresh, type LoadOptions } from '@/composables/useRealtimeRefresh'
 import AppNotice from '@/components/ui/AppNotice.vue'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import AppPagination from '@/components/ui/AppPagination.vue'
-import { usePagination } from '@/composables/usePagination'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   IonContent,
@@ -14,15 +11,7 @@ import {
   onIonViewWillEnter,
   useIonRouter,
 } from '@ionic/vue'
-import {
-  checkmarkCircleOutline,
-  documentTextOutline,
-  peopleOutline,
-  walletOutline,
-  timeOutline,
-  logOutOutline,
-  chevronForwardOutline,
-} from 'ionicons/icons'
+import { logOutOutline } from 'ionicons/icons'
 
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
@@ -34,16 +23,13 @@ import AppButton from '@/components/ui/AppButton.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import ScrollReveal from '@/components/ui/ScrollReveal.vue'
-import SectionHeader from '@/components/ui/SectionHeader.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
-import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { getLots, type SiteplanLot } from '@/services/siteplanService'
 import { getLotStatusColor, normalizeLotStatus } from '@/utils/siteplan'
 import { authService } from '@/services/auth/authService'
-import { customerService } from '@/services/marketing/customerService'
-import { getAdminSPKRequests, type AdminSPKRequest } from '@/services/Admin/spkAdminService'
-import { loadPaymentInstallmentInfo, type PaymentInstallmentInfo } from '@/services/Finance/paymentInstallmentInfo'
-import { formatInstallmentRange } from '@/utils/installmentFormat'
+import { useAdminBuyerData } from '@/composables/useAdminBuyerData'
+import { useRoleWidgets } from '@/composables/useRoleWidgets'
+import { ADMIN_DASHBOARD_KEY } from '@/components/Admin/widgets/adminDashboardContext'
 
 type LoadState = 'loading' | 'success' | 'empty' | 'error'
 type InventoryStatus = {
@@ -68,12 +54,13 @@ const lots = ref<SiteplanLot[]>([])
 const loadState = ref<LoadState>('loading')
 const loadError = ref('')
 const loggingOut = ref(false)
-const buyerDataLoading = ref(true)
-const buyerDataError = ref('')
-const dashboardCustomers = ref<any[]>([])
-const pendingSpks = ref<AdminSPKRequest[]>([])
-const spkError = ref('')
-const installmentInfo = ref(new Map<number, PaymentInstallmentInfo>())
+
+// Widget ditentukan registri berdasarkan role. Data pembeli hanya diambil bila role punya widget yang memakainya.
+const { roleLoading, widgets, hasWidgets } = useRoleWidgets('beranda-admin')
+const buyer = useAdminBuyerData()
+const { buyerDataLoading, loadBuyerData } = buyer
+provide(ADMIN_DASHBOARD_KEY, buyer)
+watch(hasWidgets, (allowed) => { if (allowed) void loadBuyerData() }, { immediate: true })
 const menuPlay = ref(false)
 let menuFrame = 0
 let requestSequence = 0
@@ -143,190 +130,6 @@ const inventoryDescription = computed(() => {
   return `Total ${totalUnits.value} unit: ${available.value} tersedia, ${booking.value} dipesan, dan ${sold.value} terjual.`
 })
 
-const buyerStats = computed(() => ({
-  prospects: dashboardCustomers.value.filter((customer) => !customer.lot_transactions?.some((transaction: any) => transaction.status === 'Sold') && !(customer.customer_notes?.length ?? 0) && !(customer.customer_interests?.length ?? 0)).length,
-  buyers: dashboardCustomers.value.filter((customer) => customer.lot_transactions?.some((transaction: any) => transaction.status === 'Sold')).length,
-  followUps: dashboardCustomers.value.filter((customer) => !customer.lot_transactions?.some((transaction: any) => transaction.status === 'Sold') && ((customer.customer_notes?.length ?? 0) > 0 || (customer.customer_interests?.length ?? 0) > 0)).length,
-}))
-
-const clientColumns = computed(() => [
-  { label: 'Prospek aktif', hint: 'Belum membeli', value: buyerStats.value.prospects },
-  { label: 'Pembeli', hint: 'Transaksi terjual', value: buyerStats.value.buyers },
-  { label: 'Tindak lanjut', hint: 'Ada catatan atau minat', value: buyerStats.value.followUps },
-])
-
-type ActionTask = {
-  id: string
-  type: 'payment' | 'spk'
-  title: string
-  detail: string
-  customerName: string
-  isLate: boolean
-  targetId: number
-}
-
-const LATE_AFTER_MS = 1000 * 60 * 60 * 24 * 30
-
-const pendingPayments = computed(() => dashboardCustomers.value.flatMap((customer) =>
-  (customer.payments ?? [])
-    .filter((payment: any) => payment.status === 'Pending')
-    .map((payment: any) => ({ customer, payment })),
-))
-
-function paymentTaskTitle(payment: any) {
-  switch (payment.payment_category) {
-    case 'Booking':
-      return 'Verifikasi tanda jadi SPK'
-    case 'Down Payment':
-      return 'Verifikasi uang muka'
-    case 'Installment': {
-      const info = installmentInfo.value.get(Number(payment.id))
-      const range = info ? formatInstallmentRange(info.numbers, info.total) : ''
-      return range ? `Verifikasi ${range.charAt(0).toLowerCase()}${range.slice(1)}` : 'Verifikasi cicilan'
-    }
-    case 'Cash Purchase':
-      return 'Verifikasi pelunasan tunai'
-    default:
-      return 'Verifikasi pembayaran lainnya'
-  }
-}
-
-function lotLabel(customer: any, payment: any) {
-  const lot = Array.isArray(payment.lots) ? payment.lots[0] : payment.lots
-  const transaction = (customer.lot_transactions ?? []).find((item: any) => item.lot_id === payment.lot_id)
-  const number = lot?.lot_number ?? transaction?.lots?.lot_number
-  return number ? `Kaveling ${number}` : 'Kaveling belum tercatat'
-}
-
-const actionTasks = computed<ActionTask[]>(() => [
-  ...pendingPayments.value.map(({ customer, payment }) => ({
-    id: `payment-${payment.id}`,
-    type: 'payment' as const,
-    title: paymentTaskTitle(payment),
-    detail: `${formatCurrency(Number(payment.amount ?? 0))} · ${lotLabel(customer, payment)}`,
-    customerName: customer.full_name,
-    isLate: new Date(payment.created_at ?? payment.payment_date).getTime() < Date.now() - LATE_AFTER_MS,
-    targetId: Number(payment.id),
-  })),
-  ...pendingSpks.value.map((spk) => ({
-    id: `spk-${spk.id}`,
-    type: 'spk' as const,
-    title: 'Proses pengajuan SPK',
-    detail: `Kaveling ${spk.lot_number} · ${spk.spk_number}`,
-    customerName: spk.customer_full_name,
-    isLate: false,
-    targetId: spk.id,
-  })),
-])
-const taskPager = usePagination(actionTasks, { pageSize: 5 })
-
-const selectedActivityDate = ref('')
-
-const recentActivities = computed(() => {
-  const activities = dashboardCustomers.value.flatMap((customer) => {
-    const customerActivities = [{
-      id: `customer-${customer.id}`,
-      label: 'Pelanggan baru ditambahkan',
-      detail: customer.full_name,
-      date: customer.created_at,
-      icon: peopleOutline,
-      tone: 'green',
-      route: `/admin/pembeli/${customer.id}`,
-    }]
-
-    const paymentActivities = (customer.payments ?? []).map((payment: any) => ({
-      id: `payment-${payment.id}`,
-      label: 'Pembayaran diterima',
-      detail: `${customer.full_name} · ${formatCurrency(Number(payment.amount ?? 0))}`,
-      date: payment.payment_date ?? payment.created_at,
-      icon: walletOutline,
-      tone: 'gold',
-      route: '/admin/keuangan',
-    }))
-
-    const transactionActivities = (customer.lot_transactions ?? []).map((transaction: any) => ({
-      id: `transaction-${transaction.id}`,
-      label: transaction.status === 'Sold' ? 'Kaveling terjual' : 'Status kaveling diperbarui',
-      detail: `${customer.full_name} · ${transaction.lots?.lot_number ?? `Kaveling #${transaction.lot_id}`}`,
-      date: transaction.sold_date ?? transaction.created_at,
-      icon: checkmarkCircleOutline,
-      tone: transaction.status === 'Sold' ? 'green' : 'gold',
-      route: '/admin/keuangan',
-    }))
-
-    return [...customerActivities, ...paymentActivities, ...transactionActivities]
-  })
-
-  return activities
-    .filter((activity) => activity.date)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-})
-
-const filteredActivities = computed(() => {
-  if (!selectedActivityDate.value) return recentActivities.value
-  return recentActivities.value.filter((activity) => activity.date.slice(0, 10) === selectedActivityDate.value)
-})
-const activityPager = usePagination(filteredActivities, { pageSize: 4, resetOn: selectedActivityDate })
-
-function openActivity(activity: { route: string }) {
-  void router.push(activity.route)
-}
-
-function openTask(task: ActionTask) {
-  // nt memicu halaman tujuan yang masih tersimpan di tumpukan Ionic untuk membuka ulang targetnya.
-  const nt = String(Date.now())
-  if (task.type === 'spk') {
-    void router.push({ path: '/admin/spk', query: { spkId: String(task.targetId), nt } })
-    return
-  }
-  void router.push({ path: '/admin/keuangan', query: { tab: 'verification', status: 'pending', paymentId: String(task.targetId), nt } })
-}
-
-function formatCurrency(value: number) {
-  return `Rp ${value.toLocaleString('id-ID')}`
-}
-
-function formatActivityDate(value: string) {
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '-'
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date)
-}
-
-async function loadBuyerData(silent = false) {
-  if (!silent) buyerDataLoading.value = true
-  if (!silent) {
-    buyerDataError.value = ''
-    spkError.value = ''
-  }
-  try {
-    const [customers] = await Promise.all([
-      customerService.getAdminCustomers(),
-      loadPendingSpks(),
-    ])
-    dashboardCustomers.value = customers
-    buyerDataError.value = ''
-    installmentInfo.value = await loadPaymentInstallmentInfo(
-      pendingPayments.value
-        .filter(({ payment }) => payment.payment_category === 'Installment')
-        .map(({ payment }) => Number(payment.id)),
-    )
-  } catch (error) {
-    if (!silent) buyerDataError.value = error instanceof Error ? error.message : 'Data pembeli belum dapat dimuat.'
-  } finally {
-    buyerDataLoading.value = false
-  }
-}
-
-async function loadPendingSpks() {
-  try {
-    const requests = await getAdminSPKRequests()
-    pendingSpks.value = requests.filter((spk) => spk.status === 'Submitted' || spk.status === 'Under Review')
-    spkError.value = ''
-  } catch (error) {
-    spkError.value = error instanceof Error ? error.message : 'Pengajuan SPK belum dapat dimuat.'
-  }
-}
-
 async function loadInventory(forceRefresh = false, { silent = false }: LoadOptions = {}) {
   const requestId = ++requestSequence
   const hasExistingData = lots.value.length > 0
@@ -390,12 +193,11 @@ onMounted(() => {
     menuFrame = requestAnimationFrame(() => { menuPlay.value = true })
   })
   void loadInventory()
-  void loadBuyerData()
 })
 
 // Tugas yang sudah diselesaikan di halaman lain hilang saat admin kembali ke sini.
 onIonViewWillEnter(() => {
-  if (!buyerDataLoading.value) void loadBuyerData(true)
+  if (hasWidgets.value && !buyerDataLoading.value) void loadBuyerData(true)
 })
 
 onBeforeUnmount(() => {
@@ -411,7 +213,7 @@ useRealtimeRefresh(
     'lots', 'blocks', 'lot_transactions', 'spk_requests', 'customers', 'payments',
     'installment_schedules', 'survey_requests', 'purchase_cancellation_requests',
   ],
-  () => Promise.all([loadInventory(true, { silent: true }), loadBuyerData(true), startChecklist.value?.refresh()]),
+  () => Promise.all([loadInventory(true, { silent: true }), hasWidgets.value ? loadBuyerData(true) : undefined, startChecklist.value?.refresh()]),
 )
 
 </script>
@@ -437,7 +239,7 @@ useRealtimeRefresh(
             </button>
           </div>
           <h1 id="banner-title" class="banner__title">Selamat datang, Admin</h1>
-          <button type="button" class="banner__cta" @click="openQuickAction('denah')">Lihat denah</button>
+          <button type="button" class="banner__cta" @click="router.push({ name: 'AdminSiteplan' })">Lihat denah</button>
         </section>
 
         <!-- 2. Bar status kaveling -->
@@ -501,129 +303,13 @@ useRealtimeRefresh(
         </div>
 
         <!-- 4. Isi -->
-        <div class="dash__sections">
-          <ScrollReveal class="area-tasks">
-            <section class="block">
-              <SectionHeader title="Perlu ditindaklanjuti">
-                <span v-if="!buyerDataLoading && actionTasks.length" class="block__meta">{{ actionTasks.length }} tugas</span>
-              </SectionHeader>
-
-              <div v-if="buyerDataLoading" class="skel-list" role="status" aria-label="Memuat tugas operasional">
-                <Skeleton v-for="n in 3" :key="n" height="72px" border-radius="12px" />
-              </div>
-
-              <template v-else>
-                <AppNotice v-if="buyerDataError || spkError" tone="error" title="Daftar tugas belum lengkap">
-                  <p>{{ buyerDataError || spkError }}</p>
-                  <AppButton size="small" @click="loadBuyerData()">Coba lagi</AppButton>
-                </AppNotice>
-
-                <div v-if="actionTasks.length" class="task-list">
-                  <ul class="rows">
-                    <li v-for="task in taskPager.items" :key="task.id">
-                      <button type="button" class="row" @click="openTask(task)">
-                        <span class="row__icon" :class="{ 'row__icon--danger': task.isLate, 'row__icon--gold': task.type === 'spk' }">
-                          <IonIcon :icon="task.type === 'spk' ? documentTextOutline : (task.isLate ? timeOutline : walletOutline)" aria-hidden="true" />
-                        </span>
-                        <span class="row__copy">
-                          <strong>{{ task.title }}</strong>
-                          <small>{{ task.detail }}</small>
-                          <small>{{ task.customerName }}</small>
-                          <StatusBadge v-if="task.isLate" class="row__badge" size="sm" tone="danger" label="Lewat 30 hari" />
-                        </span>
-                        <IonIcon class="row__chev" :icon="chevronForwardOutline" aria-hidden="true" />
-                      </button>
-                    </li>
-                  </ul>
-                  <AppPagination v-model:page="taskPager.page" :total-pages="taskPager.totalPages" :total="taskPager.total" :page-size="taskPager.pageSize" scroll-to=".task-list" label="Halaman tugas" />
-                </div>
-
-                <EmptyState
-                  v-else-if="!buyerDataError && !spkError"
-                  kind="generic"
-                  compact
-                  title="Tidak ada tugas saat ini"
-                  description="Tugas baru muncul ketika ada pembayaran atau pengajuan SPK yang menunggu."
-                />
-              </template>
-            </section>
-          </ScrollReveal>
-
-          <ScrollReveal class="area-clients">
-            <section class="block">
-              <SectionHeader title="Klien">
-                <button type="button" class="see-all" @click="router.push({ name: 'AdminPembeli' })">Lihat semua</button>
-              </SectionHeader>
-
-              <div v-if="buyerDataLoading" role="status" aria-label="Memuat statistik pembeli">
-                <Skeleton height="96px" border-radius="12px" />
-              </div>
-              <AppNotice v-else-if="buyerDataError" tone="error" title="Statistik belum dapat dimuat">
-                <p>{{ buyerDataError }}</p>
-                <AppButton size="small" @click="loadBuyerData()">Coba lagi</AppButton>
-              </AppNotice>
-              <template v-else>
-                <div class="bar">
-                  <dl class="bar__cols">
-                    <div v-for="column in clientColumns" :key="column.label" class="bar__col">
-                      <dt>{{ column.label }}</dt>
-                      <dd class="bar__value">{{ column.value.toLocaleString('id-ID') }}</dd>
-                      <dd class="bar__note">{{ column.hint }}</dd>
-                    </div>
-                  </dl>
-                </div>
-                <p class="block__foot">{{ dashboardCustomers.length.toLocaleString('id-ID') }} klien terdaftar</p>
-              </template>
-            </section>
-          </ScrollReveal>
-
-          <ScrollReveal class="area-activity">
-            <section class="block">
-              <SectionHeader title="Aktivitas terkini" />
-
-              <div class="date-filter">
-                <label class="date-filter__field">
-                  <span class="sr-only">Pilih tanggal aktivitas</span>
-                  <DateField clearable v-model="selectedActivityDate" />
-                </label>
-                <button v-if="selectedActivityDate" type="button" class="see-all" @click="selectedActivityDate = ''">
-                  Hapus filter
-                </button>
-              </div>
-
-              <div v-if="buyerDataLoading" class="skel-list" role="status" aria-label="Memuat aktivitas">
-                <Skeleton v-for="n in 4" :key="n" height="72px" border-radius="12px" />
-              </div>
-              <AppNotice v-else-if="buyerDataError" tone="error" title="Aktivitas belum dapat dimuat">
-                <p>{{ buyerDataError }}</p>
-                <AppButton size="small" @click="loadBuyerData()">Coba lagi</AppButton>
-              </AppNotice>
-              <div v-else-if="filteredActivities.length" class="activity-list">
-                <ul class="rows">
-                  <li v-for="activity in activityPager.items" :key="activity.id">
-                    <button type="button" class="row" @click="openActivity(activity)">
-                      <span class="row__icon" :class="`row__icon--${activity.tone}`">
-                        <IonIcon :icon="activity.icon" aria-hidden="true" />
-                      </span>
-                      <span class="row__copy">
-                        <strong>{{ activity.label }}</strong>
-                        <small>{{ activity.detail }}</small>
-                        <time :datetime="activity.date">{{ formatActivityDate(activity.date) }}</time>
-                      </span>
-                      <IonIcon class="row__chev" :icon="chevronForwardOutline" aria-hidden="true" />
-                    </button>
-                  </li>
-                </ul>
-                <AppPagination v-model:page="activityPager.page" :total-pages="activityPager.totalPages" :total="activityPager.total" :page-size="activityPager.pageSize" scroll-to=".activity-list" label="Halaman aktivitas terkini" />
-              </div>
-              <EmptyState
-                v-else
-                kind="notifications"
-                compact
-                :title="selectedActivityDate ? 'Tidak ada aktivitas pada tanggal ini' : 'Belum ada aktivitas'"
-                :description="selectedActivityDate ? 'Pilih tanggal lain untuk melihat aktivitas.' : 'Aktivitas pembeli dan pembayaran akan muncul di sini.'"
-              />
-            </section>
+        <!-- 4. Isi: widget ditentukan registri berdasarkan role -->
+        <div v-if="roleLoading" class="dash__skeleton" role="status" aria-label="Memuat widget">
+          <Skeleton v-for="n in 3" :key="n" height="120px" border-radius="12px" />
+        </div>
+        <div v-else class="dash__sections">
+          <ScrollReveal v-for="widget in widgets" :key="widget.id" :class="widget.area ? `area-${widget.area}` : ''">
+            <component :is="widget.component" />
           </ScrollReveal>
         </div>
       </main>
@@ -662,10 +348,7 @@ button {
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-/* Isi baris tugas dan aktivitas adalah data, jadi tetap bisa disalin di desktop. */
-.row { user-select: text; -webkit-user-select: text; }
-button:focus-visible,
-input:focus-visible {
+button:focus-visible {
   outline: 3px solid var(--poliland-green);
   outline-offset: 2px;
 }
@@ -778,24 +461,7 @@ input:focus-visible {
 /* ---------- section ---------- */
 .dash__sections { display: grid; grid-template-columns: minmax(0, 1fr); }
 .dash__sections > * { min-width: 0; }
-.block { padding: 24px 20px 0; }
-.block__meta { color: var(--text-secondary); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; }
-.block__foot { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); }
-
-.see-all {
-  flex-shrink: 0;
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: transparent;
-  color: var(--poliland-green);
-  font: 800 13px/1 var(--font-ui);
-  cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-.see-all:active { transform: scale(0.95); }
-
-.skel-list { display: grid; gap: var(--space-2); }
+.dash__skeleton { display: grid; gap: var(--space-2); padding: 24px 20px 0; }
 
 @media (min-width: 1024px) {
   .dash__sections {
@@ -807,67 +473,6 @@ input:focus-visible {
   .area-tasks { grid-area: tasks; }
   .area-clients { grid-area: clients; }
   .area-activity { grid-area: activity; }
-}
-
-/* ---------- baris tugas dan aktivitas ---------- */
-.rows { margin: 0; padding: 0; list-style: none; }
-.rows li + li { border-top: 1px solid var(--border-default); }
-.row {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 64px;
-  padding: var(--space-3) 0;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
-}
-.row:active { transform: scale(0.97); background: var(--green-50); }
-.row:focus-visible { outline-offset: -3px; }
-@media (hover: hover) and (pointer: fine) {
-  .row:hover { background: var(--green-50); }
-}
-.row__icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: var(--green-50);
-  color: var(--green-700);
-  font-size: 1.25rem;
-}
-.row__icon--gold { background: var(--gold-50); color: var(--gold-800); }
-.row__icon--danger { background: var(--danger-bg); color: var(--danger-text); }
-.row__copy { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
-.row__copy strong { font-size: 0.875rem; font-weight: 700; line-height: 1.35; }
-.row__copy small { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.4; }
-.row__copy time { color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.row__badge { justify-self: start; margin-top: 2px; }
-.row__chev { color: var(--text-secondary); font-size: 1rem; }
-
-/* ---------- filter tanggal ---------- */
-.date-filter { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
-.date-filter__field { flex: 1; min-width: 0; max-width: 240px; }
-.date-filter input {
-  width: 100%;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-control);
-  background: var(--surface-primary);
-  color: var(--text-primary);
-  font: inherit;
-  /* Di bawah 16px, iOS memperbesar halaman saat input difokuskan. */
-  font-size: 1rem;
 }
 
 /* ---------- footer ---------- */
@@ -888,8 +493,6 @@ input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .banner__logout:active:not(:disabled),
-  .banner__cta:active,
-  .see-all:active,
-  .row:active { transform: none; }
+  .banner__cta:active { transform: none; }
 }
 </style>

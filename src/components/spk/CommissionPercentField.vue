@@ -1,6 +1,6 @@
 <template>
   <div class="cpf">
-    <label class="cpf-label" :for="inputId">Persen dari total harga {{ formatRupiah(total) }}</label>
+    <label class="cpf-label" :for="inputId">Persen dari harga pokok kavling {{ formatRupiah(total) }}</label>
     <div class="cpf-row">
       <div class="cpf-input">
         <input :id="inputId" v-model="text" type="text" inputmode="decimal" autocomplete="off" placeholder="2,5" @input="error = ''" />

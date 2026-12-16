@@ -291,8 +291,8 @@ export const roleNotificationService = {
     } catch (error) {
       console.error('[Notifikasi native] Gagal menetapkan konteks:', error)
     }
-    // Pembeli ditanya belakangan, setelah mengajukan survei atau SPK (useNotificationPrompt).
-    if (role !== 'client' && !permissionAsked) {
+    // Semua role ditanya langsung setelah login. Yang menolak bisa ditawari lagi lewat useNotificationPrompt.
+    if (!permissionAsked) {
       permissionAsked = true
       // Izin dulu, baru token push (tanpa izin Android 13+ push tidak bisa ditampilkan).
       void this.requestPermission().then(() => this.registerPush())

@@ -75,9 +75,9 @@
             </div>
 
             <div class="hero-actions">
-              <AppButton variant="primary" expand="block" @click="statusModalOpen = true">
+              <AppButton variant="primary" expand="block" :disabled="statusLocked" @click="statusModalOpen = true">
                 <ion-icon :icon="syncOutline" slot="start" />
-                Ubah Status
+                {{ statusLocked ? 'Status mengikuti transaksi' : 'Ubah Status' }}
               </AppButton>
               <AppButton variant="neutral" fill="outline" expand="block" @click="editModalOpen = true">
                 <ion-icon :icon="createOutline" slot="start" />
@@ -273,7 +273,7 @@
         <option value="Booking">Dipesan</option>
         <option value="Sold">Terjual</option>
       </AppSelect>
-      <p class="helper-note">Perubahan status langsung memperbarui data kaveling.</p>
+      <p class="helper-note">Dipakai untuk kaveling milik owner atau investor yang tidak melalui pembayaran.</p>
     </AppModal>
 
     <AppModal
@@ -601,8 +601,10 @@ function errorText(error: unknown) {
   if ((error as { code?: string })?.code === '23505') return 'Nomor kaveling sudah dipakai.'
   return friendlyError(error, 'Perubahan belum tersimpan. Coba lagi.')
 }
+let statusVersion: string | null | undefined
 function fillStatusDraft() {
   statusDraft.value = effectiveStatus.value || 'Available'
+  statusVersion = lot.value?.updated_at
 }
 /** updated_at saat formulir diisi; simpan ditolak bila datanya sudah berubah. */
 let editVersion: string | null | undefined
@@ -917,12 +919,32 @@ async function ensureFresh(rows: unknown[] | null) {
   lot.value = await lotService.getLotById(lot.value!.id)
   throw new Error(STALE_MESSAGE)
 }
+const STATUS_LOCKED_MESSAGE =
+  'Kaveling ini punya transaksi aktif. Status mengikuti pembayaran dan tidak bisa diubah manual.'
+const statusLocked = computed(() =>
+  transactions.value.some((t) => t.status === 'Booking' || t.status === 'Sold'),
+)
 async function saveStatus() {
   if (!lot.value) return
+  if (statusDraft.value === lot.value.status) { statusModalOpen.value = false; return }
   await runSave(async () => {
-    throw new Error(
-      'Status kaveling tidak dapat diubah manual. Status Tersedia, Dipesan, dan Terjual harus mengikuti konfirmasi pembayaran melalui alur transaksi.'
-    )
+    const { count, error: txError } = await supabase
+      .from('lot_transactions')
+      .select('id', { count: 'exact', head: true })
+      .eq('lot_id', lot.value!.id)
+      .in('status', ['Booking', 'Sold'])
+    if (txError) throw txError
+    if (count) throw new Error(STATUS_LOCKED_MESSAGE)
+    // Kaveling milik owner/investor tidak lewat pembayaran, jadi admin boleh mengubah status langsung.
+    let query = supabase.from('lots').update({
+      status: statusDraft.value,
+      updated_at: new Date().toISOString(),
+    }).eq('id', lot.value!.id)
+    if (statusVersion) query = query.eq('updated_at', statusVersion)
+    const { data, error } = await query.select('id')
+    if (error) throw error
+    await ensureFresh(data)
+    statusModalOpen.value = false
   }, 'Status kaveling berhasil diperbarui.')
 }
 async function saveInfo() {

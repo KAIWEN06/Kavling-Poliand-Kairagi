@@ -2477,9 +2477,11 @@ async function loadSelectedPaymentProof(paymentId?: number) {
 
     proofFilePath.value = proofPath
 
+    // Pembayaran tanpa bukti (mis. dicatat admin) tetap dibuka; kartu bukti
+    // menampilkan keterangan "tidak dilampirkan".
     if (!proofPath) {
       proofSignedUrl.value = ''
-      throw new Error('Bukti pembayaran tidak ditemukan, baik di data pembayaran maupun di dokumen SPK.')
+      return
     }
 
     // Buat signed URL dari bucket yang sesuai dengan lokasi upload file.

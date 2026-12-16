@@ -40,40 +40,14 @@
 
         <OwnerStartChecklist class="ow-start" />
 
-        <template v-if="loaded">
-          <div v-if="pendingSpk" class="ow-pad">
-            <button type="button" class="ow-task" @click="go('/owner/data/pembeli', { spk: 'menunggu' })">
-              <span><strong>{{ pendingSpk }} SPK</strong> menunggu keputusan Admin</span>
-              <span aria-hidden="true">›</span>
-            </button>
-          </div>
-
-          <Reveal :order="1">
-            <section class="ow-block" aria-label="Keuangan">
-              <SectionHeader :title="`Keuangan ${year}`" />
-              <div class="mk-grid">
-                <StatCard label="Uang masuk" :value="cashIn === null ? '–' : formatRupiahShort(cashIn)" :hint="cashError || 'sudah diverifikasi'" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
-                <StatCard label="Total tagihan" :value="formatRupiahShort(yearSummary.contractValue)" clickable @open="go('/owner/penjualan')" />
-                <StatCard label="Sisa tagihan" :value="formatRupiahShort(outstanding)" hint="semua tahun" clickable @open="go('/owner/penjualan', { tab: 'payments' })" />
-              </div>
-            </section>
+        <div v-if="roleLoading" class="ow-pad" role="status" aria-label="Memuat widget">
+          <Skeleton height="120px" border-radius="12px" />
+        </div>
+        <div v-else-if="loaded" class="ow-widgets">
+          <Reveal v-for="(widget, index) in widgets" :key="widget.id" :order="index + 1" :class="widget.span === 'full' ? 'ow-widgets__full' : ''">
+            <component :is="widget.component" />
           </Reveal>
-
-          <Reveal :order="2">
-            <div class="ow-block">
-              <BarChart title="Penjualan per bulan" :subtitle="`${yearSummary.units} transaksi di ${year}`" orientation="vertical" :items="monthlySales" label-header="Bulan" value-header="Transaksi" show-values />
-            </div>
-          </Reveal>
-
-          <Reveal :order="3">
-            <section class="ow-block" aria-label="Penjualan terbaru">
-              <SectionHeader title="Penjualan terbaru">
-                <button type="button" class="mk-link" @click="go('/owner/penjualan')">Lihat semua</button>
-              </SectionHeader>
-              <OwnerSalesTable :rows="latestSales" empty-text="Belum ada penjualan. Transaksi baru akan muncul di sini." />
-            </section>
-          </Reveal>
-        </template>
+        </div>
       </main>
 
       <!-- Penutup: bukit dan matahari seperti beranda -->
@@ -88,36 +62,35 @@
 
 <script setup lang="ts">
 import OwnerStartChecklist from '@/components/owner/OwnerStartChecklist.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, provide, ref } from 'vue'
 import { IonContent, IonPage, useIonRouter } from '@ionic/vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import AppPullRefresh from '@/components/common/AppPullRefresh.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
 import HomeMenu from '@/components/home/HomeMenu.vue'
 import type { MenuIllustrationName } from '@/components/home/MenuIllustration.vue'
-import SectionHeader from '@/components/ui/SectionHeader.vue'
-import BarChart from '@/components/marketing/shared/BarChart.vue'
-import OwnerSalesTable from '@/components/owner/OwnerSalesTable.vue'
 import CountUp from '@/components/ui/CountUp.vue'
 import Reveal from '@/components/ui/Reveal.vue'
 import SceneBackdrop from '@/components/ui/SceneBackdrop.vue'
 import Skeleton from '@/components/ui/Skeleton.vue'
-import StatCard from '@/components/ui/StatCard.vue'
 import StatusIllustration from '@/components/ui/StatusIllustration.vue'
 import { resolveErrorVariant } from '@/components/ui/state/stateRegistry'
 import { useCurrentUser } from '@/composables/useCurrentUser'
+import { useRoleWidgets } from '@/composables/useRoleWidgets'
 import { useOwnerData } from '@/composables/useOwnerData'
-import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
-import { financialLedgerService } from '@/services/Finance/financialLedgerService'
+import { OWNER_DASHBOARD_KEY } from '@/components/owner/widgets/ownerDashboardContext'
 import { getLotStatusColor } from '@/utils/siteplan'
-import { currentMakassarDay, summarizeCashflow } from '@/utils/financialCashflow'
-import { formatRupiahShort } from '@/utils/marketingStatus'
+import { currentMakassarDay } from '@/utils/financialCashflow'
 import { inRange, isPendingSpk, periodOfYear, salesSeries, summarizeSales } from '@/utils/ownerReport'
 
 const router = useIonRouter()
 const { firstName } = useCurrentUser()
 const ownerName = computed(() => firstName.value || 'Pemilik')
 const { clients, sales, inventory, loading, loaded, error, load } = useOwnerData()
+
+// Widget ditentukan registri berdasarkan role. Selama profil belum terbaca, tampilkan skeleton agar tidak ada widget yang salah sempat muncul.
+const { roleLoading, widgets } = useRoleWidgets('beranda-owner')
+const refreshTick = ref(0)
 
 const year = Number(currentMakassarDay().slice(0, 4))
 const yearRange = periodOfYear(year)
@@ -166,34 +139,21 @@ function share(count: number) {
   return `${percent.toLocaleString('id-ID', { maximumFractionDigits: percent < 10 ? 1 : 0 })}%`
 }
 
-const cashIn = ref<number | null>(null)
-const cashError = ref('')
-async function loadCash() {
-  try {
-    const entries = await financialLedgerService.listBetween(yearRange.from, yearRange.to)
-    cashIn.value = summarizeCashflow(entries).grossIncome
-    cashError.value = ''
-  } catch (cause) {
-    console.error('[Beranda Owner] Riwayat uang gagal dimuat:', cause)
-    if (cashIn.value === null) cashError.value = 'Belum dapat dimuat. Tarik layar untuk mencoba lagi.'
-  }
-}
-
 function go(path: string, query?: Record<string, string>) {
   router.push(query ? `${path}?${new URLSearchParams(query).toString()}` : path)
 }
 
 function refresh() {
   void load()
-  void loadCash()
+  refreshTick.value += 1
 }
+
+provide(OWNER_DASHBOARD_KEY, { year, yearRange, yearSummary, monthlySales, outstanding, pendingSpk, latestSales, refreshTick, go })
 
 onMounted(() => {
   // Dua frame agar menu punya keadaan awal untuk dianimasikan.
   requestAnimationFrame(() => requestAnimationFrame(() => { menuPlay.value = true }))
-  void loadCash()
 })
-useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 </script>
 
 <style scoped>
@@ -201,7 +161,6 @@ useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 .ow-content { --background: var(--surface-primary); --padding-bottom: 0px; }
 .ow-dash { width: min(100%, var(--tablet-max)); margin-inline: auto; color: var(--text-primary); font-family: var(--font-ui); }
 .ow-pad { margin: 0; padding: 10px 12px 0; }
-.ow-block { padding: 24px 20px 0; }
 
 /* ---------- banner (sama dengan Beranda Admin) ---------- */
 .banner {
@@ -233,12 +192,15 @@ useRealtimeRefresh(['payments', 'lot_transactions'], loadCash)
 .bar__meter { display: flex; gap: 2px; height: 6px; margin: 0 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); }
 .bar__meter span { flex-basis: 0; min-width: 4px; }
 
-.ow-task { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--gold-50); color: var(--text-primary); font: 500 var(--text-sm)/1.4 var(--font-ui); text-align: left; cursor: pointer; }
-.ow-task:active { transform: scale(0.98); }
 
 .ow-dash button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .ow-dash button:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
 .ow-dash .banner__cta:focus-visible { outline: 3px solid var(--poliland-gold-soft); outline-offset: 2px; }
+
+/* ---------- widget (urutan dan lebar dari registri) ---------- */
+.ow-widgets { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ow-widgets__full { grid-column: 1 / -1; }
+@media (min-width: 768px) { .ow-widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- footer ---------- */
 .ow-footer { position: relative; height: calc(200px + var(--safe-bottom)); margin-top: 24px; overflow: hidden; background: linear-gradient(180deg, var(--surface-primary) 0%, var(--pl-paper) 55%); }

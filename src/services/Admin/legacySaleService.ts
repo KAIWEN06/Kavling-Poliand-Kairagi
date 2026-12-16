@@ -101,3 +101,82 @@ export async function linkLegacyMarketing(marketingId: string, transactionIds: n
   })
   if (error) throw new Error(error.message)
 }
+
+export interface LegacySaleSummary {
+  transaction_id: number
+  label: string
+  payment_type: string
+  categories: string[]
+  commissions: string[]
+}
+
+/** Semua penjualan lama beserta yang sudah tercatat, untuk melengkapi data. */
+export async function listLegacySales(): Promise<LegacySaleSummary[]> {
+  const { data, error } = await supabase
+    .from('legacy_sales')
+    .select('transaction_id, lot_transactions(payment_type, lots(lot_number), customers(full_name))')
+    .order('transaction_id', { ascending: false })
+  if (error) throw new Error(error.message)
+  const ids = (data ?? []).map((row: any) => Number(row.transaction_id))
+  if (!ids.length) return []
+  const [payments, paid, legacy] = await Promise.all([
+    supabase.from('payments').select('transaction_id, payment_category').in('transaction_id', ids).in('status', ['Pending', 'Confirmed']),
+    supabase.from('marketing_commissions').select('transaction_id, commission_type').in('transaction_id', ids),
+    supabase.from('legacy_commissions').select('transaction_id, commission_type').in('transaction_id', ids),
+  ])
+  const failed = payments.error ?? paid.error ?? legacy.error
+  if (failed) throw new Error(failed.message)
+  const by = (rows: any[] | null, key: string, id: number) =>
+    [...new Set((rows ?? []).filter((row) => Number(row.transaction_id) === id).map((row) => String(row[key])))]
+  return (data ?? []).map((row: any) => {
+    const id = Number(row.transaction_id)
+    return {
+      transaction_id: id,
+      label: `${row.lot_transactions?.lots?.lot_number ?? '-'} · ${row.lot_transactions?.customers?.full_name ?? '-'}`,
+      payment_type: row.lot_transactions?.payment_type ?? '',
+      categories: by(payments.data, 'payment_category', id),
+      commissions: [...new Set([...by(paid.data, 'commission_type', id), ...by(legacy.data, 'commission_type', id)])],
+    }
+  })
+}
+
+export interface LegacyEntryPayment { date: string; category: string; amount: number | null; method: string; no_proof_reason: string; file: File | null }
+export interface LegacyEntryPenalty { installment_number: number | null; paid_date: string; amount: number | null }
+export interface LegacyEntryCommission { type: string; paid_date: string; amount: number | null; note: string; file: File | null }
+
+/** Unggah bukti lalu simpan lewat satu RPC; berkas dihapus lagi bila gagal. */
+export async function addLegacyEntries(
+  transactionId: number,
+  payments: LegacyEntryPayment[],
+  commissions: LegacyEntryCommission[],
+  penalties: LegacyEntryPenalty[] = [],
+): Promise<void> {
+  const uploaded: string[] = []
+  async function upload(folder: string, file: File | null): Promise<string | null> {
+    if (!file) return null
+    const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+    const path = `${folder}/${crypto.randomUUID()}.${extension}`
+    const { error } = await supabase.storage.from(BUCKET).upload(path, file, { upsert: false, contentType: file.type })
+    if (error) throw new Error(`Bukti gagal diunggah. ${error.message}`)
+    uploaded.push(path)
+    return path
+  }
+  try {
+    const paymentRows = []
+    for (const { file, ...row } of payments) {
+      paymentRows.push({ ...row, proof_path: await upload(`legacy/tx-${transactionId}`, file) })
+    }
+    const commissionRows = []
+    for (const { file, ...row } of commissions) {
+      commissionRows.push({ ...row, proof_path: await upload(`commission/legacy-tx-${transactionId}`, file) })
+    }
+    const { error } = await supabase.rpc('admin_add_legacy_entries', {
+      p_transaction_id: transactionId,
+      p_data: { payments: paymentRows, commissions: commissionRows, penalties },
+    })
+    if (error) throw new Error(error.message)
+  } catch (error) {
+    if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded)
+    throw error
+  }
+}

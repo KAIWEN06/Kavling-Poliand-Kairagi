@@ -180,6 +180,7 @@
             <button type="button" class="mk-link danger" @click="clearDraft">Kosongkan formulir</button>
           </section>
         </form>
+        <LegacyAddEntries v-if="!loading && !loadError" :key="`add${linkVersion}`" />
         <LegacyMarketingLink v-if="!loading && !loadError" :key="linkVersion" :marketers="options.marketers" />
         <div class="tab-space" aria-hidden="true" />
       </main>
@@ -202,6 +203,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppNotice from '@/components/ui/AppNotice.vue'
 import ClientForm from '@/components/client-form/ClientForm.vue'
 import LegacyMarketingLink from '@/components/Admin/LegacyMarketingLink.vue'
+import LegacyAddEntries from '@/components/Admin/LegacyAddEntries.vue'
 import DateField from '@/components/ui/DateField.vue'
 import FileInput from '@/components/ui/FileInput.vue'
 import MoneyField from '@/components/ui/MoneyField.vue'
