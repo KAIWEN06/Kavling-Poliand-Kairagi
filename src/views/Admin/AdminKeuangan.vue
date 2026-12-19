@@ -143,6 +143,9 @@
               <AppNotice v-if="selectedProofPayment.payment.status === 'Reversed'" tone="warning" title="Pembayaran dibatalkan">
                 {{ reversalReason || 'Alasan tersimpan di Riwayat Uang.' }}
               </AppNotice>
+              <div v-if="selectedProofPayment.payment.status === 'Confirmed'" class="proof-receipt">
+                <button type="button" class="proof-receipt-button" @click="receiptPaymentId = selectedProofPayment.payment.id"><ion-icon :icon="receiptOutline" aria-hidden="true" /> Kuitansi, lihat dan bagikan</button>
+              </div>
               <div v-if="selectedProofPayment.payment.status === 'Confirmed' && !refundStatus" class="proof-reversal">
                 <button type="button" class="proof-reject-button" :disabled="reversalSaving" @click="openReversalDialog"><ion-icon :icon="closeCircleOutline" aria-hidden="true" /> Batalkan pembayaran</button>
               </div>
@@ -992,6 +995,7 @@
           </div>
         </AppModal>
 
+        <ReceiptModal share-to-client :payment-id="receiptPaymentId" @close="receiptPaymentId = null" />
         <DocumentViewerModal
           :open="proofZoomOpen"
           :url="proofViewerUrl"
@@ -1226,7 +1230,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter, type LocationQuery } from 'vue-router'
 import { useOwnRouteQuery } from '@/composables/useOwnRouteQuery'
 import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/vue'
-import { addCircleOutline, addOutline, arrowForwardOutline, businessOutline, calendarOutline, chatbubbleEllipsesOutline, checkmarkCircleOutline, eyeOutline, chevronBackOutline, chevronForwardOutline, closeCircleOutline, closeOutline, createOutline, documentTextOutline, downloadOutline, imageOutline, informationCircleOutline, peopleOutline, pieChartOutline, refreshOutline, saveOutline, searchOutline, shieldCheckmarkOutline, starOutline, timeOutline, trashOutline, walletOutline } from 'ionicons/icons'
+import { addCircleOutline, addOutline, arrowForwardOutline, businessOutline, calendarOutline, chatbubbleEllipsesOutline, checkmarkCircleOutline, eyeOutline, chevronBackOutline, chevronForwardOutline, closeCircleOutline, closeOutline, createOutline, documentTextOutline, downloadOutline, imageOutline, informationCircleOutline, peopleOutline, pieChartOutline, receiptOutline, refreshOutline, saveOutline, searchOutline, shieldCheckmarkOutline, starOutline, timeOutline, trashOutline, walletOutline } from 'ionicons/icons'
 import AppPullRefresh from '@/components/common/AppPullRefresh.vue'
 import AppHeader from '@/components/common/AppHeader.vue'
 import MobileTabBar from '@/components/common/MobileTabBar.vue'
@@ -1246,6 +1250,7 @@ import CancellationDesk from '@/components/finance/cancellation/CancellationDesk
 import { paymentService, type InstallmentScheduleRecord, type PaymentDetail } from '@/services/Finance/paymentService'
 import { supabase } from '@/services/config/supabase'
 import {
+  describePurchasePayment,
   formatInstallmentRange,
   formatProgressLine,
   formatRupiah,
@@ -1257,6 +1262,7 @@ import {
 } from '@/utils/installmentFormat'
 import AppModal from '@/components/ui/AppModal.vue'
 import DocumentViewerModal from '@/components/ui/DocumentViewerModal.vue'
+import ReceiptModal from '@/components/finance/ReceiptModal.vue'
 import SlideToConfirm from '@/components/ui/SlideToConfirm.vue'
 import { useCelebration } from '@/composables/useCelebration'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
@@ -1440,6 +1446,7 @@ type ReportPayment = {
   note: string
   proofPath: string | null
   spkRequestId: string
+  installmentNumbers: number[]
 }
 type ReportLot = {
   key: string
@@ -1472,6 +1479,8 @@ type ReportLot = {
   monthlyPayment: number
   installmentStartDate: string
   marketingName: string
+  /** "Sudah bayar cicilan ke-3 dari 12", "Cicilan lunas", atau "Tunai, lunas". */
+  installmentStatus: string
   payments: ReportPayment[]
 }
 type ReportBuyer = {
@@ -1500,6 +1509,7 @@ const selectedReportLot = ref<ReportLot | null>(null)
 type PaymentPage = 'none' | 'proof' | 'add'
 const paymentPage = ref<PaymentPage>('none')
 const selectedProofPayment = ref<PaymentDetail | null>(null)
+const receiptPaymentId = ref<number | null>(null)
 const proofSignedUrl = ref('')
 const proofFilePath = ref('')
 const proofLoading = ref(false)
@@ -1707,6 +1717,7 @@ function normalizeReportPayment(payment: FinancePaymentRecord, customer: Finance
     note: payment.note || '',
     proofPath: payment.proof_path || null,
     spkRequestId: String(payment.spk_request_id ?? ''),
+    installmentNumbers: payment.installment_numbers ?? [],
   }
 }
 
@@ -1787,6 +1798,12 @@ const reportLots = computed<ReportLot[]>(() => {
           monthlyPayment: Number(transaction.monthly_payment || 0),
           installmentStartDate: transaction.installment_start_date || '',
           marketingName: customer.marketing?.full_name || customer.marketing_profile?.full_name || '',
+          installmentStatus: describePurchasePayment({
+            paymentType: transaction.payment_type || lot?.payment_type,
+            months: transaction.months,
+            paidNumbers: lotPayments.flatMap((payment) => payment.installmentNumbers),
+            settled: remaining <= 0 && finalPrice > 0,
+          }),
           payments: transactionPayments,
         } satisfies ReportLot
       })
@@ -2247,9 +2264,9 @@ function buildPdfInput(): PdfReportInput {
       ],
       sections: [{
         title: `Daftar kaveling (${lots.length})`,
-        head: ['Kaveling', 'Blok', 'Pembeli', 'Total tagihan', 'Sudah dibayar', 'Sisa', 'Status'],
-        body: lots.map((lot) => [lot.lotCode, lot.blockName || '-', lot.customerName, formatPdfRupiah(lot.finalPrice), formatPdfRupiah(lot.paid), formatPdfRupiah(lot.remaining), lot.statusLabel]),
-        rightAlign: [3, 4, 5],
+        head: ['Kaveling', 'Blok', 'Pembeli', 'Pembayaran', 'Total tagihan', 'Sudah dibayar', 'Sisa', 'Status'],
+        body: lots.map((lot) => [lot.lotCode, lot.blockName || '-', lot.customerName, lot.installmentStatus, formatPdfRupiah(lot.finalPrice), formatPdfRupiah(lot.paid), formatPdfRupiah(lot.remaining), lot.statusLabel]),
+        rightAlign: [4, 5, 6],
       }],
     }
   }
@@ -2263,10 +2280,10 @@ function buildPdfInput(): PdfReportInput {
       ['Total sisa tagihan', formatPdfRupiah(buyers.reduce((sum, buyer) => sum + buyer.remaining, 0))],
     ],
     sections: [{
-      title: `Daftar pembeli (${buyers.length})`,
-      head: ['Pembeli', 'Telepon', 'Kaveling', 'Sudah dibayar', 'Sisa'],
-      body: buyers.map((buyer) => [buyer.name, buyer.phone || '-', buyer.lots.map((lot) => lot.lotCode).join(', ') || '-', formatPdfRupiah(buyer.paid), formatPdfRupiah(buyer.remaining)]),
-      rightAlign: [3, 4],
+      title: `Daftar pembeli per kaveling (${buyers.length} pembeli)`,
+      head: ['Pembeli', 'Telepon', 'Kaveling', 'Pembayaran', 'Sudah dibayar', 'Sisa'],
+      body: buyers.flatMap((buyer) => buyer.lots.map((lot) => [buyer.name, buyer.phone || '-', lot.lotCode, lot.installmentStatus, formatPdfRupiah(lot.paid), formatPdfRupiah(lot.remaining)])),
+      rightAlign: [4, 5],
     }],
   }
 }
@@ -3585,6 +3602,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--poliland-gr
 .proof-reupload-button { border: 1px solid var(--border-default); background: var(--surface-primary); color: var(--text-secondary); }
  .payment-cancel-button { background: var(--surface-muted); color: var(--text-primary); }
 .proof-review-note { padding: 13px; border-radius: var(--radius-control); background: var(--surface-muted); font-size: 0.75rem; }
+.proof-receipt { display: grid; }
+.proof-receipt-button { display: flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--poliland-green); border-radius: var(--radius-control); background: var(--green-50); color: var(--poliland-green); font: inherit; font-size: 0.8125rem; font-weight: var(--font-weight-semibold); touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; transition: transform var(--dur-fast, 120ms) var(--ease-out); }
+.proof-receipt-button:active { transform: scale(0.97); }
+.proof-receipt-button:focus-visible { outline: 2px solid var(--poliland-green); outline-offset: 2px; }
 .proof-reversal { display: grid; }
 .proof-reversal .proof-reject-button { color: color-mix(in srgb, var(--status-danger) 75%, black); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .proof-reversal .proof-reject-button:active:not(:disabled) { transform: scale(0.97); }

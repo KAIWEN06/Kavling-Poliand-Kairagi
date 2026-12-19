@@ -56,7 +56,7 @@ export function useOwnerData() {
     })
     return counts
   })
-  const sales = computed(() => buildSales(records.value))
+  const sales = computed(() => buildSales(records.value, installments.value))
   const payments = computed(() => buildPayments(records.value, installments.value))
 
   onMounted(() => void load())

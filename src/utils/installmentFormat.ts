@@ -164,3 +164,24 @@ export function validateSelectionOrder(
   if (skipped) return 'Cicilan harus dibayar berurutan, mulai dari cicilan aktif berikutnya.'
   return null
 }
+
+/**
+ * Keterangan status bayar satu pembelian untuk laporan.
+ *  Tunai       => "Tunai, lunas" atau "Tunai, belum lunas"
+ *  Cicilan     => "Cicilan lunas (12 dari 12)" atau "Sudah bayar cicilan ke-3 dari 12"
+ * paidNumbers: nomor cicilan yang sudah terverifikasi (dari pembayaran berstatus Confirmed).
+ */
+export function describePurchasePayment(input: {
+  paymentType?: string | null
+  months?: number | null
+  paidNumbers: Array<number | null | undefined>
+  settled: boolean
+}): string {
+  if (input.paymentType !== 'Installment') return input.settled ? 'Tunai, lunas' : 'Tunai, belum lunas'
+  const paid = normalizeInstallmentNumbers(input.paidNumbers)
+  const total = input.months && input.months > 0 ? input.months : null
+  if (input.settled) return total ? `Cicilan lunas (${total} dari ${total})` : 'Cicilan lunas'
+  if (!paid.length) return total ? `Belum bayar cicilan (0 dari ${total})` : 'Belum bayar cicilan'
+  const last = paid[paid.length - 1]
+  return `Sudah bayar cicilan ke-${last}${total ? ` dari ${total}` : ''}`
+}

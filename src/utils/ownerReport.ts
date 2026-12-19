@@ -8,7 +8,7 @@
  * - sisa tagihan = calculateFinanceBalance, sama dengan Keuangan Admin.
  */
 import type { PaymentInstallmentInfo } from '@/services/Finance/paymentInstallmentInfo'
-import { formatInstallmentRange } from '@/utils/installmentFormat'
+import { describePurchasePayment, formatInstallmentRange } from '@/utils/installmentFormat'
 import { calculateFinanceBalance } from '@/composables/useFinanceCalculations'
 import type { FinanceCustomerRecord, FinancePaymentRecord, FinanceTransactionRecord } from '@/types/finance'
 
@@ -25,6 +25,8 @@ export interface OwnerSale {
   contractValue: number
   paid: number
   remaining: number
+  /** "Sudah bayar cicilan ke-3 dari 12", "Cicilan lunas", atau "Tunai, lunas". */
+  installmentStatus: string
 }
 
 export interface OwnerPaymentRow {
@@ -86,7 +88,10 @@ function paymentsOf(customer: FinanceCustomerRecord, transaction: FinanceTransac
   )
 }
 
-export function buildSales(customers: FinanceCustomerRecord[]): OwnerSale[] {
+export function buildSales(
+  customers: FinanceCustomerRecord[],
+  installments: Map<number, PaymentInstallmentInfo> = new Map(),
+): OwnerSale[] {
   return customers
     .flatMap((customer) =>
       (customer.lot_transactions ?? [])
@@ -94,7 +99,11 @@ export function buildSales(customers: FinanceCustomerRecord[]): OwnerSale[] {
         .map((transaction) => {
           const lot = one(transaction.lots) as { lot_number?: string; blocks?: unknown } | null
           const block = one(lot?.blocks as { name?: string; code?: string } | null)
-          const balance = calculateFinanceBalance(transaction, paymentsOf(customer, transaction))
+          const ownPayments = paymentsOf(customer, transaction)
+          const balance = calculateFinanceBalance(transaction, ownPayments)
+          const paidNumbers = ownPayments
+            .filter((payment) => payment.status === 'Confirmed')
+            .flatMap((payment) => installments.get(Number(payment.id))?.numbers ?? payment.installment_numbers ?? [])
           return {
             id: Number(transaction.id),
             customerId: Number(customer.id),
@@ -107,6 +116,12 @@ export function buildSales(customers: FinanceCustomerRecord[]): OwnerSale[] {
             contractValue: balance.obligation,
             paid: balance.principalPaid,
             remaining: balance.remaining,
+            installmentStatus: describePurchasePayment({
+              paymentType: transaction.payment_type,
+              months: transaction.months,
+              paidNumbers,
+              settled: balance.obligation > 0 && balance.remaining <= 0,
+            }),
           }
         }),
     )

@@ -1,23 +1,34 @@
-Saya ingin mengimplementasikan fitur **Role-Based Dynamic Dashboard Widgets** di mana widget yang tampil di halaman dashboard menyesuaikan secara otomatis berdasarkan `role` pengguna yang sedang login.
+Sekarang masalah yang saya hadapi clinet sering meminta kuitansi memakai materai padahal sudah ada bukti pembayaran yang sebenarnya
+sudah bisa jadi bukti, tapi kalau pakai materai 10rb 1 misalkan dia cicil 24 kali keluar banyak duit juga hanya untuk kwitansi
+jadi saya mau setiap pembayaran yang terkonfirmasi klien akan menerima bukti pembayaran dan melihat, disisi admin dia bisa bagikan ke
+wa pribadi klien jika tidak punya akun.
 
-### Konteks Aplikasi Saya:
-- **Tech Stack:** [Sebutkan framework frontend, state management, & backend/database, misal: React + Tailwind + Supabase / Vue 3 + Ionic + Supabase]
-- **Daftar Role yang Ada:** [Sebutkan role di aplikasi Anda, misal: `admin`, `marketing`, `notaris`, `kasir`]
-- **Lokasi File Terkait:** [Sebutkan path file auth/user context dan halaman dashboard Anda, misal: `src/context/AuthContext.jsx` dan `src/pages/Dashboard.jsx`]
+untuk desain kwitansi harus tertera:
 
-### Tugas & Instruksi Eksekusi:
-1. **Analisis Codebase Terlebih Dahulu:**
-   - Periksa bagaimana sistem autentikasi dan objek `user` (terutama properti `role`) disimpan dan diakses di aplikasi ini.
-   - Periksa struktur komponen dashboard saat ini dan komponen-komponen widget yang sudah ada.
-2. **Rancang Konfigurasi Widget (RBAC Mapping):**
-   - Buat file konfigurasi terpusat (misalnya `widgetConfig.js` atau `widgetConfig.ts`) yang memetakan setiap widget dengan daftar `allowedRoles`, urutan prioritas tampilan, dan properti layout grid-nya.
-   - Hindari penulisan `if-else` yang menumpuk di dalam komponen utama agar kode mudah dirawat dan diskalakan.
-3. **Implementasi & Keamanan:**
-   - Terapkan *conditional rendering* pada halaman Dashboard berdasarkan konfigurasi tersebut.
-   - Tambahkan *loading state* (skeleton loader) saat data `role` pengguna masih diambil agar tidak terjadi *layout shift* atau kedipan tampilan widget yang salah.
-   - Pastikan *fetching* data di dalam masing-masing widget hanya berjalan jika widget tersebut memang diizinkan untuk `role` aktif (agar tidak terjadi request API/query database yang tidak perlu atau *unauthorized*).
+KWITANSI PEMBAYARAN PEMBELIAN TANAH KAVELING
+No.Kwitansi: KW/KVL/2026/12/014
+Telah terima dari
+:Nama : Budi Santoso
+NIK : 717101xxxxxxxxxx
+Alamat : Jl. Melati No. 10, Kec. Paal Dua, Kota Manado
+Uang sejumlah:# Dua Puluh Lima Juta Rupiah #
+Untuk pembayaran:Uang Muka (DP) ke-1 pembelian 1 (satu) bidang tanah kaveling siap bangun dengan rincian:
+   Lokasi: Kaveling [Nama Proyek], Kel. [Nama Kelurahan], Kec. [Nama Kecamatan], Kota Manado
+   Blok / No. Kaveling: Blok B / No. 05
+   Luas Tanah: $100\text{ m}^2$ ($10\text{ m} \times 10\text{ m}$)
+   Dasar Transaksi: SPK No. 014/SPK-KVL/XII/2026 (SHM Induk No. 1234)
+   Metode Bayar: Transfer Bank BRI ke Rek. 0054-01-xxxxxx-xx-x a.n. 
 
-### Aturan Ketat (Guardrails):
-- **Jangan mengubah** struktur skema database, endpoint API, atau logika autentikasi yang sudah berjalan.
-- **Ikuti konvensi kode** (penamaan variabel, styling CSS/Tailwind, dan struktur folder) yang sudah digunakan di proyek ini.
-- Sebelum menulis kode final, tampilkan terlebih dahulu ringkasan pemetaan widget vs role yang Anda temukan dari codebase saya untuk dikonfirmasi.
+[Nama Penjual/PT] tgl 19/12/2026Catatan 
+Saldo: Harga Kaveling Rp 100.000.000 | Total Masuk Rp 25.000.000 | Sisa Saldo Rp 75.000.000
+Terbilang: Rp 25.000.000,-Manado, 19 Desember 2026
+
+Nama Penyetor
+Nama Penjual 
+
+CAP src/assets/CAP/cap.png
+
+pastikan bacgorund ada watermark C:\Users\Kevin\Desktop\Kavling-PoliLand-Kairagi-v2\poliland-mobile\src\assets\logos\logo.png
+
+sesuaikan layoutnya agat mudah dibaca dan dipahami
+

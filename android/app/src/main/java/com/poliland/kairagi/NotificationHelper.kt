@@ -132,6 +132,9 @@ object NotificationHelper {
             .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
+            // Tombol aksi ikut diteruskan ke jam pintar (Mi Fitness, Wear OS); ketukannya membuka halaman terkait di HP.
+            .addAction(0, "Lihat", contentIntent)
+            .extend(NotificationCompat.WearableExtender().addAction(NotificationCompat.Action.Builder(0, "Lihat di ponsel", contentIntent).build()))
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             builder.setSound(soundUri)

@@ -325,9 +325,9 @@ function pdfInput(isPayments: boolean): PdfReportInput {
     ],
     sections: [{
       title: 'Daftar transaksi',
-      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Status', 'Total tagihan', 'Sisa'],
-      body: rows.map((s) => [formatDate(s.date), s.customerName, s.lotNumber, transactionStatusLabel(s.status), formatPdfRupiah(s.contractValue), formatPdfRupiah(s.remaining)]),
-      rightAlign: [4, 5],
+      head: ['Tanggal', 'Pembeli', 'Kaveling', 'Status', 'Pembayaran', 'Total tagihan', 'Sisa'],
+      body: rows.map((s) => [formatDate(s.date), s.customerName, s.lotNumber, transactionStatusLabel(s.status), s.installmentStatus, formatPdfRupiah(s.contractValue), formatPdfRupiah(s.remaining)]),
+      rightAlign: [5, 6],
     }],
   }
 }
@@ -368,8 +368,8 @@ function exportReceivablePdf() {
     ],
     sections: [{
       title: 'Daftar tagihan, sisa terbesar di atas',
-      head: ['Pembeli', 'Telepon', 'Kaveling', 'Tanggal', 'Total tagihan', 'Sudah dibayar', 'Sisa'],
-      body: rows.map((s) => [s.customerName, phones.get(s.customerId) || '-', s.lotNumber, formatDate(s.date), formatPdfRupiah(s.contractValue), formatPdfRupiah(s.paid), formatPdfRupiah(s.remaining)]),
+      head: ['Pembeli', 'Telepon', 'Kaveling', 'Pembayaran', 'Total tagihan', 'Sudah dibayar', 'Sisa'],
+      body: rows.map((s) => [s.customerName, phones.get(s.customerId) || '-', s.lotNumber, s.installmentStatus, formatPdfRupiah(s.contractValue), formatPdfRupiah(s.paid), formatPdfRupiah(s.remaining)]),
       rightAlign: [4, 5, 6],
     }],
   }), `laporan-sisa-tagihan-${currentMakassarDay()}.pdf`)

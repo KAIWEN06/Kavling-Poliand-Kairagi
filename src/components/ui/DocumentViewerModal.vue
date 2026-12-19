@@ -14,6 +14,9 @@
       :loading="loading"
       :error="error"
       :can-retry="canRetry"
+      :share-text="shareText"
+      :file-url="fileUrl"
+      :whatsapp-phone="whatsappPhone"
       @close="emit('close')"
       @retry="emit('retry')"
     />
@@ -36,8 +39,11 @@ withDefaults(
     loading?: boolean
     error?: string
     canRetry?: boolean
+    shareText?: string
+    fileUrl?: string
+    whatsappPhone?: string
   }>(),
-  { url: '', fileName: '', mimeType: null, subtitle: '', loading: false, error: '', canRetry: false },
+  { url: '', fileName: '', mimeType: null, subtitle: '', loading: false, error: '', canRetry: false, shareText: '', fileUrl: '', whatsappPhone: '' },
 )
 
 const emit = defineEmits<{ (e: 'close'): void; (e: 'retry'): void }>()

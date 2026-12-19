@@ -92,11 +92,18 @@
       </div>
       <span v-else class="doc-viewer__hint">{{ hintText }}</span>
 
-      <button type="button" class="doc-viewer__btn doc-viewer__btn--primary" :disabled="!url || downloading" @click="download">
-        <ion-spinner v-if="downloading" name="crescent" />
-        <ion-icon v-else :icon="downloadOutline" aria-hidden="true" />
-        Unduh
-      </button>
+      <div class="doc-viewer__actions">
+        <button v-if="shareText" type="button" class="doc-viewer__btn doc-viewer__btn--share" :aria-label="toWhatsApp ? 'Kirim lewat WhatsApp' : 'Bagikan'" :disabled="!url || sharing" @click="share">
+          <ion-spinner v-if="sharing" name="crescent" />
+          <ion-icon v-else :icon="toWhatsApp ? logoWhatsapp : shareSocialOutline" aria-hidden="true" />
+          <span class="doc-viewer__btn-label">{{ toWhatsApp ? 'WhatsApp' : 'Bagikan' }}</span>
+        </button>
+        <button type="button" class="doc-viewer__btn doc-viewer__btn--primary" :disabled="!url || downloading" @click="download">
+          <ion-spinner v-if="downloading" name="crescent" />
+          <ion-icon v-else :icon="downloadOutline" aria-hidden="true" />
+          Unduh
+        </button>
+      </div>
     </footer>
   </section>
 </template>
@@ -115,9 +122,12 @@ import {
   openOutline,
   refreshOutline,
   removeOutline,
+  logoWhatsapp,
+  shareSocialOutline,
 } from 'ionicons/icons'
 import { useToast } from '@/composables/useToast'
 import { saveBlobAsFile } from '@/utils/fileDownload'
+import { shareFile, shareToWhatsApp, whatsappNumber } from '@/utils/fileShare'
 
 const props = withDefaults(
   defineProps<{
@@ -129,8 +139,14 @@ const props = withDefaults(
     loading?: boolean
     error?: string
     canRetry?: boolean
+    /** Bila diisi, muncul tombol Bagikan dan teks ini ikut terkirim bersama berkas. */
+    shareText?: string
+    /** Berkas asli untuk Unduh dan Bagikan bila pratinjaunya berupa gambar hasil render. */
+    fileUrl?: string
+    /** Nomor penerima. Bila valid, Bagikan membuka chat WhatsApp nomor itu langsung. */
+    whatsappPhone?: string
   }>(),
-  { url: '', fileName: '', mimeType: null, subtitle: '', loading: false, error: '', canRetry: true },
+  { url: '', fileName: '', mimeType: null, subtitle: '', loading: false, error: '', canRetry: true, shareText: '', fileUrl: '', whatsappPhone: '' },
 )
 
 const emit = defineEmits<{ (e: 'close'): void; (e: 'retry'): void }>()
@@ -152,6 +168,7 @@ const imgRef = ref<HTMLImageElement | null>(null)
 const imageReady = ref(false)
 const imageFailed = ref(false)
 const downloading = ref(false)
+const sharing = ref(false)
 const animating = ref(false)
 
 // ukuran gambar saat pas (px) dan transformasi
@@ -164,6 +181,7 @@ const ty = ref(0)
 const mode = computed<'image' | 'pdf' | 'other'>(() => {
   const name = (props.fileName || props.url.split('?')[0]).toLowerCase()
   const mime = (props.mimeType || '').toLowerCase()
+  if (mime.startsWith('image/')) return 'image'
   if (mime === 'application/pdf' || name.endsWith('.pdf')) return 'pdf'
   if (mime.startsWith('image/') || /\.(jpe?g|png|webp|gif|avif)$/.test(name)) return 'image'
   return props.url ? 'image' : 'other'
@@ -329,7 +347,7 @@ async function download() {
   if (!props.url) return
   downloading.value = true
   try {
-    const res = await fetch(props.url)
+    const res = await fetch(props.fileUrl || props.url)
     if (!res.ok) throw new Error(String(res.status))
     toast.success(await saveBlobAsFile(await res.blob(), props.fileName || 'dokumen'))
   } catch (cause) {
@@ -337,6 +355,28 @@ async function download() {
     toast.error('Berkas belum dapat diunduh. Periksa koneksi, lalu coba lagi.')
   } finally {
     downloading.value = false
+  }
+}
+
+/* ---------- Bagikan berkas (mis. ke WhatsApp klien) ---------- */
+const toWhatsApp = computed(() => whatsappNumber(props.whatsappPhone) !== '')
+
+async function share() {
+  if (!props.url) return
+  sharing.value = true
+  try {
+    const res = await fetch(props.fileUrl || props.url)
+    if (!res.ok) throw new Error(String(res.status))
+    const title = props.fileName || 'Dokumen'
+    const blob = await res.blob()
+    if (toWhatsApp.value && await shareToWhatsApp(blob, title, props.whatsappPhone, props.shareText)) return
+    const result = await shareFile(blob, title, { title, text: props.shareText })
+    if (result === 'saved') toast.success('Berkas tersimpan. Kirim dari folder Download.')
+  } catch (cause) {
+    console.error('[DocumentViewer] Berbagi gagal:', cause)
+    toast.error('Berkas belum bisa dibagikan. Coba unduh dulu.')
+  } finally {
+    sharing.value = false
   }
 }
 
@@ -498,7 +538,15 @@ watch(
   color: var(--dv-toolbar-fg);
 }
 
+.doc-viewer__actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
 .doc-viewer__zoom {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -542,14 +590,16 @@ watch(
 }
 
 .doc-viewer__percent {
-  min-width: 64px;
+  min-width: 52px;
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
   color: var(--dv-toolbar-fg);
 }
 
 .doc-viewer__btn {
-  padding: 0 18px;
+  flex: none;
+  padding: 0 16px;
+  white-space: nowrap;
   font-size: 0.9375rem;
   background: var(--dv-line);
 }
@@ -558,6 +608,14 @@ watch(
   margin-top: 6px;
   background: var(--dv-accent);
   color: var(--dv-accent-fg);
+}
+
+.doc-viewer__btn--share { padding: 0 14px; }
+
+/* HP sempit: tombol bagikan cukup ikon agar zoom dan Unduh tetap satu baris. */
+@media (max-width: 400px) {
+  .doc-viewer__btn--share { padding: 0; }
+  .doc-viewer__btn--share .doc-viewer__btn-label { display: none; }
 }
 
 .doc-viewer__btn--primary {

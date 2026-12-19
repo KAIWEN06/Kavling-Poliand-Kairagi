@@ -18,6 +18,7 @@ import {
   searchOutline,
   cloudUploadOutline,
   gitCommitOutline,
+  receiptOutline,
 } from 'ionicons/icons'
 
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -42,6 +43,7 @@ import { purchaseCancellationService } from '@/services/Finance/purchaseCancella
 import ClientCancellationModal from '@/components/finance/cancellation/ClientCancellationModal.vue'
 import ClientRefundList from '@/components/finance/cancellation/ClientRefundList.vue'
 import OrderRevisionNotice from '@/components/spk/OrderRevisionNotice.vue'
+import ReceiptModal from '@/components/finance/ReceiptModal.vue'
 import ClientNoticeList from '@/components/finance/cancellation/ClientNoticeList.vue'
 
 /**
@@ -115,6 +117,7 @@ const selectedFilter = ref<FilterStatus>('all')
 const transactions = ref<ClientTransaction[]>([])
 const paymentHistory = ref<PaymentHistoryItem[]>([])
 const selectedTransactionId = ref<number | null>(null)
+const receiptPaymentId = ref<number | null>(null)
 const selectedScheduleIds = ref<number[]>([])
 const selectedProof = ref<File | null>(null)
 const paymentNote = ref('')
@@ -1395,10 +1398,9 @@ useRealtimeRefresh(
             </div>
 
             <section id="history-list-top" class="transaction-list" aria-label="Daftar transaksi pembayaran">
+              <div v-for="item in historyPager.items" :key="item.id" class="transaction-item">
               <button
-                v-for="item in historyPager.items"
                 :id="`notif-payment-${item.id}`"
-                :key="item.id"
                 class="transaction-card"
                 :class="{ 'notif-target': focusedId === item.id }"
                 type="button"
@@ -1422,6 +1424,11 @@ useRealtimeRefresh(
                 </span>
                 <ion-icon class="transaction-chevron" :icon="chevronForward" aria-hidden="true" />
               </button>
+              <button v-if="item.status === 'verified'" type="button" class="receipt-link" @click="receiptPaymentId = item.id">
+                <ion-icon :icon="receiptOutline" aria-hidden="true" />
+                Lihat kuitansi
+              </button>
+              </div>
 
               <StatusIllustration
                 v-if="filteredTransactions.length === 0"
@@ -1536,6 +1543,7 @@ useRealtimeRefresh(
       @close="closeProof"
       @retry="proofItem && openProof(proofItem)"
     />
+    <ReceiptModal :payment-id="receiptPaymentId" @close="receiptPaymentId = null" />
     <ClientCancellationModal
       v-model="cancellationModalOpen"
       :transaction-id="selectedTransactionId"
@@ -1744,6 +1752,31 @@ useRealtimeRefresh(
   display: grid;
   gap: 14px;
 }
+
+.transaction-item { display: grid; gap: 4px; min-width: 0; }
+.transaction-item .transaction-card { width: 100%; }
+.receipt-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-self: end;
+  gap: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control, 12px);
+  background: transparent;
+  color: var(--poliland-green);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition: transform var(--dur-fast, 120ms) var(--ease-out), background-color var(--dur-fast, 120ms) var(--ease-out);
+}
+.receipt-link ion-icon { font-size: 1.125rem; }
+.receipt-link:active { transform: scale(0.96); background: var(--green-50); }
+.receipt-link:focus-visible { outline: 2px solid var(--poliland-green); outline-offset: 2px; }
 
 .transaction-card {
   display: grid;
