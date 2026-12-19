@@ -1,34 +1,10 @@
-Sekarang masalah yang saya hadapi clinet sering meminta kuitansi memakai materai padahal sudah ada bukti pembayaran yang sebenarnya
-sudah bisa jadi bukti, tapi kalau pakai materai 10rb 1 misalkan dia cicil 24 kali keluar banyak duit juga hanya untuk kwitansi
-jadi saya mau setiap pembayaran yang terkonfirmasi klien akan menerima bukti pembayaran dan melihat, disisi admin dia bisa bagikan ke
-wa pribadi klien jika tidak punya akun.
+kendala sekarang adalah aplikasi dalam proses upload ke playstore
+dan sudah ada data asli dan pelanggan yang dimasukan sementara untuk
+akses aolikasi user harus dowload dlu file debug dan setiap ada update
+harus dikirim satu satu
 
-untuk desain kwitansi harus tertera:
 
-KWITANSI PEMBAYARAN PEMBELIAN TANAH KAVELING
-No.Kwitansi: KW/KVL/2026/12/014
-Telah terima dari
-:Nama : Budi Santoso
-NIK : 717101xxxxxxxxxx
-Alamat : Jl. Melati No. 10, Kec. Paal Dua, Kota Manado
-Uang sejumlah:# Dua Puluh Lima Juta Rupiah #
-Untuk pembayaran:Uang Muka (DP) ke-1 pembelian 1 (satu) bidang tanah kaveling siap bangun dengan rincian:
-   Lokasi: Kaveling [Nama Proyek], Kel. [Nama Kelurahan], Kec. [Nama Kecamatan], Kota Manado
-   Blok / No. Kaveling: Blok B / No. 05
-   Luas Tanah: $100\text{ m}^2$ ($10\text{ m} \times 10\text{ m}$)
-   Dasar Transaksi: SPK No. 014/SPK-KVL/XII/2026 (SHM Induk No. 1234)
-   Metode Bayar: Transfer Bank BRI ke Rek. 0054-01-xxxxxx-xx-x a.n. 
+saya mau di web ini "C:\Users\Kevin\Desktop\Kavling-PoliLand-Kairagi-v2\poliland-web"
+sudah bisa login multi user juga dan tampilan responsive flesibel versi semua device dan fungsi sama, sedikan PWA agar bisa terasa seperti mobile.
 
-[Nama Penjual/PT] tgl 19/12/2026Catatan 
-Saldo: Harga Kaveling Rp 100.000.000 | Total Masuk Rp 25.000.000 | Sisa Saldo Rp 75.000.000
-Terbilang: Rp 25.000.000,-Manado, 19 Desember 2026
-
-Nama Penyetor
-Nama Penjual 
-
-CAP src/assets/CAP/cap.png
-
-pastikan bacgorund ada watermark C:\Users\Kevin\Desktop\Kavling-PoliLand-Kairagi-v2\poliland-mobile\src\assets\logos\logo.png
-
-sesuaikan layoutnya agat mudah dibaca dan dipahami
-
+buatkan /graphify
