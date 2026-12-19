@@ -2,7 +2,7 @@
   <div
     v-show="!detailOpen && !keyboardVisible && !modalVisible"
     class="mobile-footer"
-    :class="{ 'is-docked': isDocked }"
+    :class="{ 'is-docked': isDocked, 'is-collapsed': collapsed }"
   >
 
     <div class="bottom-nav">
@@ -272,6 +272,21 @@
 
       </template>
 
+      <!-- Ciutkan / buka sidebar: hanya tampil di desktop -->
+      <button
+        type="button"
+        class="sidebar-toggle"
+        :aria-label="collapsed ? 'Buka sidebar' : 'Ciutkan sidebar'"
+        :aria-expanded="!collapsed"
+        :title="collapsed ? 'Buka sidebar' : 'Ciutkan sidebar'"
+        @click="toggleSidebar"
+      >
+        <span class="icon-wrap">
+          <ion-icon :icon="collapsed ? chevronForwardOutline : chevronBackOutline" aria-hidden="true" />
+        </span>
+        <span class="nav-label">Ciutkan</span>
+      </button>
+
     </div>
 
   </div>
@@ -315,7 +330,12 @@ import {
   barChartOutline,
   barChart,
   pulse,
+  chevronBackOutline,
+  chevronForwardOutline,
 } from 'ionicons/icons'
+import { useSidebarCollapse } from '@/composables/useSidebarCollapse'
+
+const { collapsed, toggle: toggleSidebar } = useSidebarCollapse()
 
 const headTabs = [
   { path: '/beranda-kepala-marketing', label: 'Beranda', icon: homeOutline, activeIcon: home },
@@ -967,10 +987,48 @@ function isActive(path: string) {
   }
 
   .nav-item.active::after { content: none; }
+
+  .mobile-footer { transition: width var(--dur-base) var(--ease-out); }
+
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex: none;
+    height: 46px;
+    margin-top: auto;
+    padding: 0 var(--space-3) 0 var(--space-2);
+    border: 0;
+    border-top: 1px solid var(--border-default);
+    border-radius: 0 0 12px 12px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-primary);
+    font-size: var(--text-md);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sidebar-toggle .icon-wrap { width: 34px; height: 34px; border-radius: 10px; flex: none; }
+  .sidebar-toggle ion-icon { font-size: 1.25rem; }
+  .sidebar-toggle:focus-visible { outline: 3px solid var(--poliland-green); outline-offset: -3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .sidebar-toggle:hover { background: var(--surface-muted); color: var(--text-primary); }
+  }
+
+  /* Rel ikon: label dan teks merek disembunyikan, ikon di tengah. */
+  .is-collapsed .bottom-nav { padding-left: var(--space-2); padding-right: var(--space-2); overflow-x: hidden; }
+  .is-collapsed .sidebar-brand { justify-content: center; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  .is-collapsed .sidebar-brand__text,
+  .is-collapsed .nav-label { display: none; }
+  .is-collapsed .nav-item,
+  .is-collapsed .sidebar-toggle { justify-content: center; padding: 0; }
+  .is-collapsed .sidebar-toggle { border-radius: 12px; }
+  .is-collapsed .nav-item.active .icon-wrap { background: var(--green-700); }
 }
 
 @media (max-width: 1023px) {
-  .sidebar-brand { display: none; }
+  .sidebar-brand,
+  .sidebar-toggle { display: none; }
 }
 
 @keyframes active-dot-in {

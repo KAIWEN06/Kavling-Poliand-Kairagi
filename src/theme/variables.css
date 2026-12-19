@@ -150,6 +150,8 @@
   /* Lebar isi halaman satu kolom: penuh di tablet tegak, terpusat saat mendatar. */
   --tablet-max: 960px;
   --sidebar-w: 248px;
+  --sidebar-w-full: 248px;
+  --sidebar-w-rail: 72px;
   --bottom-nav-h: 64px;
   --page-gutter: 16px;
   /* Satu-satunya sumber safe area. Komponen memakai --safe-*, jangan env() langsung. */
@@ -278,3 +280,5 @@ html.native-insets {
   --ion-color-shade: var(--ion-color-sage-shade);
   --ion-color-tint: var(--ion-color-sage-tint);
 }
+/* Sidebar desktop diciutkan jadi rel ikon (diatur useSidebarCollapse). */
+:root.sidebar-collapsed { --sidebar-w: var(--sidebar-w-rail); }

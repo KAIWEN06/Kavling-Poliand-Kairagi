@@ -151,12 +151,13 @@
    role (Admin, Pemilik, Marketing, Kepala Marketing, Client).
    ===================================================================== */
 @media (min-width: 1024px) {
-  ion-page:has(> .mobile-footer) {
+  .ion-page:has(> .mobile-footer) {
     box-sizing: border-box;
     padding-left: var(--sidebar-w);
+    transition: padding-left var(--dur-base, 200ms) var(--ease-out, ease);
   }
   /* Sidebar disembunyikan saat detail, keyboard, atau modal: ruangnya ikut kembali. */
-  ion-page:has(> .mobile-footer[style*='display: none']) {
+  .ion-page:has(> .mobile-footer[style*='display: none']) {
     padding-left: 0;
   }
 }
