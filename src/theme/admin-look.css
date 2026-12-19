@@ -144,3 +144,19 @@
 
 /* Ruang untuk tab bar Client sudah diberikan penutup halaman (AdminPageFill). */
 .pl-client.pl-sheet main { padding-bottom: 24px; }
+
+/* =====================================================================
+   Desktop (>= 1024px): sidebar kiri dari MobileTabBar bersifat fixed, jadi
+   halaman yang memuatnya langsung harus menyisakan ruang. Berlaku untuk semua
+   role (Admin, Pemilik, Marketing, Kepala Marketing, Client).
+   ===================================================================== */
+@media (min-width: 1024px) {
+  ion-page:has(> .mobile-footer) {
+    box-sizing: border-box;
+    padding-left: var(--sidebar-w);
+  }
+  /* Sidebar disembunyikan saat detail, keyboard, atau modal: ruangnya ikut kembali. */
+  ion-page:has(> .mobile-footer[style*='display: none']) {
+    padding-left: 0;
+  }
+}

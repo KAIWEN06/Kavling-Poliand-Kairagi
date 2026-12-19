@@ -7,6 +7,15 @@
 
     <div class="bottom-nav">
 
+      <!-- Merek sidebar: hanya tampil di desktop -->
+      <div class="sidebar-brand" aria-hidden="true">
+        <span class="sidebar-brand__mark">P</span>
+        <span class="sidebar-brand__text">
+          <span class="sidebar-brand__name">PoliLand</span>
+          <span class="sidebar-brand__role">{{ roleLabel }}</span>
+        </span>
+      </div>
+
       <!-- =========================
            ADMIN
            ========================= -->
@@ -378,6 +387,15 @@ const isOwner = computed(() =>
   props.variant === 'owner' ||
   (props.variant === 'admin' && Boolean(route.path) && readIdentity()?.role === 'owner'),
 )
+
+const roleLabel = computed(() => {
+  if (isOwner.value) return 'Pemilik'
+  if (props.variant === 'head') return 'Kepala marketing'
+  if (props.variant === 'marketing') return 'Marketing'
+  if (props.variant === 'client' || route.path.startsWith('/client/')) return 'Klien'
+  if (props.variant === 'admin' || route.path.startsWith('/admin/')) return 'Admin'
+  return 'Kavling Kairagi'
+})
 
 /** Tab bar menempel rata untuk situs publik, Admin, Client, Marketing, Kepala Marketing, dan Pemilik. */
 const isDocked = computed(() =>
@@ -818,68 +836,141 @@ function isActive(path: string) {
     align-items: stretch;
     gap: var(--space-1);
     height: 100%;
-    padding: var(--space-6) var(--space-3) calc(var(--space-6) + var(--safe-bottom));
+    padding: var(--space-5) var(--space-3) calc(var(--space-5) + var(--safe-bottom));
     border: 0;
     border-right: 1px solid var(--border-default);
     border-radius: 0;
     background: var(--surface-primary);
     box-shadow: none;
+    overflow-y: auto;
   }
 
-  .bottom-nav::before {
-    content: 'PoliLand';
-    padding: 0 var(--space-3) var(--space-6);
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0 var(--space-1) var(--space-5);
+    padding: 0 var(--space-2) var(--space-5);
+    border-bottom: 1px solid var(--border-default);
+  }
+
+  .sidebar-brand__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--green-700);
+    color: #fff;
     font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    font-weight: 600;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sidebar-brand__text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .sidebar-brand__name {
+    font-family: var(--font-display);
+    font-size: var(--text-xl, 1.25rem);
+    font-weight: 650;
     letter-spacing: -0.02em;
-    color: var(--green-700);
+    line-height: 1;
+    color: var(--green-800);
+  }
+
+  .sidebar-brand__role {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--text-secondary);
   }
 
   .nav-item {
+    flex: none;
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-3);
-    height: 44px;
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-sm);
+    height: 46px;
+    padding: 0 var(--space-3) 0 var(--space-2);
+    border-radius: 12px;
     font-size: var(--text-md);
+    font-weight: 600;
+    text-align: left;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-item:active { transform: none; }
+
+  .nav-label {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+    transition: none;
   }
 
   @media (hover: hover) and (pointer: fine) {
-  .nav-item:hover {
+    .nav-item:hover:not(.active) {
       background: var(--surface-muted);
+      color: var(--text-primary);
     }
-}
+  }
 
+  .nav-item:focus-visible {
+    outline-offset: 1px;
+    border-radius: 12px;
+  }
+
+  /* Aktif: ubin ikon hijau penuh, label hijau tua tebal, latar hijau muda. */
   .nav-item.active {
     background: var(--green-100);
+    color: var(--green-800);
+  }
+
+  .nav-item.active .nav-label {
+    color: var(--green-800);
+    font-weight: 700;
   }
 
   .nav-item .icon-wrap,
   .nav-item.active .icon-wrap {
-    width: 28px;
-    height: 28px;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
     background: transparent;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-item.active .icon-wrap {
+    background: var(--green-700);
   }
 
   .nav-item ion-icon,
   .nav-item.active ion-icon {
     font-size: 1.25rem;
     transform: none;
+    transition: none;
   }
 
-  /* Penanda aktif: batang di tepi kiri, bukan titik bawah */
-  .nav-item.active::after {
-    left: 0;
-    bottom: auto;
-    top: 10px;
-    width: 3px;
-    height: 24px;
-    border-radius: var(--radius-pill);
-    transform: none;
-    animation: none;
+  .nav-item.active ion-icon {
+    color: #fff;
   }
+
+  .nav-item.active::after { content: none; }
+}
+
+@media (max-width: 1023px) {
+  .sidebar-brand { display: none; }
 }
 
 @keyframes active-dot-in {
