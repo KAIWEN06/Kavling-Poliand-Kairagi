@@ -47,6 +47,7 @@ import AppInput from '@/components/ui/AppInput.vue'
 import { arrowBackOutline, personAddOutline, mailOutline, lockClosedOutline } from 'ionicons/icons'
 
 import AppButton from '@/components/ui/AppButton.vue'
+import { appUrl } from '@/utils/appBase'
 import Skeleton from '@/components/ui/Skeleton.vue'
 
 
@@ -314,7 +315,7 @@ async function resendSignupConfirmation() {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: address,
-      options: { emailRedirectTo: `${window.location.origin}/login` },
+      options: { emailRedirectTo: appUrl('/login') },
     })
     if (error) throw error
 

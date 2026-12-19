@@ -4,6 +4,7 @@ import { supabase } from '@/services/config/supabase'
 import { clearStalePkceVerifier } from '@/services/auth/authUrlError'
 import { forgetIdentity, readIdentity, rememberIdentity } from '@/services/auth/lastIdentity'
 import { Capacitor } from '@capacitor/core'
+import { appUrl } from '@/utils/appBase'
 import { Browser } from '@capacitor/browser'
 import type { ID } from '@/types/common'
 
@@ -87,7 +88,7 @@ export const authService = {
 
     const redirectTo = isNative
       ? AUTH_CALLBACK_URL
-      : `${window.location.origin}/auth/callback`
+      : appUrl('/auth/callback')
 
     // Pastikan tidak ada verifier PKCE sisa dari percobaan sebelumnya.
     clearStalePkceVerifier()
@@ -128,7 +129,7 @@ export const authService = {
 
     const redirectTo = isNative
       ? AUTH_CALLBACK_URL
-      : `${window.location.origin}/reset-password`
+      : appUrl('/reset-password')
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(
       email.trim(),

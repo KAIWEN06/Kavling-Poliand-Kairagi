@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { appPath } from '@/utils/appBase'
 import {
   mascotAnimations,
   type MascotClip,
@@ -29,7 +30,7 @@ const FRAME_COUNTS: Partial<Record<MascotClip, number>> = {
 }
 
 const frameUrl = (folder: string, n: number) =>
-  `/mascot-frames/${folder}/frame-${String(n).padStart(4, '0')}.webp`
+  appPath(`/mascot-frames/${folder}/frame-${String(n).padStart(4, '0')}.webp`)
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {

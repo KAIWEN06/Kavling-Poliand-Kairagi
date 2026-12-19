@@ -16,6 +16,7 @@ import { IonPage } from '@ionic/vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { warmWelcomeMascot } from '@/utils/welcomeMascot'
+import { appPath } from '@/utils/appBase'
 
 const router = useRouter()
 
@@ -30,7 +31,7 @@ const frames = Array.from(
   (_, index) => {
     const number = String(index + 1).padStart(4, '0')
 
-    return `/mascot-frames/poliland-splash/frame-${number}.webp`
+    return appPath(`/mascot-frames/poliland-splash/frame-${number}.webp`)
   }
 )
 

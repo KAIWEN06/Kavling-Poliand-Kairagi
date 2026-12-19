@@ -2,6 +2,7 @@
   <ion-app>
     <ion-router-outlet />
     <OfflineBanner />
+    <PwaHost />
     <ToastHost />
     <CelebrationHost />
     <ConfirmHost />
@@ -31,6 +32,7 @@ import router from './router'
 import { useClientProfileReminder } from '@/composables/useClientProfileReminder'
 import ToastHost from '@/components/ui/ToastHost.vue'
 import OfflineBanner from '@/components/ui/OfflineBanner.vue'
+import PwaHost from '@/components/ui/PwaHost.vue'
 import CelebrationHost from '@/components/ui/CelebrationHost.vue'
 import ConfirmHost from '@/components/ui/ConfirmHost.vue'
 import CoachMarks from '@/components/ui/CoachMarks.vue'

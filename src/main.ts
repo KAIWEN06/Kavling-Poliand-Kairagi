@@ -14,6 +14,7 @@ import { useNotifications } from '@/composables/useNotifications'
 import { useCurrentUser } from '@/composables/useCurrentUser'
 import { poliPageTransition } from '@/utils/pageTransition'
 import { installInputGuard } from '@/utils/inputGuard'
+import { startPwa } from '@/services/pwa/pwaService'
 import { alertEnterAnimation, alertLeaveAnimation } from '@/utils/modalAnimation'
 
 // Ionic Core
@@ -55,6 +56,9 @@ import './theme/admin-look.css'
 if (Capacitor.getPlatform() === 'android') {
   document.documentElement.classList.add('native-insets')
 }
+
+// PWA (hanya aktif di versi web): service worker, pasang aplikasi, pembaruan.
+startPwa()
 
 // Filter input global (angka/huruf/email sesuai jenis field)
 installInputGuard()

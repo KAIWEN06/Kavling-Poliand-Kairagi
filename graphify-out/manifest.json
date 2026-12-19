@@ -30,8 +30,8 @@
     "semantic_hash": ""
   },
   "android/app/capacitor.build.gradle": {
-    "mtime": 1797446161.1782355,
-    "seen": 1797684755.718311,
+    "mtime": 1797686583.6524184,
+    "seen": 1797687640.9862719,
     "ast_hash": "a253ec11b2015f2696db3218e2f52098",
     "semantic_hash": ""
   },
@@ -60,8 +60,8 @@
     "semantic_hash": ""
   },
   "android/capacitor.settings.gradle": {
-    "mtime": 1797446161.1770387,
-    "seen": 1797684755.7242637,
+    "mtime": 1797686583.651085,
+    "seen": 1797687640.988273,
     "ast_hash": "72d5089b8a14993ddbb8e3a028a45d11",
     "semantic_hash": ""
   },
@@ -150,15 +150,15 @@
     "semantic_hash": "0d92cb44a62bc3f2d73464a2e4f9a890"
   },
   "package.json": {
-    "mtime": 1797684221.9718633,
-    "seen": 1797684755.7321594,
-    "ast_hash": "454c63f670d206ed962158aea87cd4ca",
+    "mtime": 1797687357.1950998,
+    "seen": 1797687640.993272,
+    "ast_hash": "ca84bc45a0b258cf81668635e03bb3be",
     "semantic_hash": ""
   },
   "src/App.vue": {
-    "mtime": 1796918377.493212,
-    "seen": 1796918550.788446,
-    "ast_hash": "980982c86aae0849f0a4cc35717de532",
+    "mtime": 1797687338.7479386,
+    "seen": 1797687640.994272,
+    "ast_hash": "80a3dbfa87da3cd14e2700553c6fa094",
     "semantic_hash": ""
   },
   "src/components/Admin/CmsCrudPanel.vue": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "src/components/common/SplashVideoPage.vue": {
-    "mtime": 1795676650.250327,
-    "seen": 1795677339.0726688,
-    "ast_hash": "03ff45bc3cb6b5505398c33d55f191b8",
+    "mtime": 1797687259.1443791,
+    "seen": 1797687641.0122716,
+    "ast_hash": "015de968225ac3b71149ee3c0034ed48",
     "semantic_hash": ""
   },
   "src/components/home/AboutSection.vue": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "src/composables/useMascotAnimation.ts": {
-    "mtime": 1795676650.4678655,
-    "seen": 1795677339.0726688,
-    "ast_hash": "d70af24f334b2df71533c5bfae345f6c",
+    "mtime": 1797687259.1455903,
+    "seen": 1797687641.0673428,
+    "ast_hash": "23df5644b7de2ecc6b5640c3e7177307",
     "semantic_hash": ""
   },
   "src/composables/usePageLoading.ts": {
@@ -468,9 +468,9 @@
     "semantic_hash": ""
   },
   "src/main.ts": {
-    "mtime": 1796202332.2590785,
-    "seen": 1796202390.788342,
-    "ast_hash": "b947771083a52d495ff669f21b74cfd1",
+    "mtime": 1797687338.7494507,
+    "seen": 1797687641.0743399,
+    "ast_hash": "140158827b1a990ec0375dccf235cd87",
     "semantic_hash": ""
   },
   "src/router/guards.ts": {
@@ -564,9 +564,9 @@
     "semantic_hash": ""
   },
   "src/services/auth/authService.ts": {
-    "mtime": 1797144814.9860282,
-    "seen": 1797144954.4283447,
-    "ast_hash": "9ef2f84c8535deecd06159a30df6e8d0",
+    "mtime": 1797687259.1480327,
+    "seen": 1797687641.0823395,
+    "ast_hash": "95fd7545a5e85ea383ce76c68499906f",
     "semantic_hash": ""
   },
   "src/services/clientSpkService.ts": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "src/views/Admin/AdminKeuangan.vue": {
-    "mtime": 1797685415.6257582,
-    "seen": 1797685586.133846,
-    "ast_hash": "9713576198a7c0a12c215952e4933620",
+    "mtime": 1797685878.6681607,
+    "seen": 1797687641.114403,
+    "ast_hash": "1f5f82b66ebc1ed357eca9f5119654f7",
     "semantic_hash": ""
   },
   "src/views/Admin/AdminLainnya.vue": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "src/views/auth/LoginPage.vue": {
-    "mtime": 1797154630.098574,
-    "seen": 1797154769.9869132,
-    "ast_hash": "d19671c63e8d2bdf85dfa117a13d305f",
+    "mtime": 1797687259.1491902,
+    "seen": 1797687641.1214142,
+    "ast_hash": "a13a4bc0420de47142748bb6f5def8af",
     "semantic_hash": ""
   },
   "src/views/auth/LoginPageCanvasTest.vue": {
@@ -1020,9 +1020,9 @@
     "semantic_hash": "b0878a1139267ae2dabaedc591b92f96"
   },
   "vite.config.ts": {
-    "mtime": 1796199531.5174327,
-    "seen": 1796199584.9509943,
-    "ast_hash": "bdee8b23ed668e42ac08079f8d06de52",
+    "mtime": 1797687346.34601,
+    "seen": 1797687641.1477244,
+    "ast_hash": "6bc051611b1c78eacb2e407240d5d50a",
     "semantic_hash": ""
   },
   ".claude/CLAUDE.md": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": ""
   },
   "index.html": {
-    "mtime": 1796918377.5093017,
-    "seen": 1796918550.988982,
-    "ast_hash": "b1a37690737aba7df22d637629203fac",
+    "mtime": 1797687346.3474457,
+    "seen": 1797687641.1745772,
+    "ast_hash": "ec00317f1137b361a5472a194ddba276",
     "semantic_hash": ""
   },
   "ios/App/CapApp-SPM/README.md": {
@@ -5988,9 +5988,9 @@
     "semantic_hash": ""
   },
   "src/views/account/SettingsPage.vue": {
-    "mtime": 1796291034.66114,
-    "seen": 1796291075.1494954,
-    "ast_hash": "e3cee8a6eac7f3e324cf3b9c0acde098",
+    "mtime": 1797687338.746922,
+    "seen": 1797687641.1214142,
+    "ast_hash": "8402a6e4510acd59002d1d78a30d2a18",
     "semantic_hash": ""
   },
   "src/services/auth/authUrlError.ts": {
@@ -6318,9 +6318,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/poliland/kairagi/NotificationHelper.kt": {
-    "mtime": 1797222199.5604987,
-    "seen": 1797222248.435714,
-    "ast_hash": "1251f36248fca8c673f61e08d1fa9805",
+    "mtime": 1797686306.174363,
+    "seen": 1797687640.9872732,
+    "ast_hash": "441c8ef5b915cb3c2f8d5dd5b7d9ab89",
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/poliland/kairagi/PoliLandMessagingService.kt": {
@@ -6480,9 +6480,9 @@
     "semantic_hash": ""
   },
   "src/utils/installmentFormat.ts": {
-    "mtime": 1795781063.0104902,
-    "seen": 1795781898.2884288,
-    "ast_hash": "ba344416a43606dcb4422c7fe224782a",
+    "mtime": 1797685833.083387,
+    "seen": 1797687641.1013474,
+    "ast_hash": "2fe9fd65c62948c1536dc013872bbcc7",
     "semantic_hash": ""
   },
   "src/components/ui/AppPagination.vue": {
@@ -6498,9 +6498,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/DocumentViewer.vue": {
-    "mtime": 1797685415.6186595,
-    "seen": 1797685586.0455148,
-    "ast_hash": "8c916f1b62060b9d92092a0d9c921e28",
+    "mtime": 1797685675.6288538,
+    "seen": 1797687641.0492861,
+    "ast_hash": "8ce9a8b48f7dd542f9a0a4ab6d15816d",
     "semantic_hash": ""
   },
   "src/components/ui/DocumentViewerModal.vue": {
@@ -6702,9 +6702,9 @@
     "semantic_hash": ""
   },
   "src/utils/welcomeMascot.ts": {
-    "mtime": 1795676650.6434433,
-    "seen": 1795677339.0775113,
-    "ast_hash": "29944d56105fc4798f4899aed6389091",
+    "mtime": 1797687259.1468377,
+    "seen": 1797687641.1124055,
+    "ast_hash": "36e01cbf4cc361bd20e71e90d3e7843a",
     "semantic_hash": ""
   },
   "src/components/siteplan/BlockMarkers.vue": {
@@ -7176,15 +7176,15 @@
     "semantic_hash": ""
   },
   "src/composables/useOwnerData.ts": {
-    "mtime": 1797061570.570727,
-    "seen": 1797061654.2568014,
-    "ast_hash": "95be191ba0d7c71c80e8604f56c29ad8",
+    "mtime": 1797685833.342886,
+    "seen": 1797687641.0683405,
+    "ast_hash": "3fb6b058541bf49fd9369986a91f907b",
     "semantic_hash": ""
   },
   "src/utils/ownerReport.ts": {
-    "mtime": 1797186340.578167,
-    "seen": 1797186524.825071,
-    "ast_hash": "2eca3e460a77544cd219d86f0e5f5cf8",
+    "mtime": 1797685833.3388143,
+    "seen": 1797687641.1044028,
+    "ast_hash": "32240dbbd0ad69d8d826c6aa3883dc7d",
     "semantic_hash": ""
   },
   "src/views/owner/BerandaOwnerPage.vue": {
@@ -7236,9 +7236,9 @@
     "semantic_hash": ""
   },
   "src/views/owner/PenjualanOwnerPage.vue": {
-    "mtime": 1797186427.9736528,
-    "seen": 1797186524.904061,
-    "ast_hash": "5176221ff1b1899b5960aacb981ae26a",
+    "mtime": 1797685833.345515,
+    "seen": 1797687641.1341279,
+    "ast_hash": "06d5836487775f48ac1623bf32a56da6",
     "semantic_hash": ""
   },
   "tests/unit/ownerAccess.spec.ts": {
@@ -7266,9 +7266,9 @@
     "semantic_hash": ""
   },
   "android/app/src/main/java/com/poliland/kairagi/FileSaverPlugin.kt": {
-    "mtime": 1797685415.6137264,
-    "seen": 1797685585.9392278,
-    "ast_hash": "b5f34743bc97a9f262d6adaaffca985d",
+    "mtime": 1797686306.1820266,
+    "seen": 1797687640.9872732,
+    "ast_hash": "a91b746e65d2c146044185ecf6ba79cf",
     "semantic_hash": ""
   },
   "src/components/home/KavlingMaket.vue": {
@@ -7332,9 +7332,9 @@
     "semantic_hash": ""
   },
   "pertanyaan.txt": {
-    "mtime": 1797683996.0682216,
-    "seen": 1797684756.0382245,
-    "ast_hash": "f5c88e0919e2e4939027a836c72ab57f",
+    "mtime": 1797687053.474479,
+    "seen": 1797687641.1765826,
+    "ast_hash": "5978734d42bbb5a25cf8e1d5bff5ba3e",
     "semantic_hash": ""
   },
   "docs/AUDIT_DATABASE.md": {
@@ -8223,6 +8223,60 @@
     "mtime": 1797685496.894325,
     "seen": 1797685586.108841,
     "ast_hash": "4dc1038dba516d9d5b529990a8cb3ead",
+    "semantic_hash": ""
+  },
+  "public/sw.js": {
+    "mtime": 1797687302.8925948,
+    "seen": 1797687640.993272,
+    "ast_hash": "3941cb5c610885fda969d12c353e9ecf",
+    "semantic_hash": ""
+  },
+  "scripts/publish-web.mjs": {
+    "mtime": 1797687357.1237402,
+    "seen": 1797687640.994272,
+    "ast_hash": "018b90e181dac0f33be50cf389e805c0",
+    "semantic_hash": ""
+  },
+  "src/components/ui/PwaHost.vue": {
+    "mtime": 1797687327.517123,
+    "seen": 1797687641.054288,
+    "ast_hash": "b45c9c7cc55a1456debd78f7d5281acc",
+    "semantic_hash": ""
+  },
+  "src/services/pwa/pwaService.ts": {
+    "mtime": 1797687317.1842551,
+    "seen": 1797687641.0923464,
+    "ast_hash": "ab9a01eee2d4ece6db24ad97719ffc17",
+    "semantic_hash": ""
+  },
+  "src/utils/appBase.ts": {
+    "mtime": 1797687245.749585,
+    "seen": 1797687641.097347,
+    "ast_hash": "b3d723236f2b931951da9c39399f7f08",
+    "semantic_hash": ""
+  },
+  "public/pwa/apple-touch-icon.png": {
+    "mtime": 1797687274.233,
+    "seen": 1797687641.3691115,
+    "ast_hash": "0ab4526ee4f1ba1e1367af9f9a403dd1",
+    "semantic_hash": ""
+  },
+  "public/pwa/icon-192.png": {
+    "mtime": 1797687274.209,
+    "seen": 1797687641.3691115,
+    "ast_hash": "38494923da3604860cd57c323dfd302f",
+    "semantic_hash": ""
+  },
+  "public/pwa/icon-512.png": {
+    "mtime": 1797687274.173,
+    "seen": 1797687641.3691115,
+    "ast_hash": "e3a8432418db070361795e393819e1a2",
+    "semantic_hash": ""
+  },
+  "public/pwa/maskable-512.png": {
+    "mtime": 1797687274.262,
+    "seen": 1797687641.3691115,
+    "ast_hash": "96630b84a15107a9dd96fd29d4b10a32",
     "semantic_hash": ""
   },
   "package-lock.json": {

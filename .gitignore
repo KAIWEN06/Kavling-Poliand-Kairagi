@@ -41,3 +41,4 @@ skills-lock.json
 
 # Hasil build APK untuk testing (terlalu besar untuk GitHub)
 *.apk
+/dist-web

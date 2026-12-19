@@ -58,6 +58,13 @@
               <small class="tabular-nums">Versi v{{ version }}</small>
             </span>
           </div>
+          <button v-if="showInstall" type="button" class="st-row" @click="installApp">
+            <span>
+              <strong>Pasang di perangkat</strong>
+              <small>Buka dari layar utama tanpa browser dan tanpa unduh APK</small>
+            </span>
+            <ion-icon :icon="downloadOutline" aria-hidden="true" />
+          </button>
         </section>
 
         <AppButton variant="danger" fill="outline" expand="block" :loading="loggingOut" @click="confirmLogout">
@@ -87,7 +94,9 @@
 import { useConfirm } from '@/composables/useConfirm'
 import { computed, ref } from 'vue'
 import { IonContent, IonIcon, IonPage, useIonRouter } from '@ionic/vue'
-import { chatbubbleEllipsesOutline, chevronForwardOutline, logOutOutline, trashOutline } from 'ionicons/icons'
+import { chatbubbleEllipsesOutline, chevronForwardOutline, downloadOutline, logOutOutline, trashOutline } from 'ionicons/icons'
+import { Capacitor } from '@capacitor/core'
+import { isIosSafari, promptInstall, pwaState } from '@/services/pwa/pwaService'
 import { contactsService } from '@/services/contactService'
 
 import AppHeader from '@/components/common/AppHeader.vue'
@@ -107,6 +116,19 @@ const { profile } = useCurrentUser()
 
 const version = import.meta.env.VITE_APP_VERSION || '1.0.0'
 const sendingReset = ref(false)
+
+// Hanya di versi web, dan hilang sendiri setelah aplikasi terpasang.
+const showInstall = computed(() => Capacitor.getPlatform() === 'web' && !pwaState.installed.value)
+
+async function installApp() {
+  if (await promptInstall()) return
+  toast.info(
+    isIosSafari()
+      ? 'Ketuk tombol Bagikan di Safari, lalu pilih Tambah ke Layar Utama.'
+      : 'Buka menu browser lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.',
+    { key: 'pwa-install-help', duration: 9000 },
+  )
+}
 const opening = ref(false)
 
 /** Buka WhatsApp (utama) atau email dari kontak yang dikelola Admin; pesan memuat versi dan peran untuk memudahkan pelacakan. */

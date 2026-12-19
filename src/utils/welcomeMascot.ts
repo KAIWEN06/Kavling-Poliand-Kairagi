@@ -1,4 +1,5 @@
 import { mascotAnimations } from '@/data/mascotAnimations'
+import { appPath } from '@/utils/appBase'
 
 /** Frame maskot halaman Welcome. Cache tingkat modul: splash memanaskannya, Welcome memakainya. */
 export const welcomeClips = {
@@ -12,7 +13,7 @@ const images = new Map<string, Promise<HTMLImageElement>>()
 
 /** Unduh sekaligus decode, agar drawImage pertama tidak menahan thread utama. */
 const loadFrame = (name: WelcomeClipName, n: number) => {
-  const url = `/mascot-frames/${welcomeClips[name].dir}/frame-${String(n).padStart(4, '0')}.webp`
+  const url = appPath(`/mascot-frames/${welcomeClips[name].dir}/frame-${String(n).padStart(4, '0')}.webp`)
   let task = images.get(url)
   if (!task) {
     task = new Promise<HTMLImageElement>((resolve) => {
